@@ -4,6 +4,7 @@
 # ///
 """Geometry and texture baker. Run batch.py to select and generate looks."""
 
+import json
 import struct
 from pathlib import Path
 
@@ -117,11 +118,14 @@ def without_mirror(rgb, anchor, L, H):
     return cv2.inpaint(rgb, spot.astype("uint8"), 5, cv2.INPAINT_TELEA)
 
 
-def crop(path):
+def crop(path, paint=None):
+    """The four views on a sheet, or the same four pieces of its paint map."""
     im = np.asarray(Image.open(path).convert("RGBA"))
     r, g, b, a = im.astype(float).transpose(2, 0, 1)
     mask = ((a > 150) & (g - np.maximum(r, b) < 24)).astype("uint8")
     _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    if paint is not None:
+        im = np.asarray(Image.open(paint).convert("RGBA"))
     boxes = []
     for i, (x, y, w, h, n) in enumerate(stats[1:], 1):
         if n < mask.size * 0.035:
@@ -181,7 +185,7 @@ def gray_of(atlas):
     return atlas[:, :, :3].mean(2)
 
 
-def material(rgb):
+def material(rgb, told=None):
     v = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(float)
     # Preserve high-frequency creases, remove broad lighting gradients.
     paint = np.clip((v - 119) / 58, 0, 1)
@@ -190,6 +194,8 @@ def material(rgb):
     # Only where paint is all round, so a grille keeps the dark between its bars.
     closed = cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((7, 7)))
     paint = np.where(cv2.blur(paint, (31, 31)) > 0.74, closed, paint)
+    if told is not None:
+        paint = told
     low = nd.gaussian_filter(np.maximum(v, 185), 18)
     tone = np.clip(222 + (v - 226) * 0.83 - (low - 226) * 0.56, 75, 255)
     out = rgb * (1 - paint[..., None]) + tone[..., None] * paint[..., None]
@@ -434,6 +440,30 @@ def across_screen(levels, sliver, pillar, floor=0.6):
     return back, out, np.clip(0.5 + step / 0.06, 0, 1) * (step > -0.01)
 
 
+def told_screens(sheet, levels):
+    """A car drawn in code comes with where its screens and pillars are."""
+    path = Path(sheet).with_suffix(".json")
+    if not path.exists():
+        return None
+    told = json.loads(path.read_text())
+    posts, joins = np.full((len(levels), 2), 0.016), []
+    for i, name in enumerate(("rear", "front")):
+        rows = np.array(told.get(name, {}).get("rows", []))
+        if len(rows) < 4:
+            nothing = np.zeros(len(levels))
+            joins.append((nothing, nothing + 1, nothing))
+            continue
+        at, back, post, out = rows.T
+        at = at / 100
+        posts[:, i] = np.interp(levels, at, post / 100)
+        step = levels - at[0]
+        inside = np.clip(0.5 + step / 0.06, 0, 1) * (step > -0.01)
+        joins.append(
+            (np.interp(levels, at, back / 100), np.interp(levels, at, out), inside)
+        )
+    return joins, posts
+
+
 def plate_place(view, limits, levels, floor, L, H, W, front):
     """Where a number plate goes: the plainest 470 by 120 mm in the middle of an
     end, near where most cars have it, and how the car slopes there."""
@@ -494,6 +524,10 @@ def build(row, sheet, path):
         return card(row, sheet, path)
     s, f, b, t = crop(sheet)
     t, tm = t
+    paint = Path(sheet).with_suffix(".paint.png")
+    if paint.exists():
+        ps, pf, pb, (pt, _) = crop(sheet, paint)
+        ps, pf, pb = trim(ps)[0], trim(pf, True)[0], trim(pb, True)[0]
     rgb, mask = trim(s)
     rgb = rgb.copy()
     f, fm = f_ = trim(f, True)
@@ -504,8 +538,12 @@ def build(row, sheet, path):
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
-    anchor = mirror_anchor(rgb)
-    rgb = without_mirror(rgb, anchor, L, H)
+    known = Path(sheet).with_suffix(".json")
+    if known.exists():
+        anchor = json.loads(known.read_text())["mirror"]
+    else:
+        anchor = mirror_anchor(rgb)
+        rgb = without_mirror(rgb, anchor, L, H)
     mesh = Mesh()
     wheels = []
     for x, r in axles:
@@ -571,6 +609,9 @@ def build(row, sheet, path):
         across_screen(levels, slivers[:, i], pillars(view, levels))
         for i, view in enumerate((b_, f_))
     ]
+    told = told_screens(sheet, levels)
+    if told:
+        joins, posts = told
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
         mirror(mesh, anchor, L, H, W, sign, surface)
@@ -698,15 +739,32 @@ def build(row, sheet, path):
     def resize(im, width):
         return cv2.resize(im, (width, 448), interpolation=cv2.INTER_AREA)
 
-    atlas = material(
-        np.vstack(
+    def lay(side, front, rear, top):
+        return np.vstack(
             [
-                resize(rgb, 1152),
-                np.hstack([resize(f, 576), resize(b, 576)]),
-                resize(t, 1152),
+                resize(side, 1152),
+                np.hstack([resize(front, 576), resize(rear, 576)]),
+                resize(top, 1152),
             ]
         )
-    )
+
+    told_paint = None
+    if paint.exists():
+        pt = pt[rows[0] : rows[-1] + 1]
+        told_paint = lay(ps, pf, pb, pt).mean(2) / 255
+    atlas = material(lay(rgb, f, b, t), told_paint)
+    if told_paint is None:
+        guess_paint(atlas, row, wheels, L, H)
+    plates = [
+        plate_place(f_, limits, levels, floor, L, H, W, True),
+        plate_place(b_, limits, levels, floor, L, H, W, False),
+    ]
+    mesh.write(path, (L, H, W), wheels, atlas, plates)
+    return mask
+
+
+def guess_paint(atlas, row, wheels, L, H):
+    """What is paint on a picture nobody described, going by its colours."""
     # A sill in its own shade is still paint, however grey it was drawn.
     side = 1 - (atlas[:448, :, 3].astype(float) - 64) / 191
     shaded = (gray_of(atlas[:448]) > 105) & (cv2.blur(side, (75, 75)) > 0.62)
@@ -767,12 +825,6 @@ def build(row, sheet, path):
     sizes = np.bincount(lit.ravel())
     sizes[0] = 0
     atlas[:, :, 3] = np.where(sizes[lit] > 330, 255, atlas[:, :, 3])
-    plates = [
-        plate_place(f_, limits, levels, floor, L, H, W, True),
-        plate_place(b_, limits, levels, floor, L, H, W, False),
-    ]
-    mesh.write(path, (L, H, W), wheels, atlas, plates)
-    return mask
 
 
 def tread_arcs(mask):
