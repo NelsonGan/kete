@@ -342,6 +342,31 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  apps/web:
+    dependencies:
+      '@kete/data':
+        specifier: workspace:*
+        version: link:../../packages/data
+      '@kete/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+    devDependencies:
+      '@types/node':
+        specifier: ^26.1.2
+        version: 26.6.12
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      wrangler:
+        specifier: ^4.177.0
+        version: 4.177.0(@types/node@26.6.12)
+
   packages/data:
     dependencies:
       '@kete/shared':

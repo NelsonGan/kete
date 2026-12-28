@@ -1,0 +1,141 @@
+import {
+  type CareJob,
+  dayCost,
+  type Grade,
+  type PriceWeek,
+  quoteForLitres,
+  type Region,
+  type Reminder,
+  regionOfPlate,
+  type VehicleKind,
+} from '@kete/shared'
+
+/**
+ * What a month costs in one of the vehicles on this page.
+ *
+ * Every figure comes out of `packages/shared`, the same functions the app calls, so
+ * the page and the app cannot disagree. What is here only puts a day into a month.
+ */
+export interface Ride {
+  look: string
+  name: string
+  make: string
+  /** `1.5`, or the size of the battery. */
+  engine: string
+  kind: VehicleKind
+  /** What the maker claims, less what traffic takes off. km a litre, or km a kWh. */
+  goes: number
+  /** Null for an electric one. */
+  grade: Grade | null
+  face: 'kuning' | 'malam' | 'perak' | 'jalan'
+  paint: string
+  plate: string
+  /** A year of road tax in sen, by where it is registered. */
+  tax: Record<'peninsular' | 'sabah' | 'sarawak', number>
+  /** What its owner is reminded of from the first day, which is what wears out. */
+  wears: Pick<Reminder, 'item' | 'every_km' | 'every_months'>[]
+  /** Length over height, for a drawing that has not loaded. */
+  aspect: number
+  /** Share of the dial's width. */
+  width: number
+}
+
+export interface Rates {
+  week: PriceWeek
+  quotaLitres: number
+  /** Sen a kWh. */
+  home: number
+  ac: number
+  dc: number
+}
+
+export type Supply = 'budi' | 'market' | 'home' | 'ac' | 'dc'
+export const suppliesFor = (ride: Pick<Ride, 'grade'>): Supply[] =>
+  ride.grade ? ['budi', 'market'] : ['home', 'ac', 'dc']
+
+export interface Month {
+  /** Fuel or charging, all of it. */
+  energySen: number
+  /** Litres or kWh, in thousandths. */
+  units: number
+  /** Sen a litre or a kWh, for what is within the quota. */
+  rate: number
+  /** Litres past the BUDI95 quota, and what one of those costs. */
+  past: { ml: number; sen: number; rate: number } | null
+  careSen: number
+  taxSen: number
+  taxYearSen: number
+  region: keyof Ride['tax']
+  totalSen: number
+  senPerKm: number
+}
+
+const DAYS = 365 / 12
+
+export function monthOfDriving(
+  ride: Ride,
+  input: { km: number; supply: Supply; plate: string },
+  rates: Rates,
+  jobs: readonly CareJob[],
+): Month {
+  const region = regionOfPlate(input.plate) ?? 'peninsular'
+  const units = Math.round((input.km / ride.goes) * 1000)
+  let energySen: number
+  let rate: number
+  let past: Month['past'] = null
+  if (ride.grade) {
+    const quote = quoteForLitres(units, {
+      week: rates.week,
+      grade: ride.grade,
+      region: region as Region,
+      budiLeftMl: input.supply === 'budi' ? rates.quotaLitres * 1000 : 0,
+    })
+    energySen = quote.amount_sen
+    rate = quote.price_sen
+    const ml = units - quote.budi_ml
+    if (quote.budi_ml > 0 && ml > 0)
+      past = { ml, sen: Math.round((ml / 1000) * quote.market_sen), rate: quote.market_sen }
+  } else {
+    rate = input.supply === 'dc' ? rates.dc : input.supply === 'ac' ? rates.ac : rates.home
+    energySen = Math.round((units / 1000) * rate)
+  }
+  const { asideSen } = dayCost({
+    km: input.km / DAYS,
+    energySenPerKm: 0,
+    kind: ride.kind,
+    reminders: ride.wears.map((w) => ({ ...w, enabled: true }) as Reminder),
+    jobs,
+    coverSen: 0,
+    entries: [],
+    now: 0,
+  })
+  const careSen = Math.round(asideSen * DAYS)
+  const taxYearSen = ride.tax[region]
+  const taxSen = Math.round(taxYearSen / 12)
+  const totalSen = energySen + careSen + taxSen
+  return {
+    energySen,
+    units,
+    rate,
+    past,
+    careSen,
+    taxSen,
+    taxYearSen,
+    region,
+    totalSen,
+    senPerKm: totalSen / input.km,
+  }
+}
+
+/** A drawing is this much wider than its vehicle, which leaves room for the shadow. */
+export const ROOM = 1.2
+
+/** The ruler, in kilometres a month. */
+export const KM = { min: 100, max: 3000, step: 50, start: 1500 } as const
+
+/** One scale for every car, so a needle that is higher is a car that costs more. */
+export const scaleOf = (kind: VehicleKind): number => (kind === 'car' ? 60_000 : 30_000)
+
+/** Where the needle points. Past the end of the scale it rests on the pin. */
+export const needleAt = (ride: Pick<Ride, 'kind'>, month: Pick<Month, 'energySen'>): number =>
+  Math.min(1, month.energySen / scaleOf(ride.kind))

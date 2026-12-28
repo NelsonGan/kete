@@ -1,0 +1,256 @@
+import type { CareJob } from '@kete/shared'
+import { formatKm, formatPlate, formatRm, monthOf, quotaLitres } from '@kete/shared'
+import { dialTicks, needleTurn } from '../dial.ts'
+import {
+  KM,
+  monthOfDriving,
+  needleAt,
+  ROOM,
+  type Rates,
+  type Ride,
+  type Supply,
+  scaleOf,
+  suppliesFor,
+} from '../model.ts'
+import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
+import type { LiveRates } from '../worker.ts'
+import type { Car } from './car.ts'
+
+type Shown = Ride & { still: [small: string, large: string] }
+interface Data {
+  rides: Shown[]
+  jobs: CareJob[]
+  rates: Rates
+  spoken: Spoken
+  legends: { pump: string; plug: string }
+}
+
+const one = <T extends Element>(selector: string) => document.querySelector(selector) as T
+const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)]
+
+const { rides, jobs, rates, spoken, legends } = JSON.parse(
+  one('#data').textContent ?? '',
+) as Data
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+document.documentElement.classList.add('js')
+
+let ride = rides[0] as Shown
+let paint = ride.paint
+const state = { km: KM.start as number, supply: 'budi' as Supply, plate: ride.plate }
+
+const slots = new Map(all<HTMLElement>('[data-t]').map((el) => [el.dataset.t as string, el]))
+const say = (words: Record<string, string>) => {
+  for (const [id, text] of Object.entries(words)) {
+    const el = slots.get(id)
+    if (el && el.innerHTML !== text) el.innerHTML = text
+  }
+}
+
+const range = one<HTMLInputElement>('#km')
+const on = one<SVGPathElement>('.gauge .on')
+const off = one<SVGPathElement>('.gauge .off')
+const needle = one<SVGGElement>('.gauge .needle')
+
+function show() {
+  const month = monthOfDriving(ride, state, rates, jobs)
+  say(wordsFor(ride, state, month, rates.quotaLitres, spoken))
+  one<HTMLElement>('[data-past]').hidden = !month.past
+  const value = needleAt(ride, month)
+  const ticks = dialTicks(value)
+  on.setAttribute('d', ticks.on)
+  off.setAttribute('d', ticks.off)
+  needle.style.transform = needleTurn(value)
+  range.setAttribute(
+    'aria-valuetext',
+    fill(spoken.dial.spoken, { km: formatKm(state.km), amount: formatRm(month.energySen) }),
+  )
+}
+
+// The ruler: a strip that scrolls, so a flick on a phone runs on as it does anywhere.
+const track = one<HTMLElement>('.track')
+const STEP = 10
+const place = (km: number) => ((km - KM.min) / KM.step) * STEP
+const gauge = one<HTMLElement>('.gauge')
+let settle = 0
+track.scrollLeft = place(state.km)
+track.addEventListener(
+  'scroll',
+  () => {
+    const steps = Math.round(track.scrollLeft / STEP)
+    const km = Math.max(KM.min, Math.min(KM.max, KM.min + steps * KM.step))
+    gauge.classList.add('sliding')
+    clearTimeout(settle)
+    settle = window.setTimeout(() => gauge.classList.remove('sliding'), 200)
+    if (km === state.km) return
+    state.km = km
+    range.value = String(km)
+    show()
+  },
+  { passive: true },
+)
+range.addEventListener('input', () => {
+  state.km = Number(range.value)
+  track.scrollLeft = place(state.km)
+  show()
+})
+addEventListener('resize', () => {
+  track.scrollLeft = place(state.km)
+})
+// A mouse has nothing to flick with, so it pulls the strip along.
+track.addEventListener('pointerdown', (down) => {
+  if (down.pointerType !== 'mouse') return
+  const from = track.scrollLeft
+  track.setPointerCapture(down.pointerId)
+  const move = (e: PointerEvent) => {
+    track.scrollLeft = from - (e.clientX - down.clientX)
+  }
+  track.addEventListener('pointermove', move)
+  track.addEventListener('lostpointercapture', () => track.removeEventListener('pointermove', move), {
+    once: true,
+  })
+})
+
+// The plate.
+const plate = one<HTMLInputElement>('#plate')
+function wear(text: string) {
+  state.plate = text
+  for (const el of all('[data-plate]')) el.textContent = text || ' '
+}
+plate.addEventListener('input', () => {
+  // Tidied as it is typed, except while somebody is mending the middle of it.
+  if (plate.selectionStart === plate.value.length) plate.value = formatPlate(plate.value)
+  wear(plate.value.toUpperCase())
+  own = true
+  show()
+})
+plate.addEventListener('blur', () => {
+  plate.value = formatPlate(plate.value) || ride.plate
+  wear(plate.value)
+  show()
+})
+plate.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') plate.blur()
+})
+/** Whether the plate is the visitor's, and so stays on when they try another vehicle. */
+let own = false
+
+// The vehicle itself, still until there is a reason to turn it.
+const stage = one<HTMLElement>('.stage')
+const picture = one<HTMLImageElement>('.stage img')
+const canvas = one<HTMLCanvasElement>('.stage canvas')
+let car: Promise<Car | null> | null = null
+let shown = ''
+
+function wake(): Promise<Car | null> {
+  car ??= import('./car.ts')
+    .then((m) => m.open(canvas, stage, still.matches))
+    .catch(() => null)
+  return car
+}
+
+/** Puts the vehicle on the dial in 3D. Where that fails the picture stays. */
+async function park(greet = false) {
+  const wanted = ride.look
+  const drawn = await wake()
+  if (!drawn) return
+  try {
+    if (shown !== wanted) {
+      await drawn.load(wanted)
+      if (ride.look !== wanted) return
+      shown = wanted
+      drawn.face(paint, false)
+      canvas.hidden = false
+      picture.style.visibility = 'hidden'
+      if (greet && !still.matches) drawn.nod()
+    } else drawn.face(paint, !still.matches)
+  } catch {
+    canvas.hidden = true
+    picture.style.visibility = ''
+  }
+}
+
+function pick(next: Shown) {
+  ride = next
+  paint = next.paint
+  canvas.hidden = true
+  shown = ''
+  picture.style.visibility = ''
+  picture.src = next.still[0]
+  picture.srcset = `${next.still[0]} 560w, ${next.still[1]} 1000w`
+  const last = one<HTMLImageElement>('.end img')
+  last.src = next.still[0]
+  last.height = Math.round(1000 / ROOM / next.aspect / 0.94)
+  last.style.setProperty('--w', String(next.width))
+  stage.style.setProperty('--w', String(next.width))
+  stage.style.setProperty('--a', String(next.aspect))
+  for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = next.face
+  for (const [i, el] of all('.gauge .dial text').entries())
+    el.textContent = `RM${(scaleOf(next.kind) * (i + 1)) / 300}`
+  if (!own) {
+    plate.value = next.plate
+    wear(next.plate)
+  }
+  const supplies = suppliesFor(next)
+  if (!supplies.includes(state.supply)) state.supply = supplies[0] as Supply
+  for (const input of all<HTMLInputElement>('[name=supply]')) {
+    ;(input.parentElement as HTMLElement).hidden = !supplies.includes(input.value as Supply)
+    input.checked = input.value === state.supply
+  }
+  one('[data-supply]').textContent = next.grade ? legends.pump : legends.plug
+  for (const input of all<HTMLInputElement>('[name=paint]')) input.checked = input.value === paint
+  show()
+  void park()
+}
+
+one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
+  const input = e.target as HTMLInputElement
+  if (input.name === 'ride') pick(rides[Number(input.value)] as Shown)
+  if (input.name === 'supply') {
+    state.supply = input.value as Supply
+    show()
+  }
+  if (input.name === 'paint' || input.name === 'any') {
+    paint = input.value
+    if (input.name === 'any')
+      for (const other of all<HTMLInputElement>('[name=paint]')) other.checked = false
+    void park()
+  }
+})
+
+// The drawing is about 240 KB, so it waits for the page, and for anybody saving data
+// or motion it waits until they reach for it.
+for (const type of ['pointerdown', 'focus'] as const)
+  stage.addEventListener(type, () => void park(), { once: true })
+const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+if (!still.matches && !saving) {
+  const later = () => setTimeout(() => void park(true), 1200)
+  if (document.readyState === 'complete') later()
+  else addEventListener('load', later, { once: true })
+}
+
+// The receipt prints once, when there is enough of it on screen to watch.
+const printer = one<HTMLElement>('.printer')
+new IntersectionObserver(
+  (seen, watcher) => {
+    if (!seen.some((s) => s.isIntersecting)) return
+    printer.classList.add('out')
+    watcher.disconnect()
+  },
+  { rootMargin: '0px 0px -30% 0px' },
+).observe(printer)
+
+// This week's prices. Without them the page keeps the ones it was built with, dated.
+fetch('/prices.json')
+  .then((reply) => (reply.ok ? (reply.json() as Promise<LiveRates>) : null))
+  .then((live) => {
+    if (!live) return
+    const { week, quota, home, ac, dc } = live
+    Object.assign(rates, { week, home, ac, dc, quotaLitres: quotaLitres(quota, monthOf(Date.now())) })
+    say(pumpWords(week, spoken))
+    show()
+  })
+  .catch(() => {})
+
+// A browser that went back here may have kept what was chosen.
+const kept = one<HTMLInputElement>('[name=ride]:checked')
+if (kept && kept.value !== '0') pick(rides[Number(kept.value)] as Shown)

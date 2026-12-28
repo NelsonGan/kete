@@ -1,5 +1,6 @@
 packages:
   - "apps/mobile"
+  - "apps/web"
   # Every Worker is its own package: each has its own wrangler config and its
   # own deploy. `apps/cloudflare/d1/*` holds schema rather than code.
   - "apps/cloudflare/workers/*"

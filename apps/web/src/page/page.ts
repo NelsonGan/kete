@@ -1,0 +1,271 @@
+import { reference } from '@kete/data'
+import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
+import type { Copy } from '../copy/en.ts'
+import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
+import { builtRates, jobs, rides } from '../rides.ts'
+import { HELP, type Language, ORIGIN } from '../site.ts'
+import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
+import { barcode, dial, escape, icon, logo, plate, say } from './parts.ts'
+import { panelColor } from './theme.ts'
+
+export interface Assets {
+  /** The address of a file in `public/`, with its hash in it. */
+  url(path: string): string
+  css: string
+  script: string
+}
+
+const DATA_GOV = 'https://data.gov.my/data-catalogue/fuelprice'
+const linked = (text: string, href: string) =>
+  text.replace('<a>', `<a href="${href}" rel="noopener">`)
+
+export function page(language: Language, copy: Copy, assets: Assets): string {
+  const other: Language = language === 'en' ? 'ms' : 'en'
+  const ride = rides[0]
+  if (!ride) throw new Error('No vehicles')
+  const supply = suppliesFor(ride)[0] ?? 'budi'
+  const start = { km: KM.start, supply, plate: ride.plate }
+  const month = monthOfDriving(ride, start, builtRates, jobs)
+  const spoken: Spoken = {
+    dial: copy.dial,
+    receipt: copy.receipt,
+    pump: copy.pump,
+    months: copy.months,
+  }
+  const words = {
+    ...wordsFor(ride, start, month, builtRates.quotaLitres, spoken),
+    ...pumpWords(builtRates.week, spoken),
+  }
+  const t = (id: string, tag = 'span', attrs = ''): string =>
+    `<${tag} data-t="${id}"${attrs}>${words[id] ?? ''}</${tag}>`
+  const car = (look: string, size: string) => assets.url(`cars/${look}-${size}.webp`)
+  const url = `${ORIGIN}/${language}/`
+  const image = `${ORIGIN}${assets.url(`og/${language}.png`)}`
+  const { dial: d, rig, receipt: r } = copy
+
+  const structured = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${ORIGIN}/#site`,
+        name: 'Kete',
+        alternateName: 'Kete app',
+        url: `${ORIGIN}/`,
+        inLanguage: ['en-MY', 'ms-MY'],
+      },
+      {
+        '@type': 'MobileApplication',
+        name: 'Kete',
+        alternateName: 'Kete app',
+        description: copy.description,
+        url,
+        image,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'iOS, Android',
+        inLanguage: ['en-MY', 'ms-MY'],
+        countriesSupported: 'MY',
+      },
+    ],
+  }
+
+  // `</` would end the script, and the only text in here that is not ours is JSON's own.
+  const json = (value: unknown) => JSON.stringify(value).replaceAll('</', '<\\/')
+
+  const line = (title: string, value: string, detail = '', attrs = '') =>
+    `<div${attrs}><dt>${title}${detail && `<small>${detail}</small>`}</dt><dd>${value}</dd></div>`
+  const blank = `<span class="blank" aria-hidden="true"></span><span class="sr">${r.yours}</span>`
+
+  return `<!doctype html>
+<html lang="${language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(copy.title)}</title>
+<meta name="description" content="${escape(copy.description)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="en-MY" href="${ORIGIN}/en/">
+<link rel="alternate" hreflang="ms-MY" href="${ORIGIN}/ms/">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kete">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${escape(copy.title)}">
+<meta property="og:description" content="${escape(copy.description)}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escape(copy.heading)}">
+<meta property="og:locale" content="${language}_MY">
+<meta property="og:locale:alternate" content="${other}_MY">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
+<style>${assets.css}</style>
+<script type="application/ld+json">${json(structured)}</script>
+</head>
+<body>
+<a class="skip" href="#main">${copy.skip}</a>
+<div class="hero" data-face="${ride.face}">
+<header class="top">
+<a href="/${language}/" aria-label="Kete">${logo()}</a>
+<a class="chip" href="/${other}/" hreflang="${other}" lang="${other}">${copy.other}</a>
+</header>
+<main id="main" tabindex="-1" class="ride">
+<div class="words">
+<h1>${copy.heading}</h1>
+<p class="lede">${copy.lede}</p>
+<p class="soon">${copy.soon}</p>
+</div>
+<section class="gauge" aria-label="${escape(copy.heading)}">
+<label class="tag">${plate(`<span class="letters"><span data-plate>${ride.plate}</span><input id="plate" type="text" value="${ride.plate}" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="${d.plate}"></span>`)}<span class="hint">${icon('pencil-simple-fill')}${d.plateHint}</span></label>
+${t('label', 'p', ' class="label"')}
+<p class="number"><small>RM</small>${t('rm')}${t('sen', 'small')}</p>
+<div class="face">
+${dial(
+  needleAt(ride, month),
+  [1, 2].map((n) => `RM${(scaleOf(ride.kind) * n) / 300}`),
+)}
+<div class="stage" style="--w:${ride.width};--a:${ride.aspect}" tabindex="0" role="slider" aria-label="${d.turn}" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
+<img src="${car(ride.look, '560')}" srcset="${car(ride.look, '560')} 560w, ${car(ride.look, '1000')} 1000w" sizes="(min-width:1000px) 530px, 78vw" width="1000" height="${high(ride)}" alt="" fetchpriority="high">
+<canvas hidden></canvas>
+</div>
+</div>
+<p class="turn">${icon('arrows-clockwise-bold')}${d.turn}</p>
+<div class="reach">
+<p><label for="km">${d.km}</label>${t('km', 'b')}</p>
+<div class="ruler"><input id="km" type="range" min="${KM.min}" max="${KM.max}" step="${KM.step}" value="${KM.start}" aria-valuetext="${fill(d.spoken, { km: formatKm(KM.start), amount: formatRm(month.energySen) })}"><div class="track" tabindex="-1">${ruler()}</div></div>
+</div>
+<p class="goes">${t('goes')} ${t('past')}</p>
+</section>
+<form class="rig" autocomplete="off">
+<fieldset><legend>${rig.which}</legend>
+<div class="garage">${rides
+    .map(
+      (v, i) =>
+        `<label><input type="radio" name="ride" value="${i}"${i ? '' : ' checked'}><img src="${car(v.look, 'thumb')}" width="176" height="96" alt="" loading="lazy" decoding="async"><span><span class="sr">${v.make} </span>${v.name}</span></label>`,
+    )
+    .join('')}</div></fieldset>
+<fieldset><legend>${rig.paint}</legend>
+<div class="paints">${(Object.entries(PAINTS) as [Paint, string][])
+    .map(
+      ([name, hex]) =>
+        `<label title="${rig.paints[name]}"><input type="radio" name="paint" value="${hex}"${hex === ride.paint ? ' checked' : ''}><span style="background:${hex}"></span><span class="sr">${rig.paints[name]}</span></label>`,
+    )
+    .join(
+      '',
+    )}<label class="any" title="${rig.any}"><input type="color" name="any" value="#2fb6a8" aria-label="${rig.any}"><span></span></label></div></fieldset>
+<fieldset><legend data-supply>${rig.pump}</legend>
+<div class="switch">${(['budi', 'market', 'home', 'ac', 'dc'] as const)
+    .map(
+      (s) =>
+        `<label${suppliesFor(ride).includes(s) ? '' : ' hidden'}><input type="radio" name="supply" value="${s}"${s === supply ? ' checked' : ''}><span>${rig.supplies[s]}</span></label>`,
+    )
+    .join('')}</div></fieldset>
+</form>
+</main>
+</div>
+
+<section class="wrap printed">
+<div class="words"><h2>${r.heading}</h2><p>${r.body}</p></div>
+<div class="printer" data-face="${ride.face}"><div class="slot"></div><div class="mouth"><div class="feed">
+<div class="paper">
+<div class="masthead">${logo()}${plate(`<span class="letters"><span data-plate>${ride.plate}</span></span>`)}</div>
+<p>${t('r-name', 'b')}<br>${t('r-driven')}</p>
+<dl>
+${line(t('r-fuel'), t('r-fuel-sen'), t('r-at'))}
+${line(t('r-past'), t('r-past-sen'), t('r-past-at'), ` data-past${month.past ? '' : ' hidden'}`)}
+${line(r.care, t('r-care-sen'), r.careDetail)}
+${line(r.tax, t('r-tax-sen'), t('r-tax-year'))}
+</dl>
+<dl class="ruled">${line(r.insurance, blank)}${line(r.toll, blank)}${line(r.wash, blank)}</dl>
+<dl class="ruled">${line(r.total, t('r-total'), '', ' class="total"')}${line(r.each, t('r-each'))}</dl>
+<p>${r.estimate}</p>
+${barcode(ride.plate)}
+</div></div></div></div>
+</section>
+
+<section class="wrap"><p class="say">${say(copy.say)}</p></section>
+
+<section class="shots" aria-labelledby="shots">
+<div class="wrap"><h2 id="shots">${copy.shots.heading}</h2><p>${copy.shots.body}</p></div>
+<ul tabindex="0" aria-labelledby="shots">${copy.shots.list
+    .map(
+      ([id, title, detail]) =>
+        `<li><h3>${title}</h3><p>${detail}</p><img src="${assets.url(`shots/${language}-${id}.webp`)}" width="603" height="1311" alt="" loading="lazy" decoding="async"></li>`,
+    )
+    .join('')}</ul>
+</section>
+
+<section class="wrap pump" aria-labelledby="pump">
+<div class="words"><h2 id="pump">${copy.pump.heading}</h2>${t('p-from', 'p')}</div>
+<ul>
+<li><span class="grade g95">95</span><h3>${copy.pump.budi95}</h3>${t('p-95', 'b')}${t('p-95-market', 'p')}</li>
+<li><span class="grade g97">97</span><h3>${copy.pump.ron97}</h3>${t('p-97', 'b')}<p>${copy.pump.noBudi}</p></li>
+<li><span class="grade gd">D</span><h3>${copy.pump.diesel}</h3>${t('p-d', 'b')}${t('p-d-market', 'p')}</li>
+</ul>
+<p class="source">${linked(copy.pump.source, DATA_GOV)}</p>
+</section>
+
+<section class="wrap answers" aria-labelledby="answers">
+<h2 id="answers">${copy.answers.heading}</h2>
+<div>${copy.answers.list
+    .map(
+      ([question, answer]) =>
+        `<details name="answers"><summary>${question}${icon('plus-bold')}</summary><p>${linked(answer, reference.links.budi)}</p></details>`,
+    )
+    .join('')}</div>
+</section>
+
+<section class="wrap"><div class="end" data-face="kuning">
+<h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
+<div class="face">${dial(1, [])}<img src="${car(ride.look, '560')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
+</div></section>
+
+<footer class="wrap">
+<p>${copy.foot.independent}</p>
+<p>${copy.foot.sources}</p>
+<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}" rel="noopener">${copy.foot.help}</a><a href="/${other}/" hreflang="${other}" lang="${other}">${copy.other}</a></nav>
+</footer>
+<script type="application/json" id="data">${json({
+    rides: rides.map((v) => ({ ...v, still: [car(v.look, '560'), car(v.look, '1000')] })),
+    jobs,
+    rates: builtRates,
+    spoken,
+    legends: { pump: rig.pump, plug: rig.plug },
+  })}</script>
+<script type="module" src="${assets.script}"></script>
+</body>
+</html>`
+}
+
+/** How tall a drawing a thousand wide is: the vehicle, and its shadow under it. */
+const high = (ride: Ride) => Math.round(1000 / ROOM / ride.aspect / 0.94)
+
+/** Sixty steps of fifty kilometres, a long one at every five hundred. */
+function ruler(): string {
+  const count = (KM.max - KM.min) / KM.step
+  let short = ''
+  let long = ''
+  let labels = ''
+  for (let i = 0; i <= count; i += 1) {
+    const km = KM.min + i * KM.step
+    const x = i * 10 + 30
+    if (km % 500 === 0) {
+      long += `M${x} 2V32`
+      labels += `<text x="${x}" y="50">${formatKm(km)}</text>`
+    } else short += `M${x} 6V24`
+  }
+  const width = count * 10 + 60
+  return `<svg width="${width}" height="56" viewBox="0 0 ${width} 56" aria-hidden="true"><path class="short" d="${short}"/><path class="long" d="${long}"/>${labels}</svg>`
+}
+
+/** For an address that is not there, in both languages at once. */
+export const lost = (assets: Assets): string => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${assets.css}</style></head>
+<body><div class="hero lost" data-face="kuning"><header class="top"><a href="/" aria-label="Kete">${logo()}</a></header><main>
+<h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
+<p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>${dial(0, [])}</main></div></body></html>`
