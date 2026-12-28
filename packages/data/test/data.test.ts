@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { findRoute, quotaLitres, roadTaxSen, type Vehicle } from '@kete/shared'
-import { vehicles } from '../src/catalogue.ts'
 import { highways } from '../src/highways.ts'
 import { careJobs, cityTolls, reference, servicePrices, weatherAreas } from '../src/index.ts'
 
@@ -77,17 +76,6 @@ test('every town on each side of the sea can be reached from its capital', () =>
       : 'kl'
     if (place.id !== start) assert.ok(findRoute(highways, start, place.id), place.id)
   }
-})
-
-test('the catalogue can fill in what the app asks for', () => {
-  assert.ok(vehicles.length > 350)
-  for (const v of vehicles) {
-    if (v.power === 'ev') assert.ok(v.battery || v.kind === 'motorcycle', v.id)
-    else if (v.seen >= 4) assert.ok(v.cc, v.id)
-    if (v.tank) assert.ok(v.tank >= 2_000 && v.tank <= 150_000, `${v.id} ${v.tank}`)
-  }
-  const myvi = vehicles.find((v) => v.id === 'perodua-myvi-1.5-2017')
-  assert.deepEqual([myvi?.tank, myvi?.cc, myvi?.saloon], [36_000, 1_496, true])
 })
 
 test('jobs, prices, tolls and weather areas are usable', () => {

@@ -1,0 +1,80 @@
+import { Stack, useRouter } from 'expo-router'
+import { useCallback, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSession } from '@/data'
+import { GarageProvider } from '@/data/garage'
+import { sendUploads } from '@/data/media'
+import type { Refusal } from '@/data/replica'
+import { useReminderPlan } from '@/features/reminders/useReminderPlan'
+import { onNoticeTap } from '@/lib/notify'
+import { useOnline } from '@/lib/online'
+import { takeJoin } from '@/lib/pending-join'
+import { useTheme } from '@/theme'
+import { useToast } from '@/ui'
+
+export const unstable_settings = { anchor: '(tabs)' }
+
+export default function AppLayout() {
+  const { user } = useSession()
+  const { t } = useTranslation()
+  const toast = useToast()
+  const router = useRouter()
+  const onRefused = useCallback(
+    (refusal: Refusal) => {
+      if (refusal.code === 'vehicle_limit') {
+        toast({
+          title: t('vehicle.limitTitle'),
+          icon: 'warning-circle-fill',
+          action: { title: t('pro.title'), onPress: () => router.push('/settings/pro') },
+        })
+      } else {
+        toast({ title: t('somethingWrong'), icon: 'warning-circle-fill' })
+      }
+    },
+    [toast, t, router],
+  )
+  if (!user) return null
+  return (
+    <GarageProvider key={user.id} userId={user.id} onRefused={onRefused}>
+      <Behind />
+      <Screens />
+    </GarageProvider>
+  )
+}
+
+/** What runs behind every screen and shows nothing. */
+function Behind() {
+  const router = useRouter()
+  const online = useOnline()
+  useReminderPlan()
+  useEffect(() => {
+    if (online) void sendUploads()
+  }, [online])
+  useEffect(() => onNoticeTap((url) => router.push(url as '/')), [router])
+  useEffect(() => {
+    const code = takeJoin()
+    if (code) router.push({ pathname: '/join/[code]', params: { code } })
+  }, [router])
+  return null
+}
+
+/** Drawn over the screen that opened it. */
+const OVER = {
+  presentation: 'transparentModal',
+  animation: 'fade',
+  contentStyle: { backgroundColor: 'transparent' },
+} as const
+const MADE = { presentation: 'modal', gestureEnabled: true } as const
+
+function Screens() {
+  const { color } = useTheme()
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="add" options={OVER} />
+      <Stack.Screen name="log/odometer" options={OVER} />
+      <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="settings/pro" options={MADE} />
+    </Stack>
+  )
+}

@@ -1,0 +1,269 @@
+import {
+  type CostGroup,
+  coverState,
+  dateOf,
+  daysBetween,
+  type Entry,
+  formatAmount,
+  formatRmShort,
+  formatSen,
+  isCharge,
+  isFill,
+  nextPriceDate,
+  shareTicks,
+  type Vehicle,
+  type VehicleSummary,
+} from '@kete/shared'
+import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
+import { usePriceWeek, useWeather } from '@/data'
+import { useWords } from '@/features/words'
+import { longDate, monthName, sayDate, today } from '@/lib/dates'
+import { useLocation } from '@/lib/location'
+import { groupRole, groupTile, useTheme } from '@/theme'
+import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Text, Ticks, Tile } from '@/ui'
+
+/** What the month came to, and what it was made of. */
+export function MonthCard({ summary }: { summary: VehicleSummary }) {
+  const { t } = useTranslation()
+  const { color } = useTheme()
+  const router = useRouter()
+  const { month } = summary
+  const { groups, totalSen } = month.costs
+  const ticks = shareTicks(
+    groups.map((g) => g.sen),
+    60,
+  )
+  return (
+    <Card
+      onPress={() => router.push('/month')}
+      label={`${monthName(month.month)}, ${formatRmShort(totalSen)}`}
+    >
+      <View className="flex-row items-center justify-between">
+        <Text variant="label">{monthName(month.month)}</Text>
+        {month.senPerKm !== null ? (
+          <Text variant="support" tone="ink2">
+            {t('receipt.senKm', { sen: formatSen(month.senPerKm) })}
+          </Text>
+        ) : null}
+      </View>
+      <Money sen={totalSen} variant="number" />
+      <View className="pt-3 pb-3.5">
+        <Ticks
+          total={60}
+          height={30}
+          stroke={3.4}
+          runs={groups.map((g, i) => ({ count: ticks[i] ?? 0, color: color[groupRole[g.group]] }))}
+        />
+      </View>
+      <View className="flex-row flex-wrap justify-between gap-y-2">
+        {groups.map((g) => (
+          <Legend key={g.group} group={g.group} sen={g.sen} />
+        ))}
+      </View>
+    </Card>
+  )
+}
+
+function Legend({ group, sen }: { group: CostGroup; sen: number }) {
+  const { t } = useTranslation()
+  const { color } = useTheme()
+  return (
+    <View className="flex-row items-center gap-2" style={{ width: '48%' }}>
+      <View
+        className="rounded-full"
+        style={{ width: 4, height: 17, backgroundColor: color[groupRole[group]] }}
+      />
+      <Text variant="support" tone="ink2" numberOfLines={1} style={{ flex: 1 }}>
+        {t(group === 'toll' ? 'groups.tollShort' : `groups.${group}`)}
+      </Text>
+      <Text variant="small">{formatAmount(sen)}</Text>
+    </View>
+  )
+}
+
+const HALF = 'min-h-[178px] flex-1 justify-between rounded-card p-[18px]'
+
+export function LastFillCard({
+  vehicle,
+  entries,
+  summary,
+}: {
+  vehicle: Vehicle
+  entries: Entry[]
+  summary: VehicleSummary
+}) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const ev = vehicle.power === 'ev'
+  const last = ev ? entries.find(isCharge) : entries.find(isFill)
+  const tank = last && !ev ? summary.tanks.find((x) => x.entryId === last.id && !x.suspect) : null
+  const litres = last?.kind === 'fuel' ? last.detail.litres_ml / 1000 : null
+  const kwh = last?.kind === 'charge' ? last.detail.energy_wh / 1000 : null
+  return (
+    <Press
+      className={`${HALF} bg-card`}
+      onPress={() => router.push('/use')}
+      accessibilityLabel={t(ev ? 'dash.lastCharge' : 'dash.lastFill')}
+    >
+      <View className="flex-row items-start justify-between gap-2">
+        <Text variant="label" style={{ flex: 1 }}>
+          {t(ev ? 'dash.lastCharge' : 'dash.lastFill')}
+        </Text>
+        <Brand
+          brand={last?.place_brand}
+          name={last?.place_name}
+          size={36}
+          icon={ev ? 'lightning-fill' : 'gas-pump-fill'}
+        />
+      </View>
+      <View>
+        <Num
+          variant="title"
+          value={
+            tank
+              ? tank.kmPerL.toFixed(1)
+              : litres !== null
+                ? litres.toFixed(1)
+                : kwh !== null
+                  ? kwh.toFixed(1)
+                  : '–'
+          }
+          unit={tank ? 'km/L' : litres !== null ? 'L' : kwh !== null ? 'kWh' : undefined}
+        />
+        <Text variant="support" tone="ink2" numberOfLines={1}>
+          {last
+            ? `${sayDate(dateOf(last.at))}, ${formatRmShort(last.amount_sen)}`
+            : t('dash.never')}
+        </Text>
+      </View>
+    </Press>
+  )
+}
+
+/** The next dry day, if the forecast knows one. */
+export function useDryDay() {
+  const { position } = useLocation()
+  const { data } = useWeather(position)
+  const from = today()
+  const days = (data?.days ?? []).filter((d) => d.date >= from)
+  return { days, dry: days.find((d) => d.rain === 'none')?.date ?? null }
+}
+
+export function LastWashCard({ entries }: { entries: Entry[] }) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const { days, dry } = useDryDay()
+  const last = entries.find((e) => e.kind === 'wash')
+  const since = last ? daysBetween(dateOf(last.at), today()) : null
+  const look = groupTile.wash
+  return (
+    <Press
+      className={HALF}
+      style={{ backgroundColor: look.background }}
+      onPress={() => router.push('/wash')}
+      accessibilityLabel={t('dash.lastWash')}
+    >
+      <View className="flex-row items-start justify-between gap-2">
+        <Text variant="label" color={look.ink} style={{ flex: 1 }}>
+          {t('dash.lastWash')}
+        </Text>
+        <Icon name="drop-fill" size={27} color={look.ink} />
+      </View>
+      <View>
+        <Num
+          variant="title"
+          color={look.ink}
+          unitColor={look.ink}
+          value={since === null ? '–' : String(since)}
+          unit={since === null ? undefined : t('wash.dayWord', { count: since })}
+        />
+        <Text variant="support" color={look.ink} numberOfLines={1}>
+          {days.length === 0
+            ? since === null
+              ? t('dash.noWash')
+              : sayDate(dateOf(last?.at ?? 0))
+            : dry === null
+              ? t('dash.rainAll')
+              : dry === today()
+                ? t('dash.dryToday')
+                : t('dash.dryOn', { day: sayDate(dry) })}
+        </Text>
+      </View>
+    </Press>
+  )
+}
+
+export function PriceCard({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const week = usePriceWeek()
+  const east =
+    vehicle.region === 'sabah' || vehicle.region === 'sarawak' || vehicle.region === 'labuan'
+  const prices = [
+    ['95', week.ron95_budi],
+    ['97', week.ron97],
+    ['diesel', east ? week.diesel_east : week.diesel_budi],
+  ] as const
+  const next = nextPriceDate(Date.now())
+  return (
+    <Card onPress={() => router.push('/prices')} label={t('dash.price')} className="gap-3.5">
+      <View className="flex-row items-center justify-between">
+        <Text variant="label">{t('dash.price')}</Text>
+        <Text variant="support" tone="ink2">
+          {daysBetween(today(), next) <= 7 ? t('dash.priceNew') : longDate(next)}
+        </Text>
+      </View>
+      <View className="flex-row justify-between">
+        {prices.map(([grade, sen]) => (
+          <View key={grade} className="flex-row items-center gap-2">
+            <Grade grade={grade} size={32} />
+            <Text variant="heading">{(sen / 100).toFixed(2)}</Text>
+          </View>
+        ))}
+      </View>
+    </Card>
+  )
+}
+
+export function CoverCard({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const words = useWords()
+  const { color } = useTheme()
+  const dates = [vehicle.insurance_until, vehicle.road_tax_until].filter((d) => d !== null)
+  const until = [...dates].sort()[0] ?? null
+  const state = until ? coverState(until, today()) : null
+  const detail = !state
+    ? t('dash.coverSet')
+    : state.status === 'expired'
+      ? t('dash.expired', { when: words.inDays(state.daysLeft) })
+      : state.canRenew
+        ? t('dash.renewNow')
+        : t('dash.renewFrom', { date: longDate(state.renewFrom).replace(/ \d{4}$/, '') })
+  return (
+    <Card
+      className="py-1.5"
+      onPress={() => router.push('/cover')}
+      label={`${t('dash.cover')}, ${detail}`}
+    >
+      <Row
+        start={<Tile group="cover" />}
+        title={t('dash.cover')}
+        detail={detail}
+        end={
+          state && state.daysLeft >= 0 ? (
+            <Text variant="support" color={state.daysLeft <= 14 ? color.bad : color.ink2}>
+              {words.span(state.daysLeft)}
+            </Text>
+          ) : state ? (
+            <Icon name="warning-octagon-fill" size={23} tone="bad" />
+          ) : (
+            <Icon name="caret-right-bold" size={18} tone="ink3" />
+          )
+        }
+      />
+    </Card>
+  )
+}

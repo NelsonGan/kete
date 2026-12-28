@@ -1,0 +1,245 @@
+"""Load the shipped mesh and shaders in headless Chrome, then compare to source."""
+
+import base64
+import hashlib
+import io
+import json
+import os
+import struct
+import subprocess
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+from build import BIKES, build
+from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import sync_playwright
+from scipy import ndimage as nd
+
+JS = """
+async ([mesh,tex])=>{
+const image=new Image()
+image.src='data:image/webp;base64,'+tex
+await image.decode()
+const model=load(Uint8Array.from(atob(mesh),s=>s.charCodeAt(0)).buffer)
+const canvas=document.createElement('canvas')
+canvas.width=880
+canvas.height=Math.ceil(880*Math.max(.50,model.height/model.length+.07))
+const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true})
+if(!gl)throw Error('No WebGL context')
+const car=create(gl,{...model,texture:image})
+try {
+ return [0,.85,-.85,Math.PI/2,-Math.PI/2].map((yaw,i)=>{
+   car.draw({yaw,pitch:i===1||i===2?.105:0,paint:['#a1a9b0','#cb152d','#f5f5f4','#e5e5e5','#e5e5e5'][i],width:canvas.width,height:canvas.height,shadow:false})
+   if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw failed')
+   return canvas.toDataURL().split(',')[1]
+ })
+}finally{car.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext()}
+}
+"""
+
+
+def script():
+    return subprocess.check_output(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            """
+import fs from 'node:fs'
+import {stripTypeScriptTypes} from 'node:module'
+for (const name of ['format','renderer'])console.log(stripTypeScriptTypes(fs.readFileSync('apps/mobile/src/ui/car/'+name+'.ts','utf8')).replaceAll('export ',''))
+""",
+        ],
+        text=True,
+    )
+
+
+def crop(mask):
+    y, x = np.where(mask)
+    if not len(x):
+        raise ValueError("empty render")
+    return mask[y.min() : y.max() + 1, x.min() : x.max() + 1]
+
+
+def check_wheels(mesh, side, card):
+    if card:
+        h, w = side.shape
+        circles = []
+        for half in [side[:, : w // 2], side[:, w // 2 :]]:
+            bottom = h - 1 - half[::-1].argmax(0)
+            xs = np.where(bottom > h * 0.86)[0]
+            if not len(xs) or bottom.max() < h - 5:
+                raise ValueError("bike tyre above ground")
+            # Fit the visible lower arc, since the fender hides the upper one.
+            y = bottom[xs]
+            x0, y0, c = np.linalg.lstsq(
+                np.stack([2 * xs, 2 * y, np.ones_like(y)], 1), xs**2 + y**2, rcond=None
+            )[0]
+            r = np.sqrt(c + x0 * x0 + y0 * y0)
+            residual = np.median(abs(np.hypot(xs - x0, y - y0) - r))
+            if residual > 3 or not 0.09 < r / h < 0.42:
+                raise ValueError(f"bike tyre arc {r / h:.3f}, error {residual:.1f}")
+            circles.append(r)
+        if max(circles) / min(circles) > 1.35:
+            raise ValueError("bike tyre mismatch")
+        return
+    count, _, length = struct.unpack_from("<3H", mesh, 6)
+    data = np.frombuffer(mesh, dtype=np.uint8, count=count * 16, offset=32).reshape(
+        -1, 16
+    )
+    xyz = data[data[:, 9] == 1, :6].copy().view("<i2") / 10
+    for i in range(2):
+        x, y, r, _ = struct.unpack_from("<4H", mesh, 16 + 8 * i)
+        x -= length / 2
+        for sign in [-1, 1]:
+            pts = xyz[(xyz[:, 0] * x > 0) & (xyz[:, 2] * sign > 0)]
+            radius = np.hypot(pts[:, 0] - x, pts[:, 1] - y)
+            if (
+                abs(pts[:, 1].min()) > 0.15
+                or y != r
+                or abs(np.ptp(pts[:, 0]) - 2 * r) > 1.2
+                or abs(np.ptp(pts[:, 1]) - 2 * r) > 1.2
+                or max(radius) > r + 1.6
+            ):
+                raise ValueError("wheel geometry")
+            if np.count_nonzero(abs(radius - r) < 1.6) < 32:
+                raise ValueError("wheel not round")
+        start = int((x / length + 0.5) * side.shape[1])
+        if not side[-3:, start - 12 : start + 12].any():
+            raise ValueError("wheel contact missing")
+
+
+def validate(mesh, webp, views, mask, card):
+    if len(mesh) + len(webp) >= 260000:
+        raise ValueError("over 260 KB")
+    sides = [np.asarray(view)[:, :, 3] > 127 for view in views]
+    side = crop(sides[0])
+    source = (
+        cv2.resize(
+            crop(mask).astype("uint8"),
+            side.shape[::-1],
+            interpolation=cv2.INTER_NEAREST,
+        )
+        > 0
+    )
+    iou = np.sum(side & source) / np.sum(side | source)
+    holes = []
+    for silhouette in sides:
+        gaps = nd.binary_fill_holes(silhouette) & ~silhouette
+        holes.append(int(gaps.sum()))
+    if not card and max(holes) > 0:
+        raise ValueError(f"holes {holes}")
+    if iou < (0.97 if card else 0.936):
+        raise ValueError(f"side overlap {iou:.4f}")
+    check_wheels(mesh, side, card)
+    return round(float(iou), 4)
+
+
+def contact(rows, review, target):
+    cell = 1196
+    heights = [
+        max(340 if row["body"] in BIKES else 246 for row in rows[i : i + 2])
+        for i in range(0, len(rows), 2)
+    ]
+    sheet = Image.new("RGB", (2400, sum(heights)), "#edeff2")
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=22)
+    for i, row in enumerate(rows):
+        x = (i % 2) * 1200
+        y = sum(heights[: i // 2])
+        draw.text((x + 12, y + 6), row["look"], fill="#17202d", font=font)
+        src = review / (row["look"] + ".png")
+        if src.exists():
+            with Image.open(src) as strip:
+                strip.thumbnail((cell, heights[i // 2] - 37), Image.Resampling.LANCZOS)
+                sheet.paste(strip, (x + (cell - strip.width) // 2, y + 34))
+    target.parent.mkdir(exist_ok=True, parents=True)
+    sheet.save(target)
+
+
+def run(rows, root, write, rebuild, target):
+    review = root / "review"
+    index = root / "index.json"
+    entries = (
+        {x["look"]: x for x in json.loads(index.read_text())} if index.exists() else {}
+    )
+    failed = root / "failures.json"
+    failures = json.loads(failed.read_text()) if failed.exists() else {}
+    code = script()
+    with sync_playwright() as p:
+        default = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        executable = os.getenv("CHROME_BIN") or (
+            str(default) if default.exists() else None
+        )
+        browser = p.chromium.launch(
+            executable_path=executable, args=["--enable-unsafe-swiftshader"]
+        )
+        page = browser.new_page()
+        page.add_script_tag(content=code)
+        for row in rows:
+            name = row["look"]
+            path = root / "out" / name
+            src = root / "sheets" / (name + ".png")
+            if not src.exists():
+                continue
+            if (
+                not rebuild
+                and name in entries
+                and all(path.with_suffix(ext).exists() for ext in (".kcar", ".webp"))
+            ):
+                continue
+            start = time.monotonic()
+            try:
+                mask = build(row, src, path)
+                mesh, webp = [
+                    path.with_suffix(ext).read_bytes() for ext in (".kcar", ".webp")
+                ]
+                views = [
+                    Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
+                    for data in page.evaluate(
+                        JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
+                    )
+                ]
+                strip = Image.new("RGB", (2640, views[0].height), "#ffcb05")
+                for i, im in enumerate(views[:3]):
+                    strip.paste(im, (880 * i, 0), im)
+                strip.save(review / (name + ".png"))
+                ends = Image.new("RGB", (1760, views[0].height), "#ffcb05")
+                for i, im in enumerate(views[3:]):
+                    ends.paste(im, (880 * i, 0), im)
+                ends.save(review / (name + "-ends.png"))
+                card = row["body"] in BIKES
+                iou = validate(mesh, webp, views, mask, card)
+                entries[name] = {
+                    "look": name,
+                    "version": hashlib.sha256(mesh + webp).hexdigest(),
+                    "bytes": len(mesh) + len(webp),
+                    "kind": "card" if card else "solid",
+                }
+                write(
+                    review / (name + ".json"),
+                    {"iou": iou, "seconds": round(time.monotonic() - start, 3)},
+                )
+                failures.pop(name, None)
+                print(name, "ok", iou, flush=True)
+            except (
+                ValueError,
+                IndexError,
+                struct.error,
+                cv2.error,
+                OSError,
+                ArithmeticError,
+            ) as e:
+                failures[name] = str(e)
+                entries.pop(name, None)
+                for ext in (".kcar", ".webp"):
+                    path.with_suffix(ext).unlink(missing_ok=True)
+                print(name, "FAIL", e, flush=True)
+            write(index, list(entries.values()))
+            write(failed, failures)
+        browser.close()
+    if target and rows:
+        contact(rows, review, target)
+    return failures

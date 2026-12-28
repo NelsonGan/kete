@@ -12,14 +12,14 @@ import {
   removeMember,
 } from './garages.ts'
 import { HttpError, json, readJson } from './http.ts'
-import { cutOut, getMedia, putMedia } from './media.ts'
+import { getMedia, putMedia } from './media.ts'
 import { homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
 import { nearby, searchPlaces } from './places.ts'
 import { referenceData } from './reference.ts'
 import { scan } from './scan.ts'
 import { authenticate, SESSION_USER, type User } from './session.ts'
 import { mutate, pull, readCursor } from './sync.ts'
-import { mapAsset, tile } from './tiles.ts'
+import { carFile, mapAsset, tile } from './tiles.ts'
 import { passesTurnstile } from './turnstile.ts'
 import { weather } from './weather.ts'
 
@@ -74,6 +74,7 @@ const PUBLIC: Route<PublicContext>[] = [
     /^\/map\/(.+)$/,
     ({ env, params }) => mapAsset(env, decodeURIComponent(params[0] as string)),
   ],
+  ['GET', /^\/cars\/([^/]+)$/, ({ env, params }) => carFile(env, params[0] as string)],
   [
     'GET',
     /^\/v1\/invites\/([^/]+)$/,
@@ -156,12 +157,6 @@ const PRIVATE: Route<PrivateContext>[] = [
     'GET',
     /^\/v1\/media\/([^/]+)\/([^/]+)$/,
     ({ env, user, params }) => getMedia(env, params[0] as string, params[1] as string, user),
-  ],
-  [
-    'POST',
-    /^\/v1\/cutout\/([^/]+)\/([^/]+)$/,
-    ({ env, request, user, params }) =>
-      cutOut(request, env, params[0] as string, params[1] as string, user),
   ],
   [
     'POST',

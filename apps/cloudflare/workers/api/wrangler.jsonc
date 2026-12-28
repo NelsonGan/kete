@@ -34,15 +34,24 @@
     "WORKERS_AI_MODEL": "@cf/qwen/qwen3.8-27b"
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "kete-d1-app", "database_id": "REPLACE_WITH_ID" },
-    { "binding": "PLACES", "database_name": "kete-d1-places", "database_id": "REPLACE_WITH_ID" }
+    {
+      "binding": "DB",
+      "database_name": "kete-d1-app",
+      "database_id": "e3991268-05f1-485f-a66c-6e972a525331",
+      // Only for a local database (`pnpm sim:run`). CI applies them from d1/app.
+      "migrations_dir": "../../d1/app/migrations"
+    },
+    {
+      "binding": "PLACES",
+      "database_name": "kete-d1-places",
+      "database_id": "af070726-4d1f-4204-a0ff-904d1e1be9ac"
+    }
   ],
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "kete-media" },
     { "binding": "TILES", "bucket_name": "kete-map" }
   ],
   "ai": { "binding": "AI" },
-  "images": { "binding": "IMAGES" },
   "ratelimits": [
     // Sign-in attempts per address on the network, per minute.
     { "name": "AUTH_LIMITER", "namespace_id": "3101", "simple": { "limit": 30, "period": 60 } },

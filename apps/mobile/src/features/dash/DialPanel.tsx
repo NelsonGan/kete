@@ -1,0 +1,67 @@
+import { dateOf, formatLitres, type Vehicle } from '@kete/shared'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useWindowDimensions, View } from 'react-native'
+import { useGauge } from '@/data'
+import { sayDate } from '@/lib/dates'
+import { useTheme } from '@/theme'
+import { Dial, MAX_WIDTH, Num, SpinArt, Text } from '@/ui'
+import { gaugeLabels } from './gauge'
+
+/** The number that runs out first, with the driver's own vehicle parked in front of the dial. */
+export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation()
+  const { scheme } = useTheme()
+  const window = useWindowDimensions()
+  const { gauge } = useGauge(vehicle)
+  const width = Math.min(window.width, MAX_WIDTH) - 36
+  const labels = useMemo(() => gaugeLabels(gauge), [gauge])
+  const said = {
+    quota: () => ({
+      label: t(vehicle.grade === 'diesel' ? 'dash.quotaDiesel' : 'dash.quota'),
+      rest: t('dash.until', { day: gauge.kind === 'quota' ? sayDate(gauge.resetsOn) : '' }),
+      value: gauge.kind === 'quota' ? formatLitres(Math.round(gauge.leftMl / 1000) * 1000) : '',
+      unit: 'L',
+    }),
+    battery: () => ({
+      label: t('dash.battery'),
+      rest:
+        gauge.kind === 'battery' && gauge.since
+          ? t('dash.batterySince', { day: sayDate(dateOf(gauge.since)) })
+          : t('dash.batteryFull'),
+      value: gauge.kind === 'battery' ? String(gauge.percent) : '',
+      unit: '%',
+    }),
+    range: () => ({
+      label: t('dash.tank'),
+      rest: t('about'),
+      value: gauge.kind === 'range' ? String(gauge.km) : '',
+      unit: 'km',
+    }),
+  }[gauge.kind]()
+  return (
+    <View className="px-[18px] pb-7">
+      <View className="px-1 pt-3">
+        <Text variant="label" numberOfLines={1}>
+          {said.label}
+          <Text variant="body" tone="ink2" style={{ fontSize: 17 }}>
+            {' '}
+            {said.rest}
+          </Text>
+        </Text>
+        <Num variant="hero" value={said.value} unit={said.unit} style={{ marginTop: -4 }} />
+      </View>
+      <View className="items-center" style={{ marginTop: -14 }}>
+        <Dial
+          value={gauge.value}
+          width={width}
+          labels={labels}
+          long={[0, 0.5, 1, ...labels.map((l) => l.at)]}
+          spoken={`${said.label} ${said.value} ${said.unit}`}
+        >
+          <SpinArt vehicle={vehicle} width={width * 0.8} dark={scheme === 'dark'} />
+        </Dial>
+      </View>
+    </View>
+  )
+}

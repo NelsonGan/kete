@@ -4,7 +4,7 @@ import { HttpError, json, readBytes, sniffMime } from './http.ts'
 import type { User } from './session.ts'
 
 /**
- * Receipts, papers and cut-outs in R2, private to a garage. Ids are minted on
+ * Receipts and papers in R2, private to a garage. Ids are minted on
  * the phone, so a photo taken with no signal already has the name the entry
  * refers to, and sending it twice stores it once.
  */
@@ -87,43 +87,6 @@ export async function getMedia(
       'cache-control': 'private, max-age=31536000, immutable',
       'x-content-type-options': 'nosniff',
     },
-  })
-}
-
-/**
- * The owner's own car, lifted out of its photo to park in front of the dial.
- * Cloudflare Images finds the subject; what comes back is a transparent WebP.
- */
-export async function cutOut(
-  request: Request,
-  env: Env,
-  garageId: string,
-  id: string,
-  user: User,
-): Promise<Response> {
-  check(garageId, id)
-  await requireMember(env, garageId, user)
-  if (!env.IMAGES) throw new HttpError(503, 'cutout_unavailable')
-  const bytes = await readBytes(request, MAX_BYTES)
-  const mime = sniffMime(bytes)
-  if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
-  let out: Uint8Array
-  try {
-    const result = await env.IMAGES.input(
-      new Response(bytes as unknown as BodyInit).body as ReadableStream<Uint8Array>,
-    )
-      .transform({ width: 1400, fit: 'scale-down' })
-      .transform({ segment: 'foreground' } as ImageTransform)
-      .transform({ width: 1100, fit: 'scale-down', trim: 'border' } as unknown as ImageTransform)
-      .output({ format: 'image/webp', quality: 82 })
-    out = new Uint8Array(await result.response().arrayBuffer())
-  } catch (error) {
-    console.error('[kete-api] cut-out failed', error instanceof Error ? error.message : error)
-    throw new HttpError(502, 'cutout_failed')
-  }
-  await store(env, garageId, id, out, 'image/webp', user)
-  return new Response(out as BodyInit, {
-    headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' },
   })
 }
 

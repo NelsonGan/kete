@@ -21,10 +21,10 @@ function d1(db: DatabaseSync) {
     const run = () => {
       const reads = statement.columns().length > 0
       const before = db.prepare('SELECT total_changes() AS n').get() as { n: number }
-      // biome-ignore lint/suspicious/noExplicitAny: node:sqlite's overloads split on the first argument
-      const results = reads
-        ? statement.all(...(args() as any))
-        : (statement.run(...(args() as any)), [])
+      // node:sqlite's overloads split on the first argument, so it is given one list.
+      const list = args() as SQLInputValue[]
+      const results = reads ? statement.all(...list) : []
+      if (!reads) statement.run(...list)
       const after = db.prepare('SELECT changes() AS n, total_changes() AS t').get() as {
         n: number
         t: number
@@ -201,9 +201,9 @@ export const vehicle = (garage: string, extra: Partial<Rows['vehicle']> = {}): R
   tank_ml: 36_000,
   battery_wh: null,
   grade: '95',
-  paint: 'white',
+  look: 'perodua-myvi-3',
+  paint: '#F4F4F2',
   face: 'kuning',
-  photo_id: null,
   region: 'peninsular',
   saloon: null,
   start_km: 58_162,

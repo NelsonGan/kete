@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  gaugeOf,
+  newId,
+  parseSpoken,
+  quotaState,
+  type Reminder,
+  summarise,
+  type Vehicle,
+} from '../src/index.ts'
+import { at, entry, fill, G, myvi, P, V } from './helpers.ts'
+
+const now = at('2026-12-28', 10)
+const service: Reminder = {
+  id: newId(),
+  garage_id: G,
+  vehicle_id: V,
+  item: 'service',
+  title: null,
+  every_km: 10_000,
+  every_months: 6,
+  last_km: 50_118,
+  last_on: '2026-07-14',
+  enabled: true,
+  snoozed_until: null,
+}
+const december = [
+  fill('2026-12-02', 57_352, 30.15, { sen: 6_000 }),
+  fill('2026-12-09', 57_741, 27.64, { sen: 5_500 }),
+  fill('2026-12-17', 57_804, 29.15, { sen: 5_800, full: false }),
+  fill('2026-12-23', 58_162, 31.16, { sen: 6_200 }),
+  fill('2026-12-28', 58_630, 30.15, { sen: 6_000 }),
+  entry(
+    'wash',
+    at('2026-12-19'),
+    { type: 'hand', by: 'someone', extras: [] },
+    { amount_sen: 1_800 },
+  ),
+]
+
+test('one summary says what the dash says', () => {
+  const summary = summarise({ vehicle: myvi, entries: december, reminders: [service], now })
+  assert.equal(summary.odo.km, 58_630)
+  assert.equal(summary.kmPerL.from, 'measured')
+  assert.equal(summary.care[0]?.milestoneKm, 60_000)
+  assert.equal(summary.month.costs.totalSen, 31_300)
+  assert.ok(summary.month.km > 1_200 && summary.month.km < 1_500, String(summary.month.km))
+  const quota = quotaState(
+    { id: P, quota_ml: null, balance_ml: null, balance_at: null },
+    december,
+    [{ from: '2025-09-30', litres: 300 }],
+    now,
+  )
+  const gauge = gaugeOf(myvi, summary, quota)
+  assert.ok(gauge.kind === 'quota' && Math.round(gauge.leftMl / 1000) === 152)
+  assert.equal(gaugeOf(myvi, summary, null).kind, 'range')
+})
+
+test('a brand new vehicle has something to say, and says how sure it is', () => {
+  const fresh = { ...myvi, start_at: now, start_km: 58_162 }
+  const summary = summarise({
+    vehicle: fresh,
+    entries: [],
+    reminders: [],
+    now,
+    claimed: { kmPerL: 21.1 },
+  })
+  assert.deepEqual(
+    [summary.kmPerL.from, Math.round(summary.kmPerL.value * 10) / 10],
+    ['claimed', 16.9],
+  )
+  assert.equal(summary.month.senPerKm, null)
+  assert.equal(summary.level, null)
+  assert.equal(
+    summarise({ vehicle: fresh, entries: [], reminders: [], now }).kmPerL.from,
+    'typical',
+  )
+})
+
+test('an EV shows its battery, a motorcycle its range', () => {
+  const ev: Vehicle = {
+    ...myvi,
+    power: 'ev',
+    battery_wh: 40_160,
+    tank_ml: null,
+    grade: null,
+    start_km: 14_689,
+  }
+  const empty = summarise({
+    vehicle: ev,
+    entries: [],
+    reminders: [],
+    now,
+    claimed: { rangeKm: 325 },
+  })
+  const start = gaugeOf(ev, empty, null)
+  assert.ok(start.kind === 'battery' && start.percent === 100 && start.since === null)
+
+  const kapcai: Vehicle = {
+    ...myvi,
+    kind: 'motorcycle',
+    body: 'kapcai',
+    tank_ml: 4_500,
+    start_km: 12_000,
+    start_at: at('2026-12-01'),
+  }
+  const rides = [
+    fill('2026-12-20', 12_300, 4.4),
+    fill('2026-12-24', 12_480, 4.3),
+    fill('2026-12-26', 12_560, 1.9),
+  ]
+  const range = gaugeOf(
+    kapcai,
+    summarise({ vehicle: kapcai, entries: rides, reminders: [], now }),
+    null,
+  )
+  assert.ok(range.kind === 'range' && range.known && range.km > 60 && range.km < range.fullKm)
+})
+
+test('what people say at a pump', () => {
+  const said = (text: string) => {
+    const result = parseSpoken(text)
+    assert.ok(result, text)
+    return result
+  }
+  const first = said('full tank, RM60')
+  assert.deepEqual([first.kind, first.amount_sen, first.full], ['fuel', 6_000, true])
+  const second = said('isi penuh 60 ringgit kat Shell Bangsar semalam')
+  assert.deepEqual(
+    [second.kind, second.amount_sen, second.full, second.merchant, second.days_ago],
+    ['fuel', 6_000, true, 'Shell Bangsar', 1],
+  )
+  const third = said('RON97 rm 80 21.6 litres 58,630 km')
+  assert.deepEqual(
+    [third.grade, third.amount_sen, third.litres_ml, third.odometer_km],
+    ['97', 8_000, 21_600, 58_630],
+  )
+  assert.deepEqual(
+    [said('snow wash 25').kind, said('snow wash 25').wash_type, said('snow wash 25').amount_sen],
+    ['wash', 'snow', 2_500],
+  )
+  assert.equal(said('cuci kereta 15 ringgit').wash_type, 'hand')
+  assert.deepEqual([said('toll 2.10').kind, said('toll 2.10').amount_sen], ['toll', 210])
+  assert.deepEqual(said('tukar minyak hitam dan penapis minyak rm180').items, [
+    'engine_oil',
+    'oil_filter',
+  ])
+  assert.deepEqual(
+    [said('charged 23.3 kwh for rm37.28').kind, said('charged 23.3 kwh for rm37.28').energy_wh],
+    ['charge', 23_300],
+  )
+  assert.equal(said('odometer 58630 km').kind, 'odometer')
+  assert.equal(said('parking 3 ringgit').kind, 'parking')
+  assert.equal(parseSpoken('good morning'), null)
+})

@@ -1,0 +1,26 @@
+{
+  // Not a Worker. `wrangler d1 migrations apply` reads the database and its
+  // migrations folder from a config file, and this one exists for that alone:
+  // `cloudflare.yml` runs it with `--cwd` pointed here (README: Over-the-air
+  // updates, "The server").
+  //
+  // HotUpdater's schema is versioned migrations rather than a `schema.sql`,
+  // because 0002 adds columns with `ALTER TABLE`, which cannot be written
+  // `if not exists` and fails the second time it runs. Wrangler records each
+  // migration it applied in the database's `d1_migrations` table and runs only
+  // the new ones.
+  //
+  // The files under `migrations/` are copied byte for byte from
+  // `@hot-updater/cloudflare/worker/migrations` at the version the OTA Worker
+  // pins; `workers/ota/src/migrations.test.mjs` fails when they drift.
+  // CI replaces the local binding with the id from d1/ota/d1.json.
+  "name": "kete-d1-ota-migrations",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kete-d1-ota",
+      "database_id": "local",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

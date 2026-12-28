@@ -1,0 +1,98 @@
+import type { Catalogue, CatalogueEngine, CatalogueGen, CatalogueModel } from './reference.ts'
+import type { VehicleKind } from './schema.ts'
+
+/** One exact vehicle out of the catalogue: which model, which shape, which engine. */
+export interface Spec {
+  id: string
+  make: string
+  model: CatalogueModel
+  gen: CatalogueGen
+  engine: CatalogueEngine
+}
+
+/** What a vehicle remembers of where its figures came from. */
+export const specId = (gen: CatalogueGen, engine: CatalogueEngine): string =>
+  `${gen.look}/${engine.label}`.slice(0, 80)
+
+const makeName = (catalogue: Catalogue, id: string) =>
+  catalogue.makes.find((m) => m.id === id)?.name ?? id
+
+export function specOf(
+  catalogue: Catalogue,
+  model: CatalogueModel,
+  gen: CatalogueGen,
+  engine: CatalogueEngine,
+): Spec {
+  return { id: specId(gen, engine), make: makeName(catalogue, model.make), model, gen, engine }
+}
+
+/** Null for a vehicle typed in by hand, and for one an update has since renamed. */
+export function findSpec(catalogue: Catalogue, id: string): Spec | null {
+  const look = id.split('/')[0] as string
+  for (const model of catalogue.models) {
+    if (!look.startsWith(model.id)) continue
+    const gen = model.gens.find((g) => g.look === look)
+    const engine = gen?.engines.find((e) => specId(gen, e) === id) ?? gen?.engines[0]
+    if (gen && engine) return specOf(catalogue, model, gen, engine)
+  }
+  return null
+}
+
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '')
+
+/**
+ * Models for what was typed, commonest first: "myvi", "proton saga", "y15",
+ * "emas7". Every word has to be somewhere in the make or the model, and a name
+ * that starts with it comes before one that only contains it.
+ */
+export function searchModels(
+  catalogue: Catalogue,
+  query: string,
+  kind: VehicleKind,
+  limit = 40,
+): CatalogueModel[] {
+  const words = query.trim().split(/\s+/).map(plain).filter(Boolean)
+  const all = catalogue.models.filter((m) => m.kind === kind)
+  if (!words.length) return all.slice(0, limit)
+  const joined = words.join('')
+  const scored: { model: CatalogueModel; score: number }[] = []
+  for (const model of all) {
+    const name = plain(model.name)
+    const make = plain(makeName(catalogue, model.make))
+    const whole = make + name
+    const other = plain(model.alias ?? '')
+    const known = (w: string) => name.includes(w) || make.includes(w) || other.includes(w)
+    if (!whole.includes(joined) && !words.every(known)) continue
+    scored.push({
+      model,
+      score: name === joined ? 0 : name.startsWith(joined) ? 1 : whole.startsWith(joined) ? 2 : 3,
+    })
+  }
+  return scored
+    .sort((a, b) => a.score - b.score || a.model.rank - b.model.rank)
+    .slice(0, limit)
+    .map((s) => s.model)
+}
+
+/** The years a model was sold, newest first. */
+export function yearsOf(model: CatalogueModel, thisYear: number): number[] {
+  const years = new Set<number>()
+  for (const gen of model.gens) {
+    for (let y = gen.from; y <= Math.min(gen.to ?? thisYear, thisYear); y += 1) years.add(y)
+  }
+  return [...years].sort((a, b) => b - a)
+}
+
+/** The shape sold in a year. In a changeover year the newer one, and outside them all the nearest. */
+export function genIn(model: CatalogueModel, year: number): CatalogueGen {
+  const byStart = [...model.gens].sort((a, b) => b.from - a.from)
+  const within = byStart.find((g) => g.from <= year && (g.to === undefined || g.to >= year))
+  if (within) return within
+  const away = (g: CatalogueGen) => (year < g.from ? g.from - year : year - (g.to ?? g.from))
+  return byStart.reduce((a, b) => (away(b) < away(a) ? b : a))
+}

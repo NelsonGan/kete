@@ -1,0 +1,144 @@
+{
+  "expo": {
+    "name": "Kete",
+    "slug": "kete",
+    "scheme": "kete",
+    "owner": "nelsong",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "icon": "./assets/icons/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.nelsongan.kete",
+      "icon": {
+        "light": "./assets/icons/icon.png",
+        "dark": "./assets/icons/icon-dark.png",
+        "tinted": "./assets/icons/icon-tinted.png"
+      },
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": ["waze", "comgooglemaps", "whatsapp"],
+        "CFBundleLocalizations": ["en", "ms"]
+      }
+    },
+    "android": {
+      "package": "com.nelsongan.kete",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFCB05",
+        "foregroundImage": "./assets/icons/android-foreground.png",
+        "monochromeImage": "./assets/icons/android-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icons/splash.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFCB05",
+          "dark": {
+            "image": "./assets/icons/splash-dark.png",
+            "backgroundColor": "#0D0F12"
+          }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/KeteText-Regular.ttf",
+            "./assets/fonts/KeteText-SemiBold.ttf",
+            "./assets/fonts/KeteWide-SemiBold.ttf",
+            "./assets/fonts/KeteNarrow-Medium.ttf",
+            "./assets/fonts/KeteNarrow-SemiBold.ttf",
+            "./assets/fonts/KetePlate-Bold.ttf"
+          ]
+        }
+      ],
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-image",
+      "expo-apple-authentication",
+      "expo-background-task",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icons/notification.png",
+          "color": "#FFCB05"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kete uses the camera to read a petrol pump, an odometer or a receipt for you.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kete opens the photos you pick, such as a receipt or your road tax.",
+          "cameraPermission": "Kete uses the camera to read a petrol pump, an odometer or a receipt for you.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kete uses your location while it is open to find petrol, chargers and workshops near you.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Kete listens when you hold the microphone, so you can say a fill instead of typing it.",
+          "speechRecognitionPermission": "Kete turns what you say into a log entry."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "./plugins/withXcode27Compat",
+      [
+        "@hot-updater/expo",
+        {
+          "channel": "production",
+          "publicKeyPath": "./keys/public-key.pem"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {}
+    }
+  }
+}

@@ -1,0 +1,35 @@
+import type { Entry, Vehicle } from '@kete/shared'
+import { entriesCsv } from '../csv'
+
+const entry = (extra: Partial<Entry>) =>
+  ({
+    vehicle_id: 'v',
+    kind: 'fuel',
+    at: Date.UTC(2026, 11, 28, 1, 41),
+    amount_sen: 6_000,
+    odo_km: 58_630,
+    odo_source: 'typed',
+    place_name: 'Petronas, Jalan Maarof',
+    note: null,
+    detail: { litres_ml: 30_150 },
+    ...extra,
+  }) as unknown as Entry
+const cars = new Map([['v', { plate: 'VJY 4827' } as Vehicle]])
+const lines = (entries: Entry[]) =>
+  entriesCsv(entries, cars, () => 'Fill')
+    .trim()
+    .split('\r\n')
+
+test('one line for each entry, oldest first, in Malaysian time', () => {
+  const [, first, second] = lines([entry({}), entry({ at: Date.UTC(2026, 0, 1) })])
+  expect(first?.startsWith('2026-01-01,08:00')).toBe(true)
+  expect(second).toBe(
+    '2026-12-28,09:41,VJY 4827,fuel,Fill,60.00,30.15,,58630,,"Petronas, Jalan Maarof",',
+  )
+})
+
+test('a note cannot run as a formula when somebody opens the file', () => {
+  expect(lines([entry({ note: '=HYPERLINK("http://x")' })])[1]).toContain(
+    `"'=HYPERLINK(""http://x"")"`,
+  )
+})

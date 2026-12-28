@@ -1,0 +1,42 @@
+{
+  "honda-city-hatchback": [
+    "Honda",
+    "City Hatchback"
+  ],
+  "volkswagen-tiguan-allspace": [
+    "Volkswagen",
+    "Tiguan Allspace"
+  ],
+  "proton-e-mas-7-phev": [
+    "Proton",
+    "e.MAS 7 PHEV"
+  ],
+  "smart-1": [
+    "smart",
+    "#1"
+  ],
+  "omoda-e5": [
+    "Omoda",
+    "E5"
+  ],
+  "smart-3": [
+    "smart",
+    "#3"
+  ],
+  "porsche-macan-electric": [
+    "Porsche",
+    "Macan Electric"
+  ],
+  "mini-cooper-electric": [
+    "MINI",
+    "Cooper Electric"
+  ],
+  "hyundai-kona-electric": [
+    "Hyundai",
+    "Kona Electric"
+  ],
+  "jaecoo-j5-ev": [
+    "Jaecoo",
+    "J5 EV"
+  ]
+}

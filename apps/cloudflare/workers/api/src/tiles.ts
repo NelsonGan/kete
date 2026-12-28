@@ -63,3 +63,28 @@ export async function mapAsset(env: Env, path: string): Promise<Response> {
     },
   })
 }
+
+/**
+ * A vehicle's 3D drawing, or the list of which there are. A drawing's name has
+ * its version in it, so it can be kept for good. The list changes.
+ */
+export async function carFile(env: Env, name: string): Promise<Response> {
+  if (!env.TILES) throw new HttpError(503, 'map_unavailable')
+  const list = name === 'index.json'
+  if (!list && !/^[a-z0-9-]{3,80}\.[a-f0-9]{8}\.(kcar|webp)$/.test(name)) {
+    throw new HttpError(404, 'not_found')
+  }
+  const object = await env.TILES.get(`cars/${name}`)
+  if (!object) throw new HttpError(404, 'not_found')
+  return new Response(object.body, {
+    headers: {
+      'content-type': list
+        ? 'application/json'
+        : name.endsWith('.webp')
+          ? 'image/webp'
+          : 'application/octet-stream',
+      'cache-control': list ? 'public, max-age=3600' : 'public, max-age=31536000, immutable',
+      'access-control-allow-origin': '*',
+    },
+  })
+}

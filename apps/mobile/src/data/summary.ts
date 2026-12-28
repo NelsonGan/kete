@@ -1,0 +1,152 @@
+import { careJobs } from '@kete/data'
+import {
+  type Catalogue,
+  dateOf,
+  type Entry,
+  findSpec,
+  type Gauge,
+  gaugeOf,
+  type Person,
+  type QuotaState,
+  quotaState,
+  type Reminder,
+  type Spec,
+  summarise,
+  type Vehicle,
+  type VehicleSummary,
+} from '@kete/shared'
+import { useEffect, useMemo, useState } from 'react'
+import { AppState } from 'react-native'
+import { useEntries, usePeople, useTable } from './garage'
+import { useReference } from './queries'
+
+/** The time, moving on when the app comes back to the front and at midnight. */
+export function useNow(): number {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    const front = AppState.addEventListener('change', (state) => state === 'active' && refresh())
+    const timer = setInterval(() => {
+      setNow((before) => (dateOf(before) === dateOf(Date.now()) ? before : Date.now()))
+    }, 60_000)
+    return () => {
+      front.remove()
+      clearInterval(timer)
+    }
+  }, [])
+  return now
+}
+
+/** The whole catalogue, read off the disk only when something needs it. */
+export const loadCatalogue = (): Catalogue =>
+  (require('@kete/data/catalogue') as { catalogue: Catalogue }).catalogue
+
+/** What the maker says about a vehicle that was picked from the catalogue. */
+export const claimedFor = (vehicle: Vehicle): Spec | null =>
+  vehicle.catalogue_id ? findSpec(loadCatalogue(), vehicle.catalogue_id) : null
+
+const claims = new Map<string, { kmPerL?: number; rangeKm?: number }>()
+export function claimed(vehicle: Vehicle) {
+  const key = vehicle.catalogue_id
+  if (!key) return undefined
+  let found = claims.get(key)
+  if (!found) {
+    const engine = claimedFor(vehicle)?.engine
+    found = { kmPerL: engine?.kmPerL, rangeKm: engine?.range }
+    claims.set(key, found)
+  }
+  return found
+}
+
+interface Cached {
+  vehicle: Vehicle
+  entries: readonly Entry[]
+  reminders: Record<string, Reminder>
+  day: string
+  summary: VehicleSummary
+}
+// Kept outside React: the dash, the logbook and the garage ask for the same one.
+const cache = new Map<string, Cached>()
+
+export function useSummary(vehicle: Vehicle): VehicleSummary {
+  const entries = useEntries(vehicle.id)
+  const reminders = useTable('reminder')
+  const now = useNow()
+  return useMemo(() => {
+    const day = dateOf(now)
+    const kept = cache.get(vehicle.id)
+    if (
+      kept &&
+      kept.vehicle === vehicle &&
+      kept.entries === entries &&
+      kept.reminders === reminders &&
+      kept.day === day
+    ) {
+      return kept.summary
+    }
+    const summary = summarise({
+      vehicle,
+      entries,
+      reminders: Object.values(reminders),
+      now,
+      claimed: claimed(vehicle),
+    })
+    cache.set(vehicle.id, { vehicle, entries, reminders, day, summary })
+    return summary
+  }, [vehicle, entries, reminders, now])
+}
+
+/** Whose MyKad fills this vehicle: the driver it names, or the first with a quota. */
+export function useDriver(vehicle: Vehicle | null): Person | null {
+  const people = usePeople(vehicle?.garage_id)
+  if (!vehicle) return null
+  return people.find((p) => p.id === vehicle.person_id) ?? people.find((p) => p.budi) ?? null
+}
+
+/** A person's quota this month, across every vehicle they have filled. */
+export function useQuota(person: Person | null): QuotaState | null {
+  const entries = useTable('entry')
+  const { reference } = useReference()
+  const now = useNow()
+  return useMemo(
+    () =>
+      person?.budi ? quotaState(person, Object.values(entries), reference.budi95.quota, now) : null,
+    [person, entries, reference, now],
+  )
+}
+
+export function useGauge(vehicle: Vehicle): {
+  gauge: Gauge
+  summary: VehicleSummary
+  quota: QuotaState | null
+} {
+  const summary = useSummary(vehicle)
+  const quota = useQuota(useDriver(vehicle))
+  return useMemo(
+    () => ({ gauge: gaugeOf(vehicle, summary, quota), summary, quota }),
+    [vehicle, summary, quota],
+  )
+}
+
+/** The care jobs that make sense for a vehicle, in the order a workshop thinks of them. */
+export function jobsFor(vehicle: Pick<Vehicle, 'kind' | 'power'> & { drive?: string | null }) {
+  return careJobs.filter((job) => {
+    if (vehicle.kind === 'motorcycle') {
+      if (!job.motorcycle) return false
+      if (vehicle.power === 'ev') {
+        return ![
+          'engine_oil',
+          'oil_filter',
+          'spark_plugs',
+          'air_filter',
+          'valves',
+          'coolant',
+          'gear_oil',
+          'cvt_belt',
+        ].includes(job.id)
+      }
+      return true
+    }
+    return job.car?.powers.includes(vehicle.power) ?? false
+  })
+}

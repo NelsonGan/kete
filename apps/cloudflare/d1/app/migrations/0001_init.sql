@@ -163,9 +163,9 @@ CREATE TABLE vehicle (
   tank_ml INTEGER,
   battery_wh INTEGER,
   grade TEXT,
+  look TEXT,
   paint TEXT NOT NULL,
   face TEXT NOT NULL,
-  photo_id TEXT,
   region TEXT NOT NULL,
   saloon INTEGER,
   start_km INTEGER NOT NULL,
@@ -273,7 +273,7 @@ CREATE TABLE tombstone (
 );
 CREATE INDEX tombstone_garage_rev_idx ON tombstone (garage_id, rev);
 
--- Files in R2 under g/<garage>/<id>: receipts, papers, cut-outs.
+-- Files in R2 under g/<garage>/<id>: receipts and papers.
 CREATE TABLE media (
   id TEXT NOT NULL PRIMARY KEY,
   garage_id TEXT NOT NULL REFERENCES garage (id) ON DELETE CASCADE,

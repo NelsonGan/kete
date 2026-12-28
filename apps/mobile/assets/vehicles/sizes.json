@@ -1,0 +1,76 @@
+{
+  "hatch": {
+    "width": 980,
+    "height": 406,
+    "rearX": 0.16119,
+    "frontX": 0.82238,
+    "radius": 0.08624
+  },
+  "sedan": {
+    "width": 980,
+    "height": 359,
+    "rearX": 0.20143,
+    "frontX": 0.82209,
+    "radius": 0.07975
+  },
+  "suv": {
+    "width": 980,
+    "height": 396,
+    "rearX": 0.1951,
+    "frontX": 0.8284,
+    "radius": 0.08376
+  },
+  "mpv": {
+    "width": 980,
+    "height": 392,
+    "rearX": 0.17587,
+    "frontX": 0.84969,
+    "radius": 0.07771
+  },
+  "pickup": {
+    "width": 980,
+    "height": 371,
+    "rearX": 0.20123,
+    "frontX": 0.8427,
+    "radius": 0.0858
+  },
+  "crossover": {
+    "width": 980,
+    "height": 430,
+    "rearX": 0.17043,
+    "frontX": 0.83778,
+    "radius": 0.09138
+  },
+  "kapcai": {
+    "width": 760,
+    "height": 463,
+    "rearX": 0.19816,
+    "frontX": 0.85291,
+    "radius": 0.14913
+  },
+  "sport": {
+    "width": 760,
+    "height": 447,
+    "rearX": 0.18571,
+    "frontX": 0.85204,
+    "radius": 0.15204
+  },
+  "scooter": {
+    "width": 760,
+    "height": 459,
+    "rearX": 0.18061,
+    "frontX": 0.86224,
+    "radius": 0.14184
+  },
+  "top": {
+    "width": 980,
+    "height": 1913
+  },
+  "hatch-foam": {
+    "width": 980,
+    "height": 451,
+    "rearX": 0.15213,
+    "frontX": 0.81767,
+    "radius": 0.08725
+  }
+}

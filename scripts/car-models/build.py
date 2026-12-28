@@ -1,0 +1,556 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "mcp>=1.12,<2"]
+# ///
+"""Geometry and texture baker. Run batch.py to select and generate looks."""
+
+import struct
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+PROMPT = """Create a precision orthographic turnaround sheet for 3D texture projection of a NAME, Malaysian spec, white. REF Exactly FOUR isolated elevations on flat chroma key green #00B140, portrait layout with THREE horizontal rows. Top row: entire exact side profile facing RIGHT spanning full width. Middle row: dead straight FRONT view on left and dead straight REAR view on right. Bottom row: entire overhead roof plan seen from vertically above, nose RIGHT, spanning full width. No perspective, camera level at mid height, wheels straight, same car and matching details. Thin green margin all sides, green gaps between views. Crisp premium automotive studio illustration, white body, dark tinted glossy charcoal windows, fine crisp panel gaps, realistic silver alloy wheels, detailed lamps and grilles, very soft uniform lighting. No ground, absolutely NO shadows, no lettering, no logos badges or plates, no labels, no extras."""
+
+
+BIKES = {"adventure", "cruiser", "kapcai", "naked", "scooter", "sport"}
+
+
+def request(row, attempt=1):
+    name = f"{row['make']} {row['model']}, {row['generation']} model years {row['from']} to {row['to'] or 'present'} Malaysian {row['body']}. {row['features']}"
+    bike = row["body"] in BIKES
+    if bike:
+        prompt = f"""Exact right-facing orthographic side elevation of a single {name} Motorcycle. Center entire bike filling the width. Pure flat chroma green #00B140 background, no shadow, no floor, no stand or rider. Glossy vivid saturated MAGENTA #FF00D4 only on the painted fairing panels and fenders. No magenta anywhere else. All other surfaces real black, silver, rubber, neutral metal, red taillight. Side-on, two perfect round wheels, both tyres at same ground level, no perspective. Premium clean realistic 3D studio illustration, sharp details. No graphics, no decals."""
+    else:
+        prompt = PROMPT.replace("NAME", name).replace("REF", "")
+    prompt += " Strictly debadged. No logos, symbols, letters, labels, numbers, emblems, license plates or manufacturer marks anywhere including grille, tailgate, tyres and wheels. Smooth plain unmarked silver centre caps on wheels. Authentic period styling for that exact generation, not the latest redesign."
+    if attempt > 1:
+        prompt += " Check exact silhouette, orthographic alignment, fully isolated views with clear green gaps and matching details. No ground contact shadows."
+    return {
+        "prompt": prompt,
+        "quality": "high",
+        "size": "1536x1024" if bike else "1024x1536",
+        "images": [],
+    }
+
+
+def glass(image):
+    h, w = image.shape[:2]
+    dark = image[:, w // 3 : 2 * w // 3].mean((1, 2)) < 125
+    idx = np.where(dark[: int(h * 0.44)])[0]
+    if len(idx) < h * 0.06:
+        raise ValueError("end glass not found")
+    return 1 - idx[-1] / h, np.clip(1 - idx[0] / h, 0.90, 0.97)
+
+
+def calibrate(rgb, mask, L, H):
+    h, w = mask.shape
+    bottom = mask[::-1].argmax(0)
+    floor = np.clip(np.median(bottom[int(0.39 * w) : int(0.61 * w)]) / h, 0.065, 0.29)
+    # Fit a ground-tangent circle to the two exposed tyre arcs. Measuring
+    # across rows rejects mudflaps, isolated green speckles and central shadows.
+    wheels = []
+    for a, b in [(0, 0.45), (0.55, 1)]:
+        centers = []
+        radii = []
+        for dy in np.linspace(0.022, 0.82 * floor, 13):
+            xs = np.where(mask[int((1 - dy) * h), int(a * w) : int(b * w)])[0] + int(
+                a * w
+            )
+            runs = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
+            run = max(runs, key=len)
+            if len(run) < w * 0.025:
+                continue
+            center = (run[-1] + run[0]) / 2
+            half = len(run) / 2
+            centers.append(center)
+            radii.append((half * half + (dy * h) ** 2) / (2 * dy * h))
+        if not centers:
+            raise ValueError("missing contact patch")
+        cx = np.median(centers)
+        radius = np.median(radii)
+        if not 0.11 < radius / h < 0.32:
+            raise ValueError(f"tyre radius {radius / h:.3f}")
+        wheels.append((cx, radius))
+    if not 0.47 < (wheels[1][0] - wheels[0][0]) / w < 0.83:
+        raise ValueError("wheelbase")
+    r = np.mean([z for _, z in wheels])
+    # Blank every cap before resampling, even when the generator honoured
+    # the prompt. Keep lug nuts outside a plain machined centre disc.
+    yy, xx = np.mgrid[:h, :w]
+    for cx, _ in wheels:
+        d = np.hypot(xx - cx, yy - (h - r)) / r
+        rgb[d < 0.144] = 32
+        rgb[d < 0.123] = np.clip(130 - 300 * (yy[d < 0.123] - (h - r)) / r, 65, 185)[
+            :, None
+        ]
+    return floor, [(x / w * L, r / h * H) for x, _ in wheels]
+
+
+def mirror_anchor(rgb):
+    _h, _w = rgb.shape[:2]
+    # The mirror is a light cap between the dark glass and a black
+    # mounting stalk. Suppress the bright A pillar by weighting the
+    # darker pixels on the rear side of each candidate more heavily.
+    grey = cv2.resize(rgb.mean(2).astype("float32"), (1000, 400))
+    kernel = np.zeros((61, 59), np.float32)
+    kernel[19:42, 13:46] = 1
+    kernel[8:19, 6:30] = -0.8
+    kernel[20:43, :6] = -0.65
+    kernel[47:58, 15:47] = -1
+    response = cv2.filter2D(grey, -1, kernel) / 750
+    box = response[65:145, 555:765]
+    j, i = np.unravel_index(box.argmax(), box.shape)
+    return (i + 559) / 1000, (j + 65) / 400 + 0.012
+
+
+def crop(path):
+    im = np.asarray(Image.open(path).convert("RGBA"))
+    r, g, b, a = im.astype(float).transpose(2, 0, 1)
+    mask = ((a > 150) & (g - np.maximum(r, b) < 24)).astype("uint8")
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    boxes = []
+    for i, (x, y, w, h, n) in enumerate(stats[1:], 1):
+        if n < mask.size * 0.035:
+            continue
+        m = labels[y : y + h, x : x + w] == i
+        # Pad projection boundaries with the nearest interior colour.
+        m = nd.binary_erosion(m, iterations=2)
+        pixels = im[y : y + h, x : x + w, :3][
+            tuple(
+                nd.distance_transform_edt(
+                    ~m, return_indices=True, return_distances=False
+                )
+            )
+        ]
+        boxes.append((x, y, pixels, m))
+    boxes.sort(key=lambda b: b[1])
+    if len(boxes) == 4:
+        boxes[1:3] = sorted(boxes[1:3], key=lambda b: b[0])
+    return [(rgb, m) for _, _, rgb, m in boxes]
+
+
+def bounds(mask):
+    return np.stack(
+        (mask.argmax(1), mask.shape[1] - 1 - mask[:, ::-1].argmax(1)), axis=1
+    )
+
+
+def trim(view, mirrors=False):
+    rgb, m = view
+    # Remove shark fins, antennas and mirrors from the loft.
+    start = np.argmax(m.mean(1) > 0.18)
+    half = m.shape[1] // 2
+    radius = half
+    if mirrors:
+        radius = int(
+            np.percentile(
+                np.diff(bounds(m), axis=1)[int(len(m) * 0.43) : int(len(m) * 0.78)], 94
+            )
+            / 2
+        )
+    return rgb[start:, half - radius : half + radius], m[
+        start:, half - radius : half + radius
+    ]
+
+
+def material(rgb):
+    v = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(float)
+    # Preserve high-frequency creases, remove broad lighting gradients.
+    paint = np.clip((v - 119) / 58, 0, 1)
+    paint *= np.clip((50 - np.ptp(rgb.astype(float), axis=2)) / 30, 0, 1)
+    low = nd.gaussian_filter(np.maximum(v, 185), 18)
+    tone = np.clip(222 + (v - 226) * 0.83 - (low - 226) * 0.56, 75, 255)
+    out = rgb * (1 - paint[..., None]) + tone[..., None] * paint[..., None]
+    return np.dstack((out, 255 - 191 * np.round(paint * 5) / 5)).astype("uint8")
+
+
+class Mesh:
+    def __init__(self):
+        self.vertices = []
+        self.indices = []
+
+    def grid(self, p, uv, kind=0, end=0, top=0, normals=None):
+        h, w = p.shape[:2]
+        if normals is None:
+            dy, dx = np.gradient(p, axis=(0, 1))
+            normals = np.cross(dx, dy)
+            normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-8)
+        start = len(self.vertices)
+        for j, i in np.ndindex(h, w):
+            xyz = np.rint(10 * p[j, i]).astype(int)
+            n = np.rint(127 * normals[j, i]).astype(int)
+            st = np.rint(65535 * np.clip(uv[j, i], 0, 1)).astype(int)
+            weights = [round(255 * (v[j, i] if np.ndim(v) else v)) for v in (end, top)]
+            self.vertices.append(
+                struct.pack("<3h3bB2H2B", *xyz, *n, kind, *st, *weights)
+            )
+            if i and j:
+                k = start + j * w + i
+                self.indices.extend([k - w - 1, k - w, k, k, k - 1, k - w - 1])
+
+    def write(self, path, dims, wheels, atlas):
+        header = struct.pack(
+            "<4sBB5H8H",
+            b"KCAR",
+            1,
+            int(not wheels),
+            len(self.vertices),
+            len(self.indices),
+            *dims,
+            *(np.rint(wheels).astype(int).flatten() if wheels else [0] * 8),
+        )
+        blob = (
+            header
+            + b"".join(self.vertices)
+            + np.asarray(self.indices, dtype="<u2").tobytes()
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.with_suffix(".kcar").write_bytes(blob)
+        tex = path.with_suffix(".webp")
+        for quality in (88, 82, 76, 70, 64, 58):
+            Image.fromarray(atlas).save(tex, quality=quality, method=5)
+            if tex.stat().st_size + len(blob) < 260000:
+                break
+        print(
+            path,
+            len(self.vertices),
+            len(self.indices) // 3,
+            len(blob),
+            tex.stat().st_size,
+            quality,
+        )
+
+
+def wheel(mesh, x, r, tyre, L, H, W, sign, floor):
+    # Revolved tread, rounded sidewall and a recessed alloy face.
+    t = np.linspace(0, 2 * np.pi, 33)
+    radius = np.array([0, 0.59, 0.68, 0.87, 0.97, 1, 1, 0.93, 0])[:, None]
+    depth = np.array([0.045, 0.025, 0, 0.025, 0.10, 0.24, 0.82, 1, 1])[:, None]
+    dx = radius * r * np.cos(t)
+    dy = radius * r * np.sin(t)
+    z = sign * (W / 2 - 18 - depth * tyre) + 0 * dx
+    p = np.stack([dx + x - L / 2, dy + r, z], axis=2)
+    # Rear and tread surfaces must never sample the alloy face.
+    sample = np.array([0, 0.59, 0.68, 0.87, 0.93, 0.93, 0.93, 0.93, 0.93])[:, None] * r
+    uv = np.stack(
+        [(x + sample * np.cos(t)) / L, 1 - (r + sample * np.sin(t)) / H], axis=2
+    )
+    normal = np.stack(
+        [
+            dx / r,
+            dy / r,
+            sign
+            * np.ones_like(dx)
+            * np.array([8, 8, 6, 3, 0.7, 0, 0, -1, -8])[:, None],
+        ],
+        axis=2,
+    )
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    rings = [0, 2, 3, 4, 5, 6, 8]
+    mesh.grid(p[rings], uv[rings], 1, normals=normal[rings])
+    # A horseshoe with a recessed black backing closes the wheel opening.
+    a = np.linspace(0, np.pi, 17)
+    xoff = np.r_[1, np.cos(a), -1] * r * 1.091
+    yoff = np.r_[H * floor, r + r * 1.091 * np.sin(a), H * floor]
+    depth = np.array([W * 0.50, W * 0.5 - tyre - 42, W * 0.5 - tyre - 42])[:, None]
+    wx = np.array([1, 1, 0])[:, None] * xoff + x - L / 2
+    wy = np.vstack([yoff, yoff, np.full_like(yoff, r)])
+    wz = sign * depth + 0 * wx
+    mesh.grid(np.stack([wx, wy, wz], axis=2), np.zeros((*wx.shape, 2)), 2)
+    # The radial fan omits the two corners below hub height. A full liner
+    # behind the tread meets the sill there even when the arch is low.
+    sx, sy = np.meshgrid(
+        [-1.105 * r, 1.105 * r], [floor * H, max(r, floor * H) + 0.1 * r]
+    )
+    backing = np.stack([sx + x - L / 2, sy, np.full_like(sx, wz[1, 0])], axis=2)
+    mesh.grid(backing, np.zeros((2, 2, 2)), 2)
+
+
+def mirror(mesh, anchor, L, H, W, sign):
+    # Anchor the door mirror at the sail panel. Separate the painted
+    # cap from the smoked reverse face and dark mounting foot.
+    u, v = anchor
+    sx, sy = 107 / L, 82 / H
+    a = np.linspace(0, 2 * np.pi, 13)
+    y = np.array([-1.52, -1, -0.44, -0.22, 0.49, 0.87, 1])[:, None]
+    radius = np.array([0.22, 0.48, 0.84, 1, 0.96, 0.69, 0])[:, None]
+    dx = np.cos(a) * radius
+    dz = np.sin(a) * radius
+    z = (W * 0.51 + dz * 116 + np.minimum(0, y + 0.4) * 109) * sign
+    p = np.stack([(u - 0.5 + dx * sx) * L, (1 - v + y * sy) * H + 0 * dx, z], axis=2)
+    uv = np.stack([u + dx * sx, v - y * sy + 0 * dx], axis=2)
+    normals = np.stack([dx, y + 0 * dx, dz * sign], axis=2)
+    normals /= np.linalg.norm(normals, axis=2, keepdims=True)
+    mesh.grid(
+        p,
+        uv,
+        4,
+        normals=normals,
+        end=np.broadcast_to(np.clip((-y - 0.15) * 3, 0, 1), dx.shape),
+        top=np.clip((-dx - 0.4) * 7, 0, 1),
+    )
+
+
+def smoothstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def build(row, sheet, path):
+    if row["body"] in BIKES:
+        return card(row, sheet, path)
+    L, H, W = (int(row[k]) for k in ("lengthMm", "heightMm", "widthMm"))
+    s, f, b, t = crop(sheet)
+    t, tm = t
+    rgb, mask = trim(s)
+    rgb = rgb.copy()
+    f, fm = trim(f, True)
+    b, bm = trim(b, True)
+    front, rear = glass(f), glass(b)
+    h, w = mask.shape
+    if abs(w / h * H / L - 1) > 0.21:
+        raise ValueError("side proportions")
+    floor, axles = calibrate(rgb, mask, L, H)
+    anchor = mirror_anchor(rgb)
+    mesh = Mesh()
+    wheels = []
+    for x, r in axles:
+        tyre = round(0.61 * r)
+        wheels.append((x, r, r, tyre))
+        for sign in [-1, 1]:
+            wheel(mesh, x, r, tyre, L, H, W, sign, floor)
+    pickup = row["body"] == "pickup"
+    mid = tm[:, int(tm.shape[1] * 0.22) : int(tm.shape[1] * 0.76)].mean(1)
+    rows = np.where(mid > 0.7)[0]
+    t = t[rows[0] : rows[-1] + 1]
+    tm = tm[rows[0] : rows[-1] + 1]
+    # A contour per elevation, swept symmetrically round four corners.
+    # Sample the near-horizontal parts of the hood and roof more densely.
+    levels = np.unique(
+        np.r_[
+            np.linspace(floor, 0.95, 30),
+            0.965,
+            0.978,
+            0.988,
+            0.995,
+            0.999,
+            np.linspace(front[0] - 0.18, front[0], 8),
+        ]
+    )
+    if pickup:
+        rail = 1 - mask[:, int(w * 0.15)].argmax() / h
+        cab = mask[int((1 - rail - 0.025) * h)].argmax() / w
+        levels = np.unique(
+            np.r_[levels, rail + np.array([-0.022, -0.004, 0.002, 0.006])]
+        )
+    limits = nd.gaussian_filter1d(bounds(mask).astype(float), h * 0.008, axis=0)
+    limits = limits[np.clip(((1 - levels) * h).astype(int), 2, h - 3)] / w
+    if pickup:
+        limits[:, 0] = np.where(
+            (levels > rail - 0.04) & (levels < rail),
+            limits[np.searchsorted(levels, rail - 0.04), 0],
+            limits[:, 0],
+        )
+        limits[:, 0] = np.where(
+            (levels >= rail) & (levels < rail + 0.035), cab, limits[:, 0]
+        )
+    # A shallow elliptical crown blends into both pillars with a continuous
+    # tangent, instead of following the antenna or individual roof pixels.
+    start = np.searchsorted(levels, 0.95)
+    center = limits[start].mean()
+    crown = np.sqrt(np.maximum(0, (1 - levels[start:]) / (1 - levels[start])))
+    limits[start:] = center + (limits[start] - center) * crown[:, None]
+    plan = (
+        nd.gaussian_filter1d(bounds(tm).astype(float), len(tm) * 0.022, axis=0)
+        / tm.shape[1]
+    )
+    for sign in [1, -1]:
+        mirror(mesh, anchor, L, H, W, sign)
+        parts = []
+        for face, view in enumerate([bm, fm]):
+            edge = limits[:, face, None]
+            midx = limits.mean(1)[:, None]
+            span = abs(midx - edge)
+            direction = 1 - 2 * face
+            endshape = np.diff(bounds(view), axis=1).ravel() / view.shape[1]
+            endshape = nd.grey_opening(endshape, size=int(len(view) * 0.17))
+            endshape = nd.gaussian_filter1d(endshape, len(view) * 0.014)
+            half = np.interp(1 - levels, np.linspace(0, 1, len(view)), endshape)[
+                :, None
+            ]
+            half = np.clip(half, 0.76, 1)
+            half = 1 + (half - 1) * smoothstep(0.40, 0.64, levels[:, None])
+            # Rounded corner radii constrained by the overhead outline.
+            q = np.array([0, 0.32, 0.56, 0.71, 0.81, 0.885, 0.94, 0.975, 0.994, 1])
+            qx = np.array([0, 0.014, 0.05, 0.113, 0.195, 0.304, 0.447, 0.608, 0.79, 1])
+            outline = np.interp(
+                0.5 + q * 0.48, np.linspace(0, 1, len(plan)), plan[:, face]
+            )
+            radius = np.clip(abs(outline[-1] - outline[0]), 0.055, 0.105)
+            rad = np.minimum(
+                span * 0.8, radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None]))
+            )
+            x = edge + direction * rad * qx
+            x = np.c_[x, x[:, -1:] + (midx - x[:, -1:]) * np.linspace(0.18, 1, 5)]
+            z = np.tile(np.r_[q, np.ones(5)], (len(levels), 1))
+            y = np.broadcast_to(levels[:, None], x.shape).copy()
+            # Blend end outlines into a common cabin width at the B pillar.
+            blend = np.clip(abs(x - edge) / np.maximum(span, 0.001), 0, 1)
+            cab = 1 - 0.145 * smoothstep(0.57, 0.99, y)
+            width = half * (1 - blend) + cab * blend
+            width -= 0.022 * (1 - smoothstep(floor, 0.27, y))
+            width -= 0.025 * smoothstep(0.49, 0.61, y)
+            width *= np.where(y > 0.95, np.sqrt(np.clip((1 - y) / 0.05, 0, 1)), 1)
+            z *= width
+            end = np.tile(
+                np.r_[np.ones(6), 0.98, 0.7, 0.09, 0, np.zeros(5)], (len(y), 1)
+            )
+            _lower, upper = front if face else rear
+            top = smoothstep(upper, 0.996, y)
+            end = np.maximum(end, smoothstep(0.965, 0.998, y))
+            # A crisp pillar boundary avoids a dissolve between two panes.
+            end = np.where(y > 0.625, smoothstep(0.22, 0.65, end), end)
+            if pickup and not face:
+                bed = (x < cab) & (y > rail - 0.04)
+                end = np.where(bed & (z < 0.82), 1, end)
+                top = np.where(bed & (z < 0.82), 1, top)
+            p = np.stack([(x - 0.5) * L, y * H, z * W / 2 * sign], axis=2)
+            uv = np.stack([x, 1 - y], axis=2)
+            part = np.dstack([p, uv, end, top])
+            parts.append(part if not face else part[:, -2::-1])
+        ring = np.concatenate(parts, axis=1)
+        p = ring[:, :, :3]
+        # Cap the roof and undertray all the way to the symmetry plane.
+        roof = ring[-1:].copy()
+        roof[:, :, 2] = 0
+        roof[:, :, 1] = H
+        roof[:, :, 5:] = 1
+        under = ring[:1].copy()
+        under[:, :, 2] = 0
+        ring = np.concatenate([under, ring, roof])
+        p = ring[:, :, :3]
+        dy, dx = np.gradient(p, axis=(0, 1))
+        normal = np.cross(dx, dy) * sign
+        normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
+        normal[:, [0, -1], 2] = 0
+        normal[-1] = [0, 1, 0]
+        mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
+
+    def resize(im, width):
+        return cv2.resize(im, (width, 448), interpolation=cv2.INTER_AREA)
+
+    atlas = material(
+        np.vstack(
+            [
+                resize(rgb, 1152),
+                np.hstack([resize(f, 576), resize(b, 576)]),
+                resize(t, 1152),
+            ]
+        )
+    )
+    # White speculars within lamp clusters and chrome stay neutral.
+    gray = atlas[:, :, :3].mean(2).astype("uint8")
+    # A bright lens can be almost indistinguishable from white paint.
+    # Close the thin bezel contour around internal reflectors and bulbs.
+    edge = cv2.Canny(gray, 45, 92)
+    density = cv2.boxFilter((edge > 0).astype("float32"), -1, (11, 11))
+    dark = ((gray < 143) | ((density > 0.13) & (gray < 204))).astype("uint8")
+    enclosed = cv2.morphologyEx(
+        dark, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 11))
+    )
+    # Fill only small enclosed reflections. In frontal views the closed
+    # bonnet outline can otherwise turn the entire bonnet into chrome.
+    labels, _ = nd.label(enclosed == 0)
+    enclosed = (enclosed > 0) | (np.bincount(labels.ravel())[labels] < 550)
+    row, col = np.indices(gray.shape)
+    lamps = ((row > 148) & (row < 258) & ((col < 128) | (col > 1000))) | (
+        (row > 614) & (row < 737)
+    )
+    atlas[:, :, 3] = np.where(lamps & enclosed, 255, atlas[:, :, 3])
+    mesh.write(path, (L, H, W), wheels, atlas)
+    return mask
+
+
+def card(row, sheet, path):
+    rgba = np.array(Image.open(sheet).convert("RGBA"))
+    r, g, b, a = rgba.astype(float).transpose(2, 0, 1)
+    foreground = (a > 128) & (g - np.maximum(r, b) < 24)
+    labels, _n = nd.label(foreground)
+    keep = np.bincount(labels.ravel()) > foreground.size * 0.00035
+    keep[0] = False
+    foreground = keep[labels]
+    ys, xs = np.where(foreground)
+    box = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    rgb = rgba[box][:, :, :3].copy()
+    mask = foreground[box]
+    h, w = mask.shape
+    key = np.minimum(r - g, b - g)[box]
+    paint = nd.gaussian_filter(np.clip((key - 12) / 42, 0, 1), 1.15)
+    if ((paint > 0.6) & mask).mean() < 0.025:
+        raise ValueError("missing magenta panels")
+    tone = np.clip(80 + 0.59 * r[box] + 0.22 * g[box], 60, 255)
+    rgb = np.where((paint > 0.045)[:, :, None], tone[:, :, None], rgb)
+    # Dilate interior colours into the transparent border, avoiding a green fringe.
+    inside = nd.binary_erosion(mask)
+    rgb = rgb[
+        tuple(
+            nd.distance_transform_edt(
+                ~inside, return_indices=True, return_distances=False
+            )
+        )
+    ]
+    im = np.dstack([rgb, np.where(mask, 255 - 191 * paint, 0)]).astype("uint8")
+    L = int(row["lengthMm"] or 2000)
+    H = int(row["heightMm"] or round(L * h / w))
+    W = int(row["widthMm"] or 600)
+    mesh = Mesh()
+    v, u = np.mgrid[0:1:13j, 0:1:22j]
+    mesh.grid(
+        np.stack(
+            [
+                (u - 0.5) * L,
+                (1 - v) * H,
+                85 * np.sin(u * np.pi) * np.sin(v * np.pi),
+            ],
+            axis=2,
+        ),
+        np.stack([u, v], axis=2),
+        3,
+        normals=np.stack(
+            [-0.14 * np.cos(u * np.pi), 0.21 * np.cos(v * np.pi), np.ones_like(v)],
+            axis=2,
+        ),
+    )
+    mesh.write(path, (L, H, W), [], im)
+    return mask
+
+
+async def generate(request):
+    # Use the already configured local MCP, including its existing login.
+    import os
+    import tomllib
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    config = tomllib.loads((home / "config.toml").read_text())["mcp_servers"][
+        "codex_images"
+    ]
+    server = StdioServerParameters(
+        command=config["command"], args=config.get("args", [])
+    )
+    async with stdio_client(server) as streams, ClientSession(*streams) as session:
+        await session.initialize()
+        reply = await session.call_tool("image_gen", request)
+        if reply.isError:
+            raise RuntimeError(str(reply.content))
+        result = (reply.structuredContent or {}).get("result") or reply.content[0].text
+        source = Path(result.splitlines()[0])
+        if not source.is_file():
+            raise ValueError("Expected a local PNG from codex_images")
+        print(source)
+        return source

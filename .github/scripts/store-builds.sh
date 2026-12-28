@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Registered versions used to label OTA source maps
+# (README: Over-the-air updates, "What a merge ships").
+#
+#   store-builds.sh versions
+#       every version a registered store build on `production` has, one a
+#       line, from the OTA server's `native_builds` table (`register` imports
+#       each uploaded build). Exit 2 when the database could not be asked.
+#
+# `versions` needs HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID and
+# HOT_UPDATER_CLOUDFLARE_API_TOKEN (D1 read). Talks to the D1 HTTP API with
+# curl, so it needs neither wrangler nor node_modules.
+set -uo pipefail
+
+DATABASE_ID=$(jq -er .database_id apps/cloudflare/d1/ota/d1.json) || exit 2
+
+case "${1:-}" in
+  versions)
+    if [ -z "${HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${HOT_UPDATER_CLOUDFLARE_API_TOKEN:-}" ]; then
+      echo "HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID and HOT_UPDATER_CLOUDFLARE_API_TOKEN are required." >&2
+      exit 2
+    fi
+    body=$(jq -nc --arg sql "SELECT DISTINCT n.native_app_version AS version FROM native_builds n
+      JOIN channels c ON c.id = n.channel_id
+      WHERE c.name = 'production' AND n.native_app_version IS NOT NULL" '{sql: $sql, params: []}')
+    response=$(curl -sS --fail-with-body --max-time 20 --retry 2 \
+      -H "Authorization: Bearer $HOT_UPDATER_CLOUDFLARE_API_TOKEN" \
+      -H 'Content-Type: application/json' \
+      -d "$body" \
+      "https://api.cloudflare.com/client/v4/accounts/$HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID/d1/database/$DATABASE_ID/query") || {
+      echo "D1 query failed: $(jq -c '.errors // .' <<<"$response" 2>/dev/null || echo "$response")" >&2
+      exit 2
+    }
+    jq -er '.success == true' <<<"$response" > /dev/null || {
+      echo "D1 query failed: $(jq -c '.errors' <<<"$response")" >&2
+      exit 2
+    }
+    jq -r '.result[0].results[].version' <<<"$response"
+    ;;
+  *)
+    echo "usage: $0 versions" >&2
+    exit 2
+    ;;
+esac

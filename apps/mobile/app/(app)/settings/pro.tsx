@@ -1,0 +1,276 @@
+import { FREE, GARAGE_SEATS } from '@kete/shared'
+import { useQuery } from '@tanstack/react-query'
+import * as Linking from 'expo-linking'
+import { useRouter } from 'expo-router'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Platform, View } from 'react-native'
+import type { PurchasesPackage } from 'react-native-purchases'
+import { useAccount, useSession, useSync } from '@/data'
+import { api } from '@/data/api'
+import { env } from '@/lib/env'
+import { reportError } from '@/lib/errors'
+import { haptic } from '@/lib/haptics'
+import { buy, canSell, offers, restore } from '@/lib/purchases'
+import { useTheme } from '@/theme'
+import {
+  Button,
+  Card,
+  Dial,
+  Icon,
+  type IconName,
+  Loader,
+  Notice,
+  Press,
+  Radio,
+  Row,
+  Rows,
+  Screen,
+  Text,
+  Tile,
+  TopBar,
+  useToast,
+  VehicleArt,
+} from '@/ui'
+
+export default function Pro() {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const toast = useToast()
+  const { user } = useSession()
+  const sync = useSync()
+  const { data: account, refetch } = useAccount()
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const id = user?.id ?? ''
+  const plans = useQuery({
+    queryKey: ['offers', id],
+    queryFn: () => offers(id),
+    enabled: canSell && Boolean(user),
+    // Prices are the store's to say, and never shown from memory.
+    gcTime: 0,
+    meta: { persist: false },
+  })
+  const pro = account?.pro ?? false
+  const list = plans.data ?? []
+  const pick =
+    list.find((p) => p.identifier === chosen) ??
+    list.find((p) => p.packageType === 'ANNUAL') ??
+    list[0]
+
+  /** The server asks RevenueCat itself. Until it agrees, nothing is unlocked. */
+  const settle = async () => {
+    await api('/v1/account/purchased', { method: 'POST', json: {} }).catch((error) =>
+      reportError(error, { where: 'confirm purchase' }),
+    )
+    await Promise.all([refetch(), sync()])
+  }
+  const purchase = async () => {
+    if (!pick || busy) return
+    setBusy(true)
+    try {
+      const bought = await buy(id, pick)
+      if (bought === null) return
+      await settle()
+      haptic.done()
+      toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
+      router.back()
+    } catch (error) {
+      reportError(error, { where: 'purchase' })
+      toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const bringBack = async () => {
+    setBusy(true)
+    try {
+      const found = await restore(id)
+      if (found) await settle()
+      toast({ title: t(found ? 'pro.restored' : 'pro.nothing') })
+    } catch (error) {
+      reportError(error, { where: 'restore' })
+      toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const features: { icon: IconName; title: string; detail: string }[] = [
+    {
+      icon: 'scan-fill',
+      title: t('pro.scans'),
+      detail: t('pro.scansDetail', { count: FREE.scansPerMonth }),
+    },
+    {
+      icon: 'garage-fill',
+      title: t('pro.vehicles'),
+      detail: t('pro.vehiclesDetail', { count: FREE.vehicles }),
+    },
+    {
+      icon: 'users-fill',
+      title: t('pro.family'),
+      detail: t('pro.familyDetail', { count: GARAGE_SEATS }),
+    },
+    { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
+  ]
+  const trial = pick ? trialDays(pick) : null
+  const recurring = pick && pick.packageType !== 'LIFETIME'
+  const period = pick?.packageType === 'MONTHLY' ? t('pro.perMonthWord') : t('pro.perYearWord')
+  return (
+    <Screen
+      face="malam"
+      bar={<TopBar close />}
+      hero={
+        <View className="items-center gap-2 px-6 pb-8">
+          <Dial value={1} width={250}>
+            <VehicleArt vehicle={{ body: 'hatch', paint: '#FFC21A' }} width={200} dark />
+          </Dial>
+          <Text variant="title" center accessibilityRole="header" style={{ paddingTop: 12 }}>
+            {t('pro.heading')}
+          </Text>
+        </View>
+      }
+      footer={
+        pro ? (
+          <Button
+            look="quiet"
+            title={t('pro.manage')}
+            onPress={() =>
+              void Linking.openURL(
+                Platform.OS === 'ios'
+                  ? 'https://apps.apple.com/account/subscriptions'
+                  : 'https://play.google.com/store/account/subscriptions',
+              )
+            }
+          />
+        ) : pick ? (
+          <>
+            <Button
+              look="yellow"
+              busy={busy}
+              title={trial ? t('pro.trial', { days: t('days', { count: trial }) }) : t('pro.buy')}
+              onPress={() => void purchase()}
+            />
+            <Text variant="caption" tone="ink2" center>
+              {recurring
+                ? trial
+                  ? t('pro.after', { price: pick.product.priceString, period })
+                  : t('pro.renews')
+                : t('pro.once')}
+            </Text>
+          </>
+        ) : undefined
+      }
+    >
+      {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} /> : null}
+      <Card className="py-1.5">
+        <Rows>
+          {features.map((f) => (
+            <Row
+              key={f.title}
+              start={<Tile icon={f.icon} />}
+              title={f.title}
+              detail={f.detail}
+              titleLines={2}
+            />
+          ))}
+        </Rows>
+      </Card>
+      {pro ? null : list.length ? (
+        <View className="gap-2.5" accessibilityRole="radiogroup">
+          {list.map((p) => (
+            <Plan
+              key={p.identifier}
+              item={p}
+              on={p.identifier === pick?.identifier}
+              onPress={() => setChosen(p.identifier)}
+            />
+          ))}
+        </View>
+      ) : plans.isLoading ? (
+        <View className="py-6">
+          <Loader label={t('loading')} />
+        </View>
+      ) : (
+        <Notice icon="info-fill" title={t('pro.unavailable')} detail={t('pro.unavailableDetail')} />
+      )}
+      <Text variant="support" tone="ink2" center>
+        {t('pro.free')}
+      </Text>
+      <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
+        {canSell && !pro ? (
+          <Small title={t('pro.restore')} onPress={() => void bringBack()} />
+        ) : null}
+        <Small
+          title={t('settings.terms')}
+          onPress={() => void Linking.openURL(`${env.apiUrl}/terms`)}
+        />
+        <Small
+          title={t('settings.privacy')}
+          onPress={() => void Linking.openURL(`${env.apiUrl}/privacy`)}
+        />
+      </View>
+    </Screen>
+  )
+}
+
+const Small = ({ title, onPress }: { title: string; onPress: () => void }) => (
+  <Press onPress={onPress} hitSlop={10}>
+    <Text variant="small" tone="ink2">
+      {title}
+    </Text>
+  </Press>
+)
+
+function Plan({ item, on, onPress }: { item: PurchasesPackage; on: boolean; onPress: () => void }) {
+  const { t } = useTranslation()
+  const { color } = useTheme()
+  const { product } = item
+  const title =
+    item.packageType === 'ANNUAL'
+      ? t('pro.yearly')
+      : item.packageType === 'MONTHLY'
+        ? t('pro.monthly')
+        : item.packageType === 'LIFETIME'
+          ? t('pro.lifetime')
+          : product.title
+  return (
+    <Press
+      feel="tick"
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={`${title}, ${product.priceString}`}
+      className="min-h-[68px] flex-row items-center gap-3.5 rounded-card px-4 py-3"
+      style={{
+        backgroundColor: color.card,
+        borderWidth: 2.5,
+        borderColor: on ? color.ink : 'transparent',
+      }}
+    >
+      <Radio on={on} />
+      <View className="flex-1">
+        <Text variant="label">{title}</Text>
+        {item.packageType === 'ANNUAL' && product.pricePerMonthString ? (
+          <Text variant="support" tone="ink2">
+            {t('pro.perMonth', { price: product.pricePerMonthString })}
+          </Text>
+        ) : null}
+      </View>
+      <Text variant="label">{product.priceString}</Text>
+      {on ? <Icon name="check-circle-fill" size={22} /> : null}
+    </Press>
+  )
+}
+
+/** Days of a free trial, when the store offers this driver one. */
+function trialDays(item: PurchasesPackage): number | null {
+  const intro = item.product.introPrice
+  if (intro && intro.price === 0) {
+    const unit = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }[intro.periodUnit as 'DAY'] ?? 1
+    return intro.periodNumberOfUnits * unit * intro.cycles
+  }
+  const free = item.product.defaultOption?.freePhase?.billingPeriod
+  if (!free) return null
+  return free.value * ({ DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }[free.unit as 'DAY'] ?? 1)
+}

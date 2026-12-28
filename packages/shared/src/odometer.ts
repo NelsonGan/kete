@@ -114,10 +114,9 @@ export function odometerAt(
     }
   }
   const last = readings.at(-1) ?? first
-  return {
-    km: Math.round(last.km + ((at - last.at) / DAY_MS) * daily),
-    exact: at === last.at,
-  }
+  // By whole days, so a reading taken this morning is still the reading tonight.
+  const days = Math.floor((at - last.at) / DAY_MS)
+  return { km: Math.round(last.km + days * daily), exact: days === 0 }
 }
 
 /** Kilometres driven between two moments, for "sen a km" in any period. */

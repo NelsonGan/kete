@@ -1,0 +1,163 @@
+import { newId } from '@kete/shared'
+import { Directory, File, Paths } from 'expo-file-system'
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+import { useEffect, useState } from 'react'
+import { env } from '@/lib/env'
+import { reportError } from '@/lib/errors'
+import { isOnline } from '@/lib/online'
+import { createJsonStore } from '@/lib/store'
+import { ApiError, authHeader, request } from './api'
+
+/**
+ * Photos of receipts and papers. Kept on the phone, so they open with no signal,
+ * and sent when there is one.
+ */
+interface Upload {
+  garage: string
+  id: string
+  tries: number
+}
+const queue = createJsonStore<Upload[]>('kete-uploads', (stored) =>
+  Array.isArray(stored) ? (stored as Upload[]) : [],
+)
+const QUEUE = 'queue'
+const MAX_TRIES = 8
+
+function folder(): Directory {
+  const directory = new Directory(Paths.document, 'media')
+  if (!directory.exists) directory.create({ intermediates: true, idempotent: true })
+  return directory
+}
+const fileOf = (id: string) => new File(folder(), id)
+
+const known = new Map<string, string>()
+const listeners = new Set<() => void>()
+const tell = () => {
+  for (const listener of listeners) listener()
+}
+
+function localUri(id: string): string | null {
+  const found = known.get(id)
+  if (found) return found
+  const file = fileOf(id)
+  if (!file.exists) return null
+  known.set(id, file.uri)
+  return file.uri
+}
+
+const fetching = new Map<string, Promise<void>>()
+function fetchOnce(garage: string, id: string): void {
+  if (fetching.has(id) || !isOnline()) return
+  const work = (async () => {
+    const part = new File(folder(), `${id}.part`)
+    try {
+      if (part.exists) part.delete()
+      await File.downloadFileAsync(`${env.apiUrl}/v1/media/${garage}/${id}`, part, {
+        headers: authHeader(),
+      })
+      // Renamed only when whole, so half a file is never taken for a photo.
+      part.move(fileOf(id))
+      known.set(id, fileOf(id).uri)
+      tell()
+    } catch {
+      if (part.exists) part.delete()
+    } finally {
+      fetching.delete(id)
+    }
+  })()
+  fetching.set(id, work)
+}
+
+/** Where a photo is on this phone, or null while it is fetched. */
+export function useMediaUri(garage: string | null, id: string | null): string | null {
+  const [, refresh] = useState(0)
+  const uri = id ? localUri(id) : null
+  useEffect(() => {
+    if (!id || uri || !garage) return
+    const listener = () => refresh((n) => n + 1)
+    listeners.add(listener)
+    fetchOnce(garage, id)
+    return () => void listeners.delete(listener)
+  }, [garage, id, uri])
+  return uri
+}
+
+/** Shrinks a photo to what is worth keeping: readable small print, a few hundred KB. */
+async function shrink(uri: string, edge: number): Promise<File> {
+  const picture = await ImageManipulator.manipulate(uri).renderAsync()
+  const longest = Math.max(picture.width, picture.height)
+  const sized =
+    longest > edge
+      ? await ImageManipulator.manipulate(uri)
+          .resize(picture.width >= picture.height ? { width: edge } : { height: edge })
+          .renderAsync()
+      : picture
+  const saved = await sized.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 })
+  return new File(saved.uri)
+}
+
+/** Keeps a photo or a PDF with a garage. Answers with its id at once; it is sent behind the scenes. */
+export async function keepMedia(garage: string, uri: string, pdf = false): Promise<string> {
+  const id = newId()
+  const source = pdf ? new File(uri) : await shrink(uri, 1800)
+  source.copy(fileOf(id))
+  known.set(id, fileOf(id).uri)
+  queue.set(QUEUE, [...queue.get(QUEUE), { garage, id, tries: 0 }])
+  void sendUploads()
+  return id
+}
+
+let sending = false
+export async function sendUploads(): Promise<void> {
+  if (sending || !isOnline()) return
+  sending = true
+  try {
+    for (const upload of [...queue.get(QUEUE)]) {
+      const file = fileOf(upload.id)
+      const drop = () =>
+        queue.set(
+          QUEUE,
+          queue.get(QUEUE).filter((u) => u.id !== upload.id),
+        )
+      if (!file.exists) {
+        drop()
+        continue
+      }
+      try {
+        await request(`/v1/media/${upload.garage}/${upload.id}`, {
+          method: 'PUT',
+          body: (await file.bytes()) as unknown as BodyInit,
+          headers: { 'content-type': 'application/octet-stream' },
+          timeoutMs: 60_000,
+        })
+        drop()
+      } catch (error) {
+        if (error instanceof ApiError && (error.offline || error.status === 401)) return
+        const tries = upload.tries + 1
+        if (tries >= MAX_TRIES) {
+          reportError(error, { where: 'upload', tries })
+          drop()
+        } else {
+          queue.set(
+            QUEUE,
+            queue.get(QUEUE).map((u) => (u.id === upload.id ? { ...u, tries } : u)),
+          )
+        }
+      }
+    }
+  } finally {
+    sending = false
+  }
+}
+
+/** A photo small enough to read quickly and large enough to read digits off. */
+export async function photoForReading(uri: string): Promise<Uint8Array> {
+  return (await shrink(uri, 1280)).bytes()
+}
+
+export function forgetMedia(): void {
+  known.clear()
+  queue.remove(QUEUE)
+  const directory = new Directory(Paths.document, 'media')
+  if (directory.exists) directory.delete()
+}

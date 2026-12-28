@@ -1,0 +1,22 @@
+{
+  "name": "@kete/jobs-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Weekly place refresh, pump prices and daily cleanup.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --no-warnings --import ./test/register.mjs --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kete/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/node": "^26.1.2",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

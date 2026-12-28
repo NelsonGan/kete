@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  type Catalogue,
+  type CatalogueModel,
+  findSpec,
+  genIn,
+  searchModels,
+  specId,
+  yearsOf,
+} from '../src/index.ts'
+
+const engine = (label: string) => ({ label, power: 'petrol' as const })
+const myvi: CatalogueModel = {
+  id: 'perodua-myvi',
+  make: 'perodua',
+  name: 'Myvi',
+  kind: 'car',
+  n: 5,
+  rank: 1,
+  paint: 'white',
+  gens: [
+    {
+      look: 'perodua-myvi-1',
+      name: '1st gen',
+      from: 2005,
+      to: 2011,
+      body: 'hatch',
+      engines: [engine('1.3')],
+    },
+    {
+      look: 'perodua-myvi-3',
+      name: '3rd gen',
+      from: 2018,
+      body: 'hatch',
+      engines: [engine('1.3'), engine('1.5')],
+    },
+  ],
+}
+const cars: Catalogue = {
+  makes: [
+    { id: 'perodua', name: 'Perodua', kind: ['car'], n: 9 },
+    { id: 'proton', name: 'Proton', kind: ['car'], n: 8 },
+  ],
+  models: [
+    myvi,
+    {
+      ...myvi,
+      id: 'proton-e-mas-7',
+      make: 'proton',
+      name: 'e.MAS 7',
+      alias: 'Geely Galaxy E5',
+      rank: 2,
+      gens: [
+        { look: 'proton-e-mas-7-1', name: '', from: 2024, body: 'suv', engines: [engine('Prime')] },
+      ],
+    },
+  ],
+}
+const names = (query: string) => searchModels(cars, query, 'car').map((m) => m.name)
+
+test('found the way people type it', () => {
+  assert.deepEqual(names('myvi'), ['Myvi'])
+  assert.deepEqual(names('emas7'), ['e.MAS 7'])
+  assert.deepEqual(names('proton e mas'), ['e.MAS 7'])
+  assert.deepEqual(names(''), ['Myvi', 'e.MAS 7'])
+  assert.deepEqual(names('geely galaxy'), ['e.MAS 7'])
+  assert.deepEqual(names('vios'), [])
+})
+
+test('a year picks the shape, and one between two shapes picks the nearer', () => {
+  assert.equal(genIn(myvi, 2023).look, 'perodua-myvi-3')
+  assert.equal(genIn(myvi, 2008).look, 'perodua-myvi-1')
+  assert.equal(genIn(myvi, 2012).look, 'perodua-myvi-1')
+  assert.equal(yearsOf(myvi, 2026)[0], 2026)
+  assert.ok(!yearsOf(myvi, 2026).includes(2014))
+})
+
+test('a saved vehicle finds its figures again, or nothing', () => {
+  assert.equal(findSpec(cars, specId(genIn(myvi, 2023), engine('1.5')))?.engine.label, '1.5')
+  assert.equal(findSpec(cars, 'perodua-myvi-9/1.5'), null)
+})

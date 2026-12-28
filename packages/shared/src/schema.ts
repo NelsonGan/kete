@@ -31,18 +31,19 @@ export const BODIES = [
   'cruiser',
 ] as const
 export const GRADES = ['95', '97', 'diesel'] as const
-export const PAINTS = [
-  'white',
-  'silver',
-  'graphite',
-  'black',
-  'red',
-  'blue',
-  'orange',
-  'yellow',
-  'green',
-  'brown',
-] as const
+/** Paints to choose from. A vehicle keeps the colour itself, so any other works too. */
+export const PAINTS = {
+  white: '#F4F4F2',
+  silver: '#C9CED6',
+  graphite: '#5A616B',
+  black: '#22262C',
+  red: '#C8202A',
+  blue: '#2459C4',
+  orange: '#F0701F',
+  yellow: '#FFC21A',
+  green: '#1F7A4D',
+  brown: '#7A5A42',
+} as const
 export const FACES = ['kuning', 'malam', 'laut', 'perak', 'merah', 'jalan'] as const
 export const REGIONS = ['peninsular', 'sabah', 'sarawak', 'labuan', 'langkawi'] as const
 export const CHARGE_PLACES = ['home', 'ac', 'dc'] as const
@@ -73,7 +74,7 @@ export type VehicleKind = (typeof VEHICLE_KINDS)[number]
 export type Power = (typeof POWERS)[number]
 export type Body = (typeof BODIES)[number]
 export type Grade = (typeof GRADES)[number]
-export type Paint = (typeof PAINTS)[number]
+export type Paint = keyof typeof PAINTS
 export type Face = (typeof FACES)[number]
 export type Region = (typeof REGIONS)[number]
 export type ChargePlace = (typeof CHARGE_PLACES)[number]
@@ -124,10 +125,11 @@ export interface Vehicle {
   tank_ml: number | null
   battery_wh: number | null
   grade: Grade | null
-  paint: Paint
+  /** Which drawing it is, such as `perodua-myvi-3`. Null: the plain shape of its body. */
+  look: string | null
+  /** The colour itself, `#RRGGBB`. */
+  paint: string
   face: Face
-  /** A cut-out of the owner's own photo, shown instead of the drawing. */
-  photo_id: string | null
   region: Region
   /**
    * Which road tax table applies, when the owner has said. JPJ goes by the
@@ -338,6 +340,7 @@ type FieldType =
   | { t: 'real'; min: number; max: number }
   | { t: 'bool' }
   | { t: 'date' }
+  | { t: 'color' }
   | { t: 'enum'; values: readonly string[] }
   | { t: 'json'; check: (value: unknown, row: Record<string, unknown>) => unknown }
 
@@ -504,9 +507,9 @@ export const SPECS: Specs = {
     tank_ml: intOpt(0, 1_000_000),
     battery_wh: intOpt(0, 1_000_000),
     grade: oneOfOpt(GRADES),
-    paint: oneOf(PAINTS),
+    look: textOpt(80),
+    paint: { t: 'color' },
     face: oneOf(FACES),
-    photo_id: idOpt,
     region: oneOf(REGIONS),
     saloon: boolOpt,
     start_km: int(0, MAX_KM),
@@ -635,6 +638,10 @@ export function validateRow<T extends TableName>(table: T, input: unknown): Vali
         break
       case 'date':
         if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return { ok: false, field }
+        out[field] = value
+        break
+      case 'color':
+        if (typeof value !== 'string' || !/^#[0-9A-F]{6}$/.test(value)) return { ok: false, field }
         out[field] = value
         break
       case 'enum':

@@ -3,12 +3,11 @@ export interface Env {
   DB: D1Database
   /** Petrol stations, chargers, washes and workshops. Schema: apps/cloudflare/d1/places. */
   PLACES: D1Database
-  /** Receipts, papers and cut-outs, under `g/<garage>/<id>`. Private. */
+  /** Receipts and papers, under `g/<garage>/<id>`. Private. */
   MEDIA: R2Bucket
   /** The map of Malaysia, one PMTiles file. */
   TILES?: R2Bucket
   AI?: Ai
-  IMAGES?: ImagesBinding
   /** Cloudflare Email Service, for sign-in codes. Needs a sending domain. */
   EMAIL?: SendEmail
 

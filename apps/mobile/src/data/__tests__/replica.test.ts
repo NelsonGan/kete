@@ -1,0 +1,204 @@
+import {
+  type Entry,
+  type Mutation,
+  type MutationResult,
+  newId,
+  type SyncResponse,
+  type Vehicle,
+} from '@kete/shared'
+import { emptyState, groupEntries, Replica } from '../replica'
+
+const G = newId(1)
+const garage = {
+  id: G,
+  name: 'Aina',
+  owner_id: 'user',
+  role: 'owner' as const,
+  pro: false,
+  members: [],
+}
+const car = (id: string, name = 'Myvi') =>
+  ({ id, garage_id: G, name, sort: 0 }) as unknown as Vehicle
+const fill = (id: string, vehicle: string, amount_sen = 6_000, at = 1) =>
+  ({ id, garage_id: G, vehicle_id: vehicle, kind: 'fuel', at, amount_sen }) as unknown as Entry
+const answer = (extra: Partial<SyncResponse> = {}): SyncResponse => ({
+  cursor: 'c1',
+  garages: [garage],
+  rows: {},
+  gone: [],
+  full: [],
+  ...extra,
+})
+
+function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean } = {}) {
+  const sent: Mutation[][] = []
+  const saved: Mutation[][] = []
+  const cursors: (string | null)[] = []
+  let next = answer()
+  let gate: Promise<void> | null = null
+  const replica = new Replica(
+    {
+      push: async (ops) => {
+        sent.push(ops)
+        await gate
+        return ops.map(
+          (op): MutationResult =>
+            options.refuse?.(op)
+              ? { op: op.op, ok: false, code: 'invalid' }
+              : { op: op.op, ok: true },
+        )
+      },
+      pull: async (cursor) => {
+        cursors.push(cursor)
+        return next
+      },
+      saveQueue: (queue) => saved.push(queue),
+      saveState: () => undefined,
+    },
+    emptyState(),
+    options.queue ?? [],
+  )
+  return {
+    replica,
+    sent,
+    saved,
+    cursors,
+    say: (value: SyncResponse) => {
+      next = value
+    },
+    hold: () => {
+      let open = () => {}
+      gate = new Promise((resolve) => {
+        open = () => resolve()
+      })
+      return open
+    },
+  }
+}
+
+test('a change shows at once and is on the disk before anything is sent', () => {
+  const { replica, sent, saved } = world()
+  const id = newId()
+  replica.write([{ table: 'entry', put: fill(id, 'v') }])
+  expect(replica.state.tables.entry[id]?.amount_sen).toBe(6_000)
+  expect(saved.at(-1)).toHaveLength(1)
+  expect(sent).toHaveLength(0)
+})
+
+test('a phone with no room left does not say it saved', () => {
+  const { replica } = world()
+  const full = new Replica(
+    {
+      push: async () => [],
+      pull: async () => answer(),
+      saveQueue: () => {
+        throw new Error('no space left')
+      },
+      saveState: () => undefined,
+    },
+    replica.state,
+    [],
+  )
+  expect(() => full.write([{ table: 'entry', put: fill(newId(), 'v') }])).toThrow('no space')
+  expect(full.queue).toHaveLength(0)
+})
+
+test('two changes to one row are sent as one, in the first one’s place', async () => {
+  const { replica, sent } = world()
+  const v = newId()
+  const e = newId()
+  replica.write([{ table: 'vehicle', put: car(v) }])
+  replica.write([{ table: 'entry', put: fill(e, v) }])
+  replica.write([{ table: 'vehicle', put: car(v, 'Kereta mak') }])
+  await replica.sync()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]?.map((op) => op.table)).toEqual(['vehicle', 'entry'])
+  expect((sent[0]?.[0] as { put: Vehicle } | undefined)?.put.name).toBe('Kereta mak')
+  expect(replica.queue).toHaveLength(0)
+})
+
+test('changed again while on its way, the newer one is still sent', async () => {
+  const { replica, sent, hold } = world()
+  const e = newId()
+  const open = hold()
+  replica.write([{ table: 'entry', put: fill(e, 'v', 6_000) }])
+  const running = replica.sync()
+  replica.write([{ table: 'entry', put: fill(e, 'v', 7_000) }])
+  open()
+  await running
+  await replica.sync()
+  const amounts = sent.flat().map((op) => ('put' in op ? (op.put as Entry).amount_sen : null))
+  expect(amounts).toEqual([6_000, 7_000])
+})
+
+test('the server’s older copy does not undo what is still waiting', () => {
+  const { replica } = world()
+  const e = newId()
+  replica.write([{ table: 'entry', put: fill(e, 'v', 7_000) }])
+  const row = { ...fill(e, 'v', 6_000), rev: 1, updated_at: 1 }
+  replica.apply(answer({ rows: { entry: [row] } as SyncResponse['rows'] }))
+  expect(replica.state.tables.entry[e]?.amount_sen).toBe(7_000)
+})
+
+test('a refused change is said, dropped, and everything is fetched again', async () => {
+  const { replica, cursors } = world({ refuse: () => true })
+  const refused: string[] = []
+  replica.onRefused = (r) => refused.push(r.code)
+  replica.apply(answer({ cursor: 'c9' }))
+  const e = newId()
+  replica.write([{ table: 'entry', put: fill(e, 'v') }])
+  await replica.sync()
+  expect(refused).toEqual(['invalid'])
+  expect(replica.queue).toHaveLength(0)
+  expect(cursors.at(-1)).toBeNull()
+})
+
+test('a full answer replaces the garage, but keeps what has not been sent', () => {
+  const { replica } = world()
+  const [old, mine] = [newId(), newId()]
+  replica.apply(
+    answer({
+      rows: { entry: [{ ...fill(old, 'v'), rev: 1, updated_at: 1 }] } as SyncResponse['rows'],
+    }),
+  )
+  replica.write([{ table: 'entry', put: fill(mine, 'v') }])
+  replica.apply(answer({ full: [G] }))
+  expect(Object.keys(replica.state.tables.entry)).toEqual([mine])
+})
+
+test('leaving a garage takes its rows off the phone', () => {
+  const { replica } = world()
+  const v = newId()
+  replica.apply(
+    answer({ rows: { vehicle: [{ ...car(v), rev: 1, updated_at: 1 }] } as SyncResponse['rows'] }),
+  )
+  expect(replica.state.tables.vehicle[v]).toBeDefined()
+  replica.apply(answer({ garages: [] }))
+  expect(replica.state.tables.vehicle).toEqual({})
+})
+
+test('deleting a vehicle takes its history with it', () => {
+  const { replica } = world()
+  const v = newId()
+  replica.write([{ table: 'vehicle', put: car(v) }])
+  replica.write([{ table: 'entry', put: fill(newId(), v) }])
+  replica.write([{ table: 'entry', put: fill(newId(), 'other') }])
+  replica.write([{ table: 'vehicle', del: { id: v, garage_id: G } }])
+  expect(Object.values(replica.state.tables.entry).map((e) => e.vehicle_id)).toEqual(['other'])
+})
+
+test('closed before it was sent, a change is still there next time', () => {
+  const e = newId()
+  const { replica } = world({ queue: [{ op: newId(), table: 'entry', put: fill(e, 'v') }] })
+  expect(replica.state.tables.entry[e]).toBeDefined()
+  expect(replica.isWaiting('entry', e)).toBe(true)
+})
+
+test('a fill on one car leaves the other car’s list alone', () => {
+  const [a, b] = [fill(newId(), 'a', 1, 1), fill(newId(), 'b', 1, 1)]
+  const first = groupEntries({ [a.id]: a, [b.id]: b }, new Map())
+  const c = fill(newId(), 'b', 1, 2)
+  const second = groupEntries({ [a.id]: a, [b.id]: b, [c.id]: c }, first)
+  expect(second.get('a')).toBe(first.get('a'))
+  expect(second.get('b')?.map((e) => e.id)).toEqual([c.id, b.id])
+})
