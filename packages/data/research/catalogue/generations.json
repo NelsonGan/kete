@@ -1311,6 +1311,52 @@
   ],
   "toyota-hilux": [
     {
+      "name": "N150/N160",
+      "source": [
+        "https://www.auto-data.net/en/toyota-hilux-pick-up-2.4-dt-97hp-3269",
+        "https://www.auto-data.net/en/toyota-hilux-pick-up-2.8-d-91hp-3272",
+        "https://en.wikipedia.org/wiki/Toyota_Hilux"
+      ],
+      "body": "pickup",
+      "engines": [
+        {
+          "label": "2.4 D",
+          "cc": 2446,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "2.5 D",
+          "cc": 2494,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "2.8 D",
+          "cc": 2779,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2982,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4915,
+        1790,
+        1800
+      ],
+      "from": 1998,
+      "to": 2004
+    },
+    {
       "name": "Vigo",
       "source": [
         "https://www.carbase.my/toyota/hilux/mk7-facelift/double-cab-2.5-g-(a)-2014",
@@ -3550,6 +3596,39 @@
     }
   ],
   "mitsubishi-triton": [
+    {
+      "name": "L200 Strada",
+      "source": [
+        "https://www.auto-data.net/en/mitsubishi-l200-iii-double-cab-2.5-td-100hp-4wd-automatic-15586",
+        "https://en.wikipedia.org/wiki/Mitsubishi_Triton"
+      ],
+      "body": "pickup",
+      "engines": [
+        {
+          "label": "2.5 D",
+          "cc": 2477,
+          "tank": 75000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "2.8 D",
+          "cc": 2835,
+          "tank": 75000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4935,
+        1695,
+        1780
+      ],
+      "from": 2000,
+      "to": 2005
+    },
     {
       "name": "KB",
       "source": [
@@ -9384,6 +9463,49 @@
   ],
   "toyota-hiace": [
     {
+      "name": "H100",
+      "source": [
+        "https://www.auto-data.net/en/toyota-hiace-iv-h100-2.4-i-132hp-3186",
+        "https://en.wikipedia.org/wiki/Toyota_HiAce"
+      ],
+      "body": "van",
+      "engines": [
+        {
+          "label": "2.4",
+          "cc": 2438,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.4 D",
+          "cc": 2446,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2982,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4615,
+        1690,
+        1935
+      ],
+      "from": 1990,
+      "to": 2004
+    },
+    {
       "name": "H200",
       "source": [
         "https://www.carbase.my/toyota/hiace/mk5/high-roof-window-van-2.5-turbo-diesel-2014",
@@ -9530,7 +9652,38 @@
         1400
       ],
       "from": 2003,
-      "to": 2010
+      "to": 2012
+    },
+    {
+      "name": "Accord-based",
+      "source": [
+        "https://paultan.org/2014/01/12/proton-perdana-24-accord/",
+        "https://www.auto-data.net/en/honda-accord-viii-2.4i-automatic-177hp-12041"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1997,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.4",
+          "cc": 2354,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4945,
+        1845,
+        1475
+      ],
+      "from": 2013,
+      "to": 2015
     },
     {
       "name": "2nd gen",
@@ -10643,6 +10796,36 @@
       ],
       "from": 2017,
       "to": 2020
+    },
+    {
+      "name": "Allspace facelift",
+      "source": [
+        "https://www.carbase.my/volkswagen/tiguan-allspace/mk2-facelift/1.4-tsi-life-2022",
+        "https://www.carbase.my/volkswagen/tiguan-allspace/mk2-facelift/2.0-tsi-r-line-4motion-2022"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "1.4 TSI",
+          "cc": 1395,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.0 TSI",
+          "cc": 1984,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4728,
+        1839,
+        1686
+      ],
+      "from": 2021
     }
   ],
   "byd-atto-3": [
@@ -13335,6 +13518,28 @@
         1550
       ],
       "from": 2004,
+      "to": 2007
+    },
+    {
+      "name": "RB3",
+      "source": [
+        "https://en.wikipedia.org/wiki/Honda_Odyssey_(international)"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "2.4",
+          "cc": 2354,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4780,
+        1800,
+        1545
+      ],
+      "from": 2008,
       "to": 2013
     },
     {
@@ -14262,6 +14467,41 @@
     }
   ],
   "nissan-urvan": [
+    {
+      "name": "E25",
+      "source": [
+        "https://en.wikipedia.org/wiki/Nissan_Caravan"
+      ],
+      "body": "van",
+      "engines": [
+        {
+          "label": "3.0 D",
+          "cc": 2953,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "2.4",
+          "cc": 2389,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.5",
+          "cc": 2488,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4990,
+        1690,
+        1990
+      ],
+      "from": 2005,
+      "to": 2014
+    },
     {
       "name": "E26 facelift",
       "source": [
@@ -15857,7 +16097,8 @@
       "name": "UM",
       "source": [
         "https://www.carbase.my/kia/sorento/um/2.2-ls-2016",
-        "https://www.carbase.my/kia/sorento/um/2.4-hs-2016"
+        "https://www.carbase.my/kia/sorento/um/2.4-hs-2016",
+        "https://www.carbase.my/kia/sorento/um/2.4-ms-2016"
       ],
       "body": "suv",
       "engines": [
@@ -15868,6 +16109,13 @@
           "power": "diesel",
           "saloon": false,
           "grade": "diesel"
+        },
+        {
+          "label": "2.4",
+          "cc": 2359,
+          "tank": 71000,
+          "power": "petrol",
+          "saloon": false
         }
       ],
       "dims": [
@@ -15876,6 +16124,38 @@
         1685
       ],
       "from": 2016,
+      "to": 2017
+    },
+    {
+      "name": "UM facelift",
+      "source": [
+        "https://paultan.org/2018/11/21/2019-kia-sorento-2-4-ex-in-malaysia-from-rm170k/",
+        "https://www.carbase.my/kia/sorento/um/2.2d-crdi-hs-2019"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.4",
+          "cc": 2359,
+          "tank": 71000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.2 D",
+          "cc": 2199,
+          "tank": 71000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4800,
+        1890,
+        1685
+      ],
+      "from": 2018,
       "to": 2022
     },
     {
@@ -17262,6 +17542,34 @@
       ],
       "from": 2005,
       "to": 2009
+    },
+    {
+      "name": "RP",
+      "source": [
+        "https://en.wikipedia.org/wiki/Honda_Stepwgn",
+        "https://paultan.org/2015/04/24/2015-honda-stepwgn-goes-on-sale/"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "1.5",
+          "cc": 1496,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.0 Hybrid",
+          "cc": 1993,
+          "power": "hybrid",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4690,
+        1695,
+        1840
+      ],
+      "from": 2015
     }
   ],
   "mazda-6": [
@@ -19213,6 +19521,37 @@
   ],
   "peugeot-2008": [
     {
+      "name": "A94",
+      "source": [
+        "https://www.carbase.my/peugeot/2008/a94/1.6-vti-2014",
+        "https://www.carbase.my/peugeot/2008/a94-facelift/1.2-puretech-2017"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "1.6",
+          "cc": 1598,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "1.2",
+          "cc": 1199,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4159,
+        1739,
+        1556
+      ],
+      "from": 2013,
+      "to": 2019
+    },
+    {
       "name": "P24",
       "source": [
         "https://www.carbase.my/peugeot/2008/p24/1.2-puretech-allure-2022"
@@ -19232,7 +19571,7 @@
         1770,
         1550
       ],
-      "from": 2013
+      "from": 2020
     }
   ],
   "chevrolet-colorado": [
@@ -19263,6 +19602,60 @@
   ],
   "mercedes-benz-b-class": [
     {
+      "name": "W245",
+      "source": [
+        "https://www.auto-data.net/en/mercedes-benz-b-class-w245-b-170-116hp-autotronic-12507",
+        "https://www.auto-data.net/en/mercedes-benz-b-class-w245-b-200-136hp-12513"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "1.7",
+          "cc": 1699,
+          "tank": 54000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0",
+          "cc": 2034,
+          "tank": 54000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4270,
+        1777,
+        1603
+      ],
+      "from": 2006,
+      "to": 2011
+    },
+    {
+      "name": "W246",
+      "source": [
+        "https://www.carbase.my/mercedes-benz/b-class/w246/b-200-blueefficiency-2014"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "1.6",
+          "cc": 1595,
+          "tank": 56000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4359,
+        1786,
+        1557
+      ],
+      "from": 2012,
+      "to": 2018
+    },
+    {
       "name": "W247",
       "source": [
         "https://www.carbase.my/mercedes-benz/b-class/w247/b-200-progressive-line"
@@ -19282,7 +19675,7 @@
         1796,
         1562
       ],
-      "from": 2006
+      "from": 2019
     }
   ],
   "icaur-03": [
@@ -19314,6 +19707,38 @@
   ],
   "land-rover-range-rover-evoque": [
     {
+      "name": "L538",
+      "source": [
+        "https://www.carbase.my/land-rover/range-rover-evoque/l538/2.0-si4-5-door-prestige-2014",
+        "https://www.carbase.my/land-rover/range-rover-evoque/l538/2.2-sd4-5-door-prestige-2014"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1999,
+          "tank": 58000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.2 D",
+          "cc": 2179,
+          "tank": 58000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4365,
+        1965,
+        1635
+      ],
+      "from": 2011,
+      "to": 2018
+    },
+    {
       "name": "L551-FACELIFT",
       "source": [
         "https://www.carbase.my/land-rover/range-rover-evoque/l551-facelift/p250-dynamic-hse-2024"
@@ -19333,20 +19758,121 @@
         1996,
         1649
       ],
-      "from": 2012
+      "from": 2019
     }
   ],
   "toyota-rav4": [
     {
+      "name": "XA20",
+      "source": [
+        "https://www.auto-data.net/en/toyota-rav4-ii-xa20-5-door-2.0i-16v-150hp-4wd-automatic-28792",
+        "https://www.auto-data.net/en/toyota-rav4-ii-xa20-5-door-1.8-vvti-125hp-3842"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 57000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "1.8",
+          "cc": 1794,
+          "tank": 57000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4200,
+        1735,
+        1705
+      ],
+      "from": 2000,
+      "to": 2005
+    },
+    {
+      "name": "XA30",
+      "source": [
+        "https://www.auto-data.net/en/toyota-rav4-iii-xa30-2.0-vvt-i-152hp-4wd-automatic-37185",
+        "https://en.wikipedia.org/wiki/Toyota_RAV4"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.4",
+          "cc": 2362,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4395,
+        1815,
+        1685
+      ],
+      "from": 2006,
+      "to": 2012
+    },
+    {
+      "name": "XA40",
+      "source": [
+        "https://www.auto-data.net/en/toyota-rav4-iv-2.0-valvematic-151hp-4wd-multidrive-s-18103",
+        "https://www.auto-data.net/en/toyota-rav4-iv-2.5-176hp-ect-i-44597"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1987,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.5",
+          "cc": 2494,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4570,
+        1845,
+        1660
+      ],
+      "from": 2013,
+      "to": 2018
+    },
+    {
       "name": "XA50",
       "source": [
-        "https://www.carbase.my/toyota/rav4/xa50/2.5-2020"
+        "https://www.carbase.my/toyota/rav4/xa50/2.5-2020",
+        "https://www.carbase.my/toyota/rav4/xa50/2.0-2020"
       ],
       "body": "suv",
       "engines": [
         {
           "label": "2.5",
           "cc": 2487,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.0",
+          "cc": 1987,
           "tank": 55000,
           "power": "petrol",
           "saloon": false
@@ -19357,7 +19883,7 @@
         1855,
         1685
       ],
-      "from": 2000,
+      "from": 2019,
       "to": 2025
     }
   ],
@@ -19464,6 +19990,53 @@
   ],
   "audi-q5": [
     {
+      "name": "8R",
+      "source": [
+        "https://www.carbase.my/audi/q5/8r-facelift/2.0-tfsi-quattro-2014",
+        "https://www.auto-data.net/en/audi-q5-i-8r-2.0-tfsi-211hp-quattro-s-tronic-4782"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 75000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4629,
+        1898,
+        1655
+      ],
+      "from": 2009,
+      "to": 2016
+    },
+    {
+      "name": "FY",
+      "source": [
+        "https://www.carbase.my/audi/q5/fy/sport-2.0-tfsi-quattro-2019"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4663,
+        1893,
+        1659
+      ],
+      "from": 2017,
+      "to": 2024
+    },
+    {
       "name": "GU",
       "source": [
         "https://www.carbase.my/audi/q5/gu/advanced-2.0-tfsi-2026"
@@ -19483,14 +20056,40 @@
         1900,
         1669
       ],
-      "from": 2009
+      "from": 2025
     }
   ],
   "lexus-is": [
     {
-      "name": "XE30-FACELIFT",
+      "name": "XE20",
       "source": [
-        "https://www.carbase.my/lexus/is/xe30-facelift/is-300h-2018"
+        "https://www.auto-data.net/en/lexus-is-ii-xe20-250-v6-208hp-ect-i-30098",
+        "https://paultan.org/2009/01/12/2009-lexus-is-250-facelift-launched-in-malaysia-now-available-in-2-variants/"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.5",
+          "cc": 2499,
+          "tank": 65000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4575,
+        1800,
+        1425
+      ],
+      "from": 2005,
+      "to": 2012
+    },
+    {
+      "name": "XE30",
+      "source": [
+        "https://www.carbase.my/lexus/is/xe30-facelift/is-300h-2018",
+        "https://www.carbase.my/lexus/is/xe30/is-250-luxury-2014",
+        "https://www.carbase.my/lexus/is/xe30/is-200t-luxury-2015"
       ],
       "body": "sedan",
       "engines": [
@@ -19500,6 +20099,20 @@
           "tank": 66000,
           "power": "hybrid",
           "saloon": true
+        },
+        {
+          "label": "2.5",
+          "cc": 2499,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 Turbo",
+          "cc": 1998,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
         }
       ],
       "dims": [
@@ -19507,7 +20120,37 @@
         1810,
         1430
       ],
-      "from": 2007
+      "from": 2013,
+      "to": 2020
+    },
+    {
+      "name": "XE30 second facelift",
+      "source": [
+        "https://www.auto-data.net/en/lexus-is-iii-xe30-facelift-2020-generation-8064"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.5 Hybrid",
+          "cc": 2494,
+          "tank": 66000,
+          "power": "hybrid",
+          "saloon": true
+        },
+        {
+          "label": "2.0 Turbo",
+          "cc": 1998,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4710,
+        1840,
+        1435
+      ],
+      "from": 2021
     }
   ],
   "suzuki-sx4": [
@@ -19582,14 +20225,70 @@
         1775,
         1285
       ],
-      "from": 2012
+      "from": 2012,
+      "to": 2021
+    },
+    {
+      "name": "GR86",
+      "source": [
+        "https://www.carbase.my/toyota/gr86/zn8/6at-2023"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.4",
+          "cc": 2387,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4265,
+        1775,
+        1310
+      ],
+      "from": 2022
     }
   ],
   "land-rover-range-rover-sport": [
     {
+      "name": "L320",
+      "source": [
+        "https://www.auto-data.net/en/land-rover-range-rover-sport-i-facelift-2009-generation-4756"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0 D",
+          "cc": 2993,
+          "tank": 84000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "5.0",
+          "cc": 4999,
+          "tank": 88000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4783,
+        1928,
+        1817
+      ],
+      "from": 2005,
+      "to": 2012
+    },
+    {
       "name": "L494",
       "source": [
-        "https://www.carbase.my/land-rover/range-rover-sport/l494/v8-5.0-supercharged-hse-dynamic-2014"
+        "https://www.carbase.my/land-rover/range-rover-sport/l494/v8-5.0-supercharged-hse-dynamic-2014",
+        "https://www.carbase.my/land-rover/range-rover-sport/l494/v6-3.0-supercharged-hse-dynamic-2014",
+        "https://www.carbase.my/land-rover/range-rover-sport/l494/sdv6-3.0-diesel-hse-2014"
       ],
       "body": "suv",
       "engines": [
@@ -19599,6 +20298,21 @@
           "tank": 105000,
           "power": "petrol",
           "saloon": false
+        },
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 105000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2993,
+          "tank": 80000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
         }
       ],
       "dims": [
@@ -19606,7 +20320,30 @@
         2073,
         1780
       ],
-      "from": 2006
+      "from": 2013,
+      "to": 2021
+    },
+    {
+      "name": "L461",
+      "source": [
+        "https://www.carbase.my/land-rover/range-rover-sport/l461/p400-dynamic-se-2023"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0 Hybrid",
+          "cc": 2996,
+          "tank": 90000,
+          "power": "hybrid",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4946,
+        2047,
+        1820
+      ],
+      "from": 2022
     }
   ],
   "gwm-ora-good-cat": [
@@ -19639,15 +20376,62 @@
   ],
   "bmw-1-series": [
     {
+      "name": "E87",
+      "source": [
+        "https://www.auto-data.net/en/bmw-1-series-hatchback-e87-120i-150hp-steptronic-21118",
+        "https://www.auto-data.net/en/bmw-1-series-hatchback-e87-116i-115hp-9793"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1995,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1596,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4227,
+        1751,
+        1430
+      ],
+      "from": 2004,
+      "to": 2012
+    },
+    {
       "name": "F20-LCI",
       "source": [
-        "https://www.carbase.my/bmw/1-series/f20-lci/118i-m-sport-2017"
+        "https://www.carbase.my/bmw/1-series/f20-lci/118i-m-sport-2017",
+        "https://www.carbase.my/bmw/1-series/f20-lci/120i-m-sport-2015",
+        "https://www.carbase.my/bmw/1-series/f20/125i-sport-2014"
       ],
       "body": "hatch",
       "engines": [
         {
           "label": "1.5",
           "cc": 1499,
+          "tank": 52000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1598,
+          "tank": 52000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0",
+          "cc": 1997,
           "tank": 52000,
           "power": "petrol",
           "saloon": true
@@ -19658,10 +20442,33 @@
         1765,
         1440
       ],
-      "from": 2004
+      "from": 2013
     }
   ],
   "peugeot-5008": [
+    {
+      "name": "T87",
+      "source": [
+        "https://www.carbase.my/peugeot/5008/mk1/5008-2014"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "1.6",
+          "cc": 1598,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4530,
+        1837,
+        1638
+      ],
+      "from": 2010,
+      "to": 2017
+    },
     {
       "name": "P87-FACELIFT",
       "source": [
@@ -19682,10 +20489,87 @@
         1855,
         1655
       ],
-      "from": 2011
+      "from": 2018
     }
   ],
   "audi-q7": [
+    {
+      "name": "4L",
+      "source": [
+        "https://www.carbase.my/audi/q7/4l-facelift/3.0-tfsi-quattro-2014",
+        "https://www.auto-data.net/en/audi-q7-i-typ-4l-generation-1134"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.6",
+          "cc": 3597,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2967,
+          "tank": 100000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "4.2",
+          "cc": 4163,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        5089,
+        1983,
+        1737
+      ],
+      "from": 2007,
+      "to": 2014
+    },
+    {
+      "name": "4M",
+      "source": [
+        "https://www.carbase.my/audi/q7/4m/2.0-tfsi-quattro-2017",
+        "https://www.carbase.my/audi/q7/4m/3.0-tfsi-quattro-2017"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 85000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 85000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        5052,
+        1968,
+        1740
+      ],
+      "from": 2015,
+      "to": 2024
+    },
     {
       "name": "4M-FACELIFT-2",
       "source": [
@@ -19706,10 +20590,88 @@
         1968,
         1740
       ],
-      "from": 2007
+      "from": 2025
     }
   ],
   "audi-a6": [
+    {
+      "name": "C6 4F",
+      "source": [
+        "https://www.auto-data.net/en/audi-a6-4f-c6-2.4i-v6-24v-177hp-multitronic-4642",
+        "https://www.auto-data.net/en/audi-a6-4f-c6-2.0-tfsi-170hp-multitronic-4634"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.4",
+          "cc": 2393,
+          "tank": 80000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4916,
+        1855,
+        1459
+      ],
+      "from": 2005,
+      "to": 2011
+    },
+    {
+      "name": "C7 4G",
+      "source": [
+        "https://www.carbase.my/audi/a6/4g/2.0-tfsi-2014",
+        "https://www.carbase.my/audi/a6/4g-facelift/1.8-tfsi-2015",
+        "https://www.carbase.my/audi/a6/4g/3.0-tfsi-quattro-2014",
+        "https://www.auto-data.net/en/audi-a6-limousine-4g-c7-2.0-tfsi-245hp-hybrid-tiptronic-26848"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0 Hybrid",
+          "cc": 1984,
+          "tank": 65000,
+          "power": "hybrid",
+          "saloon": true
+        },
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 65000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.8",
+          "cc": 1798,
+          "tank": 65000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 65000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4915,
+        1874,
+        1455
+      ],
+      "from": 2012,
+      "to": 2018
+    },
     {
       "name": "4K",
       "source": [
@@ -19730,8 +20692,7 @@
         1886,
         1457
       ],
-      "from": 2000,
-      "to": 2021
+      "from": 2019
     }
   ],
   "xpeng-g6": [
@@ -19764,6 +20725,37 @@
   ],
   "land-rover-range-rover": [
     {
+      "name": "L322",
+      "source": [
+        "https://www.auto-data.net/en/land-rover-range-rover-iii-4.4-v8-286hp-5199",
+        "https://www.auto-data.net/en/land-rover-range-rover-iii-facelift-2009-generation-4762"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "4.4",
+          "cc": 4398,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "5.0",
+          "cc": 4999,
+          "tank": 105000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4950,
+        1955,
+        1860
+      ],
+      "from": 2002,
+      "to": 2012
+    },
+    {
       "name": "L405",
       "source": [
         "https://www.carbase.my/land-rover/range-rover/l405/5.0-supercharged-vogue-2014"
@@ -19783,10 +20775,57 @@
         2073,
         1855
       ],
-      "from": 2000
+      "from": 2013,
+      "to": 2021
+    },
+    {
+      "name": "L460",
+      "source": [
+        "https://www.carbase.my/land-rover/range-rover/l460/hse-2023",
+        "https://www.auto-data.net/en/land-rover-range-rover-v-swb-3.0-p400-400hp-mild-hybrid-awd-automatic-44917"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0 Hybrid",
+          "cc": 2996,
+          "tank": 90000,
+          "power": "hybrid",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        5052,
+        2047,
+        1870
+      ],
+      "from": 2022
     }
   ],
   "lexus-lx": [
+    {
+      "name": "J200",
+      "source": [
+        "https://www.carbase.my/lexus/lx/j200-facelift/570-2017"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "5.7",
+          "cc": 5663,
+          "tank": 93000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        5080,
+        1980,
+        1865
+      ],
+      "from": 2008,
+      "to": 2021
+    },
     {
       "name": "J310",
       "source": [
@@ -19807,7 +20846,7 @@
         1990,
         1885
       ],
-      "from": 2000
+      "from": 2022
     }
   ],
   "audi-tt": [
@@ -19831,10 +20870,80 @@
         1842,
         1353
       ],
-      "from": 2000
+      "from": 2007,
+      "to": 2014
+    },
+    {
+      "name": "8S",
+      "source": [
+        "https://www.carbase.my/audi/tt/mk3/2.0-tfsi-2015"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4177,
+        1832,
+        1353
+      ],
+      "from": 2015
     }
   ],
   "bmw-x6": [
+    {
+      "name": "E71",
+      "source": [
+        "https://www.carbase.my/bmw/x6/e71-lci/xdrive35i-2014",
+        "https://www.auto-data.net/en/bmw-x6-e71-35i-306hp-xdrive-steptronic-9765"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2979,
+          "tank": 85000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4877,
+        1983,
+        1690
+      ],
+      "from": 2008,
+      "to": 2014
+    },
+    {
+      "name": "F16",
+      "source": [
+        "https://www.carbase.my/bmw/x6/f16/xdrive35i-m-sport-(ckd)-2016"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2979,
+          "tank": 85000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4909,
+        1989,
+        1702
+      ],
+      "from": 2015,
+      "to": 2019
+    },
     {
       "name": "G06-LCI",
       "source": [
@@ -19855,10 +20964,41 @@
         2004,
         1700
       ],
-      "from": 2008
+      "from": 2020
     }
   ],
   "audi-a5": [
+    {
+      "name": "8T",
+      "source": [
+        "https://www.auto-data.net/en/audi-a5-coupe-8t3-2.0-tfsi-211hp-quattro-s-tronic-4514",
+        "https://paultan.org/2010/07/13/audi-a5-launched-in-malaysia-2-0-tfsi-quattro-rm400k/"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.2",
+          "cc": 3197,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4625,
+        1854,
+        1372
+      ],
+      "from": 2008,
+      "to": 2016
+    },
     {
       "name": "F5-FACELIFT",
       "source": [
@@ -19879,7 +21019,7 @@
         1843,
         1386
       ],
-      "from": 2010
+      "from": 2017
     }
   ],
   "ford-mustang": [
@@ -19981,6 +21121,68 @@
   ],
   "volvo-s60": [
     {
+      "name": "Mk1",
+      "source": [
+        "https://www.auto-data.net/en/volvo-s60-2.0-t-180hp-automatic-28900",
+        "https://www.auto-data.net/en/volvo-s60-2.4-20v-170hp-automatic-28903"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0 T",
+          "cc": 1984,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.4",
+          "cc": 2435,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4576,
+        1804,
+        1428
+      ],
+      "from": 2001,
+      "to": 2010
+    },
+    {
+      "name": "Mk2",
+      "source": [
+        "https://www.carbase.my/volvo/s60/mk2/1.6-t4-2014",
+        "https://www.carbase.my/volvo/s60/mk2/2.0-t5-2014"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "1.6 T4",
+          "cc": 1596,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 T5",
+          "cc": 1999,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4628,
+        1865,
+        1484
+      ],
+      "from": 2011,
+      "to": 2018
+    },
+    {
       "name": "MK3",
       "source": [
         "https://www.carbase.my/volvo/s60/mk3/t8-recharge-awd-ultimate-2024"
@@ -20001,7 +21203,7 @@
         1850,
         1431
       ],
-      "from": 2001,
+      "from": 2019,
       "to": 2024
     }
   ],
@@ -20081,6 +21283,29 @@
   ],
   "bmw-4-series": [
     {
+      "name": "F32",
+      "source": [
+        "https://www.auto-data.net/en/bmw-4-series-coupe-f32-428i-245hp-steptronic-21113"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1997,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4638,
+        1825,
+        1377
+      ],
+      "from": 2013,
+      "to": 2019
+    },
+    {
       "name": "G22-LCI",
       "source": [
         "https://www.carbase.my/bmw/4-series-coupe/g22-lci/430i-m-sport-pro-2026"
@@ -20100,10 +21325,33 @@
         1852,
         1383
       ],
-      "from": 2013
+      "from": 2020
     }
   ],
   "porsche-taycan": [
+    {
+      "name": "J1",
+      "source": [
+        "https://www.auto-data.net/en/porsche-taycan-y1a-4s-performance-plus-93.4-kwh-571hp-37877"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "4S",
+          "power": "ev",
+          "saloon": true,
+          "kw": 420,
+          "battery": 93400
+        }
+      ],
+      "dims": [
+        4963,
+        1966,
+        1379
+      ],
+      "from": 2020,
+      "to": 2023
+    },
     {
       "name": "",
       "source": [
@@ -20277,7 +21525,38 @@
         1683,
         1432
       ],
-      "from": 2007
+      "from": 2007,
+      "to": 2014
+    },
+    {
+      "name": "F54",
+      "source": [
+        "https://www.carbase.my/mini/clubman/f54/cooper-s-2016",
+        "https://www.carbase.my/mini/clubman/f54/cooper-2016"
+      ],
+      "body": "wagon",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 48000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.5",
+          "cc": 1499,
+          "tank": 48000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4253,
+        1800,
+        1441
+      ],
+      "from": 2015
     }
   ],
   "zeekr-009": [
@@ -20379,6 +21658,37 @@
   ],
   "toyota-corolla": [
     {
+      "name": "E110",
+      "source": [
+        "https://www.auto-data.net/en/toyota-corolla-viii-e110-1.6-i-16v-110hp-3333",
+        "https://en.wikipedia.org/wiki/Toyota_Corolla_(E110)"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "1.6",
+          "cc": 1587,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.3",
+          "cc": 1332,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4295,
+        1690,
+        1385
+      ],
+      "from": 1997,
+      "to": 2001
+    },
+    {
       "name": "E210",
       "source": [
         "https://www.carbase.my/toyota/corolla/e210-facelift/1.8e-2023"
@@ -20406,9 +21716,33 @@
   ],
   "mercedes-benz-slk": [
     {
-      "name": "R172-FACELIFT",
+      "name": "R171",
       "source": [
-        "https://www.carbase.my/mercedes-benz/slk-class/r172-facelift/slc-300-2016"
+        "https://www.auto-data.net/en/mercedes-benz-slk-r171-slk-200-kompressor-163hp-automatic-41672"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "1.8",
+          "cc": 1796,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4089,
+        1777,
+        1296
+      ],
+      "from": 2004,
+      "to": 2010
+    },
+    {
+      "name": "R172",
+      "source": [
+        "https://www.carbase.my/mercedes-benz/slk-class/r172-facelift/slc-300-2016",
+        "https://www.carbase.my/mercedes-benz/slk-class/r172/slk-200-blueefficiency-2014"
       ],
       "body": "coupe",
       "engines": [
@@ -20418,6 +21752,13 @@
           "tank": 70000,
           "power": "petrol",
           "saloon": true
+        },
+        {
+          "label": "1.8",
+          "cc": 1796,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
         }
       ],
       "dims": [
@@ -20425,7 +21766,7 @@
         1810,
         1301
       ],
-      "from": 2000,
+      "from": 2011,
       "to": 2022
     }
   ],
@@ -20458,15 +21799,57 @@
   ],
   "ford-everest": [
     {
+      "name": "U268",
+      "source": [
+        "https://www.carbase.my/ford/everest/mk3-facelift/xlt-3.0l-4x4-(a)-2014",
+        "https://en.wikipedia.org/wiki/Ford_Everest"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.5 D",
+          "cc": 2499,
+          "tank": 71000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2953,
+          "tank": 71000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        5062,
+        1788,
+        1826
+      ],
+      "from": 2003,
+      "to": 2014
+    },
+    {
       "name": "THIRD-GENERATION",
       "source": [
-        "https://www.carbase.my/ford/everest/third-generation/4x4-platinum-30l-v6-2026"
+        "https://www.carbase.my/ford/everest/third-generation/4x4-platinum-30l-v6-2026",
+        "https://www.carbase.my/ford/everest/third-generation/4-x-2-sport-2023"
       ],
       "body": "suv",
       "engines": [
         {
           "label": "3.0 D",
           "cc": 2993,
+          "tank": 80000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "2.0 D",
+          "cc": 1996,
           "tank": 80000,
           "power": "diesel",
           "saloon": false,
@@ -20478,7 +21861,7 @@
         1923,
         1841
       ],
-      "from": 2004
+      "from": 2015
     }
   ],
   "mazda-cx-60": [
@@ -20640,6 +22023,52 @@
   ],
   "porsche-panamera": [
     {
+      "name": "970",
+      "source": [
+        "https://www.auto-data.net/en/porsche-panamera-g1-3.6-v6-300hp-pdk-37939"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "3.6",
+          "cc": 3605,
+          "tank": 80000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4970,
+        1931,
+        1418
+      ],
+      "from": 2009,
+      "to": 2016
+    },
+    {
+      "name": "971",
+      "source": [
+        "https://www.auto-data.net/en/porsche-panamera-g2-3.0-v6-330hp-pdk-26984"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 75000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        5049,
+        1937,
+        1423
+      ],
+      "from": 2017,
+      "to": 2023
+    },
+    {
       "name": "972",
       "source": [
         "https://www.carbase.my/porsche/panamera/972/2.9-v6-2025"
@@ -20659,7 +22088,7 @@
         1937,
         1423
       ],
-      "from": 2009
+      "from": 2024
     }
   ],
   "ford-kuga": [
@@ -20742,13 +22171,21 @@
     {
       "name": "MK1-FACELIFT",
       "source": [
-        "https://www.carbase.my/volvo/v40/mk1-facelift/t4-r-design-2018"
+        "https://www.carbase.my/volvo/v40/mk1-facelift/t4-r-design-2018",
+        "https://www.carbase.my/volvo/v40/mk1/1.6-t4-2014"
       ],
       "body": "hatch",
       "engines": [
         {
           "label": "2.0",
           "cc": 1969,
+          "tank": 62000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1596,
           "tank": 62000,
           "power": "petrol",
           "saloon": true
@@ -20759,7 +22196,7 @@
         1802,
         1439
       ],
-      "from": 2000,
+      "from": 2013,
       "to": 2018
     }
   ],
@@ -20842,6 +22279,29 @@
   ],
   "mazda-cx-9": [
     {
+      "name": "TB",
+      "source": [
+        "https://www.carbase.my/mazda/cx-9/mk1-facelift/3.7-2wd-2014"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.7",
+          "cc": 3726,
+          "tank": 76000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        5096,
+        1936,
+        1728
+      ],
+      "from": 2008,
+      "to": 2016
+    },
+    {
       "name": "MK2",
       "source": [
         "https://www.carbase.my/mazda/cx-9/mk2/2.5-turbo-awd-2023"
@@ -20861,7 +22321,7 @@
         1969,
         1747
       ],
-      "from": 2008,
+      "from": 2017,
       "to": 2025
     }
   ],
@@ -21098,6 +22558,29 @@
   ],
   "mazda-5": [
     {
+      "name": "CR",
+      "source": [
+        "https://www.auto-data.net/en/mazda-5-i-2.0i-146hp-11073"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1999,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4505,
+        1755,
+        1665
+      ],
+      "from": 2005,
+      "to": 2010
+    },
+    {
       "name": "MK2",
       "source": [
         "https://www.carbase.my/mazda/5/mk2/2.0-skyactiv--2017"
@@ -21117,7 +22600,7 @@
         1750,
         1615
       ],
-      "from": 2006,
+      "from": 2011,
       "to": 2017
     }
   ],
@@ -21150,6 +22633,37 @@
   ],
   "audi-q3": [
     {
+      "name": "8U",
+      "source": [
+        "https://www.auto-data.net/en/audi-q3-i-8u-2.0-tfsi-170hp-quattro-s-tronic-19151",
+        "https://www.auto-data.net/en/audi-q3-i-8u-1.4-tfsi-150hp-s-tronic-19149"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1984,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "1.4",
+          "cc": 1395,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4385,
+        1831,
+        1608
+      ],
+      "from": 2012,
+      "to": 2018
+    },
+    {
       "name": "F3",
       "source": [
         "https://www.carbase.my/audi/q3/f3/1.4-tfsi"
@@ -21169,11 +22683,42 @@
         1849,
         1616
       ],
-      "from": 2012,
+      "from": 2019,
       "to": 2025
     }
   ],
   "nissan-elgrand": [
+    {
+      "name": "E51",
+      "source": [
+        "https://www.auto-data.net/en/nissan-elgrand-e51-3.5-i-v6-24v-2wd-240hp-571",
+        "https://en.wikipedia.org/wiki/Nissan_Elgrand"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "3.5",
+          "cc": 3498,
+          "tank": 76000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.5",
+          "cc": 2495,
+          "tank": 76000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4795,
+        1795,
+        1920
+      ],
+      "from": 2002,
+      "to": 2009
+    },
     {
       "name": "MK3-FACELIFT",
       "source": [
@@ -21194,10 +22739,41 @@
         1850,
         1815
       ],
-      "from": 2003
+      "from": 2010
     }
   ],
   "bmw-z4": [
+    {
+      "name": "E89",
+      "source": [
+        "https://www.carbase.my/bmw/z4/e89-facelift/sdrive20i-2014",
+        "https://www.auto-data.net/en/bmw-z4-e89-23i-204hp-sdrive-steptronic-9895"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1997,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.5",
+          "cc": 2497,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4239,
+        1790,
+        1291
+      ],
+      "from": 2009,
+      "to": 2017
+    },
     {
       "name": "G29",
       "source": [
@@ -21218,7 +22794,7 @@
         1864,
         1304
       ],
-      "from": 2004
+      "from": 2018
     }
   ],
   "lexus-lbx": [
@@ -21322,9 +22898,41 @@
   ],
   "volkswagen-touareg": [
     {
+      "name": "7L",
+      "source": [
+        "https://www.auto-data.net/en/volkswagen-touareg-i-7l-3.6-fsi-280hp-4motion-tiptronic-8518",
+        "https://www.auto-data.net/en/volkswagen-touareg-i-7l-3.2i-v6-24v-241hp-4motion-tiptronic-29206"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.6",
+          "cc": 3598,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.2",
+          "cc": 3189,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4754,
+        1928,
+        1726
+      ],
+      "from": 2003,
+      "to": 2010
+    },
+    {
       "name": "MK2",
       "source": [
-        "https://www.carbase.my/volkswagen/touareg/mk2/tdi-2014"
+        "https://www.carbase.my/volkswagen/touareg/mk2/tdi-2014",
+        "https://www.carbase.my/volkswagen/touareg/mk2/v6-fsi-2014"
       ],
       "body": "suv",
       "engines": [
@@ -21335,6 +22943,13 @@
           "power": "diesel",
           "saloon": false,
           "grade": "diesel"
+        },
+        {
+          "label": "3.6",
+          "cc": 3597,
+          "tank": 85000,
+          "power": "petrol",
+          "saloon": false
         }
       ],
       "dims": [
@@ -21342,7 +22957,7 @@
         1940,
         1709
       ],
-      "from": 2005
+      "from": 2011
     }
   ],
   "isuzu-mu-x": [
@@ -21527,28 +23142,50 @@
   ],
   "mercedes-benz-m-class": [
     {
-      "name": "W166-FACELIFT",
+      "name": "W164",
       "source": [
-        "https://www.carbase.my/mercedes-benz/m-class/w166-facelift/gle-250d-4matic-amg-line-2016"
+        "https://www.auto-data.net/en/mercedes-benz-m-class-w164-ml-350-v6-272hp-4matic-7g-tronic-12760"
       ],
       "body": "suv",
       "engines": [
         {
-          "label": "2.1 D",
-          "cc": 2143,
-          "tank": 93000,
-          "power": "diesel",
-          "saloon": false,
-          "grade": "diesel"
+          "label": "3.5",
+          "cc": 3498,
+          "tank": 95000,
+          "power": "petrol",
+          "saloon": false
         }
       ],
       "dims": [
-        4819,
-        1935,
+        4780,
+        1911,
+        1815
+      ],
+      "from": 2006,
+      "to": 2011
+    },
+    {
+      "name": "W166",
+      "source": [
+        "https://www.carbase.my/mercedes-benz/m-class/w166/ml-350-blueefficiency-2014"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.5",
+          "cc": 3498,
+          "tank": 93000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4804,
+        1926,
         1796
       ],
-      "from": 2000,
-      "to": 2023
+      "from": 2012,
+      "to": 2015
     }
   ],
   "gac-emkoo": [
@@ -21577,6 +23214,46 @@
   ],
   "land-rover-freelander": [
     {
+      "name": "L314",
+      "source": [
+        "https://www.auto-data.net/en/land-rover-freelander-i-ln-2.5-v6-24v-177hp-5183",
+        "https://www.auto-data.net/en/land-rover-freelander-i-ln-2.0-td4-112hp-automatic-28669",
+        "https://www.auto-data.net/en/land-rover-freelander-i-ln-generation-1207"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.5",
+          "cc": 2497,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.0 D",
+          "cc": 1950,
+          "tank": 60000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "1.8",
+          "cc": 1796,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4445,
+        1809,
+        1708
+      ],
+      "from": 1998,
+      "to": 2006
+    },
+    {
       "name": "L359-FACELIFT-2",
       "source": [
         "https://www.carbase.my/land-rover/freelander/l359-facelift-2/2.0-si4-s-2014"
@@ -21596,15 +23273,41 @@
         1910,
         1740
       ],
-      "from": 2000,
+      "from": 2007,
       "to": 2016
     }
   ],
   "lexus-gs": [
     {
+      "name": "S190",
+      "source": [
+        "https://www.auto-data.net/en/lexus-gs-iii-300-v6-245hp-automatic-5904"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2995,
+          "tank": 71000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4825,
+        1820,
+        1430
+      ],
+      "from": 2005,
+      "to": 2011
+    },
+    {
       "name": "L10-FACELIFT",
       "source": [
-        "https://www.carbase.my/lexus/gs/l10-facelift/gs-300-f-sport-2018"
+        "https://www.carbase.my/lexus/gs/l10-facelift/gs-300-f-sport-2018",
+        "https://www.carbase.my/lexus/gs/l10/gs-250-2012",
+        "https://www.carbase.my/lexus/gs/l10/gs-350-luxury-2014",
+        "https://www.carbase.my/lexus/gs/l10/gs-300h-2014"
       ],
       "body": "sedan",
       "engines": [
@@ -21614,6 +23317,27 @@
           "tank": 66000,
           "power": "petrol",
           "saloon": true
+        },
+        {
+          "label": "2.5",
+          "cc": 2499,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.5",
+          "cc": 3456,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.5 Hybrid",
+          "cc": 2494,
+          "tank": 66000,
+          "power": "hybrid",
+          "saloon": true
         }
       ],
       "dims": [
@@ -21621,7 +23345,7 @@
         1840,
         1455
       ],
-      "from": 2003,
+      "from": 2012,
       "to": 2025
     }
   ],
@@ -21725,7 +23449,7 @@
         1904,
         1720
       ],
-      "from": 2000,
+      "from": 2011,
       "to": 2016
     }
   ],
@@ -21906,7 +23630,38 @@
   ],
   "volvo-v60": [
     {
-      "name": "MK2",
+      "name": "Mk1",
+      "source": [
+        "https://www.carbase.my/volvo/v60/mk1/1.6-t4-2014",
+        "https://www.carbase.my/volvo/v60/mk1/2.0-t5-2014"
+      ],
+      "body": "wagon",
+      "engines": [
+        {
+          "label": "1.6 T4",
+          "cc": 1596,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 T5",
+          "cc": 1999,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4628,
+        1865,
+        1484
+      ],
+      "from": 2011,
+      "to": 2018
+    },
+    {
+      "name": "Mk2",
       "source": [
         "https://www.carbase.my/volvo/v60/mk2/recharge-t8-ultimate-2023"
       ],
@@ -21926,7 +23681,7 @@
         1850,
         1432
       ],
-      "from": 2011
+      "from": 2019
     }
   ],
   "hyundai-ioniq-5": [
@@ -22694,7 +24449,7 @@
   ],
   "porsche-cayman": [
     {
-      "name": "2006",
+      "name": "987",
       "source": [
         "https://www.auto-data.net/en/porsche-cayman-987c-2.7-245hp-tiptronic-s-40901"
       ],
@@ -22713,14 +24468,76 @@
         1801,
         1305
       ],
-      "from": 2006
+      "from": 2006,
+      "to": 2012
+    },
+    {
+      "name": "981",
+      "source": [
+        "https://www.auto-data.net/en/porsche-cayman-981c-2.7-275hp-pdk-21383",
+        "https://www.auto-data.net/en/porsche-cayman-981c-s-3.4-325hp-pdk-21385"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.7",
+          "cc": 2706,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.4",
+          "cc": 3436,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4380,
+        1801,
+        1294
+      ],
+      "from": 2013,
+      "to": 2015
+    },
+    {
+      "name": "718",
+      "source": [
+        "https://www.auto-data.net/en/porsche-718-cayman-982-2.0-300hp-pdk-23504",
+        "https://www.auto-data.net/en/porsche-718-cayman-982-s-2.5-350hp-pdk-23470"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1988,
+          "tank": 54000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.5",
+          "cc": 2497,
+          "tank": 64000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4379,
+        1801,
+        1286
+      ],
+      "from": 2016
     }
   ],
   "peugeot-207": [
     {
       "name": "2008",
       "source": [
-        "https://www.auto-data.net/en/peugeot-207-rc-1.6-174hp-33994"
+        "https://paultan.org/2010/11/03/peugeot-207-sedan-launched-ckd-1-6l-rm72888/"
       ],
       "body": "sedan",
       "engines": [
@@ -22737,7 +24554,7 @@
         1668,
         1456
       ],
-      "from": 2008,
+      "from": 2007,
       "to": 2013
     }
   ],
@@ -22792,9 +24609,33 @@
   ],
   "toyota-noah": [
     {
-      "name": "2001",
+      "name": "R60",
       "source": [
-        "https://www.auto-data.net/en/toyota-noah-iii-r80-si-2.0-152hp-super-cvt-i-57756"
+        "https://www.auto-data.net/en/toyota-voxy-2.0-i-156hp-3888"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4560,
+        1695,
+        1850
+      ],
+      "from": 2001,
+      "to": 2013
+    },
+    {
+      "name": "R80",
+      "source": [
+        "https://www.auto-data.net/en/toyota-noah-iii-r80-si-2.0-152hp-super-cvt-i-57756",
+        "https://www.auto-data.net/en/toyota-noah-iii-r80-si-1.8-136hp-hybrid-e-cvt-57759"
       ],
       "body": "mpv",
       "engines": [
@@ -22804,6 +24645,13 @@
           "tank": 55000,
           "power": "petrol",
           "saloon": false
+        },
+        {
+          "label": "1.8 Hybrid",
+          "cc": 1797,
+          "tank": 50000,
+          "power": "hybrid",
+          "saloon": false
         }
       ],
       "dims": [
@@ -22811,7 +24659,38 @@
         1730,
         1825
       ],
-      "from": 2001
+      "from": 2014,
+      "to": 2021
+    },
+    {
+      "name": "R90",
+      "source": [
+        "https://www.auto-data.net/en/toyota-noah-iv-r90-2.0-170hp-direct-shift-cvt-57782",
+        "https://www.auto-data.net/en/toyota-noah-iv-r90-1.8-140hp-hybrid-e-cvt-57785"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1986,
+          "tank": 52000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "1.8 Hybrid",
+          "cc": 1797,
+          "tank": 52000,
+          "power": "hybrid",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4695,
+        1730,
+        1895
+      ],
+      "from": 2022
     }
   ],
   "mitsubishi-grandis": [
@@ -22891,21 +24770,61 @@
   ],
   "toyota-mark-x": [
     {
-      "name": "2005",
+      "name": "X120",
       "source": [
-        "https://www.auto-data.net/en/toyota-mark-x-2.5-i-200hp-3816"
+        "https://www.auto-data.net/en/toyota-mark-x-2.5-i-200hp-3816",
+        "https://en.wikipedia.org/wiki/Toyota_Mark_X"
       ],
       "body": "sedan",
       "engines": [
         {
           "label": "2.5",
-          "cc": 2492,
+          "cc": 2499,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.0",
+          "cc": 2994,
           "power": "petrol",
           "saloon": true
         }
       ],
       "from": 2005,
-      "to": 2025
+      "dims": [
+        4730,
+        1775,
+        1435
+      ],
+      "to": 2009
+    },
+    {
+      "name": "X130",
+      "source": [
+        "https://en.wikipedia.org/wiki/Toyota_Mark_X"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.5",
+          "cc": 2499,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.5",
+          "cc": 3456,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4770,
+        1795,
+        1435
+      ],
+      "from": 2010,
+      "to": 2019
     }
   ],
   "mazda-fighter": [
@@ -22961,31 +24880,72 @@
   ],
   "mercedes-benz-g-class": [
     {
-      "name": "2012",
+      "name": "W463",
       "source": [
-        "https://www.auto-data.net/en/mercedes-benz-g-class-w463-g-500-v8-296hp-4matic-automatic-42314"
+        "https://www.auto-data.net/en/mercedes-benz-g-class-long-w463-facelift-2012-amg-g-63-v8-544hp-4matic-amg-speedshift-plus-18785",
+        "https://www.auto-data.net/en/mercedes-benz-g-class-long-w463-facelift-2012-g-350-bluetec-v6-211hp-4matic-7g-tronic-plus-18783"
       ],
       "body": "suv",
       "engines": [
         {
-          "label": "5.0",
-          "cc": 4966,
+          "label": "5.5",
+          "cc": 5461,
           "tank": 96000,
           "power": "petrol",
           "saloon": false
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2987,
+          "tank": 96000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
         }
       ],
       "dims": [
-        4230,
+        4662,
         1760,
-        1931
+        1951
       ],
-      "from": 2012
+      "from": 2012,
+      "to": 2018
+    },
+    {
+      "name": "W463A",
+      "source": [
+        "https://www.auto-data.net/en/mercedes-benz-g-class-long-w463-facelift-2018-amg-g-63-v8-585hp-4matic-9g-tronic-amg-speedshift-plus-35402",
+        "https://www.auto-data.net/en/mercedes-benz-g-class-long-w463-facelift-2018-g-350d-286hp-4matic-9g-tronic-35401"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "4.0",
+          "cc": 3982,
+          "tank": 100000,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "3.0 D",
+          "cc": 2925,
+          "tank": 75000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        }
+      ],
+      "dims": [
+        4881,
+        1984,
+        1969
+      ],
+      "from": 2019
     }
   ],
   "nissan-murano": [
     {
-      "name": "2004",
+      "name": "Z50",
       "source": [
         "https://www.auto-data.net/en/nissan-murano-i-z50-3.5-i-v6-24v-248hp-807"
       ],
@@ -23005,7 +24965,29 @@
         1690
       ],
       "from": 2004,
-      "to": 2022
+      "to": 2007
+    },
+    {
+      "name": "Z51",
+      "source": [
+        "https://www.carbase.my/nissan/murano/mk2/3.5(a)-2014"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "3.5",
+          "cc": 3498,
+          "tank": 82000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4860,
+        1885,
+        1730
+      ],
+      "from": 2008
     }
   ],
   "toyota-fj-cruiser": [
@@ -23060,9 +25042,9 @@
   ],
   "mercedes-benz-cls": [
     {
-      "name": "2005",
+      "name": "C219",
       "source": [
-        "https://www.auto-data.net/en/mercedes-benz-cls-coupe-c218-cls-350-v6-306hp-7g-tronic-plus-17363"
+        "https://www.auto-data.net/en/mercedes-benz-cls-coupe-c219-generation-5386"
       ],
       "body": "sedan",
       "engines": [
@@ -23075,11 +25057,42 @@
         }
       ],
       "dims": [
+        4913,
+        1873,
+        1390
+      ],
+      "from": 2005,
+      "to": 2010
+    },
+    {
+      "name": "C218",
+      "source": [
+        "https://www.carbase.my/mercedes-benz/cls-class/c218/cls-350-blueefficiency-2014",
+        "https://www.carbase.my/mercedes-benz/cls-class/c218-facelift/cls-400-2015"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "3.5",
+          "cc": 3498,
+          "tank": 89000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.0",
+          "cc": 2996,
+          "tank": 89000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
         4940,
         1881,
         1416
       ],
-      "from": 2005
+      "from": 2011
     }
   ],
   "kia-carens": [
@@ -23158,15 +25171,23 @@
   ],
   "bmw-6-series": [
     {
-      "name": "2004",
+      "name": "E63",
       "source": [
-        "https://www.auto-data.net/en/bmw-6-series-e63-630i-258hp-steptronic-21231"
+        "https://www.auto-data.net/en/bmw-6-series-e63-630i-258hp-steptronic-21231",
+        "https://www.auto-data.net/en/bmw-6-series-e63-650i-367hp-steptronic-21234"
       ],
       "body": "coupe",
       "engines": [
         {
           "label": "3.0",
           "cc": 2996,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "4.8",
+          "cc": 4799,
           "tank": 70000,
           "power": "petrol",
           "saloon": true
@@ -23178,7 +25199,61 @@
         1373
       ],
       "from": 2004,
-      "to": 2025
+      "to": 2011
+    },
+    {
+      "name": "F06 Gran Coupé",
+      "source": [
+        "https://www.auto-data.net/en/bmw-6-series-gran-coupe-f06-640i-320hp-steptronic-17293"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "3.0",
+          "cc": 2979,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        5007,
+        1894,
+        1392
+      ],
+      "from": 2012,
+      "to": 2017
+    },
+    {
+      "name": "G32 Gran Turismo",
+      "source": [
+        "https://www.auto-data.net/en/bmw-6-series-gran-turismo-g32-630i-258hp-steptronic-30234",
+        "https://www.auto-data.net/en/bmw-6-series-gran-turismo-g32-640i-340hp-steptronic-30562",
+        "https://paultan.org/2018/09/06/bmw-6-series-gran-turismo-launched-in-malaysia-locally-assembled-ckd-630i-gt-for-rm450k-est/"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.0",
+          "cc": 2998,
+          "tank": 68000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        5091,
+        1902,
+        1538
+      ],
+      "from": 2018
     }
   ],
   "nissan-gt-r": [
@@ -23207,15 +25282,71 @@
   ],
   "volvo-s40": [
     {
-      "name": "2000",
+      "name": "Mk1",
       "source": [
-        "https://www.auto-data.net/en/volvo-s40-ii-2.4-i-20v-170hp-9554"
+        "https://www.auto-data.net/en/volvo-s40-vs-1.8-16v-122hp-9565",
+        "https://www.auto-data.net/en/volvo-s40-vs-2.0-t-160hp-automatic-28944",
+        "https://www.auto-data.net/en/volvo-s40-vs-1.6-16v-109hp-9563"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "1.8",
+          "cc": 1783,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 T",
+          "cc": 1948,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1587,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4516,
+        1716,
+        1422
+      ],
+      "from": 1995,
+      "to": 2003
+    },
+    {
+      "name": "Mk2",
+      "source": [
+        "https://www.auto-data.net/en/volvo-s40-ii-2.4-i-20v-170hp-9554",
+        "https://paultan.org/2009/10/15/malaysian-volvo-s40-updated-with-2-0-liter-engine-and-powershift-twin-clutch-transmission/",
+        "https://www.auto-data.net/en/volvo-s40-ii-2.0-i-16v-145hp-9551",
+        "https://www.auto-data.net/en/volvo-s40-ii-generation-1971"
       ],
       "body": "sedan",
       "engines": [
         {
           "label": "2.4",
           "cc": 2435,
+          "tank": 62000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0",
+          "cc": 1999,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.5 T5",
+          "cc": 2521,
           "tank": 62000,
           "power": "petrol",
           "saloon": true
@@ -23226,13 +25357,13 @@
         1770,
         1454
       ],
-      "from": 2000,
+      "from": 2004,
       "to": 2013
     }
   ],
   "subaru-impreza": [
     {
-      "name": "2000",
+      "name": "GD",
       "source": [
         "https://www.auto-data.net/en/subaru-impreza-ii-wrx-2.0i-16v-218hp-4wd-16080"
       ],
@@ -23252,7 +25383,76 @@
         1440
       ],
       "from": 2000,
-      "to": 2025
+      "to": 2007
+    },
+    {
+      "name": "GE/GH",
+      "source": [
+        "https://www.auto-data.net/en/subaru-impreza-iii-hatchback-2.0r-150hp-awd-automatic-16066",
+        "https://www.auto-data.net/en/subaru-impreza-iii-hatchback-1.5i-110hp-awd-automatic-24100",
+        "https://www.auto-data.net/en/subaru-impreza-iii-hatchback-wrx-sti-2.5-300hp-awd-16071"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1994,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.5",
+          "cc": 1498,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.5",
+          "cc": 2457,
+          "tank": 60000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4415,
+        1740,
+        1475
+      ],
+      "from": 2008,
+      "to": 2011
+    },
+    {
+      "name": "GJ",
+      "source": [
+        "https://www.auto-data.net/en/subaru-impreza-iv-sedan-2.0i-150hp-awd-lineartronic-17940",
+        "https://www.auto-data.net/en/subaru-impreza-iv-sedan-1.6i-114hp-awd-lineartronic-17936"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1995,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1600,
+          "tank": 55000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4580,
+        1740,
+        1465
+      ],
+      "from": 2012
     }
   ],
   "ford-escape": [
@@ -23307,15 +25507,61 @@
   ],
   "volvo-s80": [
     {
-      "name": "2000",
+      "name": "Mk1",
       "source": [
-        "https://www.auto-data.net/en/volvo-s80-ii-2.5-t-200hp-geartronic-24564"
+        "https://www.auto-data.net/en/volvo-s80-2.0t-180hp-automatic-24572",
+        "https://www.auto-data.net/en/volvo-s80-generation-1948"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0 T",
+          "cc": 1984,
+          "tank": 80000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.4",
+          "cc": 2435,
+          "tank": 80000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.9",
+          "cc": 2922,
+          "tank": 80000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4822,
+        1832,
+        1434
+      ],
+      "from": 1999,
+      "to": 2006
+    },
+    {
+      "name": "Mk2",
+      "source": [
+        "https://www.auto-data.net/en/volvo-s80-ii-2.5-t-200hp-geartronic-24564",
+        "https://www.carbase.my/volvo/s80/mk2-facelift/2.0-t5-2014"
       ],
       "body": "sedan",
       "engines": [
         {
           "label": "2.5",
           "cc": 2521,
+          "tank": 70000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 T5",
+          "cc": 1999,
           "tank": 70000,
           "power": "petrol",
           "saloon": true
@@ -23326,7 +25572,7 @@
         1861,
         1493
       ],
-      "from": 2000,
+      "from": 2007,
       "to": 2015
     }
   ],
@@ -23383,7 +25629,7 @@
   ],
   "toyota-crown": [
     {
-      "name": "2000",
+      "name": "S200",
       "source": [
         "https://www.auto-data.net/en/toyota-crown-xiii-s200-3.5-v6-24v-296-200hp-hybrid-e-cvt-31631"
       ],
@@ -23402,7 +25648,38 @@
         1795,
         1470
       ],
-      "from": 2000
+      "from": 2000,
+      "to": 2021
+    },
+    {
+      "name": "S235",
+      "source": [
+        "https://www.auto-data.net/en/toyota-crown-xvi-s235-2.5-d-4s-234hp-hybrid-e-four-e-cvt-46216",
+        "https://www.auto-data.net/en/toyota-crown-xvi-s235-2.4-d-4st-349hp-hybrid-max-e-four-direct-shift-46215"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.5 Hybrid",
+          "cc": 2487,
+          "tank": 55000,
+          "power": "hybrid",
+          "saloon": true
+        },
+        {
+          "label": "2.4 Hybrid",
+          "cc": 2393,
+          "tank": 55000,
+          "power": "hybrid",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4930,
+        1840,
+        1540
+      ],
+      "from": 2022
     }
   ],
   "hyundai-trajet": [
@@ -23432,15 +25709,54 @@
   ],
   "mercedes-benz-clk": [
     {
-      "name": "2000",
+      "name": "C208",
       "source": [
-        "https://www.auto-data.net/en/mercedes-benz-clk-c209-clk-200-cgi-170hp-5g-tronic-23413"
+        "https://www.auto-data.net/en/mercedes-benz-clk-c208-clk-200-kompressor-192hp-5g-tronic-41694",
+        "https://www.auto-data.net/en/mercedes-benz-clk-c208-clk-230-kompressor-193hp-5g-tronic-41691"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1998,
+          "tank": 62000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.3",
+          "cc": 2295,
+          "tank": 62000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4567,
+        1722,
+        1371
+      ],
+      "from": 1997,
+      "to": 2002
+    },
+    {
+      "name": "C209",
+      "source": [
+        "https://www.auto-data.net/en/mercedes-benz-clk-c209-clk-200-cgi-170hp-5g-tronic-23413",
+        "https://www.auto-data.net/en/mercedes-benz-clk-c209-clk-240-170hp-5g-tronic-23422"
       ],
       "body": "coupe",
       "engines": [
         {
           "label": "1.8",
           "cc": 1796,
+          "tank": 62000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.6",
+          "cc": 2597,
           "tank": 62000,
           "power": "petrol",
           "saloon": true
@@ -23451,7 +25767,7 @@
         1740,
         1413
       ],
-      "from": 2000,
+      "from": 2003,
       "to": 2019
     }
   ],
@@ -23555,15 +25871,23 @@
   ],
   "audi-a3": [
     {
-      "name": "2006",
+      "name": "8V",
       "source": [
-        "https://www.auto-data.net/en/audi-a3-sedan-8v-1.4-tfsi-cod-ultra-150hp-s-tronic-23133"
+        "https://www.auto-data.net/en/audi-a3-sedan-8v-1.4-tfsi-cod-ultra-150hp-s-tronic-23133",
+        "https://www.carbase.my/audi/a3-sedan/8v/1.8-tfsi-quattro-2014"
       ],
       "body": "sedan",
       "engines": [
         {
           "label": "1.4",
           "cc": 1395,
+          "tank": 50000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.8",
+          "cc": 1798,
           "tank": 50000,
           "power": "petrol",
           "saloon": true
@@ -23574,12 +25898,12 @@
         1796,
         1416
       ],
-      "from": 2006
+      "from": 2013
     }
   ],
   "porsche-boxster": [
     {
-      "name": "2000",
+      "name": "987",
       "source": [
         "https://www.auto-data.net/en/porsche-boxster-987-2.7-240hp-tiptronic-6702"
       ],
@@ -23598,14 +25922,38 @@
         1801,
         1295
       ],
-      "from": 2000
+      "from": 2004,
+      "to": 2015
+    },
+    {
+      "name": "718",
+      "source": [
+        "https://www.auto-data.net/en/porsche-718-boxster-982-2.0-300hp-pdk-22798"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1988,
+          "tank": 54000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4379,
+        1801,
+        1281
+      ],
+      "from": 2016
     }
   ],
   "mazda-rx-8": [
     {
-      "name": "2000",
+      "name": "SE3P",
       "source": [
-        "https://www.auto-data.net/en/mazda-rx-8-1.3-wankel-250hp-11246"
+        "https://www.auto-data.net/en/mazda-rx-8-1.3-wankel-250hp-11246",
+        "https://en.wikipedia.org/wiki/Mazda_RX-8"
       ],
       "body": "coupe",
       "engines": [
@@ -23618,12 +25966,12 @@
         }
       ],
       "dims": [
-        4325,
-        1780,
-        1330
+        4425,
+        1770,
+        1340
       ],
-      "from": 2000,
-      "to": 2023
+      "from": 2003,
+      "to": 2012
     }
   ],
   "mazda-cx-7": [
@@ -23653,9 +26001,42 @@
   ],
   "land-rover-discovery": [
     {
-      "name": "2000",
+      "name": "II",
       "source": [
-        "https://www.auto-data.net/en/land-rover-discovery-iv-3.0-lr-sd-v6-256hp-awd-automatic-23075"
+        "https://www.auto-data.net/en/land-rover-discovery-ii-2.5-tdi-136hp-automatic-28650",
+        "https://www.auto-data.net/en/land-rover-discovery-ii-generation-1217"
+      ],
+      "body": "suv",
+      "engines": [
+        {
+          "label": "2.5 D",
+          "cc": 2496,
+          "tank": 95000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
+        },
+        {
+          "label": "4.0",
+          "cc": 3947,
+          "tank": 95000,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4710,
+        1860,
+        1890
+      ],
+      "from": 1999,
+      "to": 2004
+    },
+    {
+      "name": "III/IV",
+      "source": [
+        "https://www.auto-data.net/en/land-rover-discovery-iv-3.0-lr-sd-v6-256hp-awd-automatic-23075",
+        "https://www.auto-data.net/en/land-rover-discovery-iii-2.7-tdi-190hp-automatic-28671"
       ],
       "body": "suv",
       "engines": [
@@ -23666,9 +26047,22 @@
           "power": "diesel",
           "saloon": false,
           "grade": "diesel"
+        },
+        {
+          "label": "2.7 D",
+          "cc": 2720,
+          "tank": 82000,
+          "power": "diesel",
+          "saloon": false,
+          "grade": "diesel"
         }
       ],
-      "from": 2000
+      "dims": [
+        4829,
+        1915,
+        1887
+      ],
+      "from": 2005
     }
   ],
   "mitsubishi-airtrek": [
@@ -23698,7 +26092,7 @@
   ],
   "nissan-skyline": [
     {
-      "name": "2000",
+      "name": "R34",
       "source": [
         "https://www.auto-data.net/en/nissan-skyline-x-r34-2.5-i-24v-turbo-280hp-automatic-359"
       ],
@@ -23717,7 +26111,41 @@
         1725,
         1340
       ],
-      "from": 2000
+      "from": 1998,
+      "to": 2005
+    },
+    {
+      "name": "V36",
+      "source": [
+        "https://en.wikipedia.org/wiki/Nissan_Skyline"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.5",
+          "cc": 2495,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.5",
+          "cc": 3498,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.7",
+          "cc": 3696,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4750,
+        1773,
+        1450
+      ],
+      "from": 2006
     }
   ],
   "mercedes-benz-vito": [
@@ -23845,9 +26273,38 @@
   ],
   "honda-integra": [
     {
-      "name": "2000",
+      "name": "DC2",
       "source": [
-        "https://www.auto-data.net/en/honda-integra-iv-dc5-type-r-2.0-220hp-12117"
+        "https://en.wikipedia.org/wiki/Honda_Integra"
+      ],
+      "body": "coupe",
+      "engines": [
+        {
+          "label": "1.8",
+          "cc": 1797,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "1.6",
+          "cc": 1590,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4380,
+        1695,
+        1335
+      ],
+      "from": 1993,
+      "to": 2001
+    },
+    {
+      "name": "DC5",
+      "source": [
+        "https://www.auto-data.net/en/honda-integra-iv-dc5-type-r-2.0-220hp-12117",
+        "https://en.wikipedia.org/wiki/Honda_Integra"
       ],
       "body": "coupe",
       "engines": [
@@ -23860,12 +26317,12 @@
         }
       ],
       "dims": [
-        4380,
-        1695,
-        1335
+        4397,
+        1724,
+        1400
       ],
-      "from": 2000,
-      "to": 2024
+      "from": 2002,
+      "to": 2006
     }
   ],
   "chery-tiggo": [
@@ -24837,6 +27294,143 @@
       ],
       "from": 2022,
       "to": 2025
+    }
+  ],
+  "mazda-mpv": [
+    {
+      "name": "LW",
+      "source": [
+        "https://en.wikipedia.org/wiki/Mazda_MPV"
+      ],
+      "body": "mpv",
+      "engines": [
+        {
+          "label": "2.3",
+          "cc": 2261,
+          "power": "petrol",
+          "saloon": false
+        },
+        {
+          "label": "2.5",
+          "cc": 2495,
+          "power": "petrol",
+          "saloon": false
+        }
+      ],
+      "dims": [
+        4750,
+        1830,
+        1750
+      ],
+      "from": 1999
+    }
+  ],
+  "smart-fortwo": [
+    {
+      "name": "C450",
+      "source": [
+        "https://www.auto-data.net/en/smart-fortwo-coupe-c450-0.7-i-61hp-14877"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "0.7",
+          "cc": 698,
+          "tank": 33000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        2500,
+        1515,
+        1549
+      ],
+      "from": 2000,
+      "to": 2007
+    },
+    {
+      "name": "C453",
+      "source": [
+        "https://www.auto-data.net/en/smart-fortwo-iii-coupe-c453-generation-4860"
+      ],
+      "body": "hatch",
+      "engines": [
+        {
+          "label": "1.0",
+          "cc": 999,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "0.9",
+          "cc": 898,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        2695,
+        1663,
+        1555
+      ],
+      "from": 2008
+    }
+  ],
+  "citroen-c5": [
+    {
+      "name": "I",
+      "source": [
+        "https://www.auto-data.net/en/citroen-c5-i-phase-i-2000-2.0i-16v-136hp-automatic-24721",
+        "https://www.auto-data.net/en/citroen-c5-i-phase-i-2000-generation-3346"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "2.0",
+          "cc": 1997,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "3.0",
+          "cc": 2946,
+          "tank": 66000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4618,
+        1770,
+        1476
+      ],
+      "from": 2001,
+      "to": 2007
+    },
+    {
+      "name": "II",
+      "source": [
+        "https://www.auto-data.net/en/citroen-c5-ii-phase-i-2008-1.6-thp-156hp-automatic-28075"
+      ],
+      "body": "sedan",
+      "engines": [
+        {
+          "label": "1.6",
+          "cc": 1598,
+          "tank": 71000,
+          "power": "petrol",
+          "saloon": true
+        }
+      ],
+      "dims": [
+        4779,
+        1860,
+        1451
+      ],
+      "from": 2008,
+      "to": 2016
     }
   ]
 }

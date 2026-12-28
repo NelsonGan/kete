@@ -1,0 +1,11 @@
+{
+  "like": "toyota-vanguard-1",
+  "size": [4395,1815,1685],
+  "front": {
+    "panels": [{"at":[[0,57.4],[40,57.4],[43,54],[38,46.4],[30,44.6],[0,44.4]],"look":"mesh","frame":"chrome","frameWidth":5},{"at":[[0,51.6],[41,51.6],[40,49.6],[0,49.6]],"look":"chrome","round":2},{"at":[[0,32],[46,32],[42,23],[0,22.6]],"look":"bars","frame":"black"},{"at":[[62,32],[86,34],[88,24],[66,23]],"look":"black"}]
+  },
+  "side": {
+    "wheels": [20.4,79.6],
+    "wheel": {"style":"plain","spokes":7,"rim":0.7}
+  }
+}
