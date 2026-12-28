@@ -62,7 +62,7 @@ async function pump() {
   await act(async () => root.render(<FuelRoute />))
   const row = (type: string, index = 0) => {
     const found = root.container.queryAll((n) => n.type === type)[index]
-    if (!found) throw new Error('Missing ' + type)
+    if (!found) throw new Error(`Missing ${type}`)
     return found.props
   }
   const type = async (index: number, digits: string) => {
@@ -93,4 +93,15 @@ test('a single driver can choose no subsidy and pay market price', async () => {
   expect(row('PersonRow')).toBeDefined()
   await act(async () => (row('PersonRow').onChange as (p: null) => void)(null))
   expect(row('PumpRow', 2).value).toBe('3.37')
+})
+
+test('litres alone replace the suggested amount, and clearing a correction restores the estimate', async () => {
+  const { type, row } = await pump()
+  await type(1, '28')
+  expect(row('PumpRow', 0).value).toBe('55.72')
+  await type(0, '60')
+  await act(async () => (row('Keypad').onKey as (k: string) => void)('back'))
+  await act(async () => (row('Keypad').onKey as (k: string) => void)('back'))
+  await act(async () => (row('PumpRow').onPress as () => void)())
+  expect(row('PumpRow', 0).value).toBe('55.72')
 })

@@ -5,6 +5,7 @@ import {
   type Poi,
   type PoiKind,
   type PriceWeek,
+  priceHistory,
   pricesOn,
   type Reference,
   type ScanResult,
@@ -85,7 +86,7 @@ export function useReference(): ReferenceAnswer {
         data.reference.version >= bundled.version && data.reference.roadTax.islands
           ? data.reference
           : bundled,
-      prices: data.prices.length ? data.prices : FALLBACK.prices,
+      prices: priceHistory(FALLBACK.prices, data.prices),
     }
   }, [data])
 }

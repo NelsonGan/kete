@@ -17,6 +17,16 @@ export interface PriceWeek {
   diesel_east: number
 }
 
+/** Fill gaps in older imports, keeping any corrections from the server. */
+export function priceHistory(
+  bundled: readonly PriceWeek[],
+  fetched: readonly PriceWeek[],
+): PriceWeek[] {
+  const byDate = new Map(bundled.map((week) => [week.date, week]))
+  for (const week of fetched) byDate.set(week.date, week)
+  return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 /** The prices in force on a day: the newest week that had started by then. */
 export function pricesOn(weeks: readonly PriceWeek[], date: DateString): PriceWeek | null {
   let found: PriceWeek | null = null

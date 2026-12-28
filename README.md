@@ -69,7 +69,8 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
 A fuel receipt can give ringgit, litres or both. The pump figures take priority.
 The quota estimate uses only fills and balance checks up to that moment, across
 the driver's vehicles. Advice about waiting for a new price uses the new month's
-allowance if the quota resets first.
+allowance if the quota resets first. Bundled pump prices fill gaps in older
+imports, including the start of the nationwide diesel quota on 1 July 2026.
 
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does
