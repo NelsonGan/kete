@@ -1,4 +1,4 @@
-import { type Body, PAINTS, type Paint, type Vehicle } from '@kete/shared'
+import { type Body, PAINTS, type Paint, SHAPES, type Vehicle } from '@kete/shared'
 import { Image } from 'expo-image'
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
@@ -6,27 +6,6 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg'
 import { CarView } from './car/CarView'
 import { useCar, useCarPicture } from './car/library'
 import { foamArt, vehicleArt, vehicleSizes } from './vehicles.generated'
-
-type Drawing = Exclude<keyof typeof vehicleArt, 'top'>
-
-/** One drawing for each shape. Rarer shapes borrow the nearest one. */
-const DRAWING: Record<Body, Drawing> = {
-  hatch: 'hatch',
-  wagon: 'hatch',
-  sedan: 'sedan',
-  coupe: 'sedan',
-  suv: 'suv',
-  mpv: 'mpv',
-  van: 'mpv',
-  pickup: 'pickup',
-  crossover: 'crossover',
-  kapcai: 'kapcai',
-  scooter: 'scooter',
-  sport: 'sport',
-  naked: 'sport',
-  adventure: 'sport',
-  cruiser: 'sport',
-}
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 const NAMED = (Object.entries(PAINTS) as [Paint, string][]).map(([name, hex]) => ({
@@ -50,7 +29,7 @@ function nearestPaint(hex: string): Paint {
 }
 
 const aspectOf = (body: Body) => {
-  const size = vehicleSizes[DRAWING[body]]
+  const size = vehicleSizes[SHAPES[body]]
   return size.width / size.height
 }
 
@@ -93,7 +72,7 @@ export function VehicleArt({
 }) {
   const own = useCarPicture(foam ? null : vehicle.look, vehicle.paint)
   const aspect = foam ? 900 / 417 : (own?.aspect ?? aspectOf(vehicle.body))
-  const drawing = foam ? foamArt : vehicleArt[DRAWING[vehicle.body]][nearestPaint(vehicle.paint)]
+  const drawing = foam ? foamArt : vehicleArt[SHAPES[vehicle.body]][nearestPaint(vehicle.paint)]
   return (
     <View
       style={{ width }}

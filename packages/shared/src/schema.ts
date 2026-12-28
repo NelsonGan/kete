@@ -74,6 +74,24 @@ export const DOCUMENT_TYPES = [
 export type VehicleKind = (typeof VEHICLE_KINDS)[number]
 export type Power = (typeof POWERS)[number]
 export type Body = (typeof BODIES)[number]
+/** One drawing for each shape. Rarer shapes borrow the nearest one. */
+export const SHAPES = {
+  hatch: 'hatch',
+  wagon: 'hatch',
+  sedan: 'sedan',
+  coupe: 'sedan',
+  suv: 'suv',
+  mpv: 'mpv',
+  van: 'mpv',
+  pickup: 'pickup',
+  crossover: 'crossover',
+  kapcai: 'kapcai',
+  scooter: 'scooter',
+  sport: 'sport',
+  naked: 'sport',
+  adventure: 'sport',
+  cruiser: 'sport',
+} as const satisfies Record<Body, Body>
 export type Grade = (typeof GRADES)[number]
 export type Paint = keyof typeof PAINTS
 export type Face = (typeof FACES)[number]

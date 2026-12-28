@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type CareContext, careList, careStatus, newId, type Reminder } from '../src/index.ts'
+import {
+  type CareContext,
+  careList,
+  careStatus,
+  firstCare,
+  newId,
+  type Reminder,
+} from '../src/index.ts'
 import { at, entry, G, myvi, V } from './helpers.ts'
 
 const reminder = (extra: Partial<Reminder>): Reminder => ({
@@ -121,4 +128,18 @@ test('the most pressing job comes first and switched-off ones are gone', () => {
     list.map((s) => s.reminder.item),
     ['service', 'battery'],
   )
+})
+
+test('an electric motorcycle is never reminded of oil it does not have', () => {
+  const jobs = [
+    { id: 'engine_oil', motorcycle: { km: 6_000, months: 6 } },
+    { id: 'tyre_rear', motorcycle: { km: 12_000, months: null } },
+  ]
+  const items = (power: 'ev' | 'petrol', body: 'scooter' | 'kapcai') =>
+    firstCare({ kind: 'motorcycle', power, body }, null, jobs).map((x) => x.item)
+  assert.deepEqual(items('ev', 'scooter'), ['brake_pads_front', 'tyre_rear', 'battery'])
+  assert.ok(items('petrol', 'scooter').includes('cvt_belt'))
+  assert.ok(items('petrol', 'kapcai').includes('chain_lube'))
+  const oil = firstCare({ kind: 'motorcycle', power: 'petrol', body: 'kapcai' }, null, jobs)[1]
+  assert.deepEqual(oil, { item: 'engine_oil', every_km: 3_000, every_months: 6 })
 })
