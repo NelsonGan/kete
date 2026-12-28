@@ -159,18 +159,76 @@ export function chargeCurveKw(percent: number, peakKw: number): number {
   return Math.max(peakKw * 0.08, peakKw * (0.55 - ((percent - 80) / 20) * 0.45))
 }
 
+export const isFastCharge = (kw: number) => kw >= 25
+
+export function energyAddedWh(from: number, to: number, batteryWh: number): number {
+  return Math.round((Math.max(0, to - from) / 100) * batteryWh)
+}
+
+export function chargeCostSen(wh: number, senPerKwh: number): number {
+  return Math.round((wh * senPerKwh) / 1000)
+}
+
+// The timer and the estimate traverse the same half-percent intervals. Keep
+// the interval boundaries fixed even when resuming part way through one.
+function followCharge(
+  from: number,
+  to: number,
+  batteryWh: number,
+  kw: number,
+  fast: boolean,
+  hours = Infinity,
+) {
+  let percent = from
+  let elapsed = 0
+  while (percent < to && kw > 0 && batteryWh > 0) {
+    const boundary = Math.floor(percent * 2) / 2
+    const next = Math.min(to, boundary + 0.5)
+    const power = fast ? chargeCurveKw(boundary + 0.25, kw) : kw
+    const duration = ((next - percent) * batteryWh) / 100_000 / power
+    if (elapsed + duration > hours) {
+      percent += ((next - percent) * (hours - elapsed)) / duration
+      elapsed = hours
+      break
+    }
+    elapsed += duration
+    percent = next
+  }
+  return { percent, hours: elapsed }
+}
+
 export function chargeMinutes(
   from: number,
   to: number,
   batteryWh: number,
   powerKw: number,
-  fast: boolean,
+  fast = isFastCharge(powerKw),
 ): number {
-  if (to <= from || powerKw <= 0) return 0
-  let hours = 0
-  for (let percent = from; percent < to; percent += 1) {
-    const kw = fast ? chargeCurveKw(percent + 0.5, powerKw) : powerKw
-    hours += batteryWh / 100 / 1000 / kw
+  return Math.round(followCharge(from, to, batteryWh, powerKw, fast).hours * 60)
+}
+
+export interface ChargingSession {
+  vehicleId: string
+  startedAt: number
+  from: number
+  target: number
+  kw: number
+  priceSen: number
+  /** The plug decides, even when the car limits its power. Absent on older timers. */
+  fast?: boolean
+}
+
+export function chargedTo(session: ChargingSession, batteryWh: number, at: number) {
+  const { kw, from, target, startedAt, priceSen, fast = isFastCharge(kw) } = session
+  const hours = Math.max(0, (at - startedAt) / 3_600_000)
+  const { percent } = followCharge(from, 100, batteryWh, kw, fast, hours)
+  const wh = energyAddedWh(from, percent, batteryWh)
+  return {
+    percent,
+    wh,
+    fast,
+    kw: percent >= 100 ? 0 : fast ? chargeCurveKw(percent, kw) : kw,
+    spentSen: chargeCostSen(wh, priceSen),
+    minutesLeft: chargeMinutes(percent, target, batteryWh, kw, fast),
   }
-  return Math.round(hours * 60)
 }

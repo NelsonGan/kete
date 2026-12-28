@@ -91,3 +91,35 @@ test('a record moved to another vehicle settles both', () => {
     ],
   )
 })
+
+test('the current renewal supplies the insurer and NCD even after a correction or deletion', () => {
+  const previous = entry('cover', at('2025-12-01'), {
+    type: 'insurance',
+    until: '2026-12-01',
+    insurer: 'A',
+    ncd_percent: 25,
+  })
+  const latest = entry('cover', at('2026-12-01'), {
+    type: 'insurance',
+    until: '2027-12-01',
+    insurer: 'B',
+    ncd_percent: 30,
+  })
+  const vehicle = { ...car('2027-12-01'), insurer: 'B', ncd_percent: 30 }
+  const all = garage(vehicle, [previous, latest], [paper('2026-12-01')])
+  assert.deepEqual(settleExpiry(latest, null, all), [
+    { ...vehicle, insurance_until: '2026-12-01', insurer: 'A', ncd_percent: 25 },
+  ])
+  assert.deepEqual(settleExpiry(latest, null, garage(vehicle, [latest])), [
+    { ...vehicle, insurance_until: null, insurer: null, ncd_percent: null },
+  ])
+  const edited = entry(
+    'cover',
+    latest.at,
+    { type: 'insurance', until: '2027-12-01', insurer: 'C', ncd_percent: 0 },
+    { id: latest.id },
+  )
+  assert.deepEqual(settleExpiry(latest, edited, all), [
+    { ...vehicle, insurer: 'C', ncd_percent: 0 },
+  ])
+})

@@ -1,6 +1,8 @@
 import {
+  type ChargeStop,
   distanceKm,
   formatKm,
+  formatKwh,
   formatRm,
   formatRmShort,
   newId,
@@ -13,7 +15,6 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import {
-  claimedFor,
   useActions,
   useDriver,
   usePriceWeek,
@@ -24,7 +25,7 @@ import {
   useVehicles,
 } from '@/data'
 import { VehiclePicker } from '@/features/log/parts'
-import { chargeStopMinutes, loadHighways, planTrip } from '@/features/trip/plan'
+import { loadHighways, planTrip } from '@/features/trip/plan'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { shortDate, today } from '@/lib/dates'
@@ -216,13 +217,7 @@ function Planner({ vehicle, onVehicle }: { vehicle: Vehicle; onVehicle: (v: Vehi
               strong
             />
           </View>
-          <Along
-            vehicle={vehicle}
-            cost={cost}
-            start={start}
-            end={end}
-            dcSen={reference.publicCharge.dcSen}
-          />
+          <Along cost={cost} start={start} end={end} />
           {cost.litres !== null ? (
             <Card className="py-1.5">
               <Row
@@ -360,36 +355,25 @@ function Sum({ title, sen, strong }: { title: string; sen: number; strong?: bool
 
 /** The stops on the way: at their real KM markers, or with the battery left at each. */
 function Along({
-  vehicle,
   cost,
   start,
   end,
-  dcSen,
 }: {
-  vehicle: Vehicle
   cost: NonNullable<ReturnType<typeof planTrip>>
   start: Place
   end: Place
-  dcSen: number
 }) {
   const { t } = useTranslation()
   const { color } = useTheme()
   const { route, ev } = cost
-  const peak = useMemo(() => claimedFor(vehicle)?.engine.dc ?? 60, [vehicle])
   if (ev) {
     const line = (
       key: string,
       name: string,
       detail: string | null,
       percent: number,
-      charge?: { from: number; to: number },
+      charge?: ChargeStop,
     ) => {
-      const minutes = charge
-        ? chargeStopMinutes(vehicle, charge.from, charge.to, Math.min(peak, 100))
-        : 0
-      const sen = charge
-        ? ((charge.to - charge.from) / 100) * ((vehicle.battery_wh ?? 0) / 1000) * dcSen
-        : 0
       const tick = (p: number) => Math.round((p / 100) * 24)
       return (
         <View key={key} className="flex-row items-start gap-3 py-3">
@@ -406,7 +390,10 @@ function Along({
               <Tag
                 light="amber"
                 icon="lightning-fill"
-                title={t('trip.chargeHere', { minutes, amount: formatRm(sen) })}
+                title={t('trip.chargeHere', {
+                  minutes: charge.minutes,
+                  amount: formatRm(charge.costSen),
+                })}
               />
             ) : null}
           </View>
@@ -417,8 +404,11 @@ function Along({
               runs={
                 charge
                   ? [
-                      { count: Math.max(1, tick(charge.from)), color: color.tick },
-                      { count: tick(charge.to) - tick(charge.from), color: color.fuel },
+                      { count: Math.max(1, tick(charge.fromPercent)), color: color.tick },
+                      {
+                        count: tick(charge.toPercent) - tick(charge.fromPercent),
+                        color: color.fuel,
+                      },
                     ]
                   : [
                       {
@@ -429,7 +419,7 @@ function Along({
               }
             />
             <Text variant="small">
-              {charge ? `${charge.from}% – ${charge.to}%` : `${percent}%`}
+              {charge ? `${charge.fromPercent}% – ${charge.toPercent}%` : `${percent}%`}
             </Text>
           </View>
         </View>
@@ -443,7 +433,14 @@ function Along({
     })
     return (
       <Card className="py-1">
-        {line('start', start.name, t('trip.from100'), 100)}
+        {line(
+          'start',
+          start.name,
+          ev.estimatedBatteryWh
+            ? t('trip.estimateBattery', { kwh: formatKwh(ev.estimatedBatteryWh, 0) })
+            : t('trip.from100'),
+          100,
+        )}
         {keep.map((l) => {
           const charge = ev.charges.find((c) => c.stop === l.stop)
           return (
@@ -454,7 +451,7 @@ function Along({
                 l.stop?.stop.name ?? '',
                 l.stop?.stop.km != null ? `KM ${l.stop.stop.km.toFixed(1)}` : `${l.stop?.atKm} km`,
                 l.percent,
-                charge ? { from: charge.fromPercent, to: charge.toPercent } : undefined,
+                charge,
               )}
             </View>
           )

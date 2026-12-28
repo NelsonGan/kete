@@ -505,6 +505,7 @@ export const more = {
     usesLitres: 'About {{litres}} L',
     half: 'Half way',
     chargeHere: '{{minutes}} min, {{amount}}',
+    estimateBattery: 'Full from home, assuming {{kwh}} kWh',
     from100: 'Full from home',
     cannot: 'The chargers on this road are too far apart for one charge',
     evCheaper: 'The {{name}} would be {{amount}} cheaper',
@@ -757,9 +758,11 @@ export const more = {
   },
 
   insights: {
+    onDay: 'on {{day}}',
+    reset: 'Your quota resets {{day}}',
     tonight: '{{grade}} goes up {{sen}} sen at midnight',
     tonightDetail: 'Filling up tonight saves about {{amount}}',
-    wait: '{{grade}} goes down {{sen}} sen on {{day}}',
+    wait: '{{grade}} goes down {{sen}} sen {{day}}',
     waitDetail: 'Waiting saves about {{amount}} on a full tank',
     thirsty: 'Using {{percent}}% more fuel than usual',
     thirstyDetail: 'Over your last two tanks. Check the tyre pressure first',

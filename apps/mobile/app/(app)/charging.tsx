@@ -1,15 +1,18 @@
-import { chargeCurveKw, chargeMinutes, formatRm, type Vehicle } from '@kete/shared'
+import {
+  type ChargingSession,
+  chargeCurveKw,
+  chargedTo,
+  chargeMinutes,
+  formatRm,
+  isFastCharge,
+  type Vehicle,
+} from '@kete/shared'
 import { Redirect, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { claimedFor, useReference, useSummary } from '@/data'
-import {
-  type ChargingSession,
-  chargedTo,
-  setCharging,
-  useCharging,
-} from '@/features/charging/session'
+import { setCharging, useCharging } from '@/features/charging/session'
 import { leaveDraft } from '@/features/log/draft'
 import { useThisPlugIn } from '@/features/useThisVehicle'
 import { cancelNotice, notifyAt } from '@/lib/notify'
@@ -66,9 +69,10 @@ function Start({ vehicle, battery }: { vehicle: Vehicle; battery: number }) {
     to: 80,
   }))
   // A car takes no more than it was made to, whatever the charger offers.
-  const limit = kw >= 25 ? (engine?.dc ?? kw) : (engine?.ac ?? kw)
+  const fast = isFastCharge(kw)
+  const limit = fast ? (engine?.dc ?? kw) : (engine?.ac ?? kw)
   const real = Math.min(kw, limit)
-  const minutes = chargeMinutes(soc.from, soc.to, battery, real, real >= 25)
+  const minutes = chargeMinutes(soc.from, soc.to, battery, real, fast)
   return (
     <Screen
       bar={<TopBar title={t('charging.title')} />}
@@ -84,7 +88,8 @@ function Start({ vehicle, battery }: { vehicle: Vehicle; battery: number }) {
               from: soc.from,
               target: soc.to,
               kw: real,
-              priceSen: kw >= 25 ? reference.publicCharge.dcSen : reference.publicCharge.acSen,
+              fast,
+              priceSen: fast ? reference.publicCharge.dcSen : reference.publicCharge.acSen,
             })
           }
         />
@@ -140,9 +145,7 @@ function Running({
   const at = chargedTo(session, battery, now)
   const percent = Math.floor(at.percent)
   const ready = percent >= session.target
-  const fast = session.kw >= 25
-  const left = chargeMinutes(percent, session.target, battery, session.kw, fast)
-  const spent = Math.round((at.wh / 1000) * session.priceSen)
+  const { fast, minutesLeft: left, spentSen: spent } = at
   const size = Math.min(window.width - 60, 330)
 
   const tell = async () => {

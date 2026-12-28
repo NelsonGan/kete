@@ -30,8 +30,6 @@ import {
   TopBar,
 } from '@/ui'
 
-const usual = (rate: number) => Math.round(rate * 10) / 10
-
 export default function Loan() {
   const { t } = useTranslation()
   const { color } = useTheme()
@@ -107,7 +105,7 @@ export default function Loan() {
           value={kind}
           onChange={(next) => {
             // Keeps the loan the same and says it the other way, so nobody compares two different loans.
-            setRate(Math.max(0.5, usual(next === 'flat' ? result.flatRate : result.effectiveRate)))
+            setRate(next === 'flat' ? result.flatRate : result.effectiveRate)
             setKind(next)
           }}
           options={[
@@ -118,8 +116,8 @@ export default function Loan() {
         <Ruler
           label={t('loan.rate')}
           value={Math.round(rate * 10)}
-          min={5}
-          max={150}
+          min={0}
+          max={Math.max(150, Math.round(rate * 10))}
           onChange={(v) => setRate(v / 10)}
           format={(v) => `${v / 10}%`}
         />

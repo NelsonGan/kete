@@ -6,7 +6,7 @@ import { i18next } from '@/i18n'
 import { reportError } from '@/lib/errors'
 import { notifyAt, notifyState } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
-import { bestAdvice } from '../insights/fill'
+import { bestAdvice, fillMessage } from '../insights/fill'
 import { getChoices } from './choices'
 
 /**
@@ -25,23 +25,23 @@ const TOLD = 'told'
 async function lookForPrices(): Promise<void> {
   if (!getChoices().prices || (await notifyState()) !== 'allowed') return
   const { prices } = await api<{ prices: PriceWeek[] }>('/v1/reference')
-  const news = priceNews(prices, dateOf(Date.now()))
+  const today = dateOf(Date.now())
+  const news = priceNews(prices, today)
   if (!news || store.get(TOLD) === news.date) return
-  const by = Math.abs(news.to - news.from)
-  const mine = bestAdvice(prices, dateOf(Date.now()))
+  const mine = bestAdvice(prices, today)
+  const message = mine
+    ? fillMessage(i18next.t, mine.advice, mine.context.grade, today)
+    : {
+        title: i18next.t(news.to > news.from ? 'push.priceUp' : 'push.priceDown', {
+          grade: i18next.t(`grades.${news.grade}`),
+          sen: Math.abs(news.to - news.from),
+        }),
+        body: i18next.t('push.priceBody', { from: formatRm(news.from), to: formatRm(news.to) }),
+      }
   const told = await notifyAt({
     id: 'prices',
     at: 0,
-    title: i18next.t(news.to > news.from ? 'push.priceUp' : 'push.priceDown', {
-      grade: i18next.t(`grades.${news.grade}`),
-      sen: by,
-    }),
-    body: mine
-      ? i18next.t(
-          mine.advice.when === 'tonight' ? 'insights.tonightDetail' : 'insights.waitDetail',
-          { amount: formatRm(mine.advice.savesSen) },
-        )
-      : i18next.t('push.priceBody', { from: formatRm(news.from), to: formatRm(news.to) }),
+    ...message,
     url: '/prices',
   })
   if (told) store.set(TOLD, news.date)

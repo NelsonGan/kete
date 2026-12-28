@@ -89,7 +89,7 @@ export function Refused({
         ? (['litres', `${formatLitres(MAX_LITRES_ML)} L`] as const)
         : field === 'detail.energy_wh'
           ? (['energy', `${formatKwh(MAX_ENERGY_WH)} kWh`] as const)
-          : field === 'odo_km'
+          : field === 'odo_km' || field === 'start_km'
             ? (['odometer', t('km', { km: formatKm(MAX_KM) })] as const)
             : field.startsWith('place_')
               ? (['place', null] as const)

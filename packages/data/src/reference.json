@@ -44,6 +44,32 @@
     ]
   },
   "roadTax": {
+    "islands": {
+      "langkawi": {
+        "car": {
+          "upTo": 1000,
+          "baseSen": 2000,
+          "percent": 50
+        },
+        "motorcycle": {
+          "upTo": 150,
+          "percent": 50
+        },
+        "evPercent": 50
+      },
+      "labuan": {
+        "car": {
+          "upTo": 1000,
+          "baseSen": 2000,
+          "percent": 50
+        },
+        "motorcycle": {
+          "upTo": 150,
+          "percent": 50
+        },
+        "evPercent": 50
+      }
+    },
     "car": {
       "peninsular": {
         "saloon": [

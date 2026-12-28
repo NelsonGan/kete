@@ -64,17 +64,40 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   averages are never stored, so correcting an entry corrects everything after it.
 - **A vehicle's expiry dates are stored on it**, because a driver can type them with no
   record behind them. `settleExpiry` moves them when a renewal or a paper is saved,
-  corrected or deleted.
+  corrected or deleted. The current insurance renewal supplies the insurer and
+  no-claim discount as well.
 - **A guess is stored as a guess.** An odometer nobody read has
   `odo_source: 'guess'`. It places the entry on the logbook's scale and is never
-  used to work out fuel use.
+  used to work out fuel use. When a driver skips the starting reading, Care
+  estimates it from the first reliable reading as soon as one is logged.
+  A snoozed job keeps its due date and comes back when the snooze ends.
 - **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
   the database are tested against that one description. A new column is a
-  migration in `d1/app`, a line there, and nothing else.
+  migration in `d1/app`, a line there, and nothing else. The add vehicle form
+  checks the same limits before queuing a vehicle.
+
+A fuel receipt can give ringgit, litres or both. Typing both keeps both.
+Picking an amount with the ruler, a shortcut or a suggested correction works
+out the litres again.
+
+The quota estimate uses only fills and balance checks up to that moment, across
+the driver's vehicles. Advice about waiting for a new price uses the new month's
+allowance if the quota resets first. The evening alert and Insights give the
+same reason for the saving. Bundled pump prices fill gaps in older
+imports, including the start of the nationwide diesel quota on 1 July 2026.
 
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does
 not rewrite a claim already sent.
+
+The EV trip total includes each charging stop at its displayed cost. A missing
+battery size is shown as an estimate. The trip and the charging timer use the
+same curve. At home, the bill includes energy lost in charging, and the fast
+charger comparison uses what reached the battery.
+
+Switching between flat and reducing loan rates keeps the full rate for the
+calculation. Only the displayed percentage is rounded. The rate ruler starts
+at zero so switching rates never moves its origin.
 
 ### Design
 
@@ -134,7 +157,9 @@ Logging by hand, reminders and every calculator are free. Pro adds photo reading
 all month, more vehicles, sharing a garage, and exports. The allowances are `FREE`
 and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
 only explains them. Prices are set in the stores and read from RevenueCat, and
-never written here.
+never written here. Joining a Pro garage shares the allowance (`pro`). Only
+the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
+and confirms a purchase or restore.
 
 ## The website
 
@@ -319,7 +344,7 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | --- | --- |
 | Pump prices | data.gov.my, read every Wednesday evening, when the new ones are announced |
 | BUDI95 quota | The Ministry of Finance's rules. What is left is an estimate, and labelled as one |
-| Road tax | JPJ's published bands, by engine or motor and by region |
+| Road tax | JPJ's published bands, by engine or motor and by region, including Langkawi and Labuan |
 | Vehicles | JPJ registrations on data.gov.my |
 | Service intervals and list prices | The makers' published schedules |
 | Places and the map | © OpenStreetMap contributors |

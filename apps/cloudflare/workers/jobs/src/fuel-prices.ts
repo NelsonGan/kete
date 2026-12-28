@@ -1,4 +1,4 @@
-import { isDateString, type PriceWeek } from '@kete/shared'
+import { BUDI_FROM, isDateString, type PriceWeek } from '@kete/shared'
 import { type Env, readJson } from './env.ts'
 
 interface Level {
@@ -18,10 +18,10 @@ function week(row: Level): PriceWeek {
   return {
     date: row.date,
     ron95: sen(row.ron95),
-    ron95_budi: sen(row.date < '2025-09-30' ? row.ron95 : row.ron95_budi95),
+    ron95_budi: sen(row.date < BUDI_FROM['95'] ? row.ron95 : row.ron95_budi95),
     ron97: sen(row.ron97),
     diesel: sen(row.diesel),
-    diesel_budi: sen(row.date < '2026-07-01' ? row.diesel : row.diesel_budi),
+    diesel_budi: sen(row.date < BUDI_FROM.diesel ? row.diesel : row.diesel_budi),
     diesel_east: sen(row.diesel_eastmsia),
   }
 }
@@ -43,10 +43,18 @@ export async function fuelPrices({ COMMON }: Env) {
   if (!weeks.length) throw new Error('No fuel price levels')
   const writes = []
   let previous: PriceWeek | undefined
-  // East Malaysia joined the national diesel price on 1 July 2026. The
-  // jump itself is skipped. Use it as a reference only if confirmed later.
-  const transition = weeks.find((w) => w.date === '2026-07-01' && w.diesel_east === w.diesel)
+  // East Malaysia joined the national diesel price on 1 July 2026.
+  // Keep the first week too once a later observation confirms the jump.
+  const transition = weeks.find((w) => w.date === BUDI_FROM.diesel && w.diesel_east === w.diesel)
 
+  const confirmedTransition =
+    transition &&
+    weeks.some(
+      (w) =>
+        w.date > transition.date &&
+        w.diesel_east === w.diesel &&
+        w.diesel_east === transition.diesel_east,
+    )
   for (const w of weeks) {
     const baseline =
       results.find((r) => r.date === w.date) ?? previous ?? results.find((r) => r.date < w.date)
@@ -59,7 +67,8 @@ export async function fuelPrices({ COMMON }: Env) {
           k === 'diesel_east' &&
           transition &&
           baseline.date < transition.date &&
-          w.date > transition.date &&
+          confirmedTransition &&
+          w.date >= transition.date &&
           w.diesel_east === w.diesel &&
           w.diesel_east === transition.diesel_east
         return confirmed || Math.abs(w[k] - baseline[k]) * 10 <= baseline[k] * 6

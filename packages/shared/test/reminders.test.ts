@@ -89,8 +89,8 @@ test('after ten in the morning the first one is tomorrow, always at ten', () => 
   assert.equal(out[0]?.at, at('2026-12-29', 10, 0))
 })
 
-test('snoozed, switched off and a quota nobody ran low on say nothing', () => {
-  const snoozed = care(null, 6, '2026-01-05', { snoozed_until: '2028-01-01' })
+test('snoozed beyond the scheduling horizon, switched off and a quota nobody ran low on say nothing', () => {
+  const snoozed = care(null, 6, '2026-01-05', { snoozed_until: '2028-03-01' })
   assert.deepEqual(
     plan({
       vehicles: [{ ...vehicle(), care: [snoozed] }],
@@ -122,5 +122,14 @@ test('the first of the month sums up the last one, and carries the new quota', (
   assert.deepEqual(
     plan({ quotas, choices: only }).map((p) => p.kind),
     ['quota'],
+  )
+})
+
+test('an overdue service comes back once on the morning the snooze ends', () => {
+  const job = care(null, 6, '2026-06-25', { snoozed_until: '2027-01-02' })
+  const out = plan({ vehicles: [{ ...vehicle(), care: [job] }] }).filter((p) => p.kind === 'care')
+  assert.deepEqual(
+    out.map((p) => [p.at, p.dueIn]),
+    [[at('2027-01-02', 10, 0), -8]],
   )
 })

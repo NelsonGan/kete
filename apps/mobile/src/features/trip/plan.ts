@@ -1,10 +1,8 @@
 import {
   budiPrice,
-  chargeMinutes,
   type EvPlan,
   findRoute,
   type Highways,
-  isEast,
   marketPrice,
   type PriceWeek,
   planEv,
@@ -14,6 +12,7 @@ import {
   type Vehicle,
   type VehicleSummary,
 } from '@kete/shared'
+import { claimedFor } from '@/data'
 
 /** The road network, read off the disk only when somebody plans a trip. */
 export const loadHighways = (): Highways =>
@@ -54,16 +53,17 @@ export function planTrip(input: {
   const base = { route, km: route.km, hours: route.hours, tollSen }
 
   if (vehicle.power === 'ev') {
-    const battery = vehicle.battery_wh ?? 50_000
-    // Expressway speed costs an EV about a sixth of its usual range.
-    const kmPerKwh = summary.kmPerKwh.value * 0.85
-    const ev = planEv({ route, startPercent: 100, batteryWh: battery, kmPerKwh })
-    const added = ev.charges.reduce((sum, c) => sum + (c.toPercent - c.fromPercent), 0)
-    const used = route.km / kmPerKwh
-    const fast = ((added / 100) * battery) / 1000
-    const energySen = Math.round(
-      fast * reference.publicCharge.dcSen + Math.max(0, used - fast) * reference.home.flatSen,
-    )
+    const ev = planEv({
+      route,
+      startPercent: 100,
+      batteryWh: vehicle.battery_wh,
+      peakKw: claimedFor(vehicle)?.engine.dc,
+      // Expressway speed costs an EV about a sixth of its usual range.
+      kmPerKwh: summary.kmPerKwh.value * 0.85,
+      dcSen: reference.publicCharge.dcSen,
+      homeSen: reference.home.flatSen,
+    })
+    const { energySen } = ev
     return {
       ...base,
       energySen,
@@ -77,7 +77,7 @@ export function planTrip(input: {
 
   const litres = route.km / summary.kmPerL.value
   const grade = vehicle.grade ?? '95'
-  const budi = isEast(vehicle.region) && grade === 'diesel' ? null : budiPrice(week, grade)
+  const budi = budiPrice(week, grade)
   const covered = budi !== null && quota ? Math.min(litres, quota.leftMl / 1000) : 0
   const energySen = Math.round(
     covered * (budi ?? 0) + (litres - covered) * marketPrice(week, grade, vehicle.region),
@@ -94,6 +94,3 @@ export function planTrip(input: {
     ev: null,
   }
 }
-
-export const chargeStopMinutes = (vehicle: Vehicle, from: number, to: number, kw: number) =>
-  chargeMinutes(from, to, vehicle.battery_wh ?? 50_000, kw, true)

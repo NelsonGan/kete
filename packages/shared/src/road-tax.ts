@@ -14,7 +14,14 @@ export interface Band {
   over: number
 }
 
+interface IslandRates {
+  car: { upTo: number; baseSen: number; percent: number }
+  motorcycle: { upTo: number; percent: number }
+  evPercent: number
+}
+
 export interface RoadTaxTables {
+  islands: Record<'langkawi' | 'labuan', IslandRates>
   car: Record<'peninsular' | 'eastMalaysia', { saloon: Band[]; nonSaloon: Band[] }>
   motorcycle: Record<'peninsular' | 'eastMalaysia', Band[]>
   ev: { car: Band[]; motorcycle: Band[] }
@@ -35,15 +42,26 @@ type Taxed = Pick<Vehicle, 'kind' | 'power' | 'body' | 'cc' | 'motor_kw' | 'regi
 
 /** A year's road tax for a privately owned vehicle, or null without its engine size. */
 export function roadTaxSen(vehicle: Taxed, tables: RoadTaxTables): number | null {
-  const saloon = vehicle.saloon ?? isSaloon(vehicle.body)
+  const { region, kind, cc, motor_kw } = vehicle
+  const island = region === 'langkawi' || region === 'labuan' ? tables.islands[region] : null
+  const portion = (sen: number | null, percent = 100) =>
+    sen === null ? null : Math.round((sen * percent) / 100)
   if (vehicle.power === 'ev') {
-    if (vehicle.motor_kw === null) return null
-    return applyBands(tables.ev[vehicle.kind], vehicle.motor_kw)
+    return motor_kw === null
+      ? null
+      : portion(applyBands(tables.ev[kind], motor_kw), island?.evPercent)
   }
-  if (vehicle.cc === null) return null
-  const side = regionTable(vehicle.region)
-  if (vehicle.kind === 'motorcycle') return applyBands(tables.motorcycle[side], vehicle.cc)
-  return applyBands(tables.car[side][saloon ? 'saloon' : 'nonSaloon'], vehicle.cc)
+  if (cc === null) return null
+  const side = regionTable(region)
+  const saloon = vehicle.saloon ?? isSaloon(vehicle.body)
+  const bands =
+    kind === 'motorcycle'
+      ? tables.motorcycle[side]
+      : tables.car[side][saloon ? 'saloon' : 'nonSaloon']
+  const rate = applyBands(bands, cc)
+  if (!island) return rate
+  if (cc <= island[kind].upTo) return kind === 'car' ? island.car.baseSen : rate
+  return portion(rate, island[kind].percent)
 }
 
 export const regionTable = (region: Region): 'peninsular' | 'eastMalaysia' =>

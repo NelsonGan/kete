@@ -5,6 +5,7 @@ import {
   type Poi,
   type PoiKind,
   type PriceWeek,
+  priceHistory,
   pricesOn,
   type Reference,
   type ScanResult,
@@ -81,8 +82,11 @@ export function useReference(): ReferenceAnswer {
   return useMemo(() => {
     if (!data) return FALLBACK
     return {
-      reference: data.reference.version >= bundled.version ? data.reference : bundled,
-      prices: data.prices.length ? data.prices : FALLBACK.prices,
+      reference:
+        data.reference.version >= bundled.version && data.reference.roadTax.islands
+          ? data.reference
+          : bundled,
+      prices: priceHistory(FALLBACK.prices, data.prices),
     }
   }, [data])
 }
@@ -149,6 +153,7 @@ export function useWeather(at: { lat: number; lon: number } | null) {
 interface Account {
   user: { id: string; email: string; name: string }
   pro: boolean
+  personalPro?: boolean
   scans: { used: number; limit: number }
   settings: { language: string | null; prefs: Record<string, unknown> }
   subscription: {

@@ -509,6 +509,7 @@ export const more: Words<typeof English> = {
     usesLitres: 'Lebih kurang {{litres}} L',
     half: 'Separuh jalan',
     chargeHere: '{{minutes}} min, {{amount}}',
+    estimateBattery: 'Penuh dari rumah, anggaran {{kwh}} kWh',
     from100: 'Penuh dari rumah',
     cannot: 'Pengecas di jalan ini terlalu jauh untuk sekali cas',
     evCheaper: '{{name}} {{amount}} lebih murah',
@@ -764,9 +765,11 @@ export const more: Words<typeof English> = {
   },
 
   insights: {
+    onDay: 'pada {{day}}',
+    reset: 'Kuota bermula semula {{day}}',
     tonight: '{{grade}} naik {{sen}} sen tengah malam ini',
     tonightDetail: 'Isi malam ini jimat lebih kurang {{amount}}',
-    wait: '{{grade}} turun {{sen}} sen pada {{day}}',
+    wait: '{{grade}} turun {{sen}} sen {{day}}',
     waitDetail: 'Tunggu jimat lebih kurang {{amount}} untuk tangki penuh',
     thirsty: 'Guna {{percent}}% lebih minyak daripada biasa',
     thirstyDetail: 'Untuk dua tangki terakhir. Periksa tekanan tayar dahulu',

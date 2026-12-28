@@ -1,5 +1,6 @@
 import {
   addDays,
+  budiPrice,
   formatRm,
   type Grade as GradeName,
   marketPrice,
@@ -63,7 +64,6 @@ export default function Prices() {
       ? t('prices.same')
       : t(by > 0 ? 'prices.up' : 'prices.down', { sen: Math.abs(by) })
   }
-  const budi = { '95': week.ron95_budi, diesel: week.diesel_budi, '97': null }
   const tell = async (on: boolean) => {
     if (on && !(await askToNotify())) {
       toast({ title: t('reminders.refused'), icon: 'bell-fill' })
@@ -93,7 +93,7 @@ export default function Prices() {
       <Card className="py-1">
         <Rows>
           {GRADES.map((g) => {
-            const kept = budi[g]
+            const kept = budiPrice(week, g)
             const on = g === grade
             return (
               <Press
