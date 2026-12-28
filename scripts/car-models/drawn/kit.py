@@ -371,11 +371,13 @@ def draw_side(s, L, H, tyre, screens):
     sy = v.y - sill * v.sy
     drop = lambda cx: math.sqrt(max(arch**2 - (sy - (ground - r)) ** 2, 1))
     body = curve(v.at(top))
-    bottom = f"L{fx + drop(fx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {fx - drop(fx):.1f} {sy:.1f}L{rx + drop(rx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {rx - drop(rx):.1f} {sy:.1f}Z"
+    # A sill over the axles cuts less than half a circle.
+    most = int(sy > ground - r)
+    bottom = f"L{fx + drop(fx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 {most} 0 {fx - drop(fx):.1f} {sy:.1f}L{rx + drop(rx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 {most} 0 {rx - drop(rx):.1f} {sy:.1f}Z"
     d = body + bottom
     # The dark inside of the arches and under the car, then the body over it.
     for cx in (rx, fx):
-        v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 1 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
+        v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 {most} 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
     v.add(f'<rect x="{rx:.0f}" y="{sy - 6:.0f}" width="{fx - rx:.0f}" height="12" fill="#17181a"/>')
     v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb2" stroke-width="1"/>')
     clip = v.clip(d)
