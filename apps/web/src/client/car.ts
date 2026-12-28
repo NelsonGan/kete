@@ -42,6 +42,9 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   let model: Model | null = null
   let held: number | null = null
   let plate = { text: '', ev: false }
+  /** Asked to show the plate before there was a vehicle to turn. */
+  let due = false
+  let presenting = false
 
   const draw = () => {
     asked = false
@@ -145,6 +148,22 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     e.preventDefault()
   })
   new ResizeObserver(ask).observe(stage)
+  const present = () => {
+    if (!model) {
+      due = true
+      return
+    }
+    if (!model.plates.length || held !== null) return
+    // Whatever was turning it stops here, or it would carry the plate out of sight.
+    turn += 1
+    presenting = true
+    if (Math.abs(Math.sin(yaw)) > 0.5) return
+    const from = yaw
+    const to = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI + 0.9
+    if (reduced) set(to)
+    else run(600, (at) => set(from + (to - from) * ease(at)))
+  }
+
   // A phone short of memory takes the drawing away, and may give it back.
   const picture = stage.querySelector('img')
   const swap = (drawn: boolean) => {
@@ -200,6 +219,9 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
+      presenting = false
+      if (due) present()
+      due = false
       return geometry.length / geometry.height
     },
     face(next, fade) {
@@ -228,13 +250,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       drawing?.wear(text ? plate : null)
       ask()
     },
-    present() {
-      if (!model?.plates.length || Math.abs(Math.sin(yaw)) > 0.5) return
-      const from = yaw
-      const to = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI + 0.9
-      if (reduced) set(to)
-      else run(600, (at) => set(from + (to - from) * ease(at)))
-    },
+    present,
     clear() {
       request += 1
       fading += 1
@@ -257,6 +273,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       set(yaw - (pixels * Math.PI) / stage.clientWidth)
     },
     nod() {
+      if (presenting) return
       run(2200, (at) => set(Math.sin(at * Math.PI) ** 2 * 0.62))
     },
   }

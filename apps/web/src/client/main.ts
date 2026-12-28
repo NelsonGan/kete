@@ -178,6 +178,7 @@ function wake(): Promise<Car | null> {
     .then((m) => {
       const drawn = m.open(canvas, stage, still.matches)
       drawn.wear(state.plate, ride.grade === null)
+      if (own) drawn.present()
       return drawn
     })
     .catch(() => {
