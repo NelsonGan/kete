@@ -4,10 +4,11 @@
 //
 // Reads `.car-models/code/` (made by scripts/car-models) and writes each file under
 // its own version, then the list of them last, so the app never hears of a
-// drawing before it is there. Files already published are left alone.
+// drawing before it is there. Files already published are left alone, and a run
+// that was cut short carries on from the last part it finished.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +21,8 @@ if (where !== '--local' && where !== '--remote') {
 const root = fileURLToPath(new URL('..', import.meta.url))
 const models = join(root, '.car-models/code')
 const done = join(models, `published${where}.json`)
+const sentFile = join(models, `sent${where}.json`)
+const sent = new Set(existsSync(sentFile) ? JSON.parse(readFileSync(sentFile, 'utf8')) : [])
 const before = existsSync(done) ? JSON.parse(readFileSync(done, 'utf8')) : {}
 
 const index = {}
@@ -55,9 +58,22 @@ const put = (list) => {
     },
   )
 }
-if (upload.length) put(upload)
+const waiting = upload.filter(({ key }) => !sent.has(key))
+const PART = 400
+for (let at = 0; at < waiting.length; at += PART) {
+  const part = waiting.slice(at, at + PART)
+  try {
+    put(part)
+  } catch {
+    // Often only a dropped connection. A second failure is a real one.
+    put(part)
+  }
+  for (const { key } of part) sent.add(key)
+  writeFileSync(sentFile, JSON.stringify([...sent]))
+}
 const list = join(work, 'index.json')
 writeFileSync(list, JSON.stringify(index))
 put([{ key: 'cars/index.json', file: list }])
 writeFileSync(done, JSON.stringify(index))
+rmSync(sentFile, { force: true })
 console.log(`${Object.keys(index).length} drawings, ${fresh} new`)

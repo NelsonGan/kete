@@ -207,10 +207,10 @@ export const core = {
   dash: {
     quota: 'BUDI95 剩余',
     quotaDiesel: 'BUDI 柴油剩余',
-    until: '约，至{{day}}',
+    until: '至{{day}}，估计',
     battery: '电池',
-    batterySince: '约，{{day}}充电后',
-    batteryFull: '约，记录充电后更准',
+    batterySince: '{{day}}充电后，估计',
+    batteryFull: '估计，记录充电后更准',
     tank: '油箱里',
     alerts: '到期事项',
     economy: '您的 {{name}} 油耗是 <i>gauge-fill</i> <b>{{value}} {{unit}}</b>。',

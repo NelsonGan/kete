@@ -248,6 +248,47 @@ def glaze(page, images):
     return out
 
 
+def mirrors(page, images):
+    """Door mirrors for the car from above. The renderer's are made to be seen from the side."""
+    wide, long = images['white'].size
+    unit = wide / 980
+    shape = (
+        'M132 604C108 588 60 582 26 594C6 601 0 616 3 634C5 645 12 650 24 649'
+        'C62 646 96 652 118 664C126 668 134 662 134 652Z'
+    )
+    page.set_viewport_size(dict(width=wide, height=long))
+    page.set_content(
+        '<style>body{margin:0}svg{display:block}</style>'
+        f'<svg width="{wide}" height="{long}" viewBox="0 0 {wide / unit} {long / unit}">'
+        '<linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff"/>'
+        '<stop offset=".6" stop-color="#eceef0"/><stop offset="1" stop-color="#a5abb1"/>'
+        '</linearGradient><g id="m"><path d="M112 612L142 606L142 668L112 660Z" fill="#16181a"/>'
+        '<path d="M14 640C54 640 96 646 122 660L118 672C92 660 54 655 20 656Z" fill="#16181a"/>'
+        f'<path d="{shape}" fill="url(#g)" stroke="#8b9095" stroke-width="2"/></g>'
+        '<use href="#m" transform="translate(980 0) scale(-1 1)"/></svg>'
+    )
+    drawn = Image.open(BytesIO(page.screenshot(omit_background=True))).convert('RGBA')
+    ink = np.asarray(drawn, float)
+    # The edge of the body, clear of the mirrors.
+    row = np.asarray(images['white'])[round(540 * unit), :, 3]
+    edge = int(np.argmax(row > 128))
+    top, end, inner = round(556 * unit), round(700 * unit), round(112 * unit)
+    out = {}
+    for paint, image in images.items():
+        pixels = np.asarray(image).copy()
+        for flip in (1, -1):
+            side = pixels[:, ::flip]
+            side[top:end, :edge] = 0
+            side[top:end, edge:inner] = side[top - 1, edge:inner]
+        colour = pixels[round(300 * unit), wide // 2, :3] / 255
+        painted = ink.copy()
+        painted[..., :3] *= np.where(ink[..., :3] > 60, colour, 1)
+        cap = Image.fromarray(painted.round().astype('uint8'), 'RGBA')
+        out[paint] = Image.fromarray(pixels, 'RGBA')
+        out[paint].alpha_composite(cap)
+    return out
+
+
 def smooth(x, low, high):
     t = np.clip((x - low) / (high - low), 0, 1)
     return t * t * (3 - 2 * t)
@@ -372,7 +413,7 @@ def main():
             wide = 4000 if above else width * OVER
             images, box = render(page, 'hatch' if above else name, wide, above)
             if above:
-                images = glaze(browser.new_page(), images)
+                images = mirrors(browser.new_page(), glaze(browser.new_page(), images))
             for paint, image in images.items():
                 jobs.append(pool.submit(finish, image, name, OUT / name / f'{paint}.webp'))
             sizes[name] = dict(width=width, height=height)

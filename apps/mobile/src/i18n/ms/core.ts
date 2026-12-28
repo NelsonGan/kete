@@ -208,10 +208,10 @@ export const core: Core = {
   dash: {
     quota: 'Baki BUDI95',
     quotaDiesel: 'Baki BUDI diesel',
-    until: 'lebih kurang, hingga {{day}}',
+    until: 'hingga {{day}}, anggaran',
     battery: 'Bateri',
-    batterySince: 'lebih kurang, sejak cas {{day}}',
-    batteryFull: 'lebih kurang, hingga anda log cas',
+    batterySince: 'sejak cas {{day}}, anggaran',
+    batteryFull: 'anggaran hingga anda log cas',
     tank: 'Dalam tangki',
     alerts: 'Yang perlu dibuat',
     economy: '{{name}} anda mencapai <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',
