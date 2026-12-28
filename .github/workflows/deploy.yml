@@ -132,7 +132,7 @@ jobs:
         run: |
           version=$(jq -er .version apps/mobile/version.json)
           store=$(jq -cn --arg p "$PLATFORM" '[
-            {platform:"ios",label:"iOS",os:"macos-latest",profile:"production"},
+            {platform:"ios",label:"iOS",os:"xcode-27",profile:"production"},
             {platform:"android",label:"Android",os:"ubuntu-latest",profile:"production"}
           ] | map(select($p == "all" or .platform == $p))')
           echo "store=$store" >> "$GITHUB_OUTPUT"
@@ -161,6 +161,7 @@ jobs:
       - *pnpm
       - *node
       - *install
+      # The `macos-*` images stop at Xcode 26. Only `xcode-27` has this one.
       - name: Select Xcode
         if: matrix.platform == 'ios'
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
