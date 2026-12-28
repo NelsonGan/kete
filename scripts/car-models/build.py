@@ -374,6 +374,24 @@ def screens(rgb, mask, levels):
     )
 
 
+def gutter(rgb, mask):
+    """How far down the side drawing the strip of roof over the windows is, all
+    along the car: the paint between them and its outline, or its roof rails."""
+    h, w = mask.shape
+    soft = cv2.blur(rgb, (5, 5)).astype(float)
+    dark = (soft.mean(2) < 118) & (np.ptp(soft, axis=2) < 60)
+    top = mask.argmax(0)
+    rows = top + 2.0
+    for x in range(w):
+        painted = ~dark[top[x] + 2 : top[x] + int(h * 0.15), x]
+        edges = np.flatnonzero(np.diff(np.r_[0, painted, 0]))
+        starts, ends = edges[::2], edges[1::2]
+        if len(starts) and max(ends - starts) > 2:
+            i = np.argmax(ends - starts)
+            rows[x] += starts[i] + min((ends[i] - starts[i]) * 0.45, h * 0.02)
+    return nd.gaussian_filter1d(nd.median_filter(rows, int(w * 0.02)), w * 0.004) / h
+
+
 def pillars(view, levels):
     """How much of each half, out from the glass, is pillar in an end view."""
     rgb, mask = view
@@ -548,6 +566,7 @@ def build(row, sheet, path):
     share = smoothstep(low, low + (0.03 if pickup else 0.2), levels)
     shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
     slivers, posts = screens(rgb, mask, levels)
+    over = gutter(rgb, mask)
     joins = [
         across_screen(levels, slivers[:, i], pillars(view, levels))
         for i, view in enumerate((b_, f_))
@@ -668,6 +687,12 @@ def build(row, sheet, path):
         cowl *= smoothstep(0.78, 0.9, normal[:, :, 1]) * (p[:, :, 0] > 0)
         ring[:, :, 5] = np.maximum(ring[:, :, 5], cowl)
         ring[:, :, 6] = np.maximum(ring[:, :, 6], cowl)
+        # The edge of the roof is lower in the side drawing than the roof is, among the
+        # window seals. It takes the paint over them.
+        lift = smoothstep(0.45, 0.75, normal[:, :, 1]) * smoothstep(0.84, 0.9, tall)
+        lift *= 1 - np.maximum(ring[:, :, 5], ring[:, :, 6])
+        strip = np.interp(ring[:, :, 3], np.linspace(0, 1, w), over)
+        ring[:, :, 4] += (strip - ring[:, :, 4]) * lift
         mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
 
     def resize(im, width):
