@@ -75,6 +75,11 @@ A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does
 not rewrite a claim already sent.
 
+The EV trip total includes each charging stop at its displayed cost. A missing
+battery size is shown as an estimate. The trip and the charging timer use the
+same curve. At home, the bill includes energy lost in charging, and the fast
+charger comparison uses what reached the battery.
+
 Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded.
 

@@ -509,6 +509,7 @@ export const more: Words<typeof English> = {
     usesLitres: 'Lebih kurang {{litres}} L',
     half: 'Separuh jalan',
     chargeHere: '{{minutes}} min, {{amount}}',
+    estimateBattery: 'Penuh dari rumah, anggaran {{kwh}} kWh',
     from100: 'Penuh dari rumah',
     cannot: 'Pengecas di jalan ini terlalu jauh untuk sekali cas',
     evCheaper: '{{name}} {{amount}} lebih murah',

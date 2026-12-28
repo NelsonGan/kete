@@ -1,3 +1,5 @@
+import { chargeCostSen, chargeMinutes, energyAddedWh } from './energy.ts'
+
 /**
  * The long drive home.
  *
@@ -218,12 +220,17 @@ export interface ChargeStop {
   stop: RouteStop
   fromPercent: number
   toPercent: number
+  energyWh: number
+  costSen: number
+  minutes: number
 }
 
 export interface EvPlan {
   /** Battery left at each rest stop, and at the end. */
   levels: { stop: RouteStop | null; percent: number }[]
   charges: ChargeStop[]
+  energySen: number
+  estimatedBatteryWh: number | null
   /** False when even the stops with chargers do not get there. */
   reaches: boolean
 }
@@ -235,12 +242,17 @@ export interface EvPlan {
 export function planEv(input: {
   route: Route
   startPercent: number
-  batteryWh: number
+  batteryWh: number | null
+  peakKw?: number
+  homeSen: number
+  dcSen: number
   kmPerKwh: number
   reservePercent?: number
 }): EvPlan {
   const reserve = input.reservePercent ?? 15
-  const percentPerKm = 100 / ((input.batteryWh / 1000) * input.kmPerKwh)
+  const batteryWh = input.batteryWh || 50_000
+  const peakKw = Math.min(input.peakKw ?? 60, 100)
+  const percentPerKm = 100 / ((batteryWh / 1000) * input.kmPerKwh)
   const chargers = input.route.stops.filter((s) => s.stop.ev)
   const charges: ChargeStop[] = []
   const levels: EvPlan['levels'] = []
@@ -256,8 +268,17 @@ export function planEv(input: {
       const need = ((next?.atKm ?? input.route.km) - atKm) * percentPerKm
       if (percent - need < reserve && percent < 78) {
         const from = Math.max(0, Math.round(percent))
-        charges.push({ stop, fromPercent: from, toPercent: 80 })
-        percent = 80
+        const to = 80
+        const energyWh = energyAddedWh(from, to, batteryWh)
+        charges.push({
+          stop,
+          fromPercent: from,
+          toPercent: to,
+          energyWh,
+          costSen: chargeCostSen(energyWh, input.dcSen),
+          minutes: chargeMinutes(from, to, batteryWh, peakKw, true),
+        })
+        percent = to
       }
     }
     levels.push({ stop, percent: Math.max(0, Math.round(percent)) })
@@ -265,5 +286,14 @@ export function planEv(input: {
   percent -= (input.route.km - atKm) * percentPerKm
   if (percent < 0) reaches = false
   levels.push({ stop: null, percent: Math.max(0, Math.round(percent)) })
-  return { levels, charges, reaches }
+  const fastWh = charges.reduce((sum, c) => sum + c.energyWh, 0)
+  const fastSen = charges.reduce((sum, c) => sum + c.costSen, 0)
+  const homeWh = Math.max(0, Math.round((input.route.km * 1000) / input.kmPerKwh) - fastWh)
+  return {
+    levels,
+    charges,
+    reaches,
+    estimatedBatteryWh: input.batteryWh ? null : batteryWh,
+    energySen: fastSen + chargeCostSen(homeWh, input.homeSen),
+  }
 }

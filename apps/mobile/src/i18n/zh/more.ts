@@ -502,6 +502,7 @@ export const more = {
     usesLitres: '约 {{litres}} L',
     half: '半路',
     chargeHere: '{{minutes}} 分钟，{{amount}}',
+    estimateBattery: '出发时满电，估计 {{kwh}} kWh',
     from100: '从家里充满出发',
     cannot: '这条路上的充电站距离太远，充一次到不了',
     evCheaper: '开 {{name}} 可以省 {{amount}}',
