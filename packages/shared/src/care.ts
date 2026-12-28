@@ -1,4 +1,4 @@
-import { startOf, type VehicleOdo } from './odometer.ts'
+import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
 import type { Entry, EntryOf, Reminder, Vehicle } from './schema.ts'
 import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
@@ -44,6 +44,7 @@ export interface CareStatus {
 }
 
 export interface CareContext {
+  readings?: readonly Reading[]
   kmNow: number
   dailyKm: number
   today: DateString
@@ -81,7 +82,14 @@ function lastDone(
   if (typed) return typed
   // Never told: count from the day the vehicle was added, so the app asks in
   // good time instead of claiming something is overdue.
-  const start = startOf(vehicle).km
+  const start =
+    vehicle.start_km ||
+    odometerAt(
+      vehicle,
+      context.readings ?? trustedReadings(vehicle, entries),
+      vehicle.start_at,
+      context.dailyKm,
+    ).km
   // Workshops go by round numbers: a car that came at 38,200 had its 30,000 km
   // service, or is taken to, and 40,000 is next. Not 48,200.
   const round = reminder.item === SERVICE && vehicle.kind === 'car' && reminder.every_km

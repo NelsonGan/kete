@@ -54,10 +54,13 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   averages are never stored, so correcting an entry corrects everything after it.
 - **A vehicle's expiry dates are stored on it**, because a driver can type them with no
   record behind them. `settleExpiry` moves them when a renewal or a paper is saved,
-  corrected or deleted.
+  corrected or deleted. The current insurance renewal supplies the insurer and
+  no-claim discount as well.
 - **A guess is stored as a guess.** An odometer nobody read has
   `odo_source: 'guess'`. It places the entry on the logbook's scale and is never
-  used to work out fuel use.
+  used to work out fuel use. When a driver skips the starting reading, Care
+  estimates it from the first reliable reading as soon as one is logged.
+  A snoozed job keeps its due date and comes back when the snooze ends.
 - **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
   the database are tested against that one description. A new column is a
   migration in `d1/app`, a line there, and nothing else.
@@ -303,7 +306,7 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | --- | --- |
 | Pump prices | data.gov.my, read every Wednesday evening, when the new ones are announced |
 | BUDI95 quota | The Ministry of Finance's rules. What is left is an estimate, and labelled as one |
-| Road tax | JPJ's published bands, by engine or motor and by region |
+| Road tax | JPJ's published bands, by engine or motor and by region, including Langkawi and Labuan |
 | Vehicles | JPJ registrations on data.gov.my |
 | Service intervals and list prices | The makers' published schedules |
 | Places and the map | © OpenStreetMap contributors |

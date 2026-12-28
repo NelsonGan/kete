@@ -81,7 +81,10 @@ export function useReference(): ReferenceAnswer {
   return useMemo(() => {
     if (!data) return FALLBACK
     return {
-      reference: data.reference.version >= bundled.version ? data.reference : bundled,
+      reference:
+        data.reference.version >= bundled.version && data.reference.roadTax.islands
+          ? data.reference
+          : bundled,
       prices: data.prices.length ? data.prices : FALLBACK.prices,
     }
   }, [data])

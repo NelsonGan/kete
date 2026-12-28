@@ -26,7 +26,16 @@ const bands = (list) =>
     perUnitSen: b.perUnitSen,
     over: b.over ?? 0,
   }))
-const { car, motorcycle, ev } = rules.roadTax
+const { car, motorcycle, ev, islands } = rules.roadTax
+const islandRates = (island) => ({
+  car: {
+    upTo: 1000,
+    baseSen: island.car.upTo1000ccSen,
+    percent: island.car.above1000ccPercentOf.percent,
+  },
+  motorcycle: { upTo: 150, percent: island.motorcycle.above150ccPercentOf.percent },
+  evPercent: ev.langkawiLabuan.percentOfRate,
+})
 const tables = (side) => ({ saloon: bands(side.saloon), nonSaloon: bands(side.nonSaloon) })
 const quota = (field) =>
   rules.budi95.history.flatMap((h) => (h[field] ? [{ from: h.from, litres: h[field] }] : []))
@@ -48,6 +57,10 @@ const reference = {
     motorcycle: rules.insurance.ncd.motorcycle.map((s) => s.percent),
   },
   roadTax: {
+    islands: {
+      langkawi: islandRates(islands.langkawiPangkor),
+      labuan: islandRates(islands.labuan),
+    },
     car: { peninsular: tables(car.peninsular), eastMalaysia: tables(car.eastMalaysia) },
     motorcycle: {
       peninsular: bands(motorcycle.peninsular),

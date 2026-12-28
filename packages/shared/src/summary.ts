@@ -136,6 +136,7 @@ export function summariseAhead(
           ? batteryLevel(past, vehicle.battery_wh, kmPerKwh.value, odo.km, at)
           : null,
       care: careList(reminders, vehicle, past, {
+        readings,
         kmNow: odo.km,
         dailyKm: daily.km,
         today: dateOf(moment),
