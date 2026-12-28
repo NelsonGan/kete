@@ -2,6 +2,8 @@ import { type Body, drawnLook } from '@kete/shared'
 import { load } from '../../../mobile/src/ui/car/format.ts'
 import { create, type Model } from '../../../mobile/src/ui/car/renderer.ts'
 
+import { drawnCars } from './drawn.ts'
+
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
   /** Its length over its height, or null when another was asked for before it arrived. */
@@ -28,7 +30,6 @@ const hex = (parts: number[]) =>
 export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boolean): Car {
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true })
   if (!gl) throw new Error('No WebGL')
-  let index: Promise<Record<string, string>> | null = null
   let drawing: ReturnType<typeof create> | null = null
   let limit = Number.POSITIVE_INFINITY
   let yaw = 0
@@ -187,15 +188,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     async load(wanted, body) {
       request += 1
       const mine = request
-      index ??= fetch('/cars/index.json').then((r) => {
-        if (!r.ok) throw new Error(`${r.status}`)
-        return r.json()
-      })
-      // A failure is tried again the next time, and not kept as the answer.
-      index.catch(() => {
-        index = null
-      })
-      const drawn = await index
+      const drawn = await drawnCars()
       // Its own drawing, or as the app does: another version of the model, or its sort.
       const look = drawnLook(wanted, drawn, body)
       if (!look) throw new Error(`Not drawn: ${wanted}`)

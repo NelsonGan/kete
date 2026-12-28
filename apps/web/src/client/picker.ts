@@ -1,6 +1,7 @@
-import { type CatalogueModel, searchModels, type VehicleKind } from '@kete/shared'
+import { type CatalogueModel, drawnLook, searchModels, type VehicleKind } from '@kete/shared'
 import { type Listed, type ListFile, NEWEST, unpack } from '../list.ts'
 import type { Ride } from '../model.ts'
+import { drawnCars } from './drawn.ts'
 
 /** The app's "Which one is it?" sheet: a brand, then a model, or any part of a name. */
 export interface Words {
@@ -34,6 +35,8 @@ let make: string | null = null
 let chosen: Chosen = () => {}
 let words: Words
 let opened: List | null = null
+/** Empty until it is here, and when it cannot be had: every row shows its shape. */
+let drawn: Record<string, string> = {}
 
 const dialog = document.querySelector('.picker') as HTMLDialogElement
 const search = one<HTMLInputElement>('input[type=search]')
@@ -98,7 +101,17 @@ function row(model: CatalogueModel, all: List): HTMLLIElement {
   const picture = new Image(82, 40)
   picture.alt = ''
   picture.loading = 'lazy'
-  picture.src = all.shapes[ride.drawing].paints[ride.paint]?.[0] ?? ''
+  const shape = all.shapes[ride.drawing].paints[ride.paint]?.[0] ?? ''
+  // Its own model or none: a shape is in the right paint, and another make's car is not.
+  const look = drawnLook(ride.look, drawn)
+  picture.src = look ? `/cars/${look}-thumb.${drawn[look]}.webp` : shape
+  picture.addEventListener(
+    'error',
+    () => {
+      picture.src = shape
+    },
+    { once: true },
+  )
   const name = document.createElement('b')
   name.textContent = model.name
   const maker = document.createElement('small')
@@ -162,8 +175,10 @@ export function openPicker(url: string, text: Words, now: Ride, then: Chosen) {
   dialog.showModal()
   // On a phone this would bring the keyboard up over the list.
   if (matchMedia('(hover: hover)').matches) search.focus()
-  fetchList(url).then(
-    (all) => {
+  const cars = drawnCars().catch(() => ({}))
+  Promise.all([fetchList(url), cars]).then(
+    ([all, looks]) => {
+      drawn = looks
       opened = all
       showMakes(all)
       showModels(all)
