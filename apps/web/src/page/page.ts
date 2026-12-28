@@ -6,7 +6,7 @@ import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } f
 import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
-import { attribute, barcode, dial, icon, logo, plate } from './parts.ts'
+import { attribute, barcode, dial, icon, logo, plate, titlePlate } from './parts.ts'
 import { panelColor } from './theme.ts'
 
 /** With only their own brands, or the page would carry the names of all of them. */
@@ -30,11 +30,20 @@ export interface Assets {
   url(path: string): string
   css: string
   script: string
+  /** The long number plate, by day and by night. */
+  title: [day: string, night: string]
   /** The app icon, square. */
   icon: string
   /** Every model there is, fetched when the picker is opened. */
   list: string
 }
+
+/** Each is drawn for its size: a browser tab has 16 or 32 pixels, a search result 48 or 96. */
+export const FAVICONS = [16, 32, 48, 96]
+const favicons = FAVICONS.map(
+  (size) =>
+    `<link rel="icon" href="/favicon-${size}.png" type="image/png" sizes="${size}x${size}">`,
+).join('')
 
 const DATA_GOV = 'https://data.gov.my/data-catalogue/fuelprice'
 const linked = (text: string, href: string) =>
@@ -125,7 +134,7 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${l}_MY">`).j
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+${favicons}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
 <style>${assets.css}</style>
@@ -135,7 +144,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <a class="skip" href="#main">${copy.skip}</a>
 <div class="hero" data-face="${ride.face}">
 <header class="top">
-<a href="/${language}/" aria-label="Kete">${logo()}</a>
+<a href="/${language}/">${titlePlate(...assets.title)}</a>
 <nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
 </header>
 <main id="main" tabindex="-1" class="ride">
@@ -329,8 +338,8 @@ function ruler(): string {
 
 /** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png" type="image/png" sizes="96x96"><style>${assets.css}</style></head>
-<body><div class="hero lost" data-face="kuning"><header class="top"><a href="/" aria-label="Kete">${logo()}</a></header><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex">${favicons}<style>${assets.css}</style></head>
+<body><div class="hero lost" data-face="kuning"><header class="top"><a href="/">${titlePlate(...assets.title)}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
 <p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>
 <p class="lede" lang="zh-Hans">找不到这一页。<a href="/zh/">Kete 简体中文</a></p>${dial(0, [])}</main></div></body></html>`

@@ -9,7 +9,7 @@ import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
 import { copies } from '../src/copy/index.ts'
 import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { BORROWED, isBorrowed } from '../src/model.ts'
-import { type Assets, lost, page } from '../src/page/page.ts'
+import { type Assets, FAVICONS, lost, page } from '../src/page/page.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
 import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
@@ -78,6 +78,8 @@ await Promise.all(
   }),
 )
 
+const brand = (name: string) => url(name, readFileSync(join(root, '../mobile/assets/brand', name)))
+
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8').replace(
   /url\((fonts\/[^)]+)\)/g,
   (_, path: string) => `url(${url(path)})`,
@@ -86,6 +88,7 @@ const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
   script: script[0].replace(/^dist/, ''),
+  title: [brand('title.webp'), brand('title-night.webp')],
   icon: url('icon.webp', await icon.clone().resize(264).webp({ quality: 88 }).toBuffer()),
   list: url('vehicles.json', JSON.stringify({ ...pack(everyModel, makes), shapes })),
 }
@@ -96,19 +99,10 @@ put('404.html', lost(assets))
 // The two documents come from the API Worker and ask for it by this name.
 put('icon.svg', iconSvg(100))
 put('apple-touch-icon.png', await icon.clone().resize(180).png().toBuffer())
-// Search results and browser tabs do not round it, so it comes with its corners cut.
-const corners = Buffer.from(
-  '<svg viewBox="0 0 96 96"><rect width="96" height="96" rx="21.6"/></svg>',
-)
-put(
-  'favicon.png',
-  await icon
-    .clone()
-    .resize(96)
-    .composite([{ input: corners, blend: 'dest-in' }])
-    .png()
-    .toBuffer(),
-)
+for (const size of FAVICONS)
+  put(`favicon-${size}.png`, readFileSync(join(root, `public/favicon-${size}.png`)))
+// Search engines and old links know it by this name.
+put('favicon.png', readFileSync(join(root, 'public/favicon-96.png')))
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
 const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
   .map(([tag, path]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${ORIGIN}${path}"/>`)

@@ -1,5 +1,10 @@
 # Kete
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/mobile/assets/brand/title-night.webp">
+  <img src="apps/mobile/assets/brand/title.webp" alt="kete.my" width="420">
+</picture>
+
 Kete keeps track of a Malaysian driver's cars, motorcycles and EVs: fuel and
 charging, real km/L, service, road tax and insurance, washes, tolls, work
 claims, and what it all costs.
@@ -99,11 +104,11 @@ each one that lists show. Each file is published under a hash of its contents, a
 index goes last. A look with no description yet falls back to the nearest version of
 the same model, then to a drawing of its body type.
 
-The other drawings are made by scripts too, and only need running after a change to
-one: `scripts/vehicle-art/build.py` for the body types, the car from above and the one in
-foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the icon
-and splash, `scripts/fonts/cut.py` for the text faces and `scripts/fonts/plate.py` for
-the plates.
+The other drawings are made by scripts too, and only need running after a change to one:
+`scripts/vehicle-art/build.py` for the body types, the car from above and the one in
+foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the
+number plate on the icon, the splash, the favicons and the title, `scripts/fonts/cut.py`
+for the text faces and `scripts/fonts/plate.py` for the plates.
 
 ### Widgets
 
@@ -130,7 +135,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
 - `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
   runs it before a deploy.
 - **It takes the look and the sums from the app and copies neither**: the colours
-  (`theme/tokens.ts`), the icons, the app icon, the 3D
+  (`theme/tokens.ts`), the icons, the app icon and title, the 3D
   renderer, and every figure from `packages/shared`.
 - **Any model in the catalogue can be picked**, by brand or by name with the app's own
   search, then its year and engine where there is more than one. Years show only for a
