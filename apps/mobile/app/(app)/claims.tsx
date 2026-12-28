@@ -1,4 +1,5 @@
 import {
+  claimants,
   claimMonth,
   dateOf,
   formatAmount,
@@ -14,11 +15,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { blankEntry, useActions, useDriver, useEntries, usePro } from '@/data'
+import { blankEntry, useActions, useEntries, usePeople, usePro } from '@/data'
 import { useNow } from '@/data/summary'
-import { recentTrips, tripName } from '@/features/claims/trips'
+import { recentTrips, tripName, useUsualDriver } from '@/features/claims/trips'
 import { claimHtml } from '@/features/history/html'
 import { MonthSwitch } from '@/features/log/parts'
+import { PersonSwitch } from '@/features/PersonSwitch'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { longDate, monthYear, shortDate } from '@/lib/dates'
 import { sharePdf } from '@/lib/share'
@@ -55,13 +57,32 @@ function Claims({ vehicle }: { vehicle: Vehicle }) {
   const router = useRouter()
   const toast = useToast()
   const pro = usePro()
-  const driver = useDriver(vehicle)
+  const people = usePeople(vehicle.garage_id)
+  const usual = useUsualDriver(vehicle)
   const { write, saveEntry } = useActions()
   const thisMonth = monthOf(useNow())
   const params = useLocalSearchParams<{ month?: string }>()
   const [month, setMonth] = useState(params.month ?? thisMonth)
   const entries = useEntries(vehicle.id)
-  const claim = useMemo(() => claimMonth(entries, month), [entries, month])
+  const [picked, setPicked] = useState<string | null>(null)
+  const drivers = useMemo(
+    () => ({ all: people.map((p) => p.id), usual: usual?.id ?? null }),
+    [people, usual],
+  )
+  // One claim is one person's, because one person signs it.
+  const claiming = useMemo(() => {
+    const ids = claimants(entries, month, drivers)
+    return people.filter((p) => ids.includes(p.id))
+  }, [entries, month, drivers, people])
+  const driver =
+    claiming.find((p) => p.id === picked) ??
+    claiming.find((p) => p.id === usual?.id) ??
+    claiming[0] ??
+    usual
+  const claim = useMemo(
+    () => claimMonth(entries, month, { ...drivers, who: driver?.id ?? null }),
+    [entries, month, drivers, driver],
+  )
   const again = useMemo(() => recentTrips(entries.filter(isWork), 3), [entries])
   const name = (trip: WorkTrip) => tripName(trip) ?? t('kinds.work')
 
@@ -140,6 +161,7 @@ function Claims({ vehicle }: { vehicle: Vehicle }) {
       }
     >
       <MonthSwitch month={month} onChange={setMonth} max={thisMonth} />
+      <PersonSwitch people={claiming} value={driver?.id ?? ''} onChange={setPicked} />
       {claim.trips.length ? (
         <>
           <View className="gap-1 px-1 pb-1">

@@ -83,7 +83,12 @@ export default function Settings() {
     const vehicles = new Map([...active, ...sold].map((v) => [v.id, v]))
     void shareText(
       `kete-${today()}.csv`,
-      entriesCsv(entries, vehicles, (e) => words.entry(e).title),
+      entriesCsv(
+        entries,
+        vehicles,
+        (e) => words.entry(e).title,
+        (key) => t(`csv.${key}`),
+      ),
       'text/csv',
     )
   }

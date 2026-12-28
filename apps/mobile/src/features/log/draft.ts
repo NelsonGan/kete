@@ -1,6 +1,7 @@
 import {
   type CareItem,
   type ChargePlace,
+  type DocumentType,
   dateOf,
   type EntryKind,
   type Grade,
@@ -19,7 +20,6 @@ export interface Draft {
   at?: number
   amount_sen?: number | null
   litres_ml?: number | null
-  price_sen?: number | null
   grade?: Grade | null
   full?: boolean | null
   odometer_km?: number | null
@@ -41,6 +41,8 @@ export interface Draft {
   photo?: string | null
   until?: string | null
   cover_type?: 'road_tax' | 'insurance' | null
+  /** A paper to keep in the glovebox, and not something that was done or paid. */
+  paper?: DocumentType
 }
 
 let waiting: Draft | null = null
@@ -69,6 +71,10 @@ export const FORM: Record<EntryKind, `/log/${string}`> = {
   work: '/log/work',
 }
 
+/** Where a draft is finished: the form for its kind, or the glovebox for a paper. */
+export const formFor = (draft: Draft) =>
+  draft.paper ? '/glovebox/new' : FORM[draft.kind ?? 'other']
+
 const DAY = 86_400_000
 
 /** A sentence becomes the start of a form. */
@@ -83,7 +89,13 @@ export function draftFromSpoken(said: SpokenEntry): Draft {
     grade: said.grade,
     odometer_km: said.odometer_km,
     place: said.merchant
-      ? { id: null, name: said.merchant, brand: said.merchant.toLowerCase(), lat: null, lon: null }
+      ? {
+          id: null,
+          name: said.merchant,
+          brand: said.merchant.toLowerCase().slice(0, 40),
+          lat: null,
+          lon: null,
+        }
       : null,
     items: said.items.map((id) => ({ id })),
     wash_type: said.wash_type,
@@ -92,6 +104,9 @@ export function draftFromSpoken(said: SpokenEntry): Draft {
 
 /** A photo becomes the start of a form. The date on a receipt is when it happened. */
 export function draftFromScan(read: ScanResult, photo: string): Draft {
+  const insurance = read.document_type === 'insurance' || (!read.document_type && read.insurer)
+  const renewal = insurance || read.document_type === 'road_tax'
+  const paper = read.kind === 'document' && !renewal ? { paper: read.document_type ?? 'other' } : {}
   const kind: EntryKind =
     read.kind === 'pump'
       ? 'fuel'
@@ -110,7 +125,6 @@ export function draftFromScan(read: ScanResult, photo: string): Draft {
     at: past,
     amount_sen: read.amount_sen,
     litres_ml: read.litres_ml,
-    price_sen: read.price_sen,
     grade: read.grade,
     odometer_km: read.odometer_km,
     energy_wh: read.energy_wh,
@@ -130,6 +144,7 @@ export function draftFromScan(read: ScanResult, photo: string): Draft {
       })),
     photo,
     until: read.until,
-    cover_type: read.document_type === 'insurance' || read.insurer ? 'insurance' : 'road_tax',
+    cover_type: insurance ? 'insurance' : 'road_tax',
+    ...paper,
   }
 }

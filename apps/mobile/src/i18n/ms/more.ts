@@ -80,6 +80,24 @@ export const more: Words<typeof English> = {
     export: 'Eksport sebagai hamparan',
   },
 
+  csv: {
+    date: 'Tarikh',
+    time: 'Masa',
+    plate: 'Plat',
+    type: 'Jenis',
+    what: 'Perkara',
+    amount: 'RM',
+    litres: 'Liter',
+    energy: 'kWh',
+    odometer: 'Odometer km',
+    guessed: 'Odometer dianggar',
+    place: 'Tempat',
+    note: 'Nota',
+    workKm: 'Km kerja',
+    workClaim: 'Tuntutan kerja RM',
+    yes: 'ya',
+  },
+
   nearby: {
     searchFuel: 'Petrol, cuci atau bengkel',
     searchEv: 'Pengecas, cuci atau bengkel',
@@ -98,7 +116,6 @@ export const more: Words<typeof English> = {
     cafe: 'Kopi',
     ev: 'EV',
     fast: 'Pantas',
-    ccs2: 'CCS2',
     onSide: 'Sebelah anda',
     uturn: '{{distance}}, perlu pusing U',
     away: '{{distance}} dari sini',
@@ -153,6 +170,7 @@ export const more: Words<typeof English> = {
     empty: 'Tambah kenderaan pertama',
     emptyDetail: 'Nombor plat sudah cukup untuk mula.',
     addFirst: 'Tambah kenderaan',
+    noneFits: 'Tiada kenderaan anda yang sesuai untuk log ini',
     claimsDetail: 'Perbatuan dan tol, sebagai PDF',
     dayCost: 'Kos sehari',
     dayCostDetail: 'Untuk yang menunggang cari rezeki',
@@ -247,8 +265,6 @@ export const more: Words<typeof English> = {
     needMore: 'Dua tangki penuh dengan odometer, dan angka sebenar anda keluar di sini.',
     needMoreEv: 'Dua cas dengan odometer, dan angka sebenar anda keluar di sini.',
     everyTank: 'Setiap tangki',
-    everyCharge: 'Antara cas',
-    againstUsual: 'Berbanding biasa',
     brochure: 'Risalah {{value}}',
     you: 'Anda',
     overKm: '{{km}} km',
@@ -367,7 +383,6 @@ export const more: Words<typeof English> = {
     pause: 'Jeda',
     resume: 'Sambung',
     minutes: '{{count}} min',
-    allTypes: 'Semuanya',
   },
 
   month: {
@@ -402,6 +417,7 @@ export const more: Words<typeof English> = {
     recorded: 'Direkod oleh pemiliknya dalam Kete. Jarak bertanda “lebih kurang” ialah anggaran.',
     records_one: '{{count}} rekod',
     records_other: '{{count}} rekod',
+    latest: '{{shown}} terkini daripada {{count}}. Semuanya ada dalam PDF.',
     empty: 'Log beberapa perkara, dan kos sekilometer keluar di sini.',
     months: 'Bulan demi bulan',
     use: 'Penggunaan minyak',
@@ -742,6 +758,9 @@ export const more: Words<typeof English> = {
       'Semua yang percuma tetap berfungsi. Lihat semula selepas kemas kini seterusnya.',
     active: 'Kete Pro aktif',
     done: 'Kete Pro aktif',
+    unconfirmed: 'Sudah dibayar, belum disahkan',
+    unconfirmedDetail:
+      'Kedai aplikasi sudah terima bayaran. Kete Pro aktif sebaik sahaja disahkan.',
     failed: 'Kedai aplikasi tidak menjawab. Anda tidak dicaj.',
   },
 

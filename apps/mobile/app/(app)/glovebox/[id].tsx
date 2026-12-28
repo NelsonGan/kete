@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useWindowDimensions } from 'react-native'
 import { useActions, useTable } from '@/data'
 import { PaperPage } from '@/features/papers/PaperView'
+import { useSettleExpiry } from '@/features/papers/useSettleExpiry'
 import { longDate, today } from '@/lib/dates'
 import { Button, Empty, Screen, Tag, TopBar, useLeave } from '@/ui'
 
@@ -14,6 +15,7 @@ export default function PaperRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const paper = useTable('document')[id]
   const { write } = useActions()
+  const settle = useSettleExpiry()
   if (!paper) {
     return (
       <Screen bar={<TopBar />}>
@@ -50,7 +52,10 @@ export default function PaperRoute() {
         size="md"
         title={t('glovebox.remove')}
         onPress={() => {
-          write({ table: 'document', del: { id: paper.id, garage_id: paper.garage_id } })
+          write(
+            { table: 'document', del: { id: paper.id, garage_id: paper.garage_id } },
+            ...settle(paper, null),
+          )
           leave()
         }}
       />

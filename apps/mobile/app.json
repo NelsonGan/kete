@@ -20,7 +20,7 @@
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "LSApplicationQueriesSchemes": ["waze", "comgooglemaps", "whatsapp"],
+        "LSApplicationQueriesSchemes": ["whatsapp"],
         "CFBundleLocalizations": ["en", "ms"]
       }
     },

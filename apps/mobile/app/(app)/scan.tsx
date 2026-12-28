@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
-import { draftFromScan, FORM, leaveDraft } from '@/features/log/draft'
+import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
@@ -103,7 +103,7 @@ export default function Scan() {
     if (!read || !photo) return
     const draft = { ...draftFromScan(read, photo), vehicle_id: params.vehicle ?? current?.id }
     leaveDraft(draft)
-    router.replace(FORM[draft.kind ?? 'other'] as '/log/fuel')
+    router.replace(formFor(draft) as '/log/fuel')
   }
   const byHand = () => router.replace(current?.power === 'ev' ? '/log/charge' : '/log/fuel')
 

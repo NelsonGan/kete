@@ -2,22 +2,24 @@ import { type EntryOf, formatRm, nextNcd, roadTaxSen, type Vehicle } from '@kete
 import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActions, useReference } from '@/data'
+import { useReference } from '@/data'
 import { DateRow, nextExpiry } from '@/features/log/DateSheet'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { PaidCard } from '@/features/log/Paid'
-import { PhotoRow, WhenRow } from '@/features/log/parts'
+import { PhotoRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
-import { Button, Card, Chip, ChipWrap, Field, Rows, Screen, Section, Segmented, TopBar } from '@/ui'
+import { NoVehicle } from '@/features/NoVehicle'
+import { useSettleExpiry } from '@/features/papers/useSettleExpiry'
+import { Button, Card, Chip, ChipWrap, Field, Rows, Screen, Section, Segmented } from '@/ui'
 
 type Type = 'insurance' | 'road_tax'
 
 export default function CoverRoute() {
   const target = useLogTarget()
   const existing = target.existing?.kind === 'cover' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <CoverForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -37,7 +39,7 @@ function CoverForm({
   const { t } = useTranslation()
   const params = useLocalSearchParams<{ type?: Type }>()
   const { reference } = useReference()
-  const { saveEntry } = useActions()
+  const settle = useSettleExpiry()
   const finish = useFinish(existing !== null)
   const form = useLogForm({ vehicle, existing, draft, poi: null, kinds: ['cover'] })
   const [type, setType] = useState<Type>(
@@ -57,9 +59,9 @@ function CoverForm({
   const date = until ?? nextExpiry(vehicle[field])
   const paid = amount ?? (type === 'road_tax' ? (roadTaxSen(vehicle, reference.roadTax) ?? 0) : 0)
 
-  const save = () => {
-    const insurance = type === 'insurance'
-    const entry = form.build(
+  const insurance = type === 'insurance'
+  const made = () =>
+    form.build(
       paid,
       {
         type,
@@ -69,24 +71,23 @@ function CoverForm({
       },
       'cover',
     )
-    // Only ever moves an expiry forward: logging an old renewal must not undo a new one.
-    const newer = !vehicle[field] || date >= vehicle[field]
-    saveEntry(
-      entry,
-      newer
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
+    const moved = settle(existing, entry)
+    const after = moved.find((m) => m.put.id === vehicle.id)?.put ?? vehicle
+    // The insurer and the discount are the vehicle's only while this is the cover it has.
+    const also =
+      insurance && after[field] === date
         ? [
+            ...moved.filter((m) => m.put.id !== vehicle.id),
             {
-              table: 'vehicle',
-              put: {
-                ...vehicle,
-                [field]: date,
-                ...(insurance ? { insurer: insurer.trim() || null, ncd_percent: ncd } : {}),
-              },
+              table: 'vehicle' as const,
+              put: { ...after, insurer: insurer.trim() || null, ncd_percent: ncd },
             },
           ]
-        : [],
-    )
-    finish(entry.id)
+        : moved
+    if (form.save(entry, also)) finish(entry.id)
   }
   return (
     <Screen
@@ -95,6 +96,7 @@ function CoverForm({
       footer={
         <Button
           title={paid > 0 ? t('log.saveAmount', { amount: formatRm(paid) }) : t('save')}
+          disabled={wrong !== null}
           onPress={save}
         />
       }
@@ -120,6 +122,7 @@ function CoverForm({
         major={type === 'insurance' ? 100 : 50}
         step={type === 'insurance' ? 10 : 5}
       />
+      <Refused field={wrong} />
       <Card className="py-1">
         <Rows>
           <DateRow
@@ -135,7 +138,7 @@ function CoverForm({
           <PhotoRow garage={vehicle.garage_id} media={form.media} onChange={form.setMedia} />
         </Rows>
       </Card>
-      {type === 'insurance' ? (
+      {insurance ? (
         <>
           <Field
             label={t('cover.insurer')}

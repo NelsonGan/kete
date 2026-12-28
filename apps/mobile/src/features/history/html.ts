@@ -6,7 +6,7 @@ interface HistoryPaper {
   /** Label and value pairs for the top of the page: odometer, first record, date. */
   facts: [string, string][]
   services: { date: string; km: string; what: string; where: string | null }[]
-  heads: { date: string; km: string; what: string; where: string }
+  heads: { date: string; km: string; what: string }
   foot: string
 }
 

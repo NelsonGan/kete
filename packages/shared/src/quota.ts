@@ -50,7 +50,10 @@ export interface QuotaState {
   paceMl: number
   /** The official figure this started from, if one was typed in this month. */
   checkedAt: number | null
-  /** Litres the portal says were used that no fill here accounts for. */
+  /**
+   * Litres the portal says were used that no fill here accounts for. Below zero
+   * when more was logged than the portal says.
+   */
   unexplainedMl: number
 }
 
@@ -83,8 +86,9 @@ export function quotaState(
       (e) => e.person_id === person.id && monthOf(e.at) === month && e.at <= checked.at,
     )
     const loggedBefore = before.reduce((sum, e) => sum + budiMl(e), 0)
-    // More left than the usual quota means this driver has a bigger one.
-    quotaMl = Math.max(quotaMl, checked.ml + loggedBefore)
+    // More left than the usual quota means this driver has a bigger one. What was
+    // logged says nothing about it: a fill may have been on another MyKad.
+    quotaMl = Math.max(quotaMl, checked.ml)
     unexplainedMl = quotaMl - checked.ml - loggedBefore
     usedMl = quotaMl - checked.ml + (loggedMl - loggedBefore)
   }
@@ -107,6 +111,13 @@ export function quotaState(
     checkedAt: checked?.at ?? null,
     unexplainedMl,
   }
+}
+
+/** Litres on each day, so two fills on one day read as what they add up to. */
+export function litresByDay(fills: readonly QuotaFill[]): Map<DateString, number> {
+  const days = new Map<DateString, number>()
+  for (const fill of fills) days.set(fill.date, (days.get(fill.date) ?? 0) + fill.ml)
+  return days
 }
 
 /** A difference this small is the pump's rounding, not a missing fill. */

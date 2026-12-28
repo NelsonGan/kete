@@ -134,7 +134,12 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
       router.push('/settings/pro')
       return
     }
-    const csv = entriesCsv(entries, new Map([[vehicle.id, vehicle]]), (e) => words.entry(e).title)
+    const csv = entriesCsv(
+      entries,
+      new Map([[vehicle.id, vehicle]]),
+      (e) => words.entry(e).title,
+      (key) => t(`csv.${key}`),
+    )
     void shareText(`${vehicle.plate.replace(/\s+/g, '-')}.csv`, csv, 'text/csv')
   }
   return (

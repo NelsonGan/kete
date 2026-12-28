@@ -1,4 +1,10 @@
-import { formatLitres, type Person, QUOTA_TOLERANCE_ML, quotaState } from '@kete/shared'
+import {
+  formatLitres,
+  type Person,
+  QUOTA_TOLERANCE_ML,
+  quotaState,
+  validateRow,
+} from '@kete/shared'
 import * as Linking from 'expo-linking'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -76,8 +82,12 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
   }
 
   if (checked === null) {
-    const litres = Number(text || '0')
-    const tooMuch = litres * 1000 > logged.quotaMl
+    // Some drivers have more than the usual quota, so only what cannot be kept is refused.
+    const tooMuch = !validateRow('person', {
+      ...person,
+      balance_ml: Math.round(Number(text || '0') * 1000),
+      balance_at: now,
+    }).ok
     return (
       <Screen
         bar={<TopBar title={t('check.title')} close />}
@@ -117,8 +127,8 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
   const state = at(checked)
   const gap = state.unexplainedMl
   const total = 60
-  const ticks = (ml: number) => Math.round((ml / logged.quotaMl) * total)
-  const said = logged.quotaMl - checked
+  const ticks = (ml: number) => Math.min(total, Math.round((ml / state.quotaMl) * total))
+  const said = state.quotaMl - checked
   const litres = formatLitres(Math.round(Math.abs(gap) / 100) * 100)
   if (gap < 0) {
     return (

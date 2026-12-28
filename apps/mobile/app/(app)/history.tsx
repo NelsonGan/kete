@@ -15,6 +15,9 @@ export default function HistoryRoute() {
   return vehicle ? <History vehicle={vehicle} /> : <Screen bar={<TopBar />} />
 }
 
+/** Enough to look over. The PDF has every one. */
+const SHOWN = 60
+
 /** Every service on one sheet of paper, for whoever buys it next. No prices: those are nobody's business. */
 function History({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
@@ -22,7 +25,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
   const { readings, odo } = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
   const services = useMemo(
-    () => entries.filter((e): e is EntryOf<'care'> => e.kind === 'care').slice(0, 60),
+    () => entries.filter((e): e is EntryOf<'care'> => e.kind === 'care'),
     [entries],
   )
   const km = entryOdometer(vehicle, readings)
@@ -46,7 +49,6 @@ function History({ vehicle }: { vehicle: Vehicle }) {
         date: t('log.when'),
         km: t('log.odometer'),
         what: t('cost.done'),
-        where: t('log.place'),
       },
       foot: t('cost.recorded'),
     })
@@ -76,7 +78,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
             <Text variant="scale" tone="paper-ink2" style={{ fontSize: 15, lineHeight: 21 }}>
               {`${formatKm(odo.km)} km, ${longDate(today())}`}
             </Text>
-            {services.map((e) => {
+            {services.slice(0, SHOWN).map((e) => {
               return (
                 <View key={e.id}>
                   <Dashes />
@@ -93,6 +95,11 @@ function History({ vehicle }: { vehicle: Vehicle }) {
               )
             })}
           </Paper>
+          {services.length > SHOWN ? (
+            <Text variant="support" tone="ink2" center style={{ paddingTop: 12 }}>
+              {t('cost.latest', { shown: SHOWN, count: services.length })}
+            </Text>
+          ) : null}
         </View>
       )}
     </Screen>

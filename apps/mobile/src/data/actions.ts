@@ -5,13 +5,14 @@ import {
   newId,
   type Person,
   type Reminder,
+  settleExpiry,
   type Vehicle,
 } from '@kete/shared'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { haptic } from '@/lib/haptics'
 import { useToast } from '@/ui'
-import { useWrite } from './garage'
+import { useTablesNow, useWrite } from './garage'
 
 /** Which jobs are watched from the first day. The rest are one switch away in Care. */
 const WATCHED = {
@@ -62,6 +63,7 @@ function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminde
 
 export function useActions() {
   const write = useWrite()
+  const tables = useTablesNow()
   const toast = useToast()
   const { t } = useTranslation()
 
@@ -86,14 +88,29 @@ export function useActions() {
 
   const removeEntry = useCallback(
     (entry: Entry) => {
-      write({ table: 'entry', del: { id: entry.id, garage_id: entry.garage_id } })
+      const { vehicle, entry: entries, document } = tables()
+      // A renewal typed wrong takes the expiry it gave the vehicle with it.
+      const moved = settleExpiry(entry, null, {
+        vehicles: Object.values(vehicle),
+        entries: Object.values(entries),
+        documents: Object.values(document),
+      })
+      const before = moved.flatMap((v) => vehicle[v.id] ?? [])
+      const put = (row: Vehicle) => ({ table: 'vehicle' as const, put: row })
+      write(
+        { table: 'entry', del: { id: entry.id, garage_id: entry.garage_id } },
+        ...moved.map(put),
+      )
       toast({
         title: t('deleted'),
         icon: 'trash-fill',
-        action: { title: t('undo'), onPress: () => write({ table: 'entry', put: entry }) },
+        action: {
+          title: t('undo'),
+          onPress: () => write({ table: 'entry', put: entry }, ...before.map(put)),
+        },
       })
     },
-    [write, toast, t],
+    [write, tables, toast, t],
   )
 
   return { write, addVehicle, saveEntry, removeEntry }

@@ -5,6 +5,13 @@ import {
   type Entry,
   type EntryKind,
   formatKm,
+  formatKwh,
+  formatLitres,
+  formatRm,
+  MAX_ENERGY_WH,
+  MAX_KM,
+  MAX_LITRES_ML,
+  MAX_SEN,
   type OdoSource,
   type Poi,
   type PoiKind,
@@ -61,6 +68,42 @@ export const Dot = ({ icon }: { icon: IconName }) => (
   </View>
 )
 
+// --- What to correct -----------------------------------------------------------
+
+/** Beside the figure an entry cannot be saved with, naming it and the most it can be. */
+export function Refused({
+  field,
+  typed = null,
+}: {
+  /** What `useLogForm().refused` answered. */
+  field: string | null
+  /** The figure the driver typed, when the one refused was worked out from it. */
+  typed?: 'amount' | null
+}) {
+  const { t } = useTranslation()
+  if (!field) return null
+  const [what, most] =
+    field === 'amount_sen'
+      ? (['amount', formatRm(MAX_SEN)] as const)
+      : field === 'detail.litres_ml'
+        ? (['litres', `${formatLitres(MAX_LITRES_ML)} L`] as const)
+        : field === 'detail.energy_wh'
+          ? (['energy', `${formatKwh(MAX_ENERGY_WH)} kWh`] as const)
+          : field === 'odo_km'
+            ? (['odometer', t('km', { km: formatKm(MAX_KM) })] as const)
+            : field.startsWith('place_')
+              ? (['place', null] as const)
+              : (['other', null] as const)
+  return (
+    <Notice
+      look="warn"
+      icon="warning-fill"
+      title={t(`log.correct.${what === 'litres' || what === 'energy' ? (typed ?? what) : what}`)}
+      detail={most ? t('log.atMost', { most }) : null}
+    />
+  )
+}
+
 // --- Which vehicle ------------------------------------------------------------
 
 /** The plate in the bar. Pressing it logs for another vehicle instead. */
@@ -76,7 +119,8 @@ export function VehiclePicker({
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const vehicles = useVehicles().filter((v) => (only ? only(v) : true))
-  const many = vehicles.length > 1
+  // The one showing may not be one of them, and then a single other is still a choice.
+  const many = vehicles.some((v) => v.id !== vehicle.id)
   return (
     <>
       <Press
@@ -424,6 +468,7 @@ function PlaceSheet({
         label={t('log.placeSearch')}
         value={query}
         onChangeText={setQuery}
+        maxLength={120}
         autoCorrect={false}
         returnKeyType="done"
         end={<Icon name="magnifying-glass-bold" size={20} tone="ink3" />}
@@ -550,6 +595,7 @@ export function OdometerSheet({
   const shown = text ?? (typed !== null ? String(typed) : '')
   const km = shown ? Number(shown) : null
   const check = km !== null && shown.length >= 2 ? checkOdometer(km, at, readings, expected) : null
+  const tooFar = km !== null && km > MAX_KM
   const suggest = check?.kind === 'backwards' ? check.suggestKm : null
   const finish = (next: OdometerValue) => {
     onChange(next)
@@ -567,7 +613,7 @@ export function OdometerSheet({
         <>
           <Button
             title={t('done')}
-            disabled={km === null}
+            disabled={km === null || tooFar}
             onPress={() => km !== null && finish({ km, source: 'typed' })}
           />
           <Button
@@ -590,7 +636,9 @@ export function OdometerSheet({
           {t('log.odoGuess', { km: formatKm(expected) })}
         </Text>
       </View>
-      {check?.kind === 'backwards' ? (
+      {tooFar ? (
+        <Refused field="odo_km" />
+      ) : check?.kind === 'backwards' ? (
         <Notice
           look="warn"
           icon="warning-fill"

@@ -11,12 +11,13 @@ import {
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useEntries, useReference } from '@/data'
+import { useEntries, useReference } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
-import { OdometerRow, PhotoRow, PlaceRow, WhenRow } from '@/features/log/parts'
+import { OdometerRow, PhotoRow, PlaceRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { useOnline } from '@/lib/online'
 import { useTheme } from '@/theme'
 import {
@@ -34,7 +35,6 @@ import {
   Rows,
   Screen,
   Text,
-  TopBar,
 } from '@/ui'
 
 const plugsIn = (v: Vehicle) => v.power === 'ev' || v.power === 'phev'
@@ -43,7 +43,7 @@ const PLACES: readonly ChargePlace[] = ['home', 'ac', 'dc']
 export default function ChargeRoute() {
   const target = useLogTarget(plugsIn)
   const existing = target.existing?.kind === 'charge' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <ChargeForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -63,7 +63,6 @@ function ChargeForm({
   const { t } = useTranslation()
   const { color } = useTheme()
   const online = useOnline()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const { reference } = useReference()
   const form = useLogForm({ vehicle, existing, draft, poi: 'charge', kinds: ['charge'] })
@@ -145,8 +144,8 @@ function ChargeForm({
   // what a kilometre on this charge will cost.
   const senKm = perKwh / form.summary.kmPerKwh.value
 
-  const save = () => {
-    const entry = form.build(
+  const made = () =>
+    form.build(
       sen,
       {
         ...existing?.detail,
@@ -159,8 +158,10 @@ function ChargeForm({
       },
       'charge',
     )
-    saveEntry(entry)
-    finish(entry.id)
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
+    if (form.save(entry)) finish(entry.id)
   }
 
   return (
@@ -170,7 +171,7 @@ function ChargeForm({
         <Button
           title={t('log.saveAmount', { amount: formatRm(sen) })}
           badge={wh > 0 ? t('receipt.senKm', { sen: formatSen(senKm) }) : null}
-          disabled={wh <= 0}
+          disabled={wh <= 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -206,6 +207,7 @@ function ChargeForm({
           />
         )}
       </PumpPanel>
+      <Refused field={wrong} typed={energy === null ? 'amount' : null} />
       {typing ? (
         <>
           <Keypad onKey={onKey} labels={{ back: t('backspace'), point: t('point') }} />

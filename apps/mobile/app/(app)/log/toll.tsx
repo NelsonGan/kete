@@ -10,35 +10,23 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActions, useEntries } from '@/data'
+import { useEntries } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { PaidCard } from '@/features/log/Paid'
-import { PhotoRow, WhenRow } from '@/features/log/parts'
+import { PhotoRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { useLocation } from '@/lib/location'
-import {
-  Button,
-  Card,
-  Field,
-  Icon,
-  Row,
-  Rows,
-  Screen,
-  Section,
-  Segmented,
-  Text,
-  Tile,
-  TopBar,
-} from '@/ui'
+import { Button, Card, Field, Icon, Row, Rows, Screen, Section, Segmented, Text, Tile } from '@/ui'
 
 type Kind = 'toll' | 'parking'
 
 export default function TollRoute() {
   const target = useLogTarget()
   const { existing } = target
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <TollForm
       key={target.vehicle.id}
@@ -67,7 +55,6 @@ function TollForm({
 }) {
   const { t } = useTranslation()
   const params = useLocalSearchParams<{ kind?: Kind }>()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const { position } = useLocation()
   const [kind, setKind] = useState<Kind>(
@@ -107,12 +94,12 @@ function TollForm({
     setName(next.name)
     setAmount(next.sen)
   }
-  const save = () => {
+  const made = () => {
     const place = name.trim()
       ? { id: null, name: name.trim(), brand: null, lat: null, lon: null }
       : null
     const base = form.build(amount, {}, kind)
-    const entry = {
+    return {
       ...base,
       place_id: null,
       place_brand: null,
@@ -120,8 +107,11 @@ function TollForm({
       lat: null,
       lon: null,
     } as Entry
-    saveEntry(entry)
-    finish(entry.id)
+  }
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
+    if (form.save(entry)) finish(entry.id)
   }
   return (
     <Screen
@@ -130,7 +120,7 @@ function TollForm({
       footer={
         <Button
           title={t('log.saveAmount', { amount: formatRm(amount) })}
-          disabled={amount <= 0}
+          disabled={amount <= 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -150,6 +140,7 @@ function TollForm({
         major={5}
         usual={kind === 'parking' ? [200, 300, 500, 1_000] : []}
       />
+      <Refused field={wrong} />
       <Field
         label={t(kind === 'toll' ? 'log.tollFrom' : 'log.place')}
         placeholder={t(kind === 'toll' ? 'log.tollPlaceholder' : 'log.parkingPlaceholder')}

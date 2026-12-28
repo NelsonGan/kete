@@ -21,13 +21,14 @@ import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useEntries, useReference, useTable } from '@/data'
+import { useEntries, useReference, useTable } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { PersonRow } from '@/features/log/PersonRow'
-import { OdometerRow, PhotoRow, PlaceRow, WhenRow } from '@/features/log/parts'
+import { OdometerRow, PhotoRow, PlaceRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { useOnline } from '@/lib/online'
 import {
   Button,
@@ -49,7 +50,6 @@ import {
   Screen,
   Text,
   Toggle,
-  TopBar,
 } from '@/ui'
 
 const burnsFuel = (v: Vehicle) => v.power !== 'ev'
@@ -57,7 +57,7 @@ const burnsFuel = (v: Vehicle) => v.power !== 'ev'
 export default function FuelRoute() {
   const target = useLogTarget(burnsFuel)
   const existing = target.existing?.kind === 'fuel' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <FuelForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -92,7 +92,6 @@ function FuelForm({
   const { t } = useTranslation()
   const router = useRouter()
   const online = useOnline()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const { reference, prices } = useReference()
   const form = useLogForm({ vehicle, existing, draft, poi: 'fuel', kinds: ['fuel'] })
@@ -221,8 +220,8 @@ function FuelForm({
     since !== null && form.summary.kmPerL.from === 'measured' && since > range * 1.25
   const after = quota && subsidised ? Math.max(0, quota.leftMl - quote.budi_ml) : null
 
-  const save = () => {
-    const entry = form.build(
+  const made = () =>
+    form.build(
       quote.amount_sen,
       {
         litres_ml: quote.litres_ml,
@@ -235,8 +234,10 @@ function FuelForm({
       },
       'fuel',
     )
-    saveEntry(entry)
-    finish(entry.id)
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
+    if (form.save(entry)) finish(entry.id)
   }
 
   const rmText =
@@ -258,7 +259,7 @@ function FuelForm({
               ? t('log.leftAfter', { litres: formatLitres(Math.round(after / 1000) * 1000) })
               : null
           }
-          disabled={quote.amount_sen <= 0 || quote.litres_ml <= 0}
+          disabled={quote.amount_sen <= 0 || quote.litres_ml <= 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -301,6 +302,7 @@ function FuelForm({
         )}
       </PumpPanel>
 
+      <Refused field={wrong} typed={litres === null ? 'amount' : null} />
       {typo ? (
         <Notice
           look="warn"
