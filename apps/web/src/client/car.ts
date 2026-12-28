@@ -31,7 +31,6 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true })
   if (!gl) throw new Error('No WebGL')
   let drawing: ReturnType<typeof create> | null = null
-  let limit = Number.POSITIVE_INFINITY
   let yaw = 0
   let speed = 0
   let paint = '#F4F4F2'
@@ -72,7 +71,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     requestAnimationFrame(draw)
   }
   const set = (angle: number) => {
-    yaw = Math.max(-limit, Math.min(limit, angle))
+    yaw = angle
     ask()
   }
   /** Calls back with 0 to 1 over a time, unless something else takes over. */
@@ -213,7 +212,6 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       const geometry = load(mesh)
       model = { ...geometry, texture }
       make(model)
-      limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
       presenting = false

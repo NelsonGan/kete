@@ -10,8 +10,7 @@ function fixture(kind = 0) {
   const bytes = new Uint8Array(32 + 3 * 16 + 6)
   bytes.set([75, 67, 65, 82, 1, kind])
   const data = new DataView(bytes.buffer)
-  const fields = [3, 3, 4000, 1500, 1700]
-  if (!kind) fields.push(650, 300, 300, 180, 3400, 300, 300, 180)
+  const fields = [3, 3, 4000, 1500, 1700, 650, 300, 300, 180, 3400, 300, 300, 180]
   for (const [i, field] of fields.entries()) data.setUint16(6 + i * 2, field, true)
   bytes.set([0, 0, 1, 0, 2, 0], 80)
   return bytes
@@ -26,8 +25,10 @@ test('reads the header and indices with millimetre axle positions', () => {
   )
   assert.deepEqual([...car.indices], [0, 1, 2])
 })
-test('cards need no axles', () => {
-  assert.deepEqual(load(fixture(1).buffer).wheels, [])
+test('tells a motorcycle from a car', () => {
+  const bike = load(fixture(1).buffer)
+  assert.equal(bike.kind, 'cycle')
+  assert.equal(bike.wheels.length, 2)
 })
 test('bad headers, sizes and references fail before upload', () => {
   const data = fixture()
@@ -39,10 +40,10 @@ test('bad headers, sizes and references fail before upload', () => {
   for (const size of [0, 31, 32, data.length - 1])
     assert.throws(() => load(data.slice(0, size).buffer), /KCAR/)
 })
-const root = new URL('../../.car-models/', import.meta.url)
+const root = new URL('../../.car-models/code/', import.meta.url)
 const index = new URL('index.json', root)
 if (existsSync(index)) {
-  for (const { look, kind, bytes, version } of JSON.parse(readFileSync(index, 'utf8'))) {
+  for (const { look, bytes, version } of JSON.parse(readFileSync(index, 'utf8'))) {
     test(look, () => {
       const mesh = readFileSync(new URL(`out/${look}.kcar`, root))
       const atlas = readFileSync(new URL(`out/${look}.webp`, root))
@@ -50,11 +51,8 @@ if (existsSync(index)) {
       assert.ok(bytes < 260000)
       assert.equal(createHash('sha256').update(mesh).update(atlas).digest('hex'), version)
       const car = load(Uint8Array.from(mesh).buffer)
-      assert.equal(car.kind, kind)
-      if (kind === 'solid') {
-        assert.ok(car.wheels[0].x < 0 && car.wheels[1].x > 0)
-        assert.ok(car.wheels.every((w) => w.y === w.radius && w.width > 0))
-      }
+      assert.ok(car.wheels[0].x < 0 && car.wheels[1].x > 0)
+      assert.ok(car.wheels.every((w) => w.y === w.radius && w.width > 0))
     })
   }
 }

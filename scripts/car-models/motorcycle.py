@@ -286,6 +286,9 @@ def hanger(parts, boxes, places, solid, s):
             continue
         back = (x + mask.argmax(1)[rows] - s.x0) * s.unit - s.L / 2
         high = -(y + rows) * s.unit
+        # A backrest or a high tail is no place for it.
+        if high.min() > 640:
+            continue
         # The steepest hundred millimetres: a plate stands up, a flap trails off below it.
         best = None
         for top in np.arange(high.max() - 4, high.min() + 96, -8):
@@ -376,8 +379,9 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
         foot, top = np.array(spec["foot"]) * 10, np.array(spec["at"]) * 10
         j = int(np.clip((-foot[1] - oy) // CELL, 0, side.reach.shape[0] - 1))
         i = int(np.clip((foot[0] - ox) // CELL, 0, side.reach.shape[1] - 1))
-        beside = float(side.reach[j, i])
-        root = 215 if grips is None or math.dist(spec["foot"], grips) < 9 or beside < 60 else beside
+        beside = float(side.reach[max(j - 8, 0) : j + 9, max(i - 8, 0) : i + 9].max())
+        on_bar = grips is None or math.dist(spec["foot"], grips) < 9 or beside < 40
+        root = 215 if on_bar else beside * 0.85
         way = ((X - foot[0]) * (top[0] - foot[0]) + (-(ys + by) - foot[1]) * (top[1] - foot[1])) / max(((top - foot) ** 2).sum(), 1)
         at = root + (285 - root) * np.clip(way, 0, 1)
         face, hollow, under = at + t, at - t, np.zeros_like(under)

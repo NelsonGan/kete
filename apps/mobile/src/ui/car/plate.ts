@@ -17,7 +17,12 @@ const LONGEST = 520
  * An ordinary one is black with white letters 70 mm tall. An electric one is white
  * with a lime strip.
  */
-export function plateMesh(plate: Plate, places: Geometry['plates']): Float32Array {
+export function plateMesh(
+  plate: Plate,
+  places: Geometry['plates'],
+  /** A motorcycle's is smaller. */
+  scale = 1,
+): Float32Array {
   const text = plate.text
     .toUpperCase()
     .replace(/[^A-Z0-9 ]/g, '')
@@ -31,13 +36,15 @@ export function plateMesh(plate: Plate, places: Geometry['plates']): Float32Arra
   const width = Math.max(plate.ev ? 430 : 300, natural * squeeze + 50 + strip)
   const out: number[] = []
   places.forEach((place, end) => {
+    // A motorcycle has one at the back only.
+    if (!place.y) return
     const way = end ? -1 : 1
     /** Across from the reader's left, up from the middle, and out from the car. */
     const point = (across: number, up: number, off: number, colour: Colour) =>
       out.push(
-        place.x + way * off + (place.lean * up) / HEIGHT,
-        place.y + up,
-        -way * across,
+        place.x + way * off + (place.lean * up * scale) / HEIGHT,
+        place.y + up * scale,
+        -way * across * scale,
         ...colour,
       )
     const box = (x0: number, y0: number, x1: number, y1: number, off: number, colour: Colour) => {

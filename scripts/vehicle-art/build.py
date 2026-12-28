@@ -108,7 +108,7 @@ def make_models():
         (WORK / name).mkdir(parents=True, exist_ok=True)
     with open('packages/data/research/catalogue/looks.csv') as f:
         rows = {row['look']: row for row in csv.DictReader(f)}
-    code = [MODELS / 'build.py', batch.drawn / 'kit.py', batch.drawn / 'bike.py']
+    code = [MODELS / 'build.py', batch.drawn / 'kit.py', batch.drawn / 'bike.py', MODELS / 'motorcycle.py']
 
     def stale(look):
         made = WORK / 'out' / f'{look}.webp'

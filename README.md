@@ -85,8 +85,8 @@ popular model is found first. `packages/data/scripts/catalogue.py` builds it.
 A vehicle is drawn in the paint its owner picked, and can be turned around. Every
 one is drawn in code from a short description, `scripts/car-models/drawn/<look>.json`:
 its outline, windows, lamps, grille and wheels, in numbers. `drawn/kit.py` explains
-the format for cars and `drawn/bike.py` for motorcycles. Nothing is a photograph or a
-generated picture. To make the small 3D models and publish them to R2:
+the format for cars and `drawn/bike.py` for motorcycles, whose parts `motorcycle.py`
+turns into solids. Nothing is a photograph or a generated picture. To make the small 3D models and publish them to R2:
 
 ```sh
 uv run scripts/car-models/batch.py          # what changed, or name some looks
