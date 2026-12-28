@@ -15,7 +15,7 @@ import {
 import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import type { LiveRates } from '../worker.ts'
 import type { Car } from './car.ts'
-import { type List, openPicker, type Words } from './picker.ts'
+import { fetchList, type List, openPicker, type Words } from './picker.ts'
 
 /** `still` is a picture of this very model. Without one its shape stands in. */
 type Shown = Ride & { still?: [small: string, large: string] }
@@ -182,11 +182,17 @@ async function park(greet = false) {
       canvas.hidden = false
       picture.style.visibility = 'hidden'
       if (greet && !still.matches) drawn.nod()
-    } else drawn.face(paint, !still.matches)
+      if (!ride.still || paint !== ride.paint) echo(drawn)
+    } else {
+      drawn.face(paint, !still.matches)
+      setTimeout(() => shown === wanted && echo(drawn), 400)
+    }
   } catch {
-    if (ride.look !== wanted) return
+    // An older request can fail after a newer one has put the vehicle there.
+    if (ride.look !== wanted || shown === wanted) return
     canvas.hidden = true
     picture.style.visibility = ''
+    void dress()
   }
 }
 
@@ -197,16 +203,30 @@ function turns(can: boolean) {
   stage.setAttribute('role', can ? 'slider' : 'presentation')
 }
 
+const last = one<HTMLImageElement>('.end .face img')
+/** The picture at the foot of the page, drawn from the one that turns. */
+function echo(drawn: Car) {
+  last.src = drawn.picture()
+  last.classList.remove('shape')
+}
+
 /** Puts the still picture in place: its own, or its shape in the nearest colour. */
-function dress() {
+async function dress() {
+  const now = ride
+  // Its own picture is in its own paint. Any other colour needs the shapes, once.
+  const own = paint === ride.paint ? ride.still : undefined
+  if (!own && !every) every = await fetchList(list).catch(() => null)
+  if (now !== ride) return
   const shape = every?.shapes[ride.drawing]
-  const [small, large] = ride.still ?? shape?.paints[nearest(paint, shape.paints)] ?? ['', '']
-  const last = one<HTMLImageElement>('.end .face img')
+  const [small, large] = own ??
+    shape?.paints[nearest(paint, shape.paints)] ??
+    ride.still ?? ['', '']
+  const plain = !own && Boolean(shape)
   for (const img of [picture, last]) {
     img.removeAttribute('srcset')
-    img.src = ride.still && img === picture ? large : ride.still ? small : large
+    img.src = plain || img === picture ? large : small
     img.height = Math.round(1000 / ROOM / ride.aspect / 0.94)
-    img.classList.toggle('shape', !ride.still)
+    img.classList.toggle('shape', plain)
     img.style.setProperty('--w', String(ride.width))
     img.style.setProperty('--a', String(ride.aspect))
   }
@@ -227,7 +247,8 @@ function pick(next: Shown) {
   canvas.hidden = true
   shown = ''
   picture.style.visibility = ''
-  dress()
+  void car?.then((drawn) => drawn?.clear())
+  void dress()
   // A model with a picture of its own has a drawing to turn. The rest say so by turning.
   turns(Boolean(next.still))
   stage.style.setProperty('--w', String(next.width))
@@ -266,7 +287,7 @@ one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
     paint = input.value
     if (input.name === 'any')
       for (const other of all<HTMLInputElement>('[name=paint]')) other.checked = false
-    if (!ride.still) dress()
+    if (!shown) void dress()
     void park()
   }
 })

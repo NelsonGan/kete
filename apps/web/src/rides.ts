@@ -69,18 +69,22 @@ function wearsOf(kind: VehicleKind, body: Body, engine: CatalogueEngine): Ride['
       : engine.power === 'ev'
         ? WATCHED.ev
         : WATCHED.car
-  return set.map((item) => {
-    const usual = careJobs.find((j) => j.id === item)?.[kind]
-    if (item === 'service')
-      return {
-        item,
-        every_km: engine.serviceKm ?? 10_000,
-        every_months: engine.serviceMonths ?? 6,
-      }
-    if (item === 'engine_oil' && kind === 'motorcycle')
-      return { item, every_km: Math.min(engine.oilKm ?? 3_000, 3_000), every_months: 6 }
-    return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
-  })
+  // An electric motor has no engine oil to change, whatever else its owner is reminded of.
+  const burns = engine.power !== 'ev'
+  return set
+    .filter((item) => burns || item !== 'engine_oil')
+    .map((item) => {
+      const usual = careJobs.find((j) => j.id === item)?.[kind]
+      if (item === 'service')
+        return {
+          item,
+          every_km: engine.serviceKm ?? 10_000,
+          every_months: engine.serviceMonths ?? 6,
+        }
+      if (item === 'engine_oil' && kind === 'motorcycle')
+        return { item, every_km: Math.min(engine.oilKm ?? 3_000, 3_000), every_months: 6 }
+      return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
+    })
 }
 
 /**
@@ -137,6 +141,7 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
     now: startOfDate(week.date),
     claimed: { kmPerL: engine.kmPerL, rangeKm: engine.range },
   })
+  const economy = ev ? summary.kmPerKwh : summary.kmPerL
   const tax = (region: Region) => roadTaxSen(vehicle(region), reference.roadTax)
   return {
     look,
@@ -144,7 +149,8 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
     make: catalogue.makes.find((m) => m.id === model.make)?.name ?? '',
     engine: engine.label,
     kind: model.kind,
-    goes: ev ? summary.kmPerKwh.value : summary.kmPerL.value,
+    goes: economy.value,
+    typical: economy.from === 'typical',
     grade: ev ? null : (engine.grade ?? (engine.power === 'diesel' ? 'diesel' : '95')),
     face: ev
       ? 'malam'

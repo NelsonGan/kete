@@ -241,7 +241,7 @@ ${barcode(ride.plate)}
 </div>
 <div class="makes" role="group" aria-label="${copy.picker.field}"></div>
 <ul class="models"></ul>
-<p class="none" role="status"></p>
+<p class="none" role="status"></p><p class="count sr" role="status"></p>
 </dialog>
 
 <footer class="wrap">
@@ -255,7 +255,12 @@ ${barcode(ride.plate)}
     rates: builtRates,
     spoken,
     legends: { pump: rig.pump, plug: rig.plug },
-    picker: { all: copy.picker.all, none: copy.picker.none, failed: copy.picker.failed },
+    picker: {
+      all: copy.picker.all,
+      none: copy.picker.none,
+      count: copy.picker.count,
+      failed: copy.picker.failed,
+    },
     list: assets.list,
   })}</script>
 <script type="module" src="${assets.script}"></script>

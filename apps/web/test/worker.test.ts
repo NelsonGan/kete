@@ -60,6 +60,8 @@ test('prices are the week in force, not the one announced for tomorrow', () => {
   assert.equal(liveRates({ prices, reference }, '2026-12-31')?.week.date, '2026-12-31')
   assert.equal(liveRates({ prices: [], reference }, '2026-12-31'), null)
   assert.equal(liveRates(null, '2026-12-31'), null)
+  const odd = [week('2026-12-2?'), ...prices]
+  assert.equal(liveRates({ prices: odd, reference }, '2026-12-30')?.week.date, '2026-12-24')
   const { ron95_budi: _, ...partial } = week('2026-12-24')
   assert.equal(liveRates({ prices: [partial], reference }, '2026-12-31'), null)
   assert.equal(liveRates({ prices, reference: { ...reference, home: {} } }, '2026-12-31'), null)

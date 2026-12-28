@@ -58,7 +58,7 @@ export function wordsFor(
     rm: amount.rm,
     sen: `.${amount.sen}`,
     km: `${formatKm(state.km)} km`,
-    goes: fill(ev ? dial.goesEv : dial.goes, {
+    goes: fill(ride.typical ? dial.typical[ride.kind] : dial.goes, {
       name: ride.name,
       value: decimal(ride.goes, 1),
       unit: ev ? 'km/kWh' : 'km/L',

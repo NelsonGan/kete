@@ -78,6 +78,13 @@ test('a model with no engine size leaves its road tax blank', () => {
   assert.equal(m.totalSen, m.energySen + m.careSen)
 })
 
+test('nothing electric is charged for engine oil', () => {
+  const electric = everyModel().filter(({ ride: r }) => r.grade === null)
+  assert.ok(electric.some(({ ride: r }) => r.kind === 'motorcycle'))
+  for (const { ride: r } of electric)
+    assert.ok(!r.wears.some((w) => w.item === 'engine_oil' || w.item === 'service'), r.look)
+})
+
 test('what wears out is what the app watches from the first day', () => {
   const source = readFileSync(new URL('../../mobile/src/data/actions.ts', import.meta.url), 'utf8')
   const block = /const WATCHED = \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
@@ -106,8 +113,7 @@ test('the packed list opens to what was put in, and can be searched', () => {
   const list = unpack(JSON.parse(JSON.stringify(packed)), 'VJY 4827')
   for (const { model, ride: r } of every) {
     const opened = list.rideOf(model.id)
-    assert.ok(Math.abs(opened.goes - r.goes) < 1e-4)
-    assert.deepEqual({ ...opened, goes: 0, aspect: 0 }, { ...r, goes: 0, aspect: 0 })
+    assert.deepEqual(opened, r)
   }
   assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
   assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')

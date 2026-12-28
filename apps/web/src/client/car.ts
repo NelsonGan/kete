@@ -6,6 +6,10 @@ export interface Car {
   /** Its length over its height, or null when another was asked for before it arrived. */
   load(look: string): Promise<number | null>
   face(paint: string, fade: boolean): void
+  /** Lets go of what is drawn, so that it cannot come back under another name. */
+  clear(): void
+  /** The vehicle side on, as a picture, in the paint it has now. */
+  picture(): string
   /** Turns it by a drag of so many pixels that began before it was here. */
   slide(pixels: number): void
   /** Turns a little and back, to show that it can. */
@@ -79,7 +83,8 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   }
 
   stage.addEventListener('pointerdown', (down) => {
-    if (down.button || held !== null) return
+    // Until there is something to turn, the page keeps the drag and hands it over.
+    if (down.button || held !== null || !drawing) return
     held = down.pointerId
     turn += 1
     speed = 0
@@ -207,6 +212,23 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
         if (at < 1) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
+    },
+    clear() {
+      request += 1
+      fading += 1
+      turn += 1
+      drawing?.dispose()
+      drawing = null
+      model = null
+    },
+    picture() {
+      const was = yaw
+      yaw = 0
+      draw()
+      const url = canvas.toDataURL('image/webp', 0.85)
+      yaw = was
+      draw()
+      return url
     },
     slide(pixels) {
       turn += 1

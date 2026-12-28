@@ -1,4 +1,4 @@
-import type { PriceWeek } from '@kete/shared'
+import { isDateString, type PriceWeek } from '@kete/shared'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
@@ -65,13 +65,19 @@ export function liveRates(body: unknown, today: string): LiveRates | null {
     }
   }
   if (!Array.isArray(prices)) return null
-  const week = prices.filter((w) => w.date <= today).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+  const week = prices
+    .filter((w) => isDateString(w?.date) && w.date <= today)
+    .sort((a, b) => (a.date < b.date ? 1 : -1))[0]
   const quota = reference?.budi95?.quota
   const home = reference?.home?.flatSen
   const ac = reference?.publicCharge?.acSen
   const dc = reference?.publicCharge?.dcSen
   if (!week || !GRADES.every((grade) => isPrice(week[grade]))) return null
-  if (!Array.isArray(quota) || !quota.length || !quota.every((q) => q.from && isPrice(q.litres)))
+  if (
+    !Array.isArray(quota) ||
+    !quota.length ||
+    !quota.every((q) => isDateString(q?.from) && isPrice(q.litres))
+  )
     return null
   if (!isPrice(home) || !isPrice(ac) || !isPrice(dc)) return null
   return { week, quota, home, ac, dc }

@@ -29,6 +29,8 @@ export interface Ride {
   kind: VehicleKind
   /** What the maker claims, less what traffic takes off. km a litre, or km a kWh. */
   goes: number
+  /** No figure of its own, so `goes` is an ordinary car's or motorcycle's. */
+  typical: boolean
   /** Null for an electric one. */
   grade: Grade | null
   face: 'kuning' | 'malam' | 'perak' | 'jalan'

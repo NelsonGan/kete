@@ -27,10 +27,15 @@ export const en = {
     km: 'Kilometres a month',
     spoken: '{km} km, {amount} a month',
     goes: 'The {name} should do about <b>{value} {unit}</b>, at <b>{rate}</b> {measure}.',
-    goesEv: 'The {name} should do about <b>{value} {unit}</b>, at <b>{rate}</b> {measure}.',
+    /** For a model the maker gives no figure for. */
+    typical: {
+      car: 'Worked out for a typical car, <b>{value} {unit}</b> at <b>{rate}</b> {measure}.',
+      motorcycle:
+        'Worked out for a typical motorcycle, <b>{value} {unit}</b> at <b>{rate}</b> {measure}.',
+    },
     litre: 'a litre',
     kwh: 'a kWh',
-    past: 'About <b>{litres} L</b> of it is past the BUDI95 limit of {quota} L, at {rate}.',
+    past: 'About <b>{litres} L</b> of it is past the BUDI limit of {quota} L, at {rate}.',
   },
   rig: {
     which: 'Vehicle',
@@ -67,6 +72,7 @@ export const en = {
     car: 'Car',
     motorcycle: 'Motorcycle',
     all: 'All brands',
+    count: '{count} models',
     none: 'Nothing matches',
     close: 'Close',
     failed: 'The list did not load. Try again.',
@@ -81,7 +87,7 @@ export const en = {
     charge: '{units} kWh',
     at: 'At {rate}',
     atKwh: 'At {rate}',
-    past: 'Past the BUDI95 limit, {units} L',
+    past: 'Past the BUDI limit, {units} L',
     care: 'Tyres, oil and parts',
     careEv: 'Tyres and parts',
     careDetail: 'Averaged over how long they last',

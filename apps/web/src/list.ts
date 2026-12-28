@@ -22,6 +22,7 @@ type Row = [
   look: string,
   engine: string,
   goes: number,
+  typical: 0 | 1,
   grade: Ride['grade'],
   face: Ride['face'],
   paint: string,
@@ -51,12 +52,13 @@ export function pack(
       model.alias ?? '',
       ride.look,
       ride.engine,
-      Number(ride.goes.toPrecision(7)),
+      ride.goes,
+      ride.typical ? 1 : 0,
       ride.grade,
       ride.face,
       ride.paint,
       ride.drawing,
-      Number(ride.aspect.toFixed(3)),
+      ride.aspect,
       ride.width,
       ride.tax.peninsular,
       ride.tax.sarawak,
@@ -75,8 +77,8 @@ export interface Listed {
 export function unpack(packed: Packed, plate: string): Listed {
   const rides = new Map<string, Ride>()
   const models = packed.models.map((row, i) => {
-    const [id, at, name, alias, look, engine, goes, grade, face, paint, drawing] = row
-    const [, , , , , , , , , , , aspect, width, taxWest, taxEast, wears] = row
+    const [id, at, name, alias, look, engine, goes, typical, grade, face, paint, drawing] = row
+    const [, , , , , , , , , , , , aspect, width, taxWest, taxEast, wears] = row
     const make = packed.makes[at]
     const kind = ['kapcai', 'scooter', 'sport'].includes(drawing) ? 'motorcycle' : 'car'
     rides.set(id, {
@@ -86,6 +88,7 @@ export function unpack(packed: Packed, plate: string): Listed {
       engine,
       kind,
       goes,
+      typical: typical === 1,
       grade,
       face,
       paint,

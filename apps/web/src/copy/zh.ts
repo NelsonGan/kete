@@ -23,11 +23,15 @@ export const zh: Copy = {
     turn: '拖动即可转动',
     km: '每月公里数',
     spoken: '{km} km，每月 {amount}',
-    goes: '{name} 的油耗应该约 <b>{value} {unit}</b>，{measure} <b>{rate}</b>。',
-    goesEv: '{name} 的电耗应该约 <b>{value} {unit}</b>，{measure} <b>{rate}</b>。',
+    goes: '{name} 预计可跑 <b>{value} {unit}</b>，{measure} <b>{rate}</b>。',
+    /** For a model the maker gives no figure for. */
+    typical: {
+      car: '按一般汽车 <b>{value} {unit}</b>、{measure} <b>{rate}</b> 计算。',
+      motorcycle: '按一般摩托车 <b>{value} {unit}</b>、{measure} <b>{rate}</b> 计算。',
+    },
     litre: '每公升',
     kwh: '每 kWh',
-    past: '其中约 <b>{litres} L</b> 超出 BUDI95 每月 {quota} L 的配额，以每公升 {rate} 计算。',
+    past: '其中约 <b>{litres} L</b> 超出 BUDI 每月 {quota} L 的配额，以每公升 {rate} 计算。',
   },
   rig: {
     which: '车辆',
@@ -64,6 +68,7 @@ export const zh: Copy = {
     car: '汽车',
     motorcycle: '摩托车',
     all: '所有品牌',
+    count: '{count} 款',
     none: '找不到',
     close: '关闭',
     failed: '列表加载失败，请再试一次。',
@@ -71,14 +76,14 @@ export const zh: Copy = {
 
   receipt: {
     heading: '一个月的费用',
-    body: '空白的几行，由您在应用里记录。',
+    body: '空白的费用可以在 Kete 里记录。',
     driven: '每月 {km} km',
     diesel: '柴油',
     fuel: '{grade}，{units} L',
     charge: '{units} kWh',
     at: '每公升 {rate}',
     atKwh: '每 kWh {rate}',
-    past: '超出 BUDI95 配额，{units} L',
+    past: '超出 BUDI 配额，{units} L',
     care: '轮胎、引擎油和零件',
     careEv: '轮胎和零件',
     careDetail: '按使用寿命分摊',
@@ -116,9 +121,9 @@ export const zh: Copy = {
     // Until the app's Chinese screens are taken.
     from: 'en',
     list: [
-      ['dash', '首页', 'BUDI95 估计剩余，以及到期事项'],
+      ['dash', '首页', 'BUDI95 预计余额和到期事项'],
       ['logbook', '记录', '打油、过路费和洗车，新的在前'],
-      ['care', '保养', '哪些部分到期了'],
+      ['care', '保养', '哪些部分该保养了'],
       ['charge', '充电', '金额、kWh 和电量'],
       ['claims', '公务报销', '一个月的里程和过路费'],
       ['papers', '证件夹', '路税、驾照和保险'],

@@ -23,12 +23,16 @@ export const ms: Copy = {
     turn: 'Seret untuk pusingkannya',
     km: 'Kilometer sebulan',
     spoken: '{km} km, {amount} sebulan',
-    goes: '{name} sepatutnya mencapai lebih kurang <b>{value} {unit}</b>, pada <b>{rate}</b> {measure}.',
-    goesEv:
-      '{name} sepatutnya mencapai lebih kurang <b>{value} {unit}</b>, pada <b>{rate}</b> {measure}.',
+    goes: 'Anggaran untuk {name}: <b>{value} {unit}</b>, pada <b>{rate}</b> {measure}.',
+    /** For a model the maker gives no figure for. */
+    typical: {
+      car: 'Dikira untuk kereta biasa, <b>{value} {unit}</b> pada <b>{rate}</b> {measure}.',
+      motorcycle:
+        'Dikira untuk motosikal biasa, <b>{value} {unit}</b> pada <b>{rate}</b> {measure}.',
+    },
     litre: 'seliter',
     kwh: 'setiap kWh',
-    past: 'Lebih kurang <b>{litres} L</b> daripadanya melebihi had BUDI95 {quota} L, pada {rate}.',
+    past: 'Lebih kurang <b>{litres} L</b> daripadanya melebihi had BUDI {quota} L, pada {rate}.',
   },
   rig: {
     which: 'Kenderaan',
@@ -65,6 +69,7 @@ export const ms: Copy = {
     car: 'Kereta',
     motorcycle: 'Motosikal',
     all: 'Semua jenama',
+    count: '{count} model',
     none: 'Tiada yang sepadan',
     close: 'Tutup',
     failed: 'Senarai tidak dapat dimuatkan. Cuba lagi.',
@@ -72,14 +77,14 @@ export const ms: Copy = {
 
   receipt: {
     heading: 'Jumlah kos sebulan',
-    body: 'Baris kosong ialah yang anda log dalam aplikasi.',
+    body: 'Kos yang kosong boleh direkod dalam Kete.',
     driven: '{km} km sebulan',
     diesel: 'Diesel',
     fuel: '{grade}, {units} L',
     charge: '{units} kWh',
     at: 'Pada {rate}',
     atKwh: 'Pada {rate}',
-    past: 'Melebihi had BUDI95, {units} L',
+    past: 'Melebihi had BUDI, {units} L',
     care: 'Tayar, minyak hitam, alat ganti',
     careEv: 'Tayar dan alat ganti',
     careDetail: 'Purata mengikut jangka hayat',
@@ -89,7 +94,7 @@ export const ms: Copy = {
     toll: 'Tol dan parkir',
     wash: 'Cucian',
     yours: 'Dibiarkan kosong',
-    total: 'Setakat ini',
+    total: 'Jumlah kecil',
     each: 'Kos memandu',
     senKm: '{sen} sen sekilometer',
     estimate: 'Anggaran, daripada kadar yang diterbitkan.',
@@ -97,7 +102,7 @@ export const ms: Copy = {
   },
 
   logs: {
-    heading: 'Apa yang boleh dilog',
+    heading: 'Apa yang boleh direkod',
     body: 'Kete kira km/L, kos sekilometer dan anggaran baki BUDI95 anda.',
     tiles: {
       fuel: 'Minyak',

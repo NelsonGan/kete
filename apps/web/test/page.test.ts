@@ -73,7 +73,7 @@ test('no placeholder is left unfilled, and nothing links to a store', () => {
 test('nothing is loaded from anywhere else', () => {
   for (const { html } of pages)
     for (const [, url] of html.matchAll(/(?:src|srcset)="([^"]+)"/g))
-      assert.ok(url?.startsWith('/_a/'), url)
+      assert.match(url ?? '', /^\/(?!\/)/)
 })
 
 test('every vehicle on the page has its three pictures', () => {
