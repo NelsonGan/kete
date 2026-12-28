@@ -33,8 +33,6 @@ export function CarView({ model, paint, plate, style, shadow = true, pitch = 0, 
   const start = useSharedValue(0)
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
-  const card = model.kind === 'card'
-  const limit = card ? Math.PI / 6 : Number.MAX_SAFE_INTEGER
   const render = useCallback(
     (angle: number) => {
       if (!gl || !renderer.current) return
@@ -113,17 +111,13 @@ export function CarView({ model, paint, plate, style, shadow = true, pitch = 0, 
       start.value = yaw.value
     })
     .onUpdate((event) => {
-      yaw.value = Math.max(
-        -limit,
-        Math.min(limit, start.value - (event.translationX * Math.PI) / width.value),
-      )
+      yaw.value = start.value - (event.translationX * Math.PI) / width.value
     })
     .onEnd((event) => {
       if (!reduced)
         yaw.value = withDecay({
           velocity: (-event.velocityX * Math.PI) / width.value,
           deceleration: 0.989,
-          clamp: [-limit, limit],
         })
     })
   const tap = Gesture.Tap().onEnd((_, ok) => {

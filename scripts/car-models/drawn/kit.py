@@ -25,9 +25,11 @@ value "c" makes a point a sharp corner, and a number is that corner's radius in 
     side.wheels      where the two hubs are.   sill  height of the bottom of the doors
     side.windows     the whole glass area.   panes  each window in it.   chromeWindows
     side.windscreen  [x of its top, x of its foot].   rearscreen  the same, or [null, null]
-    side.doors       door gaps.   handles  their middles, [x, y] or [x, y, "black"].   mirror  the middle of its cap
+    side.doors       door gaps.   handles  their middles, [x, y], [x, y, "black"] or
+                     [x, y, "chrome"].   mirror  the middle of its cap
     side.cladding    width in pixels of unpainted plastic over the arches and sill
-    side.wheel       style: plain, split, y, blade or cover (steel). spokes, dark
+    side.wheel       style: plain, split, y, blade or cover (steel). spokes. dark: true for black
+                     alloys, two: true for black ones with bright faces. rim  its share of the tyre, 0.66
     ends.glass       half of the screen, from the top middle round to the bottom middle
     ends.gaps        bonnet or tailgate lines.   mirror  where its arm meets the door
     ends.foot        height of the bottom of the bumper
@@ -156,10 +158,12 @@ DEFS = """
 <linearGradient id="black" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2d30"/><stop offset="1" stop-color="#17181a"/></linearGradient>
 <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".5" stop-color="#c3c7cb"/><stop offset="1" stop-color="#9ea3a8"/></linearGradient>
 <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecee"/><stop offset=".45" stop-color="#8f959b"/><stop offset=".55" stop-color="#5b6066"/><stop offset="1" stop-color="#d5d9dc"/></linearGradient>
-<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9298"/><stop offset=".5" stop-color="#b9bfc4"/><stop offset="1" stop-color="#6d747a"/></linearGradient>
+<linearGradient id="gunmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8187"/><stop offset=".5" stop-color="#565b61"/><stop offset="1" stop-color="#3a3e43"/></linearGradient>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4acb2"/><stop offset=".45" stop-color="#e2e7ea"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
 <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5202b"/><stop offset=".5" stop-color="#a80f1b"/><stop offset="1" stop-color="#c41824"/></linearGradient>
 <radialGradient id="tyre"><stop offset=".62" stop-color="#1a1b1d"/><stop offset=".9" stop-color="#2c2e31"/><stop offset="1" stop-color="#121314"/></radialGradient>
 <radialGradient id="bulb"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe5ea"/><stop offset=".7" stop-color="#5d666e"/><stop offset="1" stop-color="#20262b"/></radialGradient>
+<radialGradient id="reflector"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f4f7f8"/><stop offset=".62" stop-color="#b9c1c7"/><stop offset=".85" stop-color="#e4e9ec"/><stop offset="1" stop-color="#8b949a"/></radialGradient>
 <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
 <filter id="soft2" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
 <pattern id="honeycomb" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#141517"/><path d="M0 5L3 0H9L12 5L9 10H3Z" fill="none" stroke="#3b3e42" stroke-width="1.5"/></pattern>
@@ -172,8 +176,10 @@ DEFS = """
 
 def wheel(v, cx, cy, r, style, spokes, dark=False):
     rim = r * v.get("rim", 0.66) if isinstance(v, dict) else r * 0.66
-    metal = "#3a3d41" if dark else "url(#silver)"
-    edge = "#1d1f21" if dark else "#7d8287"
+    # Black alloys still catch the light. Two-tone ones are cut bright on their faces.
+    two = v.get("two") if isinstance(v, dict) else False
+    metal = "url(#gunmetal)" if dark or two else "url(#silver)"
+    edge = "#1a1c1e" if dark or two else "#7d8287"
     g = [f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="url(#tyre)"/>']
     for k in (0.74, 0.86, 0.95):
         g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * k:.1f}" fill="none" stroke="#0e0f10" stroke-width="1" opacity=".55"/>')
@@ -185,6 +191,10 @@ def wheel(v, cx, cy, r, style, spokes, dark=False):
         pts = [(a0, -w0), (a1, -w1), (a1, w1), (a0, w0)]
         d = " ".join(f"{cx + a * ca - b * sa:.1f},{cy + a * sa + b * ca:.1f}" for a, b in pts)
         g.append(f'<polygon points="{d}" fill="{fill}" stroke="{edge}" stroke-width=".7"/>')
+        if two and fill == metal:
+            pts = [(a0, -w0 * 0.55), (a1, -w1 * 0.62), (a1, w1 * 0.62), (a0, w0 * 0.55)]
+            d = " ".join(f"{cx + a * ca - b * sa:.1f},{cy + a * sa + b * ca:.1f}" for a, b in pts)
+            g.append(f'<polygon points="{d}" fill="url(#silver)"/>')
 
     step = 2 * math.pi / spokes
     for i in range(spokes):
@@ -243,7 +253,9 @@ def headlamp(v, spec, side=False):
     if not side or spec.get("bulbs"):
         for b in spec.get("bulbs", []):
             bx, by, br = v.x + b[0] * v.sx, v.y - b[1] * v.sy, b[2] * abs(v.sy)
-            g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{br * 1.25:.1f}" fill="#1b1f23"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{br:.1f}" fill="url(#bulb)"/>')
+            # Behind clear glass a lamp is a bright bowl. In a dark one it is a projector.
+            ring, wide, bowl = ("#1b1f23", 1.25, "bulb") if spec.get("dark") else ("#717a81", 1.1, "reflector")
+            g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{br * wide:.1f}" fill="{ring}"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{br:.1f}" fill="url(#{bowl})"/>')
     for cell in range(spec.get("ribs", 0)):
         x = x0 + w * (cell + 1) / (spec["ribs"] + 1)
         g.append(f'<path d="M{x:.1f} {y0:.1f}l{-h * 0.18:.1f} {h:.1f}" stroke="#4c5359" stroke-width="1.6" opacity=".7"/>')
@@ -260,7 +272,9 @@ def taillamp(v, spec):
     clip = v.clip(d)
     g = [f'<path d="{d}" fill="{"#2a1013" if spec.get("dark") else "url(#red)"}"/><g clip-path="url(#{clip})">']
     for part in spec.get("clear", []):
-        g.append(f'<path d="{v.shape(part, 3)}" fill="#c9ced2" stroke="#5e1016" stroke-width="2.5"/>')
+        g.append(f'<path d="{v.shape(part, 3)}" fill="#c6cbcf" stroke="#7a2a30" stroke-width="1.4"/>')
+    for part in spec.get("smoke") or []:
+        g.append(f'<path d="{v.shape(part, 3)}" fill="#6d5a5e" stroke="#3a1a1e" stroke-width="1.4"/>')
     for part in spec.get("amber") or []:
         g.append(f'<path d="{v.shape(part, 3)}" fill="#e08a2a" stroke="#5e1016" stroke-width="2"/>')
     for x, y, r in spec.get("round", []) if isinstance(spec.get("round"), list) else []:
@@ -371,13 +385,16 @@ def draw_side(s, L, H, tyre, screens):
     sy = v.y - sill * v.sy
     drop = lambda cx: math.sqrt(max(arch**2 - (sy - (ground - r)) ** 2, 1))
     body = curve(v.at(top))
-    bottom = f"L{fx + drop(fx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {fx - drop(fx):.1f} {sy:.1f}L{rx + drop(rx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {rx - drop(rx):.1f} {sy:.1f}Z"
+    # A sill over the axles cuts less than half a circle.
+    most = int(sy > ground - r)
+    bottom = f"L{fx + drop(fx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 {most} 0 {fx - drop(fx):.1f} {sy:.1f}L{rx + drop(rx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 {most} 0 {rx - drop(rx):.1f} {sy:.1f}Z"
     d = body + bottom
     # The dark inside of the arches and under the car, then the body over it.
     for cx in (rx, fx):
-        v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 1 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
+        v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 {most} 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
     v.add(f'<rect x="{rx:.0f}" y="{sy - 6:.0f}" width="{fx - rx:.0f}" height="12" fill="#17181a"/>')
-    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb2" stroke-width="1"/>')
+    # Its edge is drawn only along the top, or it shows as a line of paint in black arches.
+    v.add(f'<path d="{d}" fill="url(#paint)"/><path d="{body}" fill="none" stroke="#a9aeb2" stroke-width="1"/>')
     clip = v.clip(d)
     for c in s.get("creases", []):
         v.add(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
@@ -406,10 +423,10 @@ def draw_side(s, L, H, tyre, screens):
     v.add(f'<clipPath id="{v.id}doors"><rect x="0" y="{crown:.1f}" width="1100" height="900"/></clipPath>')
     for line in s.get("doors", []):
         v.add(f'<path d="{v.path(line, False)}" clip-path="url(#{v.id}doors)" {gap()}/>')
-    for hx, hy, *black in s.get("handles", []):
+    for hx, hy, *look in s.get("handles", []):
         x, y = v.x + hx * v.sx, v.y - hy * v.sy
-        if black:
-            v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="#1d1f21"/>')
+        if look:
+            v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="{"url(#silver)" if look[0] == "chrome" else "#1d1f21"}"/>')
             continue
         v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d4"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfa" stroke="#8f959a" stroke-width="1.1"/>')
     for p in s.get("panels", []):
