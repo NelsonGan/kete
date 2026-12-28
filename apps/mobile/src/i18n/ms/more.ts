@@ -51,7 +51,7 @@ export const more: Words<typeof English> = {
     fuelCost: 'Kos memandu',
     senKm: '{{sen}} sen sekilometer',
     subsidy: 'Subsidi jimatkan',
-    quotaLeft: 'Baki BUDI95',
+    quotaLeft: 'Baki BUDI95, anggaran',
     needFull:
       'Isi sampai penuh dengan odometer dua kali berturut-turut, km/L anda dicetak di sini.',
     needOdo: 'Tambah odometer kali depan, km/L anda dicetak di sini.',
@@ -157,7 +157,7 @@ export const more: Words<typeof English> = {
 
   garage: {
     title: 'Garaj',
-    quotaLeft: 'Baki BUDI95',
+    quotaLeft: 'Baki BUDI95, anggaran',
     glovebox: 'Laci kereta',
     gloveboxDetail: 'Dokumen, tanpa isyarat pun boleh',
     trip: 'Balik kampung',
@@ -206,7 +206,7 @@ export const more: Words<typeof English> = {
     past: 'Tangki penuh melebihi kuota anda',
     fits: 'Tangki penuh masih dalam kuota',
     noQuota: 'Kos tangki penuh hari ini',
-    left: 'Baki BUDI95 {{litres}} L hingga {{day}}.',
+    left: 'Baki BUDI95 lebih kurang {{litres}} L hingga {{day}}.',
     ends: 'Kuota habis',
     market: 'Harga pasaran',
     each: '{{price}} seliter',

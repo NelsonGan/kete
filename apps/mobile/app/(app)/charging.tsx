@@ -1,5 +1,5 @@
 import { chargeCurveKw, chargeMinutes, formatRm, type Vehicle } from '@kete/shared'
-import { useRouter } from 'expo-router'
+import { Redirect, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
@@ -11,7 +11,7 @@ import {
   useCharging,
 } from '@/features/charging/session'
 import { leaveDraft } from '@/features/log/draft'
-import { useThisVehicle } from '@/features/useThisVehicle'
+import { useThisPlugIn } from '@/features/useThisVehicle'
 import { cancelNotice, notifyAt } from '@/lib/notify'
 import { YELLOW } from '@/theme'
 import {
@@ -34,9 +34,9 @@ import {
 const NOTICE = 'charging'
 
 export default function ChargingRoute() {
-  const vehicle = useThisVehicle()
+  const vehicle = useThisPlugIn()
   const session = useCharging()
-  if (!vehicle?.battery_wh) return <Screen bar={<TopBar />} />
+  if (!vehicle?.battery_wh) return <Redirect href="/" />
   return session && session.vehicleId === vehicle.id ? (
     <Running vehicle={vehicle} battery={vehicle.battery_wh} session={session} />
   ) : (

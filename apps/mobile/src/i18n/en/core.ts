@@ -268,7 +268,7 @@ export const core = {
     filledUp: 'Filled to the top',
     filledUpDetail: 'Needed for your real km/L',
     saveAmount: 'Save {{amount}}',
-    leftAfter: '{{litres}} L left after',
+    leftAfter: '~{{litres}} L left after',
     tanks: 'That is {{count}} full tanks',
     tankHolds: 'Your {{name}} holds {{litres}} L',
     pastQuota: '{{litres}} L of this is past your quota',

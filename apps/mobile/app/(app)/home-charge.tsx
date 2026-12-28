@@ -11,14 +11,14 @@ import {
   startOfDate,
   type Vehicle,
 } from '@kete/shared'
-import { useRouter } from 'expo-router'
+import { Redirect, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useEntries, useReference, useSummary } from '@/data'
 import { useNow } from '@/data/summary'
 import { leaveDraft } from '@/features/log/draft'
-import { useThisVehicle } from '@/features/useThisVehicle'
+import { useThisPlugIn } from '@/features/useThisVehicle'
 import { sayClock } from '@/lib/dates'
 import { notifyAt } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
@@ -56,11 +56,11 @@ const store = createJsonStore<HomeSetup>('kete-home-charger', (v) => ({
 const CHARGERS = [2.3, 3.6, 7.4, 11, 22]
 
 export default function HomeChargeRoute() {
-  const vehicle = useThisVehicle()
+  const vehicle = useThisPlugIn()
   return vehicle?.battery_wh ? (
     <HomeCharge vehicle={vehicle} battery={vehicle.battery_wh} />
   ) : (
-    <Screen bar={<TopBar />} />
+    <Redirect href="/" />
   )
 }
 

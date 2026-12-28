@@ -274,7 +274,7 @@ export const core: Core = {
     filledUp: 'Diisi sampai penuh',
     filledUpDetail: 'Perlu untuk km/L sebenar',
     saveAmount: 'Simpan {{amount}}',
-    leftAfter: 'Baki {{litres}} L',
+    leftAfter: 'Baki ~{{litres}} L',
     tanks: 'Itu {{count}} tangki penuh',
     tankHolds: '{{name}} anda muat {{litres}} L',
     pastQuota: '{{litres}} L daripadanya melebihi kuota',

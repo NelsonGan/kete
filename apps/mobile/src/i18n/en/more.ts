@@ -48,7 +48,7 @@ export const more = {
     fuelCost: 'Cost to drive',
     senKm: '{{sen}} sen a km',
     subsidy: 'Subsidy kept you',
-    quotaLeft: 'BUDI95 left',
+    quotaLeft: 'BUDI95 left, about',
     needFull: 'Fill to the top with the odometer twice in a row and your km/L prints here.',
     needOdo: 'Add the odometer next time and your km/L prints here.',
     missing: 'A fill looks missing before this one, so it is left out of your average.',
@@ -153,7 +153,7 @@ export const more = {
 
   garage: {
     title: 'Garage',
-    quotaLeft: 'BUDI95 left',
+    quotaLeft: 'BUDI95 left, about',
     glovebox: 'Glovebox',
     gloveboxDetail: 'Papers, no signal needed',
     trip: 'Balik kampung',
@@ -202,7 +202,7 @@ export const more = {
     past: 'A full tank goes past your quota',
     fits: 'A full tank fits in your quota',
     noQuota: 'What a full tank costs today',
-    left: '{{litres}} L of BUDI95 left until {{day}}.',
+    left: 'About {{litres}} L of BUDI95 left until {{day}}.',
     ends: 'Quota ends',
     market: 'Market price',
     each: '{{price}} each',
