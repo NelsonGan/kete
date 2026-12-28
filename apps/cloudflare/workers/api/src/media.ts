@@ -109,7 +109,9 @@ export async function cutOut(
   if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
   let out: Uint8Array
   try {
-    const result = await env.IMAGES.input(new Blob([bytes as BlobPart]).stream())
+    const result = await env.IMAGES.input(
+      new Response(bytes as unknown as BodyInit).body as ReadableStream<Uint8Array>,
+    )
       .transform({ width: 1400, fit: 'scale-down' })
       .transform({ segment: 'foreground' } as ImageTransform)
       .transform({ width: 1100, fit: 'scale-down', trim: 'border' } as unknown as ImageTransform)

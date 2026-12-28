@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kete-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Better Auth uses node:crypto and AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // On workers.dev until Kete has a domain. Moving to api.kete.my is a route
+  // here, PUBLIC_URL below, and API_URL in apps/mobile/src/lib/env.ts.
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Cloudflare answers from its edge before this Worker runs, for any GET whose
+  // response says it may be stored: prices, places, weather, map tiles.
+  // Everything about a person says no-store.
+  "cache": { "enabled": true },
+
+  "vars": {
+    "PUBLIC_URL": "https://kete-api.REPLACE_WITH_SUBDOMAIN.workers.dev",
+    "APPLE_APP_BUNDLE_IDENTIFIER": "com.nelsongan.kete",
+    "APPLE_CLIENT_IDS": "com.nelsongan.kete",
+    // OAuth client ids whose ID tokens are accepted: iOS, then web (which
+    // Android's tokens are issued for). Empty: the app hides Google.
+    "GOOGLE_CLIENT_IDS": "",
+    // Needs a domain onboarded to Cloudflare Email Service. Empty: codes are not
+    // mailed and the app hides email sign-in.
+    "EMAIL_FROM": "",
+    "TURNSTILE_ENFORCE": "false",
+    "TURNSTILE_HOSTNAMES": "",
+    "REVENUECAT_ENTITLEMENT_ID": "pro",
+    "OPENROUTER_MODEL": "anthropic/claude-haiku-5.5",
+    "WORKERS_AI_MODEL": "@cf/qwen/qwen3.8-27b"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kete-d1-app", "database_id": "REPLACE_WITH_ID" },
+    { "binding": "PLACES", "database_name": "kete-d1-places", "database_id": "REPLACE_WITH_ID" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "kete-media" },
+    { "binding": "TILES", "bucket_name": "kete-map" }
+  ],
+  "ai": { "binding": "AI" },
+  "images": { "binding": "IMAGES" },
+  "ratelimits": [
+    // Sign-in attempts per address on the network, per minute.
+    { "name": "AUTH_LIMITER", "namespace_id": "3101", "simple": { "limit": 30, "period": 60 } },
+    // Codes per inbox per minute, whoever asks.
+    { "name": "OTP_LIMITER", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } },
+    { "name": "SCAN_LIMITER", "namespace_id": "3103", "simple": { "limit": 12, "period": 60 } },
+    { "name": "API_LIMITER", "namespace_id": "3104", "simple": { "limit": 300, "period": 60 } }
+  ]
+  // Secrets, set with `wrangler secret put` and never committed:
+  //   BETTER_AUTH_SECRET         32 random bytes. Rotating it signs everybody out.
+  //   REVIEW_ACCOUNTS, REVIEW_CODE  store reviewers' sign-in
+  //   PRO_ACCOUNTS               accounts that are Pro without buying it
+  //   REVENUECAT_SECRET_KEY, REVENUECAT_WEBHOOK_TOKEN
+  //   OPENROUTER_API_KEY         optional: photos are read by Workers AI without it
+  //   APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY  optional: token revocation
+  //   TURNSTILE_SECRET_KEY       optional
+}

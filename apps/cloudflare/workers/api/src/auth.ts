@@ -101,7 +101,7 @@ function randomCode(): string {
 }
 
 export const canMail = (env: Env): boolean =>
-  Boolean((env.EMAIL && env.EMAIL_FROM) || env.LOCAL_DEV)
+  Boolean((env.EMAIL && env.EMAIL_FROM) || env.LOCAL_DEV === 'true')
 
 async function mailCode(env: Env, to: string, code: string): Promise<void> {
   if (isReviewer(env, to)) return
