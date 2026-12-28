@@ -84,7 +84,13 @@ for (const folder of [ICONS, TITLES, WEB]) mkdirSync(at(folder), { recursive: tr
 await Promise.all([
   png(`${ICONS}/icon.png`, draw(square(1024, 0.9, { body: 'yellow' })).removeAlpha()),
   png(`${ICONS}/icon-dark.png`, draw(square(1024, 0.9, { light: 'night', shadow: false }))),
-  png(`${ICONS}/icon-tinted.png`, draw(square(1024, 0.9, { light: 'tinted', shadow: false }))),
+  // iOS wants this one with no colour of its own at all.
+  png(
+    `${ICONS}/icon-tinted.png`,
+    draw(square(1024, 0.9, { light: 'tinted', shadow: false }))
+      .grayscale()
+      .toColourspace('srgb'),
+  ),
   // Android crops an adaptive icon to its middle two thirds, often to a circle.
   png(`${ICONS}/android-foreground.png`, draw(square(1024, 0.56))),
   png(
