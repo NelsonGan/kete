@@ -6,6 +6,8 @@ on:
     paths: [
         "apps/cloudflare/**",
         "apps/web/**",
+        "scripts/register.mjs",
+        "apps/mobile/src/data/prices.json",
         # What the website takes from the app.
         "apps/mobile/src/theme/tokens.ts",
         "apps/mobile/src/ui/car/**",

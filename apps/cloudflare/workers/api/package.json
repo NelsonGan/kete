@@ -8,7 +8,7 @@
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply DB --local && wrangler d1 execute COMMON --local --yes --file ../../d1/common/schema.sql",
     "dev": "pnpm db:local && wrangler dev --var PUBLIC_URL:http://127.0.0.1:8787",
-    "test": "node --no-warnings --import ./test/register.mjs --test 'test/**/*.test.ts'",
+    "test": "node --no-warnings --import ../../../../scripts/register.mjs --test 'test/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -20,7 +20,6 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
-    "@types/node": "^26.1.2",
     "typescript": "~6.0.3",
     "wrangler": "^4.177.0"
   }
