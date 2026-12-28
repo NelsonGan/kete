@@ -52,17 +52,21 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   D1 merges those fields in arrival order. A deleted driver or entry link becomes
   empty. A paper that belongs to a missing vehicle stays on the phone.
   Undo cancels an unsent delete locally. On the server it can restore a deleted
-  row and leaves a live one alone.
+  row and leaves a live one alone. If the delete is still in flight, Undo
+  carries its id so a late delivery cannot delete the row again.
 - **The phone combines edits only before sending.** It saves the exact request
-  before sending and retries it under the same id if the answer is lost. An
-  accepted edit stays visible until the next pull is safely on disk.
-  The garage keeps accepted operation ids until it is deleted, so even a very
-  late retry cannot overwrite a correction.
+  before sending and retries it under the same id if the answer is lost.
+  `POST /v1/mutate` answers each accepted change with its revision. The phone
+  saves the change and revision together before clearing it from the queue.
+  Only a pull moves the cursor, so the next one still brings other drivers’
+  changes. The garage keeps operation ids and revisions until it is deleted.
+  Even a very late retry gets the same answer and cannot undo a correction.
 - **A refused change stays on the phone.** The dash offers retry or discard.
   When the garage is full, a driver can archive a vehicle already there or the
   owner can get Pro. If access ends, the phone stops sending that garage’s
-  changes and offers to discard them together. Until the first pull succeeds,
-  the app shows a loading or retry screen. Automatic retries back off to once a minute.
+  changes and offers to discard them together. If invited back, the phone
+  sends any changes still waiting. Until the first pull succeeds, the app shows
+  a loading or retry screen. Automatic retries back off to once a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
   The phone keeps pending changes and files by account across an expired session.

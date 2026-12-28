@@ -68,8 +68,7 @@ export function closeGarage(): void {
 }
 
 /** How many changes of this account's never reached the server. */
-export const unsentChanges = (userId: string): number =>
-  load(userId).queue.filter((q) => q.phase !== 'accepted').length
+export const unsentChanges = (userId: string): number => load(userId).queue.length
 
 export function forgetGarage(userId: string): void {
   closeGarage()
@@ -110,7 +109,7 @@ function open(userId: string): Replica {
       saveQueue: (next) => {
         if (!closed) storage.set(`${userId}:queue`, JSON.stringify(next))
       },
-      // Only a completed pull writes the snapshot. Local edits live in the queue.
+      // Save the confirmed rows separately from the changes still waiting.
       saveState: (next) => {
         if (!closed) write(next)
       },
@@ -234,7 +233,7 @@ interface SyncStatus {
   ready: boolean
 }
 export function useSyncStatus(): SyncStatus {
-  const waiting = useReplica((r) => r.queue.filter((q) => q.phase !== 'accepted').length)
+  const waiting = useReplica((r) => r.queue.length)
   const syncing = useReplica((r) => r.syncing)
   const ready = useReplica((r) => r.state.syncedAt !== null)
   const failed = useReplica((r) => r.failed)

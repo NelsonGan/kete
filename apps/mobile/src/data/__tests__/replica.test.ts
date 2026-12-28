@@ -32,7 +32,13 @@ const answer = (extra: Partial<SyncResponse> = {}): SyncResponse => ({
   ...extra,
 })
 
-function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean } = {}) {
+function world(
+  options: {
+    state?: ReturnType<typeof emptyState>
+    queue?: Mutation[]
+    refuse?: (op: Mutation) => boolean
+  } = {},
+) {
   const sent: Mutation[][] = []
   const saved: Mutation[][] = []
   const cursors: (string | null)[] = []
@@ -47,7 +53,7 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
           (op): MutationResult =>
             options.refuse?.(op)
               ? { op: op.op, ok: false, code: 'invalid' }
-              : { op: op.op, ok: true },
+              : { op: op.op, ok: true, rev: 3 },
         )
       },
       pull: async (cursor) => {
@@ -57,7 +63,7 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
       saveQueue: (queue) => saved.push(queue),
       saveState: () => {},
     },
-    emptyState(),
+    options.state ?? emptyState(),
     options.queue ?? [],
   )
   return {
@@ -370,14 +376,17 @@ test('a pull updates untouched fields under a pending edit and respects deletion
 
 test('an accepted fill stays on disk through a failed pull until its snapshot is safe', async () => {
   let queue: Mutation[] = []
+  let state = emptyState()
   const e = fill(newId(), 'v')
   const replica = new Replica(
     {
-      push: async (ops) => ops.map(({ op }) => ({ op, ok: true })),
+      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: 3 })),
       pull: async () => {
         throw new Error('down')
       },
-      saveState: () => {},
+      saveState: (next) => {
+        state = next
+      },
       saveQueue: (ops) => {
         queue = ops
       },
@@ -387,7 +396,7 @@ test('an accepted fill stays on disk through a failed pull until its snapshot is
   )
   replica.write([{ table: 'entry', put: e }])
   await expect(replica.sync()).rejects.toThrow('down')
-  const next = world({ queue })
+  const next = world({ queue, state })
   expect(next.replica.state.tables.entry[e.id]).toEqual(e)
   next.say(answer({ rows: { entry: [{ ...e, rev: 3, updated_at: 2 }] } }))
   await next.replica.sync()
@@ -485,4 +494,117 @@ test('cancelling a delete keeps a pending paper linked to the entry', () => {
   expect(replica.state.tables.document[paper.id]?.entry_id).toBeNull()
   replica.write([{ table: 'entry', put: e, undo: true }])
   expect(replica.state.tables.document[paper.id]?.entry_id).toBe(e.id)
+})
+
+test('a long pull outage keeps one confirmed row, no queue and the old cursor', async () => {
+  let revision = 3
+  let disk = emptyState()
+  let queue: Mutation[] = []
+  const replica = new Replica(
+    {
+      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: ++revision })),
+      pull: async () => {
+        throw new Error('down')
+      },
+      saveState: (s) => {
+        disk = s
+      },
+      saveQueue: (q) => {
+        queue = q
+      },
+    },
+    emptyState(),
+    [],
+  )
+  replica.apply(answer({ cursor: 'old' }))
+  const id = newId()
+  for (let i = 1; i <= 40; i++) {
+    replica.write([{ table: 'entry', put: fill(id, 'v', i) }])
+    await expect(replica.sync()).rejects.toThrow('down')
+  }
+  expect(queue.length).toBe(0)
+  expect(disk.cursor).toBe('old')
+  expect(disk.revisions[`entry:${id}`]).toBe(43)
+  expect(disk.tables.entry[id]?.amount_sen).toBe(40)
+})
+
+test('an invitation back releases and sends that garage’s changes with the same ids', async () => {
+  const { replica, sent, say } = world()
+  const e = fill(newId(), 'v')
+  replica.write([{ table: 'entry', put: e }])
+  const id = replica.queue[0]?.op
+  replica.apply(answer({ garages: [] }))
+  say(answer({ full: [G] }))
+  await replica.sync()
+  expect(sent.flat()).toMatchObject([{ op: id, put: e }])
+  expect(replica.queue).toEqual([])
+})
+
+test('discarding a refused unarchive before the first pull keeps the vehicle’s waiting fill', async () => {
+  let accepted = true
+  const replica = new Replica(
+    {
+      push: async (ops) =>
+        ops.map(({ op }) =>
+          accepted ? { op, ok: true, rev: 9 } : { op, ok: false, code: 'vehicle_limit' },
+        ),
+      pull: async () => {
+        throw new Error('down')
+      },
+      saveState() {},
+      saveQueue() {},
+    },
+    emptyState(),
+    [],
+  )
+  const v = { ...car(newId()), archived_at: 123 }
+  replica.write([{ table: 'vehicle', put: v }])
+  await expect(replica.sync()).rejects.toThrow('down')
+  accepted = false
+  const e = fill(newId(), v.id)
+  replica.write([
+    { table: 'vehicle', put: { ...v, archived_at: null } },
+    { table: 'entry', put: e },
+  ])
+  await expect(replica.sync()).rejects.toThrow('down')
+  replica.discard(replica.queue.find((q) => q.refused)?.op ?? '')
+  expect(replica.state.tables.entry[e.id]).toEqual(e)
+  expect(replica.queue).toMatchObject([{ put: e }])
+})
+
+test('an edit behind an in-flight create gets the accepted revision', async () => {
+  const { replica, hold, sent, say } = world()
+  const v = car(newId())
+  replica.write([{ table: 'vehicle', put: v }])
+  const release = hold()
+  const sending = replica.sync()
+  replica.write([{ table: 'vehicle', put: { ...v, sort: 3 } }])
+  release()
+  say(answer({ rows: { vehicle: [{ ...v, sort: 3, rev: 5, updated_at: 1 }] } }))
+  await sending
+  expect(sent.flat()[1]?.baseRev).toBeGreaterThan(0)
+})
+
+test('an edit after acceptance during a failed pull hides on deletion and overlays only its own fields', async () => {
+  const v = car(newId())
+  const replica = new Replica(
+    {
+      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: 7 })),
+      pull: async () => {
+        throw new Error('down')
+      },
+      saveState() {},
+      saveQueue() {},
+    },
+    emptyState(),
+    [],
+  )
+  replica.apply(answer())
+  replica.write([{ table: 'vehicle', put: v }])
+  await expect(replica.sync()).rejects.toThrow('down')
+  replica.write([{ table: 'vehicle', put: { ...v, sort: 4 } }])
+  replica.apply(answer({ rows: { vehicle: [{ ...v, name: 'Biru', rev: 8, updated_at: 1 }] } }))
+  expect(replica.state.tables.vehicle[v.id]).toMatchObject({ name: 'Biru', sort: 4 })
+  replica.apply(answer({ gone: [{ table: 'vehicle', id: v.id, garage_id: G }] }))
+  expect(replica.state.tables.vehicle[v.id]).toBeUndefined()
 })

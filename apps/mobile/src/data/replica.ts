@@ -20,10 +20,10 @@ import {
  *
  * - Only edits still on this phone can be combined. Save the exact request before
  *   sending: if its answer is lost, retry under the same id.
- * - An accepted edit stays visible until the next pull is safe on disk.
+ * - An acceptance saves the row and its revision without moving the pull cursor.
  * - They are sent in an order the server can take: what was deleted, then each row
  *   after the ones it points at. Whatever pointed at something deleted lets go of it.
- * - Refused changes stay in the queue. The last pull is kept separately so that
+ * - Refused changes stay in the queue. Confirmed rows stay separate so that
  *   discarding a local edit never sends a delete to the server.
  */
 export type Tables = { [T in TableName]: Record<string, Rows[T]> }
@@ -43,7 +43,7 @@ export interface Refusal {
 }
 
 export type Pending = Mutation & {
-  phase?: 'sent' | 'accepted'
+  phase?: 'sent'
   refused?: MutationError
   /** A delete can be cancelled until its first send. */
   beforeDelete?: Pending[]
@@ -189,15 +189,6 @@ export class Replica {
         !this.state.tables[op.table][op.put.id]
       )
         continue
-      // While the edit waits, show unrelated corrections from the latest pull.
-      if ('put' in op && op.fields && op.baseRev && !op.undo) {
-        const row = this.state.tables[op.table][op.put.id]
-        if (row) {
-          const edits = Object.entries(op.put).filter(([key]) => op.fields?.includes(key))
-          this.#show({ ...op, put: { ...row, ...Object.fromEntries(edits) } })
-          continue
-        }
-      }
       this.#show(op)
     }
     for (const op of deletes) this.#show(op)
@@ -206,7 +197,17 @@ export class Replica {
   #show(op: Mutation): void {
     if ('put' in op) {
       const rows = this.state.tables[op.table] as Record<string, Rows[TableName]>
-      this.#set(op.table, { ...rows, [op.put.id]: op.put } as never)
+      // A pending edit and an acknowledgement both change only their own fields.
+      const prior = rows[op.put.id]
+      const fields = op.fields
+      const row =
+        prior && fields && !op.undo
+          ? {
+              ...prior,
+              ...Object.fromEntries(Object.entries(op.put).filter(([key]) => fields.includes(key))),
+            }
+          : op.put
+      this.#set(op.table, { ...rows, [op.put.id]: row } as never)
     } else {
       this.#hide(op.table, op.del.id)
     }
@@ -253,9 +254,12 @@ export class Replica {
         }
         queue.push(op)
       } else if (op.undo) {
-        const cancelled = queue.findLast((q) => here(q) && 'del' in q && !q.phase)
-        if (cancelled) {
-          queue = queue.filter((q) => q !== cancelled)
+        const cancelled = queue.findLast((q) => here(q) && 'del' in q)
+        if (cancelled) queue = queue.filter((q) => q !== cancelled)
+        if (cancelled?.phase) {
+          // The delete might still arrive. Cancel it in the same transaction as Undo.
+          op.cancelDelete = cancelled.op
+        } else if (cancelled) {
           if (cancelled.beforeDelete) queue.push(...cancelled.beforeDelete)
           this.state = this.#confirmed
           this.#overlay(ordered(queue))
@@ -345,9 +349,7 @@ export class Replica {
   async #push(): Promise<void> {
     const tried = new Set<string>()
     for (;;) {
-      const pending = this.queue.filter(
-        (q) => q.phase !== 'accepted' && q.refused !== 'not_member' && !tried.has(q.op),
-      )
+      const pending = this.queue.filter((q) => q.refused !== 'not_member' && !tried.has(q.op))
       if (!pending.length) return
       const retry = pending.filter((q) => q.phase === 'sent')
       const batch = (retry.length ? retry : pending).slice(0, BATCH)
@@ -362,40 +364,61 @@ export class Replica {
       })
       this.#io.saveQueue(frozen)
       this.queue = frozen
-      const results = await this.#io.push(
-        frozen
-          .filter((q) => sending.has(q.op))
-          .map(({ phase: _, refused: _r, beforeDelete: _b, ...op }) => op),
-      )
+      const request = frozen
+        .filter((q) => sending.has(q.op))
+        .map(({ phase: _, refused: _r, beforeDelete: _b, ...op }) => op)
+      const results = await this.#io.push(request)
       const answered = new Map(results.map((r) => [r.op, r]))
-      const departed = new Set<string>()
       for (const op of batch) {
         const result = answered.get(op.op)
-        if (!result) throw new Error('Incomplete sync response')
+        if (!result || (result.ok && !result.rev)) throw new Error('Incomplete sync response')
         tried.add(op.op)
-        if (!result.ok) {
-          if (result.code === 'not_member') departed.add(garageOf(op))
-          if (!op.refused) this.onRefused?.({ code: result.code, table: op.table })
-        }
+        if (!result.ok && !op.refused) this.onRefused?.({ code: result.code, table: op.table })
       }
-      this.queue = ordered(
-        this.queue.map((op): Pending => {
-          if (departed.has(garageOf(op))) return { ...op, phase: undefined, refused: 'not_member' }
-          const result = answered.get(op.op)
-          if (!result) return op
-          return result.ok
-            ? { ...op, phase: 'accepted', refused: undefined }
-            : { ...op, phase: undefined, refused: result.code }
-        }),
-      )
-      this.#io.saveQueue(this.queue)
-      // A refusal can change what is visible even when the next pull fails.
-      if (results.some((r) => !r.ok)) {
-        this.state = this.#confirmed
-        this.#overlay()
-      }
-      this.#tell()
+      this.#acknowledge(request, answered)
     }
+  }
+
+  #acknowledge(request: Mutation[], answered: Map<string, MutationResult>): void {
+    const visible = this.state
+    this.state = this.#confirmed
+    const revisions = { ...this.state.revisions }
+    const departed = new Set<string>()
+    for (const op of request) {
+      const result = answered.get(op.op)
+      if (result?.ok) {
+        this.#show(op)
+        const key = `${op.table}:${targetOf(op)}`
+        if ('put' in op) revisions[key] = result.rev
+        else delete revisions[key]
+      } else if (result?.code === 'not_member') departed.add(garageOf(op))
+    }
+    const snapshot = { ...this.state, revisions }
+    this.state = visible
+    const waiting: Pending[] = []
+    for (const op of this.queue) {
+      const result = answered.get(op.op)
+      if (result?.ok) continue
+      const refused = departed.has(garageOf(op)) ? 'not_member' : result?.code
+      const pending = refused ? { ...op, phase: undefined, refused } : op
+      // A second edit may have been typed while its create was on the wire.
+      const rev = revisions[`${op.table}:${targetOf(op)}`]
+      waiting.push(
+        !pending.phase && !pending.baseRev && rev ? { ...pending, baseRev: rev } : pending,
+      )
+    }
+    this.#commit(snapshot, ordered(waiting))
+  }
+
+  #commit(snapshot: ReplicaState, queue: Pending[]): void {
+    // A crash between these writes leaves the original request safe to retry.
+    this.#io.saveState(snapshot)
+    this.#io.saveQueue(queue)
+    this.queue = queue
+    this.#confirmed = snapshot
+    this.state = snapshot
+    this.#overlay()
+    this.#tell()
   }
 
   async #pull(): Promise<void> {
@@ -439,22 +462,16 @@ export class Replica {
       cursor: answer.cursor,
       syncedAt: Date.now(),
     }
-    // The cursor must be durable before any accepted operation leaves the queue.
     const snapshot = this.state
     this.state = visible
-    this.#io.saveState(snapshot)
-    const remaining = this.queue
-      .filter((q) => q.phase !== 'accepted')
-      .map(
-        (q): Pending =>
-          mine.has(garageOf(q)) ? q : { ...q, phase: undefined, refused: 'not_member' },
-      )
-    this.#io.saveQueue(remaining)
-    this.queue = remaining
-    this.#confirmed = snapshot
-    this.state = snapshot
-    this.#overlay()
-    this.#tell()
+    const remaining = this.queue.map((q): Pending => {
+      if (!mine.has(garageOf(q))) return { ...q, refused: 'not_member' }
+      if (q.refused !== 'not_member') return q
+      // A fresh invitation releases the saved changes on this very sync.
+      if (this.syncing) this.#again = true
+      return { ...q, refused: undefined }
+    })
+    this.#commit(snapshot, remaining)
   }
 }
 
