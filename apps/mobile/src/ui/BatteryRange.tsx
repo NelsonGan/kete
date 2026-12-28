@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { haptic } from '@/lib/haptics'
@@ -10,20 +11,17 @@ const HANDLE = 22
 const TICKS = 50
 
 /** Two handles on a row of ticks: where something started and where it stopped, 0 to 100. */
-export function RangeTicks({
+export function BatteryRange({
   from,
   to,
-  onChange,
-  labels,
-  gap = 1,
+  onChange: change,
 }: {
   from: number
   to: number
-  onChange: (from: number, to: number) => void
-  labels: { from: string; to: string }
-  /** The closest the two may come. */
-  gap?: number
+  onChange: (range: { from: number; to: number }) => void
 }) {
+  const { t } = useTranslation()
+  const onChange = (from: number, to: number) => change({ from, to })
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
   const holding = useRef<'from' | 'to'>('to')
@@ -33,8 +31,7 @@ export function RangeTicks({
   const move = (x: number) => {
     const at = Math.max(0, Math.min(100, Math.round((x / width) * 100)))
     const { from: a, to: b } = now.current
-    const next =
-      holding.current === 'from' ? [Math.min(at, b - gap), b] : [a, Math.max(at, a + gap)]
+    const next = holding.current === 'from' ? [Math.min(at, b - 1), b] : [a, Math.max(at, a + 1)]
     if (next[0] === a && next[1] === b) return
     if (at % 10 === 0) haptic.firm()
     else haptic.tick()
@@ -74,8 +71,8 @@ export function RangeTicks({
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(event) => {
         const by = event.nativeEvent.actionName === 'increment' ? 5 : -5
-        if (side === 'from') onChange(Math.max(0, Math.min(to - gap, from + by)), to)
-        else onChange(from, Math.min(100, Math.max(from + gap, to + by)))
+        if (side === 'from') onChange(Math.max(0, Math.min(to - 1, from + by)), to)
+        else onChange(from, Math.min(100, Math.max(from + 1, to + by)))
       }}
       style={{
         position: 'absolute',
@@ -111,8 +108,8 @@ export function RangeTicks({
             ]}
           />
           <View style={{ position: 'absolute', left: 0, right: 0, top: 8 }}>
-            {handle(from, labels.from, 'from')}
-            {handle(to, labels.to, 'to')}
+            {handle(from, t('log.batteryFrom'), 'from')}
+            {handle(to, t('log.batteryTo'), 'to')}
           </View>
         </View>
       </GestureDetector>

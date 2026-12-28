@@ -5,27 +5,23 @@ import { type Tone, useToneColor } from './Text'
 
 export type { IconName }
 
-/** Decorative unless given a label: the words beside it already say the same thing. */
+/** Decorative: the words beside it already say the same thing. */
 export function Icon({
   name,
   size = 22,
   tone = 'ink',
   color,
-  label,
 }: {
   name: IconName
   size?: number
   tone?: Tone
   color?: string
-  label?: string
 }) {
   const toned = useToneColor(tone)
   return (
     <View
-      accessible={Boolean(label)}
-      accessibilityRole={label ? 'image' : undefined}
-      accessibilityLabel={label}
-      importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size, flexShrink: 0 }}
     >
       <Svg width={size} height={size} viewBox="0 0 256 256">

@@ -25,6 +25,7 @@ import { notifyAt } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
 import { useTheme } from '@/theme'
 import {
+  BatteryRange,
   Button,
   Card,
   Chip,
@@ -32,7 +33,6 @@ import {
   Dial,
   MAX_WIDTH,
   Money,
-  RangeTicks,
   Row,
   Rows,
   Screen,
@@ -159,12 +159,7 @@ function HomeCharge({ vehicle, battery }: { vehicle: Vehicle; battery: number })
       }
     >
       <Card className="pb-2">
-        <RangeTicks
-          from={soc.from}
-          to={soc.to}
-          labels={{ from: t('log.batteryFrom'), to: t('log.batteryTo') }}
-          onChange={(from, to) => setSoc({ from, to })}
-        />
+        <BatteryRange {...soc} onChange={setSoc} />
       </Card>
       <Card className="py-1">
         <Rows>

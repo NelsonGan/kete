@@ -21,6 +21,7 @@ import { NoVehicle } from '@/features/NoVehicle'
 import { useOnline } from '@/lib/online'
 import { useTheme } from '@/theme'
 import {
+  BatteryRange,
   Button,
   Card,
   type Key,
@@ -31,7 +32,6 @@ import {
   PumpPanel,
   PumpRow,
   press,
-  RangeTicks,
   Rows,
   Screen,
   Text,
@@ -223,12 +223,7 @@ function ChargeForm({
                   {t('log.batteryAdded', { percent: soc.to - soc.from })}
                 </Text>
               </View>
-              <RangeTicks
-                from={soc.from}
-                to={soc.to}
-                labels={{ from: t('log.batteryFrom'), to: t('log.batteryTo') }}
-                onChange={(from, to) => setSoc({ from, to })}
-              />
+              <BatteryRange {...soc} onChange={setSoc} />
             </Card>
           ) : null}
           <View className="flex-row gap-2.5">

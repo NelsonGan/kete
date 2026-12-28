@@ -51,12 +51,12 @@ export function Chip({
 }
 
 /** Chips in one line that slides under the edge of the screen. */
-export function ChipScroll({ children, className }: { children: ReactNode; className?: string }) {
+export function ChipScroll({ children }: { children: ReactNode }) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className={cn('-mx-gutter grow-0', className)}
+      className="-mx-gutter grow-0"
       contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
       keyboardShouldPersistTaps="handled"
     >
@@ -180,7 +180,6 @@ export function OptionTile({
   title,
   detail,
   icon,
-  badge,
   on,
   onPress,
   accent,
@@ -188,7 +187,6 @@ export function OptionTile({
   title: string
   detail?: string | null
   icon?: IconName
-  badge?: ReactNode
   on: boolean
   onPress: () => void
   /** Fills with this when chosen, instead of ink. */
@@ -207,7 +205,7 @@ export function OptionTile({
       style={{ minHeight: 102, backgroundColor: fill }}
     >
       <View className="flex-row items-start justify-between">
-        {badge ?? (icon ? <Icon name={icon} size={24} color={ink} /> : null)}
+        {icon ? <Icon name={icon} size={24} color={ink} /> : null}
         {on ? <Icon name="check-circle-fill" size={20} color={ink} /> : null}
       </View>
       <View className="pt-2">

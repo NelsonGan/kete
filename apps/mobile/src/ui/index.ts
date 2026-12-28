@@ -1,3 +1,4 @@
+export { BatteryRange } from './BatteryRange'
 export { Button, ButtonRow, RoundButton } from './Button'
 export { Calendar, type DayMark } from './Calendar'
 export {
@@ -22,7 +23,6 @@ export { Avatar, Brand, Grade, gradeLook, Plug, Tag, Tile } from './marks'
 export { Plate, PlateBlank, plateFont, plateInk } from './Plate'
 export { Press } from './Press'
 export { Digits, PumpPanel, PumpRow } from './Pump'
-export { RangeTicks } from './RangeTicks'
 export { Barcode, Dashes, Paper, PaperLine, Printer, Stamp } from './Receipt'
 export { Ruler } from './Ruler'
 export { Say } from './Say'

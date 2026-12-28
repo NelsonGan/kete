@@ -44,13 +44,11 @@ const POINT = 7
 export function Digits({
   text,
   height,
-  color = '#FFFFFF',
   minLength = 0,
 }: {
   /** Digits, a point, or spaces for places that stay unlit. */
   text: string
   height: number
-  color?: string
   /** Unlit places in front, so the display keeps its width as the number grows. */
   minLength?: number
 }) {
@@ -78,15 +76,15 @@ export function Digits({
               // biome-ignore lint/suspicious/noArrayIndexKey: a place on the display is its position
               key={i}
               d={`M${at - 3.4} 32.2h3.4v3.4h-3.4Z`}
-              fill={color}
+              fill="#FFFFFF"
             />
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: a place on the display is its position
             <G key={i} transform={`translate(${at} 0)`}>
-              <Path d={ALL} fill={color} opacity={0.065} />
+              <Path d={ALL} fill="#FFFFFF" opacity={0.065} />
               <Path
                 d={[...(LIT[char] ?? '')].map((s) => SEGMENT[s as keyof typeof SEGMENT]).join('')}
-                fill={color}
+                fill="#FFFFFF"
               />
             </G>
           ),

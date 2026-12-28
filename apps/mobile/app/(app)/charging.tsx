@@ -18,6 +18,7 @@ import { useThisPlugIn } from '@/features/useThisVehicle'
 import { cancelNotice, notifyAt } from '@/lib/notify'
 import { YELLOW } from '@/theme'
 import {
+  BatteryRange,
   Button,
   Card,
   Chip,
@@ -25,7 +26,6 @@ import {
   FacePanel,
   Num,
   QuarterDial,
-  RangeTicks,
   Say,
   Screen,
   Section,
@@ -102,12 +102,7 @@ function Start({ vehicle, battery }: { vehicle: Vehicle; battery: number }) {
         <Text tone="ink2">{t('charging.toTarget', { time: span(minutes), percent: soc.to })}</Text>
       </View>
       <Card className="pb-2">
-        <RangeTicks
-          from={soc.from}
-          to={soc.to}
-          labels={{ from: t('log.batteryFrom'), to: t('log.batteryTo') }}
-          onChange={(from, to) => setSoc({ from, to })}
-        />
+        <BatteryRange {...soc} onChange={setSoc} />
       </Card>
       <Section title={t('charging.power')}>
         <ChipScroll>
