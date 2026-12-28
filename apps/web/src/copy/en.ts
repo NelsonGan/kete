@@ -1,5 +1,3 @@
-import type { Language } from '../site.ts'
-
 /**
  * The page in English. `ms.ts` and `zh.ts` are the same page, written and not
  * translated. `<b>` is what matters in a sentence, and `<i>name</i>` a tile in it.
@@ -124,8 +122,6 @@ export const en = {
   shots: {
     heading: 'Screens from the app',
     body: 'Vehicles and amounts are examples.',
-    /** Whose screens they are. */
-    from: 'en' as Language,
     list: [
       ['dash', 'Dash', 'Estimated BUDI95 left, and what is due'],
       ['logbook', 'Logbook', 'Fills, tolls and washes, newest first'],

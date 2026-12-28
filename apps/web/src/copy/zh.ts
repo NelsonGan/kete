@@ -119,9 +119,7 @@ export const zh: Copy = {
 
   shots: {
     heading: '应用画面',
-    body: '英文版画面，车辆和金额只是例子。',
-    // Until the app's Chinese screens are taken.
-    from: 'en',
+    body: '车辆和金额只是例子。',
     list: [
       ['dash', '首页', 'BUDI95 预计余额和到期事项'],
       ['logbook', '记录', '打油、过路费和洗车，新的在前'],
