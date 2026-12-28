@@ -41,8 +41,7 @@ export function pricesOn(weeks: readonly PriceWeek[], date: DateString): PriceWe
   return found
 }
 
-export const isEast = (region: Region) =>
-  region === 'sabah' || region === 'sarawak' || region === 'labuan'
+const isEast = (region: Region) => region === 'sabah' || region === 'sarawak' || region === 'labuan'
 
 /** What a litre costs with no subsidy, which is what every litre past a quota costs. */
 export function marketPrice(week: PriceWeek, grade: Grade, region: Region = 'peninsular'): number {

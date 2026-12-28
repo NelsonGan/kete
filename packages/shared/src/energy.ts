@@ -114,7 +114,7 @@ export function batteryLevel(
   }
 }
 
-export interface PlaceShare {
+interface PlaceShare {
   place: ChargePlace
   energyWh: number
   amountSen: number

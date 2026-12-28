@@ -19,18 +19,18 @@ export function isPeak(at: number, tariff: HomeTariff): boolean {
   return hour >= tariff.peakFrom && hour < tariff.peakTo
 }
 
-export function homeRate(at: number, tariff: HomeTariff, timeOfUse: boolean): number {
+function homeRate(at: number, tariff: HomeTariff, timeOfUse: boolean): number {
   if (!timeOfUse) return tariff.flatSen
   return isPeak(at, tariff) ? tariff.peakSen : tariff.offPeakSen
 }
 
 /** The next moment electricity is cheap: now, or when the peak hours end. */
-export function nextOffPeak(now: number, tariff: HomeTariff): number {
+function nextOffPeak(now: number, tariff: HomeTariff): number {
   if (!isPeak(now, tariff)) return now
   return startOfDate(dateOf(now)) + tariff.peakTo * 3_600_000
 }
 
-export interface ChargePlan {
+interface ChargePlan {
   startAt: number
   endAt: number
   storedWh: number

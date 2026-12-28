@@ -5,7 +5,7 @@ import type { MonthString } from './time.ts'
 export type WorkTrip = EntryOf<'work'>
 export const isWork = (entry: Entry): entry is WorkTrip => entry.kind === 'work'
 
-export interface ClaimMonth {
+interface ClaimMonth {
   month: MonthString
   /** Oldest first, the way a claim form lists them. */
   trips: WorkTrip[]
@@ -17,7 +17,7 @@ export interface ClaimMonth {
 }
 
 /** Who can have driven, and who usually does. */
-export interface ClaimDrivers {
+interface ClaimDrivers {
   all: readonly string[]
   usual: string | null
 }

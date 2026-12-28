@@ -130,7 +130,7 @@ export function recentKmPerL(tanks: readonly Tank[]): number | null {
   return averageKmPerL(goodTanks(tanks).slice(-5))
 }
 
-export interface MonthUse {
+interface MonthUse {
   month: MonthString
   kmPerL: number
   tanks: number

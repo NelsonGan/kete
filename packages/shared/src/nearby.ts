@@ -34,7 +34,7 @@ export interface Poi {
   }
 }
 
-export type Side = 'ahead' | 'across' | 'behind'
+type Side = 'ahead' | 'across' | 'behind'
 
 const toRad = (deg: number) => (deg * Math.PI) / 180
 

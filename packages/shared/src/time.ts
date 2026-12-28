@@ -9,7 +9,7 @@
  */
 
 export const DAY_MS = 86_400_000
-export const MYT_OFFSET_MS = 8 * 3_600_000
+const MYT_OFFSET_MS = 8 * 3_600_000
 
 /** A calendar day in Malaysia, `YYYY-MM-DD`. */
 export type DateString = string
@@ -23,7 +23,7 @@ export function dayNumber(date: DateString): number {
   return Math.round(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / DAY_MS)
 }
 
-export function fromDayNumber(day: number): DateString {
+function fromDayNumber(day: number): DateString {
   const d = new Date(day * DAY_MS)
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
 }

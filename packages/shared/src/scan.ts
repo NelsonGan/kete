@@ -6,10 +6,10 @@ import { isDateString } from './time.ts'
  * What a photo turned out to be. One button takes any of them, so the driver
  * never has to say first what they are pointing at.
  */
-export const SCAN_KINDS = ['pump', 'odometer', 'charger', 'receipt', 'document', 'unclear'] as const
-export type ScanKind = (typeof SCAN_KINDS)[number]
+const SCAN_KINDS = ['pump', 'odometer', 'charger', 'receipt', 'document', 'unclear'] as const
+type ScanKind = (typeof SCAN_KINDS)[number]
 
-export interface ScanLine {
+interface ScanLine {
   name: string
   item: string | null
   cost_sen: number | null

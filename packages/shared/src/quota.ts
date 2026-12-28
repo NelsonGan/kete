@@ -32,7 +32,7 @@ export function quotaLitres(steps: readonly QuotaStep[], month: MonthString): nu
   return litres
 }
 
-export interface QuotaFill {
+interface QuotaFill {
   entryId: string
   date: DateString
   ml: number

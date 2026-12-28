@@ -35,7 +35,7 @@ export function kmForAge(kind: Vehicle['kind'], year: number | null, at: number)
  * Where a vehicle started in Kete. Nobody has a three year old car at zero, so a
  * zero there means the odometer was left out, and its age says more.
  */
-export function startOf(vehicle: VehicleOdo): Reading & { known: boolean } {
+function startOf(vehicle: VehicleOdo): Reading & { known: boolean } {
   const guess = vehicle.start_km === 0 ? kmForAge(vehicle.kind, vehicle.year, vehicle.start_at) : 0
   return { at: vehicle.start_at, km: vehicle.start_km || guess, known: vehicle.start_km !== 0 }
 }
