@@ -63,7 +63,7 @@ def script():
             """
 import fs from 'node:fs'
 import {stripTypeScriptTypes} from 'node:module'
-for (const name of ['format','renderer'])console.log(stripTypeScriptTypes(fs.readFileSync('apps/mobile/src/ui/car/'+name+'.ts','utf8')).replaceAll('export ',''))
+for (const name of ['format','letters.generated','plate','renderer'])console.log(stripTypeScriptTypes(fs.readFileSync('apps/mobile/src/ui/car/'+name+'.ts','utf8')).replaceAll('export ','').replace(/^import .*$/gm,''))
 """,
         ],
         text=True,

@@ -7,11 +7,15 @@
  * Each 16-byte vertex: i16 xyz in tenths of mm relative to ground centre
  * (+x nose, +y up, +z visible side), snorm8 normal xyz, u8 material
  * (0 body, 1 wheel, 2 wheel well, 3 card, 4 mirror), unorm16 local uv, unorm8
- * weights for end and overhead projections. Then u16 triangle indices.
+ * weights for end and overhead projections. Then u16 triangle indices, and for
+ * a car two places for a number plate, front then rear: i16 x, height and lean (how
+ * much further forward its top is than its foot) in mm. Older files stop before them.
  * Neighbouring WebP contains side, front/rear pair, plan in equal rows.
  * Alpha 64 = paint, 255 = fixed detail, 0 = cutout. The nonzero floor
  * preserves paint detail through premultiplied native image decoders.
  */
+const PLATES = 12
+
 export function load(buffer: ArrayBuffer) {
   const data = new DataView(buffer)
   const u16 = (offset: number) => data.getUint16(offset, true)
@@ -35,7 +39,7 @@ export function load(buffer: ArrayBuffer) {
     !count ||
     !size ||
     size % 3 ||
-    buffer.byteLength !== 32 + count * 16 + size * 2
+    ![0, PLATES].includes(buffer.byteLength - (32 + count * 16 + size * 2))
   )
     throw new Error('Invalid KCAR dimensions or counts')
   const vertices = new Uint8Array(buffer, 32, count * 16)
@@ -50,6 +54,15 @@ export function load(buffer: ArrayBuffer) {
           radius: u16(offset + 4),
           width: u16(offset + 6),
         }))
-  return { kind, length, height, width, wheels, vertices, indices } as const
+  const end = 32 + vertices.byteLength + size * 2
+  const plates =
+    kind === 'card' || buffer.byteLength === end
+      ? []
+      : [0, 6].map((offset) => ({
+          x: data.getInt16(end + offset, true),
+          y: data.getInt16(end + offset + 2, true),
+          lean: data.getInt16(end + offset + 4, true),
+        }))
+  return { kind, length, height, width, wheels, plates, vertices, indices } as const
 }
 export type Geometry = ReturnType<typeof load>
