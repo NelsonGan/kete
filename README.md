@@ -134,7 +134,8 @@ picks, and a receipt of what a month costs that ends where only they know the re
   the week in `src/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
-- No cookies, no analytics, and nothing loaded from another address.
+- No cookies, no analytics, and nothing loaded from another address. A configuration
+  rule on the zone keeps Cloudflare from adding its own analytics script.
 
 ## Services
 

@@ -3,7 +3,8 @@ import { create } from '../../../mobile/src/ui/car/renderer.ts'
 
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
-  load(look: string): Promise<void>
+  /** False when another was asked for before this one had arrived. */
+  load(look: string): Promise<boolean>
   face(paint: string, fade: boolean): void
   /** Turns a little and back, to show that it can. */
   nod(): void
@@ -25,6 +26,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   /** Counts what is moving it, so a new touch puts an end to whatever ran before. */
   let turn = 0
   let asked = false
+  let wanted = ''
 
   const draw = () => {
     asked = false
@@ -127,6 +129,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
 
   return {
     async load(look) {
+      wanted = look
       index ??= fetch('/cars/index.json').then((r) => r.json())
       const version = (await index)[look]
       if (!version) throw new Error(`Not drawn: ${look}`)
@@ -144,12 +147,14 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
             createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
           ),
       ])
+      if (wanted !== look) return false
       drawing?.dispose()
       const geometry = load(mesh)
       drawing = create(gl, { ...geometry, texture })
       limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
+      return true
     },
     face(next, fade) {
       const from = rgb(paint)

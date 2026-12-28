@@ -155,8 +155,7 @@ async function park(greet = false) {
   if (!drawn) return
   try {
     if (shown !== wanted) {
-      await drawn.load(wanted)
-      if (ride.look !== wanted) return
+      if (!(await drawn.load(wanted)) || ride.look !== wanted) return
       shown = wanted
       drawn.face(paint, false)
       canvas.hidden = false
@@ -164,6 +163,7 @@ async function park(greet = false) {
       if (greet && !still.matches) drawn.nod()
     } else drawn.face(paint, !still.matches)
   } catch {
+    if (ride.look !== wanted) return
     canvas.hidden = true
     picture.style.visibility = ''
   }
