@@ -211,7 +211,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   who saves data or asks for less motion.
 - `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
   over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
-  the week in `src/prices.json`, with its date.
+  the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
 - No cookies, no analytics, and nothing loaded from another address. A configuration

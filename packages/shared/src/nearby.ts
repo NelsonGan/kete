@@ -1,4 +1,4 @@
-import { distanceKm } from './trip.ts'
+import { distanceKm, toRad } from './trip.ts'
 
 export const POI_KINDS = ['fuel', 'charge', 'wash', 'workshop', 'tyres'] as const
 export type PoiKind = (typeof POI_KINDS)[number]
@@ -35,8 +35,6 @@ export interface Poi {
 }
 
 type Side = 'ahead' | 'across' | 'behind'
-
-const toRad = (deg: number) => (deg * Math.PI) / 180
 
 /**
  * Whether a station is on the driver's side of the road.
@@ -99,6 +97,12 @@ export const driveMinutes = (metres: number, side: Side | null): number =>
 /** The square a place is filed under, about 5.5 km a side, so nearby is nine lookups. */
 export const cellOf = (lat: number, lon: number): string =>
   `${Math.floor(lat * 20)}:${Math.floor(lon * 20)}`
+
+export function cellCentre(cell: string) {
+  const match = /^(-?\d{1,4}):(-?\d{1,5})$/.exec(cell)
+  if (!match) return null
+  return { lat: (Number(match[1]) + 0.5) / 20, lon: (Number(match[2]) + 0.5) / 20 }
+}
 
 export function cellsAround(lat: number, lon: number, reach = 1): string[] {
   const y = Math.floor(lat * 20)

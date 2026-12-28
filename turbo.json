@@ -5,6 +5,7 @@
   "globalDependencies": [
     "pnpm-workspace.yaml",
     "scripts/register.mjs",
+    "apps/mobile/src/data/prices.json",
     "packages/tsconfig.base.json",
     "apps/cloudflare/workers/tsconfig.base.json"
   ],

@@ -77,7 +77,7 @@ export interface Route {
 const isExpressway = (edge: Edge) => /^E\d/.test(edge.highway)
 const hours = (edge: Edge) => edge.km / (isExpressway(edge) ? 100 : 65)
 
-const toRad = (deg: number) => (deg * Math.PI) / 180
+export const toRad = (deg: number) => (deg * Math.PI) / 180
 
 export function distanceKm(
   a: { lat: number; lon: number },

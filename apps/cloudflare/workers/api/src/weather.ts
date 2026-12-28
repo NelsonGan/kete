@@ -1,5 +1,5 @@
 import { weatherAreas } from '@kete/data'
-import { dateOf, distanceKm } from '@kete/shared'
+import { cellCentre, dateOf, distanceKm } from '@kete/shared'
 import type { Env } from './env.ts'
 import { HttpError, json } from './http.ts'
 
@@ -29,9 +29,8 @@ interface Row {
 
 /** The week ahead for the nearest district, from the copy the jobs Worker keeps. */
 export async function weather(env: Env, cell: string): Promise<Response> {
-  const match = /^(-?\d{1,4}):(-?\d{1,5})$/.exec(cell)
-  if (!match) throw new HttpError(404, 'not_found')
-  const here = { lat: (Number(match[1]) + 0.5) / 20, lon: (Number(match[2]) + 0.5) / 20 }
+  const here = cellCentre(cell)
+  if (!here) throw new HttpError(404, 'not_found')
   const area = weatherAreas.reduce((best, candidate) =>
     distanceKm(here, candidate) < distanceKm(here, best) ? candidate : best,
   )
