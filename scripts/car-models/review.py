@@ -3,17 +3,15 @@
 import base64
 import hashlib
 import io
-import json
 import os
 import struct
 import subprocess
-import time
 from pathlib import Path
 
 import cv2
 import numpy as np
 from build import BIKES, build
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 from scipy import ndimage as nd
@@ -151,37 +149,10 @@ def validate(mesh, webp, views, bodies, mask, card):
     return round(float(iou), 4)
 
 
-def contact(rows, review, target):
-    cell = 1196
-    heights = [
-        max(340 if row["body"] in BIKES else 246 for row in rows[i : i + 2])
-        for i in range(0, len(rows), 2)
-    ]
-    sheet = Image.new("RGB", (2400, sum(heights)), "#edeff2")
-    draw = ImageDraw.Draw(sheet)
-    font = ImageFont.load_default(size=22)
-    for i, row in enumerate(rows):
-        x = (i % 2) * 1200
-        y = sum(heights[: i // 2])
-        draw.text((x + 12, y + 6), row["look"], fill="#17202d", font=font)
-        src = review / (row["look"] + ".png")
-        if src.exists():
-            with Image.open(src) as strip:
-                strip.thumbnail((cell, heights[i // 2] - 37), Image.Resampling.LANCZOS)
-                sheet.paste(strip, (x + (cell - strip.width) // 2, y + 34))
-    target.parent.mkdir(exist_ok=True, parents=True)
-    sheet.save(target)
-
-
-def run(rows, root, write, rebuild, target):
-    review = root / "review"
-    index = root / "index.json"
-    entries = (
-        {x["look"]: x for x in json.loads(index.read_text())} if index.exists() else {}
-    )
-    failed = root / "failures.json"
-    failures = json.loads(failed.read_text()) if failed.exists() else {}
-    code = script()
+def run(rows, root):
+    """Builds each sheet, renders it as the app does and checks it. What passed, and why
+    the rest did not."""
+    made, failures = {}, {}
     with sync_playwright() as p:
         default = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
         executable = os.getenv("CHROME_BIN") or (
@@ -191,25 +162,12 @@ def run(rows, root, write, rebuild, target):
             executable_path=executable, args=["--enable-unsafe-swiftshader"]
         )
         page = browser.new_page()
-        page.add_script_tag(content=code)
+        page.add_script_tag(content=script())
         for row in rows:
             name = row["look"]
             path = root / "out" / name
-            src = root / "sheets" / (name + ".png")
-            if not src.exists():
-                continue
-            if (
-                not rebuild
-                and name in entries
-                and all(
-                    file.exists() and file.stat().st_mtime_ns >= src.stat().st_mtime_ns
-                    for file in (path.with_suffix(".kcar"), path.with_suffix(".webp"))
-                )
-            ):
-                continue
-            start = time.monotonic()
             try:
-                mask = build(row, src, path)
+                mask = build(row, root / "sheets" / f"{name}.png", path)
                 mesh, webp = [
                     path.with_suffix(ext).read_bytes() for ext in (".kcar", ".webp")
                 ]
@@ -222,28 +180,12 @@ def run(rows, root, write, rebuild, target):
                         JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
                     )
                 ]
-                strip = Image.new("RGB", (2640, views[0].height), "#ffcb05")
-                for i, im in enumerate(views[:3]):
-                    strip.paste(im, (880 * i, 0), im)
-                strip.save(review / (name + ".png"))
-                ends = Image.new("RGB", (1760, views[0].height), "#ffcb05")
-                for i, im in enumerate(views[3:5]):
-                    ends.paste(im, (880 * i, 0), im)
-                ends.save(review / (name + "-ends.png"))
-                card = row["body"] in BIKES
-                iou = validate(mesh, webp, views, bodies, mask, card)
-                entries[name] = {
+                validate(mesh, webp, views, bodies, mask, row["body"] in BIKES)
+                made[name] = {
                     "look": name,
                     "version": hashlib.sha256(mesh + webp).hexdigest(),
                     "bytes": len(mesh) + len(webp),
-                    "kind": "card" if card else "solid",
                 }
-                write(
-                    review / (name + ".json"),
-                    {"iou": iou, "seconds": round(time.monotonic() - start, 3)},
-                )
-                failures.pop(name, None)
-                print(name, "ok", iou, flush=True)
             except (
                 ValueError,
                 IndexError,
@@ -253,15 +195,8 @@ def run(rows, root, write, rebuild, target):
                 OSError,
                 ArithmeticError,
             ) as e:
-                failures[name] = str(e)
-                entries.pop(name, None)
+                failures[name] = str(e) or repr(e)
                 for ext in (".kcar", ".webp"):
                     path.with_suffix(ext).unlink(missing_ok=True)
-                print(name, "FAIL", e, flush=True)
-            write(index, list(entries.values()))
-            write(failed, failures)
         browser.close()
-    complete = [row for row in rows if row["look"] in entries]
-    if target and complete:
-        contact(complete, review, target)
-    return failures
+    return made, failures

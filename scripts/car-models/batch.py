@@ -1,25 +1,29 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "mcp>=1.12,<2","playwright"]
+# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "playwright"]
 # ///
-"""Run from the repo root. All mutable data, including attempts, stays in .car-models."""
+"""Makes the 3D drawing of every vehicle described in `drawn/`, from the repo root.
+
+    uv run scripts/car-models/batch.py [LOOK...] [--all] [--jobs 6]
+
+Only what changed since last time is made again. Everything goes in `.car-models/code`.
+"""
 
 import argparse
-import asyncio
 import csv
+import hashlib
 import json
-import shutil
+import subprocess
 import sys
-import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from build import BIKES, generate, request
-
-root = Path(".car-models")
-sheets = root / "sheets"
-out = root / "out"
-review = root / "review"
+here = Path(__file__).parent
+drawn = here / "drawn"
+root = Path(".car-models/code")
+KITS = {False: "kit.py", True: "bike.py"}
+sys.path.insert(0, str(drawn))
 
 
 def write(path, data):
@@ -28,181 +32,111 @@ def write(path, data):
     temp.replace(path)
 
 
-def select(start, count, bikes, priority=()):
+def load(path, empty):
+    return json.loads(path.read_text()) if path.exists() else empty
+
+
+def make(looks, part):
+    """One worker: draws and builds its share, and leaves what came of it in a file."""
+    from review import run
+
     with open("packages/data/research/catalogue/looks.csv") as f:
-        rows = list(csv.DictReader(f))
-    lookup = {row["look"]: row for row in rows}
-    # A priority look is additional to the requested catalogue span.
-    ids = dict.fromkeys(
-        [*priority, *(row["look"] for row in rows[start - 1 : start - 1 + count])]
-    )
-    selected = [lookup[key] for key in ids]
-    need = max(0, bikes - sum(row["body"] in BIKES for row in selected))
-    candidates = [
-        row
-        for row in rows[start - 1 + count :]
-        if row["body"] in BIKES and row["look"] not in ids
-    ]
-    return selected + candidates[:need]
-
-
-async def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--start", type=int, default=1)
-    parser.add_argument("--count", type=int, default=40)
-    parser.add_argument("--bikes", type=int, default=8)
-    parser.add_argument("--jobs", type=int, default=3)
-    parser.add_argument("--sources-only", action="store_true")
-    parser.add_argument(
-        "--priority",
-        nargs="*",
-        default=[],
-        help="Additional catalogue ids to draw first",
-    )
-    parser.add_argument(
-        "--offline", action="store_true", help="Only bake already generated sheets"
-    )
-    parser.add_argument("--rebuild", action="store_true")
-    parser.add_argument("--contact", type=Path)
-    parser.add_argument(
-        "--reject",
-        nargs="*",
-        default=[],
-        help="Regenerate these visually rejected looks within the attempt cap",
-    )
-    parser.add_argument(
-        "--directions",
-        type=Path,
-        help="JSON object of additional styling cues keyed by look",
-    )
-    args = parser.parse_args()
-    directions = json.loads(args.directions.read_text()) if args.directions else {}
-    if min(args.start, args.count, args.jobs) < 1 or args.bikes < 0:
-        parser.error("Invalid batch range")
-    for d in [sheets, out, review]:
-        d.mkdir(exist_ok=True, parents=True)
-    rows = select(args.start, args.count, args.bikes, args.priority)
-    if not args.offline and not args.reject:
-        write(root / f"batch-{args.start}.json", rows)
-    stop = asyncio.Event()
-    lock = asyncio.Semaphore(args.jobs)
-    index = root / "index.json"
-    finished = (
-        {x["look"] for x in json.loads(index.read_text())} if index.exists() else set()
-    )
-    for row in rows:
-        name = row["look"]
-        if not name or not all(c.isalnum() or c in "-_" for c in name):
-            parser.error(f"Invalid look id {name!r}")
-    if len({row["look"] for row in rows}) != len(rows):
-        parser.error("Duplicate look id")
-
-    async def one(row, replace):
-        name = row["look"]
-        async with lock:
-            if stop.is_set():
-                return
-            if (
-                name in finished
-                and name not in args.reject
-                and not args.rebuild
-                and all((out / f"{name}.{ext}").exists() for ext in ("kcar", "webp"))
-            ):
-                return
-            path = sheets / f"{name}.png"
-            record = sheets / f"{name}.json"
-            attempts = json.loads(record.read_text()) if record.exists() else []
-            if replace and len(attempts) >= 3:
-                print(f"{name}: generation cap reached", flush=True)
-            if (replace or not path.exists()) and len(attempts) < 3:
-                start = time.monotonic()
-                req = request(row, len(attempts) + 1)
-                if name in directions:
-                    req["prompt"] += " " + directions[name]
-                log = {"request": req, "row": row}
-                print("start", name, flush=True)
-                try:
-                    src = await generate(req)
-                    shutil.copyfile(src, path.with_suffix(".tmp"))
-                    if replace and path.exists():
-                        # Keep the accepted source available until a replacement
-                        # has actually arrived, even when quota stops a batch.
-                        shutil.copyfile(
-                            path, sheets / f"{name}.attempt-{len(attempts)}.png"
-                        )
-                    path.with_suffix(".tmp").replace(path)
-                except (ExceptionGroup, RuntimeError, OSError, ValueError) as exc:
-                    error = repr(exc)
-                    log["error"] = error[-1000:]
-                    if any(
-                        x in error.lower()
-                        for x in (
-                            "quota",
-                            "429",
-                            "rate limit",
-                            "usage limit",
-                            "too many requests",
-                            "credit",
-                        )
-                    ):
-                        stop.set()
-                log["seconds"] = round(time.monotonic() - start, 2)
-                attempts.append(log)
-                write(record, attempts)
-                print(name, log.get("error", "ok"), log["seconds"], flush=True)
-
-    def reject(name):
-        source = sheets / f"{name}.png"
-        record = sheets / f"{name}.json"
-        if not source.exists() or not record.exists():
-            return
-        n = len(json.loads(record.read_text()))
-        if n < 3:
-            source.rename(sheets / f"{name}.attempt-{n}.png")
-            finished.discard(name)
-        else:
-            print(f"{name}: generation cap reached", flush=True)
-
-    for cycle in range(3):
-        if not args.offline:
-            await asyncio.gather(
-                *(one(row, cycle == 0 and row["look"] in args.reject) for row in rows)
+        rows = {row["look"]: row for row in csv.DictReader(f)}
+    sheets = root / "sheets"
+    for bikes, kit in KITS.items():
+        files = [
+            str(drawn / f"{look}.json")
+            for look in looks
+            if bool(read(look).get("bike")) == bikes
+        ]
+        if files:
+            subprocess.run(
+                [sys.executable, str(drawn / kit), str(sheets), *files],
+                check=True,
+                stdout=subprocess.DEVNULL,
             )
-        if stop.is_set():
-            # Save completed images even when the provider stops mid-batch.
-            # Do not consume another image request until the next invocation.
-            if not args.sources_only:
-                from review import run
+    made, failures = run([rows[look] for look in looks], root)
+    write(part, {"made": made, "failures": failures})
 
-                await asyncio.to_thread(
-                    run, rows, root, write, args.rebuild, args.contact
-                )
-            print("Quota or rate limit, stopping")
-            sys.exit(2)
-        if args.sources_only:
-            break
-        from review import run
 
-        failures = await asyncio.to_thread(
-            run, rows, root, write, args.rebuild, args.contact
-        )
-        if args.offline:
-            break
-        pending = []
-        for row in rows:
-            name = row["look"]
-            record = sheets / f"{name}.json"
-            attempts = json.loads(record.read_text()) if record.exists() else []
-            if name not in finished and not (sheets / f"{name}.png").exists():
-                failures[name] = attempts[-1].get("error", "Missing image")
-            if name in failures and len(attempts) < 3:
-                pending.append(name)
-        write(root / "failures.json", failures)
-        if not pending or cycle == 2:
-            break
-        for name in pending:
-            reject(name)
+def read(look):
+    from kit import read
+
+    return read(drawn / f"{look}.json")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("looks", nargs="*")
+    parser.add_argument("--all", action="store_true", help="Make them all again")
+    parser.add_argument("--jobs", type=int, default=6)
+    parser.add_argument("--part", type=Path, help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    for name in ("sheets", "out", "parts"):
+        (root / name).mkdir(exist_ok=True, parents=True)
+    if args.part:
+        make(args.looks, args.part)
+        return
+
+    with open("packages/data/research/catalogue/looks.csv") as f:
+        known = [row["look"] for row in csv.DictReader(f)]
+    described = {path.stem for path in drawn.glob("*.json")}
+    if described - set(known):
+        parser.error(f"Not in the catalogue: {' '.join(sorted(described - set(known)))}")
+    index = {entry["look"]: entry for entry in load(root / "index.json", [])}
+    failures = load(root / "failures.json", {})
+    # A change to one of the kits is no reason to make the others' vehicles again.
+    shared = (here / "build.py").read_bytes()
+    kits = {bikes: (drawn / name).read_bytes() for bikes, name in KITS.items()}
+
+    def stamp(look):
+        spec = read(look)
+        code = shared + kits[bool(spec.get("bike"))]
+        return hashlib.sha256(code + json.dumps(spec).encode()).hexdigest()[:16]
+
+    origin = {look: stamp(look) for look in described}
+    todo = [
+        look
+        for look in (args.looks or [look for look in known if look in described])
+        if args.all or args.looks or index.get(look, {}).get("from") != origin[look]
+    ]
+    jobs = max(1, min(args.jobs, len(todo) // 4 + 1))
+    shares = [todo[i::jobs] for i in range(jobs)] if todo else []
+
+    def work(item):
+        """What came of a share. One bad description stops its worker, so the share is
+        halved until that one is alone."""
+        name, share = item
+        part = root / "parts" / f"{name}.json"
+        part.unlink(missing_ok=True)
+        subprocess.run([sys.executable, __file__, *share, "--part", str(part)])
+        result = load(part, None)
+        if result is not None:
+            return result
+        if len(share) == 1:
+            return {"made": {}, "failures": {share[0]: "its worker stopped"}}
+        half = len(share) // 2
+        one, two = work((f"{name}a", share[:half])), work((f"{name}b", share[half:]))
+        return {key: {**one[key], **two[key]} for key in one}
+
+    with ThreadPoolExecutor(max(jobs, 1)) as pool:
+        for share, result in zip(shares, pool.map(work, enumerate(shares))):
+            for look in share:
+                index.pop(look, None)
+                failures.pop(look, None)
+            failures |= result["failures"]
+            for look, entry in result["made"].items():
+                index[look] = {**entry, "from": origin[look]}
+    # A vehicle whose description is gone is gone.
+    index = {look: entry for look, entry in index.items() if look in described}
+    failures = {look: why for look, why in failures.items() if look in described}
+    write(root / "index.json", [index[look] for look in known if look in index])
+    write(root / "failures.json", failures)
+    print(f"{len(todo)} made, {len(index)} in all, {len(failures)} failed")
+    for look, why in failures.items():
+        print(f"  {look}: {why}")
+    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

@@ -1,18 +1,67 @@
-# Run from the repository root with uv run scripts/vehicle-art/build.py
 # /// script
-# dependencies = ["numpy", "pillow", "scipy"]
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "playwright"]
 # ///
+"""Draws every body type in every paint, a car from above and one in snow foam.
+
+    uv run scripts/vehicle-art/build.py && node apps/mobile/scripts/gen-vehicles.mjs
+
+Run it from the repo root. Each is one of the vehicles in `scripts/car-models/drawn`,
+built afresh and rendered in headless Chrome by the app's own renderer.
+"""
+
+import base64
+import csv
 import json
+import os
+import struct
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from io import BytesIO
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+MODELS = Path(__file__).parent.parent / 'car-models'
+sys.path.insert(0, str(MODELS))
+
+import batch
 import numpy as np
-from PIL import Image, ImageColor, ImageDraw, ImageFilter
+from kit import crisp, plan_of
+from PIL import Image, ImageColor
+from playwright.sync_api import sync_playwright
+from review import run, script
 from scipy import ndimage
 
-SOURCE = Path(__file__).parent / 'source'
 OUT = Path('apps/mobile/assets/vehicles')
-WORK = Path('/tmp/kete-research/art-work')
+WORK = Path('.car-models/shapes')
+LOOKS = {
+    'hatch': 'perodua-myvi-3f',
+    'sedan': 'honda-city-8',
+    'suv': 'proton-x70-4',
+    'mpv': 'perodua-alza-2',
+    'pickup': 'toyota-hilux-6',
+    'crossover': 'proton-e-mas-5-1',
+    'kapcai': 'yamaha-y15zr-1',
+    'sport': 'yamaha-yzf-r25-1',
+    'scooter': 'yamaha-nmax-1',
+}
+# The size of each picture. Screens are laid out around these, so a vehicle of another
+# shape stands on the bottom edge of the same frame.
+FRAMES = {
+    'hatch': (980, 406),
+    'sedan': (980, 359),
+    'suv': (980, 396),
+    'mpv': (980, 392),
+    'pickup': (980, 371),
+    'crossover': (980, 430),
+    'kapcai': (760, 463),
+    'sport': (760, 447),
+    'scooter': (760, 459),
+    'top': (980, 1913),
+    'hatch-foam': (980, 451),
+}
+BIKES = {'kapcai', 'scooter', 'sport'}
 PAINTS = dict(
     white='FFFFFF',
     silver='C9CED6',
@@ -25,341 +74,320 @@ PAINTS = dict(
     green='1F7A4D',
     brown='7A5A42',
 )
-BIKES = {'kapcai', 'scooter', 'sport'}
 LANCZOS = Image.Resampling.LANCZOS
+# Rendered this much larger, then reduced, so that edges are clean.
+OVER = 3
+LARGEST = 34000
+
+JS = """
+async ([mesh,tex,paints,wide,above])=>{
+const image=new Image()
+image.src='data:image/webp;base64,'+tex
+await image.decode()
+const model=load(Uint8Array.from(atob(mesh),s=>s.charCodeAt(0)).buffer)
+const canvas=document.createElement('canvas')
+canvas.width=wide
+canvas.height=above?wide:Math.ceil(wide*model.height/model.length)
+const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true})
+if(!gl)throw Error('No WebGL context')
+const car=create(gl,{...model,texture:image})
+const turn=above?-Math.PI/2:0
+try{
+ return paints.map(paint=>{
+  car.draw({yaw:turn,pitch:-turn,paint,width:canvas.width,height:canvas.height,shadow:false,baseline:canvas.height})
+  if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw failed')
+  return canvas.toDataURL().split(',')[1]
+ })
+}finally{car.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext()}
+}
+"""
+
+
+def make_models():
+    for name in ('sheets', 'out'):
+        (WORK / name).mkdir(parents=True, exist_ok=True)
+    with open('packages/data/research/catalogue/looks.csv') as f:
+        rows = {row['look']: row for row in csv.DictReader(f)}
+    code = [MODELS / 'build.py', batch.drawn / 'kit.py', batch.drawn / 'bike.py']
+
+    def stale(look):
+        made = WORK / 'out' / f'{look}.webp'
+        described = batch.drawn / f'{look}.json'
+        return not made.exists() or made.stat().st_mtime < max(
+            path.stat().st_mtime for path in (described, *code)
+        )
+
+    looks = [look for look in LOOKS.values() if '--all' in sys.argv or stale(look)]
+    if not looks:
+        return
+    for look in looks:
+        path = batch.drawn / f'{look}.json'
+        kit = 'bike.py' if batch.read(look).get('bike') else 'kit.py'
+        subprocess.run(
+            [sys.executable, str(batch.drawn / kit), str(WORK / 'sheets'), str(path)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    _, failures = run([rows[look] for look in looks], WORK)
+    if failures:
+        raise SystemExit(f'Not drawn: {failures}')
+
+
+def render(page, name, wide, above=False):
+    mesh = WORK / 'out' / f'{LOOKS[name]}.kcar'
+    files = [base64.b64encode(f.read_bytes()).decode() for f in (mesh, mesh.with_suffix('.webp'))]
+    paints = [f'#{paint}' for paint in PAINTS.values()]
+    shots = page.evaluate(JS, [*files, paints, wide, above])
+    images = [Image.open(BytesIO(base64.b64decode(shot))).convert('RGBA') for shot in shots]
+    # The paints share an outline, so they share a crop.
+    box = images[0].getchannel('A').point(lambda v: 255 if v > 65 else 0).getbbox()
+    return dict(zip(PAINTS, (image.crop(box) for image in images))), box
 
 
 def fit(image, width):
     return image.resize((width, round(width * image.height / image.width)), LANCZOS)
 
 
-def cutout(name):
-    image = Image.open(SOURCE / f'{name}.webp').convert('RGBA')
-    # Reject isolated flecks while retaining antialiasing on spokes and mirrors.
-    if name in BIKES:
-        data = np.array(image)
-        data[:, :, 1] = np.minimum(data[:, :, 1], np.maximum(data[:, :, 0], data[:, :, 2]))
-        image = Image.fromarray(data)
-    alpha = np.asarray(image.getchannel('A'))
-    labels, _ = ndimage.label(alpha > 60)
-    main = np.bincount(labels.ravel())[1:].argmax() + 1
-    edge = ndimage.maximum_filter(labels == main, 5)
-    image.putalpha(Image.fromarray(np.where(edge, alpha, 0)))
-    return fit(image.crop(image.getbbox()), 980)
-
-
-def ramp(x, low, high):
-    return np.clip((x - low) / (high - low), 0, 1)
-
-
-def mask_image(mask):
-    return Image.fromarray(np.round(mask * 255).astype('uint8'))
-
-
-def crossover(image):
-    # Recover the EV's neutral base from its warm clearcoat, keeping the black roof.
-    rgb = np.asarray(image, dtype=float)[:, :, :3]
-    r, g, b = rgb.transpose(2, 0, 1)
-    mask = ramp(g - b, 10, 65) * ramp(r - b, 18, 90)
-    mask[:105] = 0
-    mask[156:172, 15:109] = 0
-    brightness = np.clip(0.48 * r + 0.46 * g + 0.06 * b + 18, 0, 255)
-    neutral = rgb + ramp(r - b, 0, 32)[:, :, None] * (brightness[:, :, None] - rgb)
-    neutral[156:172, 15:109] = rgb[156:172, 15:109]
-    base = Image.fromarray(neutral.astype('uint8'))
-    base.putalpha(image.getchannel('A'))
-    return base, mask_image(mask)
-
-
-def tint(base, mask, paint):
-    if paint == 'white':
-        return base
-    colour = np.array(ImageColor.getrgb('#' + PAINTS[paint])) / 255
-    rgb = np.asarray(base, dtype=np.float32)[:, :, :3]
-    # Clearcoat reflects white softboxes even on the darkest paint.
-    light = rgb.mean(axis=2, keepdims=True)
-    reflection = 0.34 * ramp(light, 215, 255) ** 2
-    painted = rgb * (colour + (1 - colour) * reflection)
-    result = Image.composite(Image.fromarray(painted.astype('uint8')), base.convert('RGB'), mask)
-    result.putalpha(base.getchannel('A'))
-    return result
-
-
 def export(image, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    quality = 65 if image.height > 1000 else 85
-    for _ in range(7):
+    # Fewer steps of transparency take far less room, and nobody can see them.
+    alpha = np.asarray(image.getchannel('A'), float) / 255
+    image.putalpha(Image.fromarray((np.round(alpha * 31) / 31 * 255).astype('uint8')))
+    low, high, best = 40, 90, None
+    while low <= high:
+        quality = (low + high) // 2
         buf = BytesIO()
-        image.save(buf, 'WEBP', quality=quality, method=5)
-        size = buf.tell()
-        if 25000 <= size <= 45000:
-            break
-        adjusted = min(98, quality + 4) if size < 25000 else max(35, quality - 8)
-        if adjusted == quality:
-            break
-        quality = adjusted
-    path.write_bytes(buf.getvalue())
+        image.save(buf, 'WEBP', quality=quality, method=4)
+        if buf.tell() <= LARGEST:
+            best, low = buf, quality + 4
+        else:
+            high = quality - 4
+    path.write_bytes((best or buf).getvalue())
 
 
-# Coordinates use a 980px inspection copy, before trimming the board's padding.
-# Rear and front hub centres, mean tyre radius, handle centres and headlamp outline.
-WHEELS = {
-    'hatch': (160, 804, 84),
-    'sedan': (198, 805, 78),
-    'suv': (191, 811, 82),
-    'mpv': (173, 832, 76),
-    'pickup': (197, 825, 84),
-    'crossover': (169, 819, 89),
-    'kapcai': (194, 835, 146),
-    'sport': (182, 835, 149),
-    'scooter': (177, 845, 139),
-}
-HANDLES = {
-    'hatch': [(231, 170), (471, 177)],
-    'sedan': [(273, 145), (508, 153)],
-    'suv': [(280, 161), (510, 164)],
-    'mpv': [(494, 178), (579, 179)],
-    'pickup': [(355, 141), (543, 145)],
-    'crossover': [(254, 176), (488, 182)],
-}
-LAMPS = {
-    'hatch': [(854, 181), (960, 195), (965, 215), (891, 210)],
-    'sedan': [(857, 153), (966, 167), (966, 187), (897, 185)],
-    'suv': [(875, 160), (964, 166), (966, 193), (904, 189)],
-    'mpv': [(876, 177), (966, 184), (970, 209), (910, 206)],
-    'pickup': [(866, 138), (962, 146), (966, 169), (902, 165)],
-    'crossover': [(873, 185), (961, 188), (967, 202), (887, 201)],
-}
+def fitted(size, frame):
+    """How wide a picture of this size is in the frame."""
+    return round(min(frame[0], frame[1] * size[0] / size[1]))
 
 
-# Restrict white selection to fairings so polished metal and brake discs stay neutral.
-PANELS = {
-    'kapcai': [
-        [(96, 196), (337, 221), (455, 350), (311, 351), (102, 239), (102, 228), (121, 227)],
-        [
-            (643, 78),
-            (698, 66),
-            (768, 123),
-            (711, 103),
-            (739, 147),
-            (759, 160),
-            (671, 182),
-            (655, 137),
-            (687, 134),
-            (684, 116),
-            (645, 101),
-        ],
-        [
-            (687, 168),
-            (853, 217),
-            (827, 261),
-            (678, 393),
-            (681, 519),
-            (609, 368),
-            (617, 278),
-            (724, 223),
-        ],
-        [(732, 308), (754, 301), (773, 366), (729, 361)],
-        [(765, 274), (878, 254), (950, 320), (820, 375), (806, 370)],
-    ],
-    'sport': [
-        [(75, 159), (187, 171), (341, 225), (344, 272), (220, 266), (115, 191)],
-        [
-            (428, 185),
-            (550, 90),
-            (615, 115),
-            (610, 131),
-            (646, 140),
-            (670, 171),
-            (652, 182),
-            (780, 148),
-            (748, 93),
-            (862, 133),
-            (873, 151),
-            (884, 203),
-            (788, 153),
-            (841, 228),
-            (764, 264),
-            (665, 368),
-            (677, 500),
-            (404, 500),
-            (430, 477),
-            (459, 475),
-            (463, 471),
-            (512, 465),
-            (596, 404),
-            (531, 318),
-            (586, 245),
-            (548, 231),
-            (452, 251),
-        ],
-        [(678, 405), (723, 267), (743, 282), (777, 334)],
-        [(778, 278), (883, 229), (940, 303), (846, 319), (837, 380), (831, 382)],
-    ],
-    'scooter': [
-        [
-            (54, 125),
-            (353, 201),
-            (489, 388),
-            (309, 369),
-            (76, 247),
-            (86, 231),
-            (129, 246),
-            (99, 202),
-            (55, 190),
-        ],
-        [
-            (677, 107),
-            (699, 87),
-            (723, 111),
-            (752, 148),
-            (767, 153),
-            (760, 161),
-            (859, 174),
-            (858, 261),
-            (778, 297),
-            (763, 312),
-            (785, 351),
-            (738, 384),
-            (707, 448),
-            (705, 528),
-            (470, 472),
-            (469, 442),
-            (643, 442),
-            (636, 184),
-            (675, 145),
-            (714, 144),
-        ],
-        [(779, 295), (880, 240), (952, 329), (827, 376), (817, 370)],
-    ],
-}
+def finish(image, name, path):
+    frame = FRAMES[name]
+    small = fit(image, fitted(image.size, frame))
+    framed = Image.new('RGBA', frame)
+    framed.paste(small, ((frame[0] - small.width) // 2, frame[1] - small.height))
+    export(framed, path)
 
 
-def paint_mask(name, image, board_mask):
-    rgb = np.asarray(image, dtype=float)[:, :, :3]
-    if board_mask is None:
-        mask = mask_image(ramp(rgb.min(axis=2), 135, 165))
-        # Bridge fine door seams without picking up bright window reflections.
-        if name not in BIKES:
-            mask = mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+def finish_foam(image, wheels):
+    foamed = foam(fit(image, FRAMES['hatch-foam'][0] * 2), wheels)
+    finish(foamed, 'hatch-foam', OUT / 'hatch-foam.webp')
+
+
+def hubs(name, wide, box):
+    """Where the wheels are, as parts of the width of the finished picture."""
+    look = LOOKS[name]
+    if name in BIKES:
+        bike = batch.read(look)
+        wheels = [(bike[end]['at'][0] / 100, bike[end]['r'] / 100) for end in ('rear', 'front')]
     else:
-        mask = board_mask.copy()
-    mark = ImageDraw.Draw(mask)
-    if name in HANDLES:
-        for x, y in HANDLES[name]:
-            mark.rounded_rectangle((x - 30, y - 6, x + 30, y + 6), radius=6, fill=255)
-        mark.polygon(LAMPS[name], fill=0)
-        rear, front, radius = WHEELS[name]
-        for x in (rear, front):
-            y = image.height - radius
-            r = radius + 3
-            mark.ellipse((x - r, y - r, x + r, y + r), fill=0)
-    if name in PANELS:
-        mask = mask_image(ramp(rgb.min(axis=2), 84, 128))
-        region = Image.new('L', image.size)
-        for polygon in PANELS[name]:
-            ImageDraw.Draw(region).polygon(polygon, fill=255)
-        mask = Image.composite(mask, Image.new('L', image.size), region)
-    if name == 'suv':
-        mark.rectangle((100, 0, 570, 14), fill=0)
-    if name == 'pickup':
-        mark.rectangle((25, 90, 290, 110), fill=0)
-    if name == 'top':
-        for x in (39, 381):
-            for y in (391, 552):
-                mark.ellipse((x - 4, y - 22, x + 4, y + 22), fill=0)
-    return mask.filter(ImageFilter.GaussianBlur(0.72))
+        mesh = (WORK / 'out' / f'{look}.kcar').read_bytes()
+        (length,) = struct.unpack_from('<H', mesh, 10)
+        records = [struct.unpack_from('<4H', mesh, at) for at in (16, 24)]
+        wheels = [(x / length, radius / length) for x, _, radius, _ in records]
+    across = box[2] - box[0]
+    (rear, a), (front, b) = wheels
+    frame = FRAMES[name]
+    share = fitted((across, box[3] - box[1]), frame) / frame[0]
+
+    def place(x):
+        return round((x * wide - box[0]) / across * share + (1 - share) / 2, 5)
+
+    radius = round((a + b) / 2 * wide / across * share, 5)
+    return dict(rearX=place(rear), frontX=place(front), radius=radius)
 
 
-def load_body(name):
-    originals = {'hatch': 'side', 'top': 'top', 'crossover': 'ev', 'hatch-foam': 'foam'}
-    mask = None
-    if name in originals:
-        key = originals[name]
-        base = Image.open(SOURCE / f'art-{key}.webp').convert('RGBA')
-        if name in ('hatch', 'top'):
-            mask = Image.open(SOURCE / f'm-{key}.webp').getchannel('A').resize(base.size, LANCZOS)
-        if name == 'crossover':
-            base, mask = crossover(base)
-    else:
-        base = cutout(name)
-    mask = paint_mask(name, base, mask)
-    bounds = base.getchannel('A').point(lambda v: 255 if v > 65 else 0).getbbox()
-    base, mask = base.crop(bounds), mask.crop(bounds)
-    if name in WHEELS or name == 'hatch-foam':
-        rear, front, radius = WHEELS.get(name, (139, 734, 78))
-        # A fraction of a pixel of tilt becomes a visible gap on the dial.
-        alpha = np.asarray(base.getchannel('A'))
-        bottoms = [
-            np.where(alpha[:, x - radius : x + radius] > 100)[0].max() + 1 for x in (rear, front)
-        ]
-        delta = (bottoms[1] - bottoms[0]) / (front - rear)
-        height = max(bottoms)
-        transform = (1, 0, 0, delta, 1, bottoms[0] - height - delta * (rear - bounds[0]))
+def glaze(page, images):
+    """Draws the front and rear glass of the car from above. Seen from there, the renderer
+    is fading from one view of the car to another just where the roof meets them."""
+    car = batch.read(LOOKS['hatch'])
+    plan = plan_of(car)
+    size = images['white'].size
+    long, half = size[1], size[1] * car['size'][1] / car['size'][0] / 2
 
-        def level(im):
-            return im.transform(
-                (im.width, int(height)), Image.Transform.AFFINE, transform, Image.Resampling.BICUBIC
-            )
+    def place(points):
+        return [[size[0] / 2 + y / 100 * half, long * (1 - x / 100), *c] for x, y, *c in points]
 
-        base, mask = level(base), level(mask)
-    width = 760 if name in BIKES else 980
-    result = fit(base, width)
-    # Suppress near-opaque noise from the renders. Preserve antialiased edges.
-    alpha = np.asarray(result.getchannel('A'), dtype=float)
-    steps = 15 if name == 'top' else 31
-    result.putalpha(mask_image(np.round(ramp(alpha, 6, 249) * steps) / steps))
-    size = dict(width=width, height=result.height)
-    if name in WHEELS or name == 'hatch-foam':
-        size.update(
-            rearX=round((rear - bounds[0]) / base.width, 5),
-            frontX=round((front - bounds[0]) / base.width, 5),
-            radius=round(radius / base.width, 5),
+    paths, joins = '', []
+    for key in ('screen', 'rearScreen'):
+        points = plan[key]
+        other = [[x, -y, *c] for x, y, *c in points[::-1] if y > 0.01]
+        around = place([*points, *other])
+        paths += f'<path d="{crisp(around, 28)}"/>'
+        joins.append((around[0][1], max(x for x, *_ in place(points[1:3]))))
+    page.set_viewport_size(dict(width=size[0], height=size[1]))
+    page.set_content(
+        '<style>body{margin:0}svg{display:block}</style>'
+        f'<svg width="{size[0]}" height="{size[1]}"><linearGradient id="g">'
+        '<stop stop-color="#23282c"/><stop offset=".5" stop-color="#343b44"/>'
+        '<stop offset="1" stop-color="#23282c"/></linearGradient>'
+        f'<g fill="url(#g)" stroke="#101113" stroke-width="14">{paths}</g></svg>'
+    )
+    glass = Image.open(BytesIO(page.screenshot(omit_background=True))).convert('RGBA')
+    (front, reach), (back, _) = joins
+    middle, reach = size[0] // 2, round(reach - size[0] / 2)
+    out = {}
+    for paint, image in images.items():
+        image = image.copy()
+        # Clean roof, carried up to each window from where the fading ends.
+        for start, end in ((front, front + long * 0.078), (back, back - long * 0.016)):
+            row = image.crop((middle - reach, round(end), middle + reach, round(end) + 1))
+            low, high = sorted((round(start), round(end)))
+            image.paste(row.resize((2 * reach, high - low)), (middle - reach, low))
+        image.alpha_composite(glass)
+        out[paint] = image
+    return out
+
+
+def smooth(x, low, high):
+    t = np.clip((x - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def foam(car, wheels):
+    """Snow foam over a car: a pile of round lumps, lit from above, that runs down it."""
+    rng = np.random.default_rng(7)
+    lift = 44
+    wide, tall = car.width, car.height + lift
+    canvas = Image.new('RGBA', (wide, tall))
+    canvas.paste(car, (0, lift))
+    solid = np.asarray(canvas.getchannel('A')) > 127
+    glass = solid & (np.asarray(canvas.convert('L')) < 95)
+    glass[int(tall * 0.5) :] = False
+    top = np.where(solid.any(0), solid.argmax(0), tall)
+    unit = wide / 980
+    height = np.zeros((tall, wide), np.float32)
+
+    def lump(x, y, r, tallness=1.0, stretch=1.0):
+        x0, x1 = max(0, int(x - r)), min(wide, int(x + r) + 2)
+        y0, y1 = max(0, int(y - r * stretch)), min(tall, int(y + r * stretch) + 2)
+        if x0 >= x1 or y0 >= y1:
+            return
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        d = ((xx - x) / r) ** 2 + ((yy - y) / (r * stretch)) ** 2
+        ball = np.sqrt(np.clip(1 - d, 0, 1)) * r * tallness
+        part = height[y0:y1, x0:x1]
+        np.maximum(part, ball, out=part)
+
+    def edge(x):
+        """How far down the thick foam comes, in parts of the height."""
+        t = x / wide
+        return 0.40 + 0.035 * np.sin(t * 19) + 0.03 * np.sin(t * 41 + 1) + 0.07 * smooth(t, 0.6, 0.95)
+
+    def drip(x, y, length, r):
+        for s in np.linspace(0, 1, max(2, int(length / (r * 0.18)))):
+            # Thin in the middle, with a heavy drop at the end.
+            lump(x, y + s * length, r * (1 - 0.42 * np.sin(np.pi * min(1, s * 1.05))), 0.8)
+        lump(x, y + length, r * 1.12, 1, 1.25)
+
+    # Over the windows it has slid off in patches.
+    patches = ndimage.gaussian_filter(rng.standard_normal(glass.shape), (26 * unit, 17 * unit))
+    patches /= patches.std()
+    for _ in range(3000):
+        x = rng.uniform(0, wide - 1)
+        start, end = top[int(x)], edge(x) * tall
+        if start >= tall * 0.8:
+            continue
+        end = max(end, start + 20 * unit)
+        y = rng.uniform(start + 4 * unit, end)
+        if y > start + 34 * unit and glass[int(y), int(x)]:
+            if patches[int(y), int(x)] > 0.45:
+                lump(x, y, rng.uniform(4, 11) * unit)
+        else:
+            lump(x, y, rng.uniform(8, 17) * unit)
+    for x in np.arange(0.2, 0.72, 0.047):
+        x = (x + rng.uniform(-0.014, 0.014)) * wide
+        drip(x, top[int(x)] + 30 * unit, rng.uniform(16, 62) * unit, rng.uniform(5, 9) * unit)
+    for x in np.arange(0.035, 0.98, 0.036):
+        x = (x + rng.uniform(-0.011, 0.011)) * wide
+        y = max(edge(x) * tall, top[int(x)] + 14 * unit)
+        drip(x, y, rng.choice([18, 34, 56, 92], p=[0.3, 0.32, 0.24, 0.14]) * unit, rng.uniform(7, 12) * unit)
+    # Over the top half of each tyre, and running down it.
+    r = wheels['radius'] * wide
+    for hub in (wheels['rearX'] * wide, wheels['frontX'] * wide):
+        for _ in range(230):
+            a = rng.uniform(np.pi * 1.0, np.pi * 2.0)
+            away = rng.uniform(0.66, 1.1) * r
+            lump(hub + np.cos(a) * away, tall - r + np.sin(a) * away, rng.uniform(5, 11) * unit)
+        for x in (-0.86, -0.5, -0.12, 0.3, 0.68):
+            y = tall - r - np.sqrt(1 - x * x) * r * 0.62
+            drip(hub + x * r, y, rng.uniform(16, 50) * unit, rng.uniform(6, 9) * unit)
+    # Flecks on the doors.
+    for _ in range(170):
+        x, y = rng.uniform(0.03, 0.97) * wide, rng.uniform(0.42, 0.84) * tall
+        if solid[int(y), int(x)]:
+            lump(x, y, rng.uniform(1.4, 4.6) * unit, 0.9)
+
+    # What shows of the windows between the runs.
+    cover = smooth(height, 0.4 * unit, 3.2 * unit)
+    soft = ndimage.gaussian_filter(height, 2.1 * unit) + 0.55 * ndimage.gaussian_filter(
+        height, 8 * unit
+    )
+    grain = ndimage.gaussian_filter(rng.standard_normal(height.shape), 1.5 * unit)
+    dy, dx = np.gradient(soft + grain * 1.1 * unit)
+    n = np.stack([-dx, -dy, np.full_like(dx, 1.15)])
+    n /= np.linalg.norm(n, axis=0)
+    light = np.clip(n[0] * 0.22 + n[1] * -0.62 + n[2] * 0.75, 0, 1)
+    # Hollows between lumps, and the underside of the whole blanket, are darker.
+    hollow = np.clip((ndimage.gaussian_filter(height, 9 * unit) - height) / (12 * unit), 0, 1)
+    tone = np.clip(0.2 + 0.95 * light - 0.3 * hollow, 0, 1)[..., None]
+    shade, bright = (np.array(ImageColor.getrgb(c), float) for c in ('#A9B8D2', '#FFFFFF'))
+    white = shade + (bright - shade) * smooth(tone, 0.1, 0.95)
+
+    under = np.asarray(canvas, float)
+    cast = ndimage.gaussian_filter(np.roll(cover, int(5 * unit), 0), 5 * unit)[..., None]
+    rgb = under[..., :3] * (1 - 0.34 * cast)
+    mix = cover[..., None]
+    alpha = under[..., 3:] / 255
+    full = mix + alpha * (1 - mix)
+    colour = (white * mix + rgb * alpha * (1 - mix)) / np.maximum(full, 1e-4)
+    result = np.concatenate([colour, full * 255], 2)
+    return Image.fromarray(np.clip(result, 0, 255).round().astype('uint8'), 'RGBA')
+
+
+def main():
+    make_models()
+    sizes = {}
+    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    with ProcessPoolExecutor(4) as pool, sync_playwright() as p:
+        jobs = []
+        browser = p.chromium.launch(
+            executable_path=os.getenv('CHROME_BIN') or (chrome if Path(chrome).exists() else None),
+            args=['--enable-unsafe-swiftshader'],
         )
-    return result, mask.resize(result.size, LANCZOS), size
-
-
-def sheets():
-    WORK.mkdir(parents=True, exist_ok=True)
-    names = [*WHEELS, 'top']
-    for theme, background in [('yellow', '#FFCB05'), ('dark', '#1B1F25'), ('grey', '#EDEFF2')]:
-        sheet = Image.new(
-            'RGB', (330 * 5, 2 * sum(230 if n in BIKES else 165 for n in names) + 170), background
-        )
-        y = 0
-        for name in names:
-            height = 230 if name in BIKES else 165
-            for i, paint in enumerate(PAINTS):
-                im = fit(Image.open(OUT / name / f'{paint}.webp'), 76 if name == 'top' else 314)
-                sheet.paste(
-                    im,
-                    (
-                        330 * (i % 5) + (330 - im.width) // 2,
-                        y + height * (1 + i // 5) - im.height - 7,
-                    ),
-                    im,
-                )
-            y += height * 2
-        foam = fit(Image.open(OUT / 'hatch-foam.webp'), 314)
-        sheet.paste(foam, (8, y + 8), foam)
-        sheet.save(WORK / f'sheet-{theme}.png')
-
-
-def build(name):
-    base, mask, size = load_body(name)
-    if name == 'hatch-foam':
-        export(base, OUT / 'hatch-foam.webp')
-    else:
-        for paint in PAINTS:
-            export(tint(base, mask, paint), OUT / name / f'{paint}.webp')
-    return size
+        page = browser.new_page()
+        page.add_script_tag(content=script())
+        for name in [*LOOKS, 'top']:
+            above = name == 'top'
+            width, height = FRAMES[name]
+            wide = 4000 if above else width * OVER
+            images, box = render(page, 'hatch' if above else name, wide, above)
+            if above:
+                images = glaze(browser.new_page(), images)
+            for paint, image in images.items():
+                jobs.append(pool.submit(finish, image, name, OUT / name / f'{paint}.webp'))
+            sizes[name] = dict(width=width, height=height)
+            if not above:
+                sizes[name] |= hubs(name, wide, box)
+            if name == 'hatch':
+                jobs.append(pool.submit(finish_foam, images['silver'], sizes[name]))
+        browser.close()
+        for job in jobs:
+            job.result()
+    width, height = FRAMES['hatch-foam']
+    wheels = {key: sizes['hatch'][key] for key in ('rearX', 'frontX', 'radius')}
+    sizes['hatch-foam'] = dict(width=width, height=height, **wheels)
+    (OUT / 'sizes.json').write_text(json.dumps(sizes, indent=2) + '\n')
 
 
 if __name__ == '__main__':
-    from concurrent.futures import ProcessPoolExecutor
-
-    names = [*WHEELS, 'top', 'hatch-foam']
-    with ProcessPoolExecutor(max_workers=4) as pool:
-        sizes = dict(zip(names, pool.map(build, names)))
-    (OUT / 'sizes.json').write_text(json.dumps(sizes, indent=2) + '\n')
-    sheets()
+    main()

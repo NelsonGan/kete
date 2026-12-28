@@ -2,7 +2,7 @@
 //
 //   node scripts/publish-cars.mjs --local|--remote
 //
-// Reads `.car-models/` (made by scripts/car-models) and writes each file under
+// Reads `.car-models/code/` (made by scripts/car-models) and writes each file under
 // its own version, then the list of them last, so the app never hears of a
 // drawing before it is there. Files already published are left alone.
 import { execFileSync } from 'node:child_process'
@@ -18,7 +18,7 @@ if (where !== '--local' && where !== '--remote') {
   process.exit(2)
 }
 const root = fileURLToPath(new URL('..', import.meta.url))
-const models = join(root, '.car-models')
+const models = join(root, '.car-models/code')
 const done = join(models, `published${where}.json`)
 const before = existsSync(done) ? JSON.parse(readFileSync(done, 'utf8')) : {}
 
