@@ -30,3 +30,11 @@ test('the migrations have every table and column Better Auth uses', async (t) =>
   assert.ok(context.explicitSchemaCheck, 'Better Auth no longer offers its schema check')
   await context.explicitSchemaCheck()
 })
+
+test('operation receipts need no expiry index', (t) => {
+  const { app } = openDatabases(t)
+  assert.equal(
+    app.prepare("SELECT 1 FROM sqlite_master WHERE name='applied_at_idx'").get(),
+    undefined,
+  )
+})

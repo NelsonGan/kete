@@ -35,23 +35,40 @@ async function store(
   mime: string,
   user: User,
 ): Promise<void> {
-  const taken = await env.DB.prepare('SELECT garage_id FROM media WHERE id = ?1')
-    .bind(id)
-    .first<{ garage_id: string }>()
-  if (taken && taken.garage_id !== garageId) throw new HttpError(409, 'conflict')
-  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM media WHERE garage_id = ?1')
-    .bind(garageId)
-    .first<{ n: number }>()
-  if (!taken && (row?.n ?? 0) >= MAX_FILES) throw new HttpError(409, 'media_full')
-  await env.MEDIA.put(keyOf(garageId, id), bytes, { httpMetadata: { contentType: mime } })
-  await env.DB.prepare(
+  // Reserve the id before writing to R2. Even an interrupted upload then has
+  // a record for cleanup, and two garages cannot claim the same id.
+  const inserted = await env.DB.prepare(
     `INSERT INTO media (id, garage_id, mime, bytes, created_by, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT (id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes
-     WHERE media.garage_id = excluded.garage_id`,
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6
+     WHERE (SELECT COUNT(*) FROM media WHERE garage_id = ?2) < ?7
+     ON CONFLICT (id) DO NOTHING`,
   )
-    .bind(id, garageId, mime, bytes.byteLength, user.id, Date.now())
+    .bind(id, garageId, mime, bytes.byteLength, user.id, Date.now(), MAX_FILES)
     .run()
+  if (!inserted.meta.changes) {
+    const existing = await env.DB.prepare('SELECT garage_id FROM media WHERE id = ?1')
+      .bind(id)
+      .first<{ garage_id: string }>()
+    if (!existing) throw new HttpError(409, 'media_full')
+    if (existing.garage_id !== garageId) throw new HttpError(409, 'conflict')
+  }
+  const key = keyOf(garageId, id)
+  const created = await env.MEDIA.put(key, bytes, {
+    onlyIf: new Headers({ 'If-None-Match': '*' }),
+    httpMetadata: { contentType: mime },
+  })
+  if (!created) {
+    const stored = await env.MEDIA.get(key)
+    const original = stored && new Uint8Array(await stored.arrayBuffer())
+    if (!original || original.length !== bytes.length || bytes.some((b, i) => original[i] !== b)) {
+      throw new HttpError(409, 'conflict')
+    }
+  } else if (!inserted.meta.changes) {
+    // This request completed an interrupted or concurrent reservation.
+    await env.DB.prepare('UPDATE media SET mime=?1, bytes=?2 WHERE id=?3 AND garage_id=?4')
+      .bind(mime, bytes.length, id, garageId)
+      .run()
+  }
 }
 
 export async function putMedia(
@@ -89,14 +106,4 @@ export async function getMedia(
       'x-content-type-options': 'nosniff',
     },
   })
-}
-
-/** Everything a garage stored, deleted a page at a time. */
-export async function deleteGarageMedia(env: Env, garageId: string): Promise<void> {
-  const prefix = `g/${garageId}/`
-  for (;;) {
-    const page = await env.MEDIA.list({ prefix, limit: 1000 })
-    if (page.objects.length) await env.MEDIA.delete(page.objects.map((o) => o.key))
-    if (!page.truncated) return
-  }
 }

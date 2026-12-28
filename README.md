@@ -48,8 +48,44 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
 - **The server has the truth and the phone never waits for it.** A write goes
   through `src/data`: it shows at once, is queued on the phone, and is sent when
   there is signal. `GET /v1/sync` returns what changed since the last revision.
+  Each edit carries the row revision the phone saw and the fields it changed.
+  D1 merges those fields in arrival order. A deleted driver or entry link becomes
+  empty. A paper that belongs to a missing vehicle stays on the phone.
+  One Undo cancels every pending delete of the row. On the server it can
+  restore a deleted row and leaves a live one alone. If a delete is in flight, Undo
+  carries its id so a late delivery cannot delete the row again. If the row
+  was still there, the phone sends any edits waiting before the delete with
+  just the fields the driver changed.
+- **The phone sends changes in the driver's order.** When combining unsent
+  edits, it takes only the fields changed in the later edit. A record moved
+  to another vehicle keeps its earlier edits and any pending Undo. Before
+  deleting the old vehicle, the phone waits for moves out of it to succeed,
+  even across batches. If a replacement needs its slot, the phone archives
+  the old vehicle first.
+- **The phone saves the exact request before sending.** It retries under the
+  same id if the answer is lost or membership lapses. D1 remembers a refusal
+  for a full garage, a missing parent or a conflict, so a late copy cannot
+  take effect. A new attempt after one of those refusals gets a new id.
+  `POST /v1/mutate` answers with the revision, whether the operation changed
+  anything and the merged row if it is still at that revision. The phone saves
+  a new result before clearing the request. Only a pull moves the cursor.
+  The phone ignores receipts covered by a pull or a newer saved row, even
+  after leaving and rejoining a garage. The garage keeps operation ids,
+  revisions, effects and refusal reasons until the garage is deleted.
+- **A refused change stays on the phone.** The dash offers retry or discard.
+  Background sync leaves a refusal alone until the record is edited, a
+  missing row appears, a vehicle slot opens, the owner gets Pro or access
+  returns. Try again retries the refused changes in that garage.
+  When the garage is full, a driver can archive a vehicle already there or the
+  owner can get Pro. If access ends, the phone stops sending that garage’s
+  changes and offers to discard them together. If invited back, the phone
+  retries each unanswered request under its original id before sending later
+  edits. Until the first pull succeeds, the app shows a loading or retry
+  screen. Automatic retries back off to once a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
+  The phone keeps pending changes and files by account across an expired session.
+  It removes a garage’s downloaded files when sync reports that membership ended.
 - **Every number is worked out in `packages/shared`** from the entries. Totals and
   averages are never stored, so correcting an entry corrects everything after it.
 - **A vehicle's expiry dates are stored on it**, because a driver can type them with no
@@ -200,6 +236,12 @@ picks, and a receipt of what a month costs that ends where only they know the re
 
 What is common can be fetched again from its source, so it has a schema and no
 migrations. What drivers log cannot, so it has migrations, and they only add.
+
+Receipt and paper ids are immutable. A retry must send the same bytes.
+Deleting an account removes access and queues its garage for erasure in one
+D1 transaction. The API erases the first page, then the daily cleanup finishes
+the job and checks for late uploads. It also drains unreferenced files over
+30 days old, oldest first, for up to 12 minutes per run.
 
 A job can be run by hand with `POST /run/<job>` and the `JOBS_TOKEN`. The jobs
 Worker has no public address, so use `wrangler dev --remote` or a temporary route.

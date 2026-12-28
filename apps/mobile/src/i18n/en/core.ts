@@ -35,6 +35,24 @@ export const core = {
   waiting_other: '{{count}} changes waiting for a signal',
   somethingWrong: 'That did not work. Try again.',
 
+  sync: {
+    gone: 'This record was deleted on another phone.',
+    left_one: 'You lost access to this garage. This phone has {{count}} unsent change.',
+    left_other: 'You lost access to this garage. This phone has {{count}} unsent changes.',
+    discardAll_one: 'Discard {{count}} change for this garage?',
+    discardAll_other: 'Discard all {{count}} changes for this garage?',
+    sharedFull: 'The garage is full. Archive another vehicle to sync {{plate}}.',
+    failed: 'Could not load your garage',
+    local: 'Saved only on this phone',
+    full: 'The garage is full. To sync {{plate}}, archive another vehicle or get Pro.',
+    refused: 'This change could not sync. Try again or discard it.',
+    archive: 'Archive another vehicle',
+    archiveCar: 'Archive {{plate}}?',
+    discard: 'Discard',
+    loseCar: 'Remove {{plate}} and its unsent history from this phone?',
+    loseEdit: 'Remove this unsent change from this phone?',
+  },
+
   tabs: {
     dash: 'Dash',
     logbook: 'Logbook',

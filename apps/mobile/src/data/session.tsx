@@ -15,7 +15,7 @@ import { reportError } from '@/lib/errors'
 import { createJsonStore } from '@/lib/store'
 import { api, setToken, whenSignedOut } from './api'
 import { closeGarage, forgetGarage, unsentChanges } from './garage'
-import { forgetMedia, unsentMedia } from './media'
+import { forgetMedia, selectMediaAccount, unsentMedia } from './media'
 
 export interface SignedIn {
   id: string
@@ -97,6 +97,7 @@ export function SessionProvider({
   const [stored, setStored] = useState<Stored | null>(() => {
     const value = readStored()
     setToken(value?.token ?? null)
+    selectMediaAccount(value?.user.id ?? null)
     if (value) identify(value.user.id)
     return value
   })
@@ -117,9 +118,11 @@ export function SessionProvider({
         closeGarage()
         keptStore.set(KEPT, { id: user.id, email: user.email, unsent })
       } else {
-        forgetGarage()
-        forgetMedia()
+        forgetGarage(user.id)
+        forgetMedia(user.id)
+        if (keptStore.get(KEPT)?.id === user.id) keptStore.remove(KEPT)
       }
+      selectMediaAccount(null)
       forgetWho()
       onLeave()
     },
@@ -140,12 +143,8 @@ export function SessionProvider({
       ended,
       kept,
       signIn: ({ token, user }) => {
-        // Somebody else's, and they did not come back for it.
-        if (kept && kept.id !== user.id) {
-          forgetGarage()
-          forgetMedia()
-        }
-        keptStore.remove(KEPT)
+        if (kept?.id === user.id) keptStore.remove(KEPT)
+        selectMediaAccount(user.id)
         const next = { token, user: { id: user.id, email: user.email, name: user.name } }
         setToken(token)
         writeStored(next)

@@ -10,6 +10,7 @@ const TRANSFORM = [
   'expo',
   '@expo',
   'nativewind',
+  'standard-navigation',
 ]
 
 /** @type {import('jest').Config} */

@@ -639,8 +639,8 @@ const MAX_JSON_CHARS = 16_000
  * A row as the server will store it, or the first field that is wrong.
  *
  * Unknown top-level fields are dropped (there is no column for them) and a
- * missing optional one becomes null, so an old app that has never heard of a
- * new field keeps working.
+ * missing optional one defaults to null on insert. The API also checks which
+ * fields were supplied before updating an existing row.
  */
 export function validateRow<T extends TableName>(table: T, input: unknown): Validated<T> {
   if (!isRecord(input)) return { ok: false, field: 'row' }
@@ -711,12 +711,26 @@ export function validateRow<T extends TableName>(table: T, input: unknown): Vali
 }
 
 /** One change the phone made, in the order it made it. */
-export type Mutation =
-  | { op: string; table: TableName; put: Rows[TableName] }
-  | { op: string; table: TableName; del: { id: string; garage_id: string } }
+export type Mutation = {
+  op: string
+  table: TableName
+  /** The row revision last seen by this phone, zero for a new row. */
+  baseRev?: number
+} & (
+  | { put: Rows[TableName]; fields?: string[]; undo?: boolean; cancelDelete?: string }
+  | { del: { id: string; garage_id: string } }
+)
 
 export type MutationResult =
-  | { op: string; ok: true }
+  | {
+      op: string
+      ok: true
+      rev: number
+      /** False for an Undo of a live row, including on retry. */
+      changed: boolean
+      /** The merged row, only while it is still at this revision. */
+      row?: Rows[TableName]
+    }
   /** `code` says whether to try again, tell the driver, or offer Pro. */
   | { op: string; ok: false; code: MutationError; field?: string }
 
@@ -749,6 +763,8 @@ export interface Gone {
 export interface SyncResponse {
   /** Opaque. Send it back next time to get only what changed since. */
   cursor: string
+  /** Each garage's revision covered by this pull, including deletions. */
+  through?: Record<string, number>
   garages: GarageSummary[]
   rows: Partial<SyncRows>
   gone: Gone[]
