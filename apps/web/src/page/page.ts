@@ -159,7 +159,7 @@ ${dial(
 <p class="turn">${icon('arrows-clockwise-bold')}${d.turn}</p>
 <div class="reach">
 <p><label for="km">${d.km}</label>${t('km', 'b')}</p>
-<div class="ruler"><input id="km" type="range" min="${KM.min}" max="${KM.max}" step="${KM.step}" value="${KM.start}" aria-valuetext="${fill(d.spoken, { km: formatKm(KM.start), amount: formatRm(month.energySen) })}"><div class="track" tabindex="-1">${ruler()}</div></div>
+<div class="ruler"><input id="km" type="range" autocomplete="off" min="${KM.min}" max="${KM.max}" step="${KM.step}" value="${KM.start}" aria-valuetext="${fill(d.spoken, { km: formatKm(KM.start), amount: formatRm(month.energySen) })}"><div class="track" tabindex="-1">${ruler()}</div></div>
 </div>
 <p class="goes">${t('goes')} ${t('past')}</p>
 </section>

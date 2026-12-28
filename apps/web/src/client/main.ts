@@ -57,6 +57,8 @@ const chosen = (): Shown => {
 }
 let ride = chosen()
 let paint = ride.paint
+/** Kept apart from what is charged now, for a car that leaves no choice and the one after. */
+const wishes: Record<'pump' | 'plug', Supply> = { pump: 'budi', plug: 'home' }
 const state = { km: KM.start as number, supply: 'budi' as Supply, plate: ride.plate }
 
 const slots = new Map(all<HTMLElement>('[data-t]').map((el) => [el.dataset.t as string, el]))
@@ -236,11 +238,12 @@ function echo(drawn: Car) {
 
 /** Puts the still picture in place: its own, or its shape in the nearest colour. */
 async function dress() {
-  const now = ride
+  const wanted = `${ride.look} ${paint}`
   // Its own picture is in its own paint. Any other colour needs the shapes, once.
   const own = paint === ride.paint ? ride.still : undefined
   if (!own && !every) every = await fetchList(list).catch(() => null)
-  if (now !== ride) return
+  // Something else was chosen meanwhile, or the one that turns got here first.
+  if (wanted !== `${ride.look} ${paint}` || shown === ride.look) return
   const shape = every?.shapes[ride.drawing]
   const [small, large] = own ??
     shape?.paints[nearest(paint, shape.paints)] ??
@@ -316,7 +319,8 @@ function fit(another: boolean) {
   for (const [i, el] of all('.gauge .dial text').entries())
     el.textContent = `RM${(scaleOf(ride.kind) * (i + 1)) / 300}`
   const supplies = suppliesFor(ride)
-  if (!supplies.includes(state.supply)) state.supply = supplies[0] as Supply
+  const wish = ride.grade ? wishes.pump : wishes.plug
+  state.supply = supplies.includes(wish) ? wish : (supplies[0] as Supply)
   for (const input of all<HTMLInputElement>('[name=supply]')) {
     ;(input.parentElement as HTMLElement).hidden = !supplies.includes(input.value as Supply)
     input.checked = input.value === state.supply
@@ -350,6 +354,7 @@ one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
   }
   if (input.name === 'supply') {
     state.supply = input.value as Supply
+    wishes[ride.grade ? 'pump' : 'plug'] = state.supply
     show()
   }
   if (input.name === 'paint' || input.name === 'any') {
@@ -441,7 +446,8 @@ fetch('/prices.json')
   })
   .catch(() => {})
 
-// A browser that went back here may have kept what was chosen.
-const kept = one<HTMLInputElement>('[name=ride]:checked')
-const first = quick.models[Number(kept?.value ?? 0)]?.[0] as string
-if (kept?.value !== '0' || source.years(first, thisYear)[0] !== builtYear) pick(first, near)
+// A browser that comes back here may have kept some of what was chosen and not the rest.
+one<HTMLFormElement>('.rig').reset()
+range.value = String(KM.start)
+plate.value = ride.plate
+if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near)
