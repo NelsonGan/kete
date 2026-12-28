@@ -131,11 +131,13 @@ function Printed({
       hero={
         <View className="px-[22px] pt-4 pb-9">
           <Text variant="label">{label}</Text>
-          <Num variant="hero" value={value} />
-          <Text variant="heading" tone="ink">
-            {unit}
-            {over ? <Text variant="heading" tone="ink2">{` ${over}`}</Text> : null}
-          </Text>
+          <Num variant="hero" value={value} unit={over ? undefined : unit} />
+          {over ? (
+            <Text variant="heading" tone="ink">
+              {unit}
+              <Text variant="heading" tone="ink2">{` ${over}`}</Text>
+            </Text>
+          ) : null}
           <View className="pt-7">
             {fresh ? <Printer>{receipt}</Printer> : <View className="px-[22px]">{receipt}</View>}
           </View>

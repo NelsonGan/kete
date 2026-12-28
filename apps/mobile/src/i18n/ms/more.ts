@@ -51,7 +51,7 @@ export const more: Words<typeof English> = {
     fuelCost: 'Kos memandu',
     senKm: '{{sen}} sen sekilometer',
     subsidy: 'Jimat dengan subsidi',
-    quotaLeft: 'Baki BUDI95, anggaran',
+    quotaLeft: 'Baki BUDI, anggaran',
     needFull: 'Isi sampai penuh dengan odometer dua kali berturut-turut untuk lihat km/L di sini.',
     needOdo: 'Tambah odometer kali depan untuk lihat km/L di sini.',
     missing: 'Nampaknya ada isian yang tertinggal, jadi yang ini tidak dikira dalam purata.',
@@ -156,7 +156,7 @@ export const more: Words<typeof English> = {
 
   garage: {
     title: 'Garaj',
-    quotaLeft: 'Baki BUDI95, anggaran',
+    quotaLeft: 'Baki BUDI, anggaran',
     glovebox: 'Laci kereta',
     gloveboxDetail: 'Dokumen, tanpa isyarat pun boleh',
     trip: 'Balik kampung',
@@ -205,7 +205,7 @@ export const more: Words<typeof English> = {
     past: 'Tangki penuh melebihi kuota anda',
     fits: 'Tangki penuh masih dalam kuota',
     noQuota: 'Kos tangki penuh hari ini',
-    left: 'Baki BUDI95 lebih kurang {{litres}} L hingga {{day}}.',
+    left: 'Baki BUDI lebih kurang {{litres}} L hingga {{day}}.',
     ends: 'Kuota habis',
     market: 'Harga pasaran',
     each: '{{price}} seliter',
@@ -809,7 +809,7 @@ export const more: Words<typeof English> = {
     less: '{{amount}} kurang daripada {{month}}.',
     more: '{{amount}} lebih daripada {{month}}.',
     because: 'Kebanyakannya {{group}}.',
-    quota: 'BUDI95 kembali ke {{litres}} L.',
+    quota: 'BUDI kembali ke {{litres}} L.',
   },
 
   reminders: {
@@ -837,7 +837,7 @@ export const more: Words<typeof English> = {
     priceUp: '{{grade}} naik {{sen}} sen tengah malam ini',
     priceDown: '{{grade}} turun {{sen}} sen tengah malam ini',
     priceBody: 'Dari {{from}} ke {{to}} seliter.',
-    quota: 'BUDI95 kembali ke {{litres}} L',
+    quota: 'BUDI kembali ke {{litres}} L',
     quotaBody: 'Bulan baharu, kuota penuh.',
     odometer: 'Berapa bacaan odometer?',
     odometerBody: 'Kami rasa {{plate}} lebih kurang {{km}} km.',

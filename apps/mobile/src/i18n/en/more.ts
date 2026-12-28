@@ -48,7 +48,7 @@ export const more = {
     fuelCost: 'Cost to drive',
     senKm: '{{sen}} sen a km',
     subsidy: 'Saved by subsidy',
-    quotaLeft: 'BUDI95 left, about',
+    quotaLeft: 'BUDI left, about',
     needFull: 'Fill to the top with the odometer twice in a row to see your km/L here.',
     needOdo: 'Add the odometer next time to see your km/L here.',
     missing: 'A fill looks missing before this one, so it is left out of your average.',
@@ -153,7 +153,7 @@ export const more = {
 
   garage: {
     title: 'Garage',
-    quotaLeft: 'BUDI95 left, about',
+    quotaLeft: 'BUDI left, about',
     glovebox: 'Glovebox',
     gloveboxDetail: 'Papers, no signal needed',
     trip: 'Balik kampung',
@@ -202,7 +202,7 @@ export const more = {
     past: 'A full tank goes past your quota',
     fits: 'A full tank fits in your quota',
     noQuota: 'What a full tank costs today',
-    left: 'About {{litres}} L of BUDI95 left until {{day}}.',
+    left: 'About {{litres}} L of BUDI left until {{day}}.',
     ends: 'Quota ends',
     market: 'Market price',
     each: '{{price}} each',
@@ -802,7 +802,7 @@ export const more = {
     less: '{{amount}} less than {{month}}.',
     more: '{{amount}} more than {{month}}.',
     because: 'Mostly {{group}}.',
-    quota: 'BUDI95 has reset to {{litres}} L.',
+    quota: 'BUDI has reset to {{litres}} L.',
   },
 
   reminders: {
@@ -831,7 +831,7 @@ export const more = {
     priceUp: '{{grade}} goes up {{sen}} sen at midnight',
     priceDown: '{{grade}} goes down {{sen}} sen at midnight',
     priceBody: 'From {{from}} to {{to}} a litre.',
-    quota: 'BUDI95 has reset to {{litres}} L',
+    quota: 'BUDI has reset to {{litres}} L',
     quotaBody: 'New month, full quota.',
     odometer: 'What does the odometer say?',
     odometerBody: 'We think {{plate}} is at about {{km}} km.',

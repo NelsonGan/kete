@@ -48,7 +48,7 @@ export const more = {
     fuelCost: '行车成本',
     senKm: '每公里 {{sen}} 仙',
     subsidy: '津贴省下',
-    quotaLeft: 'BUDI95 剩余，约',
+    quotaLeft: 'BUDI 剩余，约',
     needFull: '连续两次打满并填上里程表，这里就会显示 km/L。',
     needOdo: '下次填上里程表，这里就会显示 km/L。',
     missing: '之前好像漏记了一次打油，所以这次不算进平均。',
@@ -152,7 +152,7 @@ export const more = {
 
   garage: {
     title: '车库',
-    quotaLeft: 'BUDI95 剩余，约',
+    quotaLeft: 'BUDI 剩余，约',
     glovebox: '证件夹',
     gloveboxDetail: '各种文件，没网络也能看',
     trip: '回乡',
@@ -201,7 +201,7 @@ export const more = {
     past: '打满会超出配额',
     fits: '打满还在配额内',
     noQuota: '今天打满要多少钱',
-    left: 'BUDI95 剩约 {{litres}} L，至{{day}}。',
+    left: 'BUDI 剩约 {{litres}} L，至{{day}}。',
     ends: '配额用完',
     market: '市价',
     each: '每公升 {{price}}',
@@ -798,7 +798,7 @@ export const more = {
     less: '比{{month}}少 {{amount}}。',
     more: '比{{month}}多 {{amount}}。',
     because: '主要是{{group}}。',
-    quota: 'BUDI95 已重新计算，{{litres}} L。',
+    quota: 'BUDI 已重新计算，{{litres}} L。',
   },
 
   reminders: {
@@ -827,7 +827,7 @@ export const more = {
     priceUp: '{{grade}} 午夜涨 {{sen}} 仙',
     priceDown: '{{grade}} 午夜跌 {{sen}} 仙',
     priceBody: '每公升从 {{from}} 到 {{to}}。',
-    quota: 'BUDI95 已重新计算，{{litres}} L',
+    quota: 'BUDI 已重新计算，{{litres}} L',
     quotaBody: '新的月份，完整配额。',
     odometer: '里程表显示多少？',
     odometerBody: '我们估计 {{plate}} 约 {{km}} km。',
