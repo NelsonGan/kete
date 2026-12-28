@@ -1,24 +1,24 @@
 import { careJobs, reference } from '@kete/data'
 import { catalogue } from '@kete/data/catalogue'
 import {
-  type Body,
   type CareJob,
   type CatalogueEngine,
   type CatalogueModel,
+  firstCare,
   genIn,
   monthOf,
   PAINTS,
   quotaLitres,
   type Region,
   roadTaxSen,
+  SHAPES,
   startOfDate,
   summarise,
   type Vehicle,
-  type VehicleKind,
 } from '@kete/shared'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
-import type { Rates, Ride, Shape } from './model.ts'
+import type { Rates, Ride } from './model.ts'
 import week from './prices.json' with { type: 'json' }
 
 /** One tap away, commonest first with an electric one and a motorcycle near the front. */
@@ -33,60 +33,6 @@ const CHOSEN: [look: string, plate: string][] = [
 /** What a vehicle picked from the whole list wears until its owner types theirs. */
 const PLATE = 'VJY 4827'
 
-/** As `DRAWING` in the app's `src/ui/VehicleArt.tsx`: the shape for a model not drawn yet. */
-export const DRAWING: Record<Body, Shape> = {
-  hatch: 'hatch',
-  wagon: 'hatch',
-  sedan: 'sedan',
-  coupe: 'sedan',
-  suv: 'suv',
-  mpv: 'mpv',
-  van: 'mpv',
-  pickup: 'pickup',
-  crossover: 'crossover',
-  kapcai: 'kapcai',
-  scooter: 'scooter',
-  sport: 'sport',
-  naked: 'sport',
-  adventure: 'sport',
-  cruiser: 'sport',
-}
-
-/** As `WATCHED` in the app's `src/data/actions.ts`. Tests hold both to the app's. */
-export const WATCHED = {
-  car: ['service', 'tyres', 'battery', 'brake_fluid', 'cabin_filter'],
-  ev: ['tyre_rotation', 'tyres', 'cabin_filter', 'brake_fluid', 'battery'],
-  chain: ['chain_lube', 'engine_oil', 'brake_pads_front', 'tyre_rear', 'battery'],
-  scooter: ['engine_oil', 'gear_oil', 'cvt_belt', 'brake_pads_front', 'tyre_rear', 'battery'],
-}
-
-function wearsOf(kind: VehicleKind, body: Body, engine: CatalogueEngine): Ride['wears'] {
-  const set =
-    kind === 'motorcycle'
-      ? body === 'scooter' && engine.drive !== 'chain'
-        ? WATCHED.scooter
-        : WATCHED.chain
-      : engine.power === 'ev'
-        ? WATCHED.ev
-        : WATCHED.car
-  // An electric motor has no engine oil to change, whatever else its owner is reminded of.
-  const burns = engine.power !== 'ev'
-  return set
-    .filter((item) => burns || item !== 'engine_oil')
-    .map((item) => {
-      const usual = careJobs.find((j) => j.id === item)?.[kind]
-      if (item === 'service')
-        return {
-          item,
-          every_km: engine.serviceKm ?? 10_000,
-          every_months: engine.serviceMonths ?? 6,
-        }
-      if (item === 'engine_oil' && kind === 'motorcycle')
-        return { item, every_km: Math.min(engine.oilKm ?? 3_000, 3_000), every_months: 6 }
-      return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
-    })
-}
-
 /**
  * A model as it is sold now, or was last: its newest shape with the engine most of
  * them have. As the app sets one up before anything about it is changed.
@@ -97,7 +43,7 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
   const { look } = gen
   const ev = engine.power === 'ev'
   const [length = 4000] = gen.dims ?? []
-  const drawing = DRAWING[gen.body]
+  const drawing = SHAPES[gen.body]
   const vehicle = (region: Region): Vehicle => ({
     id: look,
     garage_id: '',
@@ -162,7 +108,7 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
     paint: PAINTS[model.paint],
     plate,
     tax: { peninsular: tax('peninsular'), sabah: tax('sabah'), sarawak: tax('sarawak') },
-    wears: wearsOf(model.kind, gen.body, engine),
+    wears: firstCare({ kind: model.kind, power: engine.power, body: gen.body }, engine, careJobs),
     drawing,
     aspect:
       (aspects as Record<string, number>)[look] ?? sizes[drawing].width / sizes[drawing].height,
@@ -185,9 +131,11 @@ export const everyModel = (): { model: CatalogueModel; ride: Ride }[] =>
   catalogue.models.map((model) => ({ model, ride: rideOf(model) }))
 export const makes = catalogue.makes
 
-/** Only the jobs that are watched, so the page does not carry the whole list. */
+/** Only the jobs something here is reminded of, so the page does not carry the whole list. */
+const watched = new Set(everyModel().flatMap(({ ride }) => ride.wears.map((w) => w.item)))
 export const jobs: CareJob[] = careJobs.filter(
-  (job) => job.id === 'engine_oil' || Object.values(WATCHED).flat().includes(job.id),
+  // The price of a service is the price of its oil.
+  (job) => job.id === 'engine_oil' || watched.has(job.id),
 )
 
 /** What the page is built with. The visitor's browser asks for this week's. */

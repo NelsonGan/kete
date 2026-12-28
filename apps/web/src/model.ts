@@ -1,4 +1,5 @@
 import {
+  type Body,
   type CareJob,
   dayCost,
   type Grade,
@@ -7,6 +8,7 @@ import {
   type Region,
   type Reminder,
   regionOfPlate,
+  type SHAPES,
   type VehicleKind,
 } from '@kete/shared'
 
@@ -17,8 +19,7 @@ import {
  * the page and the app cannot disagree. What is here only puts a day into a month.
  */
 /** The drawings the app falls back to, one for each sort of body. */
-export type Shape =
-  'hatch' | 'sedan' | 'suv' | 'mpv' | 'pickup' | 'crossover' | 'kapcai' | 'scooter' | 'sport'
+export type Shape = (typeof SHAPES)[Body]
 
 export interface Ride {
   look: string

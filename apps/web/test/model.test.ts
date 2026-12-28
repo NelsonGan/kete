@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { formatRm, regionOfPlate, searchModels } from '@kete/shared'
 import { type Packed, pack, unpack } from '../src/list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
-import { builtRates, DRAWING, everyModel, jobs, makes, rides, WATCHED } from '../src/rides.ts'
+import { builtRates, everyModel, jobs, makes, rides } from '../src/rides.ts'
 
 const ride = (look: string): Ride => {
   const found = everyModel().find(({ ride }) => ride.look === look)
@@ -83,28 +82,6 @@ test('nothing electric is charged for engine oil', () => {
   assert.ok(electric.some(({ ride: r }) => r.kind === 'motorcycle'))
   for (const { ride: r } of electric)
     assert.ok(!r.wears.some((w) => w.item === 'engine_oil' || w.item === 'service'), r.look)
-})
-
-test('what wears out is what the app watches from the first day', () => {
-  const source = readFileSync(new URL('../../mobile/src/data/actions.ts', import.meta.url), 'utf8')
-  const block = /const WATCHED = \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
-  const app = Object.fromEntries(
-    [...block.matchAll(/(\w+): \[([^\]]+)\]/g)].map(([, key, list]) => [
-      key,
-      [...(list ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]),
-    ]),
-  )
-  assert.deepEqual(app, WATCHED)
-})
-
-test('a shape stands in for the same bodies as in the app', () => {
-  const source = readFileSync(
-    new URL('../../mobile/src/ui/VehicleArt.tsx', import.meta.url),
-    'utf8',
-  )
-  const block = /const DRAWING[^{]*\{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
-  const app = Object.fromEntries([...block.matchAll(/(\w+): '(\w+)'/g)].map(([, k, v]) => [k, v]))
-  assert.deepEqual(app, DRAWING)
 })
 
 test('the packed list opens to what was put in, and can be searched', () => {

@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
-import { PAINTS } from '@kete/shared'
+import { PAINTS, SHAPES } from '@kete/shared'
 import { build, transform } from 'esbuild'
 import sharp from 'sharp'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
@@ -11,7 +11,7 @@ import { type Packed, type Picture, pack } from '../src/list.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { appIcon } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
-import { DRAWING, everyModel, makes } from '../src/rides.ts'
+import { everyModel, makes } from '../src/rides.ts'
 import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
 
 const root = join(import.meta.dirname, '..')
@@ -57,7 +57,7 @@ if (!script) throw new Error('No script was built')
 // The drawings the app falls back to for a model with no 3D one, from the app's own files.
 const shapes = {} as Packed['shapes']
 await Promise.all(
-  [...new Set(Object.values(DRAWING))].map(async (shape) => {
+  [...new Set(Object.values(SHAPES))].map(async (shape) => {
     const paints: Record<string, Picture> = {}
     shapes[shape] = { aspect: sizes[shape].width / sizes[shape].height, paints }
     await Promise.all(
