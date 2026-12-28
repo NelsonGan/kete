@@ -30,7 +30,7 @@ concurrency:
 
 env:
   EAS_CLI_VERSION: 27.5.0
-  NON_APP_PATHS: '^(apps/cloudflare/|design/|docs/|\.github/|\.githooks/|\.agents/|\.claude/|\.codex/|scripts/)|(^|/)[^/]*\.md$'
+  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|design/|docs/|\.github/|\.githooks/|\.agents/|\.claude/|\.codex/|scripts/)|(^|/)[^/]*\.md$'
 
 jobs:
   rules:

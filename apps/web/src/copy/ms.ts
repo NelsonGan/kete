@@ -2,14 +2,17 @@ import type { Copy } from './en.ts'
 
 /** Halaman yang sama dalam Bahasa Malaysia. */
 export const ms: Copy = {
-  title: 'Aplikasi Kete: minyak, cas EV, servis dan roadtax',
+  title: 'Aplikasi Kete: kos minyak, cas EV, servis dan roadtax',
   description:
-    'Tahu kos sebenar kereta dan motor anda. Minyak, cas EV, km/L sebenar, servis, roadtax, tol dan baki liter BUDI95 dalam satu aplikasi untuk pemandu Malaysia.',
+    'Log minyak, cas EV, km/L sebenar, servis, roadtax, tol dan liter BUDI95 untuk kereta atau motor anda di Malaysia. Akan datang ke iPhone dan Android.',
   skip: 'Terus ke halaman',
-  other: 'English',
-  heading: 'Tahu kos sebenar kenderaan anda.',
-  lede: 'Minyak, cas, servis, cukai jalan, cucian dan tol dalam satu aplikasi, untuk kereta, motor dan EV.',
+  languages: 'Bahasa',
+  heading: 'Lihat kos kenderaan anda sebulan',
+  lede: 'Kete ialah aplikasi untuk log minyak, cas, servis, cukai jalan, cucian dan tol. Boleh digunakan untuk kereta, motor dan EV di Malaysia.',
   soon: 'Akan datang ke iPhone dan Android',
+  date: '{day} {month}',
+  months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
+  sen: 'sen',
 
   dial: {
     fuel: '<b>Minyak</b> sebulan, lebih kurang',
@@ -18,23 +21,23 @@ export const ms: Copy = {
     plate: 'Nombor plat',
     plateHint: 'Taip plat anda',
     turn: 'Seret untuk pusingkannya',
-    turnLeft: 'Pusing ke kiri',
-    turnRight: 'Pusing ke kanan',
     km: 'Kilometer sebulan',
     spoken: '{km} km, {amount} sebulan',
     goes: '{name} sepatutnya mencapai lebih kurang <b>{value} {unit}</b>, pada <b>{rate}</b> {measure}.',
+    goesEv:
+      '{name} sepatutnya mencapai lebih kurang <b>{value} {unit}</b>, pada <b>{rate}</b> {measure}.',
     litre: 'seliter',
     kwh: 'setiap kWh',
-    past: '<b>{litres} L</b> daripadanya melebihi had BUDI95 {quota} L, pada {rate}.',
+    past: 'Lebih kurang <b>{litres} L</b> daripadanya melebihi had BUDI95 {quota} L, pada {rate}.',
   },
   rig: {
-    which: 'Yang mana satu milik anda?',
+    which: 'Kenderaan',
     paint: 'Cat',
     any: 'Mana-mana warna',
     paints: {
       white: 'Putih',
       silver: 'Perak',
-      graphite: 'Kelabu',
+      graphite: 'Kelabu gelap',
       black: 'Hitam',
       red: 'Merah',
       blue: 'Biru',
@@ -43,8 +46,8 @@ export const ms: Copy = {
       green: 'Hijau',
       brown: 'Perang',
     },
-    pump: 'Di pam',
-    plug: 'Selalu cas di mana?',
+    pump: 'Harga di pam',
+    plug: 'Dicas di',
     supplies: {
       budi: 'Dengan BUDI',
       market: 'Harga pasaran',
@@ -55,21 +58,23 @@ export const ms: Copy = {
   },
 
   receipt: {
-    heading: 'Selebihnya hanya anda yang tahu.',
-    body: 'Harga minyak, cukai jalan dan harga biasa alat ganti memang diterbitkan, jadi halaman ini boleh mencetaknya. Tol, parkir, cucian dan insurans anda tidak. Log semua itu dalam Kete dan ia kira kos sebulan, sampai ke sen untuk setiap kilometer.',
+    heading: 'Jumlah kos sebulan',
+    body: 'Bahan api, alat ganti dan cukai jalan di sini dikira daripada harga yang diterbitkan. Insurans, tol, parkir dan cucian dibiarkan kosong kerana angkanya ada pada anda. Log semuanya dalam Kete untuk jumlah sebulan dan kos setiap kilometer.',
     driven: '{km} km sebulan',
+    diesel: 'Diesel',
     fuel: '{grade}, {units} L',
     charge: '{units} kWh',
     at: 'Pada {rate}',
+    atKwh: 'Pada {rate}',
     past: 'Melebihi had BUDI95, {units} L',
     care: 'Tayar, minyak hitam, alat ganti',
-    careDetail: 'Dibahagi sepanjang hayatnya',
+    careDetail: 'Purata mengikut jangka hayat',
     tax: 'Cukai jalan',
     taxDetail: '{amount} setahun, {region}',
     insurance: 'Insurans',
     toll: 'Tol dan parkir',
     wash: 'Cucian',
-    yours: 'Untuk anda isi',
+    yours: 'Dibiarkan kosong',
     total: 'Setakat ini',
     each: 'Kos memandu',
     senKm: '{sen} sen sekilometer',
@@ -77,23 +82,24 @@ export const ms: Copy = {
     regions: { peninsular: 'Semenanjung', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Log satu isian dan Kete kira <i>gauge-fill</i> <b>km/L sebenar</b> anda serta baki <i>gas-pump-fill</i> <b>BUDI95</b>. Ia kira hari ke <i>wrench-fill</i> <b>servis</b> seterusnya, dan ke tarikh <i>shield-check-fill</i> <b>cukai jalan dan insurans</b>. Ia simpan setiap <i>letter-circle-p-fill</i> <b>tol dan parkir</b>, <i>drop-fill</i> <b>cucian</b> dan <i>charging-station-fill</i> <b>cas</b>, juga <i>file-text-fill</i> <b>dokumen</b> anda, jumlahkan <i>briefcase-fill</i> <b>tuntutan kerja</b>, dan kira kos <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  say: 'Log isian minyak dan Kete kira <i>gauge-fill</i> <b>km/L sebenar</b> anda serta anggaran baki <i>gas-pump-fill</i> <b>BUDI95</b>. Ia ingatkan anda apabila tiba masa <i>wrench-fill</i> <b>servis</b>, <i>shield-check-fill</i> <b>cukai jalan dan insurans</b>. Ia simpan <i>letter-circle-p-fill</i> <b>tol dan parkir</b>, <i>drop-fill</i> <b>cucian</b> dan <i>charging-station-fill</i> <b>cas</b> dalam satu log, bersama foto <i>file-text-fill</i> <b>dokumen</b> anda. Ia sediakan PDF <i>briefcase-fill</i> <b>tuntutan kerja</b>, dan kira minyak serta tol untuk <i>road-horizon-fill</i> <b>balik kampung</b>.',
 
   shots: {
-    heading: 'Dalam aplikasi',
-    body: 'Skrin sebenar. Kenderaan dan jumlah di dalamnya direka.',
+    heading: 'Skrin aplikasi',
+    body: 'Kenderaan dan jumlah di dalamnya ialah contoh.',
+    from: 'ms',
     list: [
-      ['dash', 'Utama', 'Apa yang tinggal, dan apa yang perlu dibuat'],
-      ['care', 'Penjagaan', 'Apa yang perlu dijaga, dan di mana'],
-      ['month', 'Sebulan', 'Ke mana duit pergi'],
-      ['nearby', 'Sekitar', 'Minyak, cuci dan bengkel yang dekat'],
-      ['trip', 'Balik kampung', 'Minyak dan tol sebelum bertolak'],
-      ['add', 'Tambah', 'Ketik, ambil foto atau sebut sahaja'],
+      ['dash', 'Utama', 'Baki BUDI95, dan apa yang perlu dibuat'],
+      ['care', 'Penjagaan', 'Bahagian yang perlu diservis'],
+      ['month', 'Sebulan', 'Belanja mengikut hari dan jenis'],
+      ['nearby', 'Sekitar', 'Stesen minyak, cuci dan bengkel'],
+      ['trip', 'Balik kampung', 'Minyak dan tol ke setiap bandar'],
+      ['add', 'Tambah', 'Isi minyak, cuci, servis, tol'],
     ],
   },
 
   pump: {
-    heading: 'Harga di pam',
+    heading: 'Harga minyak',
     from: 'RM seliter, dari {date}',
     budi95: 'RON95 dengan BUDI',
     ron97: 'RON97',
@@ -104,20 +110,23 @@ export const ms: Copy = {
   },
 
   answers: {
-    heading: 'Sebelum anda tanya',
+    heading: 'Soalan',
     list: [
-      ['Bila boleh dimuat turun?', 'Belum ada tarikh. Pautan gedung aplikasi akan ada di sini.'],
       [
         'Berapa harganya?',
-        'Log dengan tangan, peringatan dan semua kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, lebih banyak kenderaan, berkongsi garaj dan eksport.',
+        'Log secara manual, peringatan dan semua kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, lebih banyak kenderaan, berkongsi garaj dan eksport.',
       ],
       [
-        'Kena taip semuanya?',
-        'Tidak. Ambil foto pam, odometer atau resit, atau sebut “isi penuh, RM60”. Kalau odometer ditinggalkan, Kete meneka dan menandakannya sebagai tekaan.',
+        'Kenderaan apa yang ada?',
+        'Kereta, motosikal dan EV yang didaftarkan di Malaysia. Model yang tiada dalam senarai boleh ditaip sendiri.',
+      ],
+      [
+        'Boleh baca resit?',
+        'Boleh. Ambil foto pam, odometer atau resit, kemudian semak bacaannya. Anda juga boleh sebut “isi penuh, RM60”. Jika odometer tidak diisi, Kete membuat anggaran dan menandakannya sebagai anggaran.',
       ],
       [
         'Boleh baharui roadtax?',
-        'Tidak. Ia beritahu anda dua bulan lebih awal bahawa roadtax sudah boleh dibaharui, dan sekali lagi sebelum tamat. Pembaharuan dibuat dengan JPJ atau ejen yang sah.',
+        'Tidak. Ia ingatkan anda dua bulan sebelum tarikh tamat, iaitu apabila roadtax sudah boleh dibaharui, dan sekali lagi sebelum tamat. Pembaharuan dibuat dengan JPJ atau ejen yang sah.',
       ],
       [
         'Adakah angka BUDI95 itu rasmi?',
@@ -127,9 +136,9 @@ export const ms: Copy = {
   },
 
   end: {
-    heading: 'Akan datang ke iPhone dan Android.',
-    body: 'Belum ada di gedung aplikasi. Pautannya akan ada di sini nanti.',
-    top: 'Cuba kenderaan lain',
+    heading: 'Akan datang ke iPhone dan Android',
+    body: 'Belum ada di App Store dan Google Play. Pautannya akan ada di halaman ini.',
+    top: 'Tukar kenderaan',
   },
   foot: {
     independent:
@@ -140,5 +149,4 @@ export const ms: Copy = {
     terms: 'Terma',
     help: 'Bantuan',
   },
-  months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
 }

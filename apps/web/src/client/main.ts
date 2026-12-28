@@ -5,9 +5,9 @@ import {
   KM,
   monthOfDriving,
   needleAt,
-  ROOM,
   type Rates,
   type Ride,
+  ROOM,
   type Supply,
   scaleOf,
   suppliesFor,
@@ -28,9 +28,7 @@ interface Data {
 const one = <T extends Element>(selector: string) => document.querySelector(selector) as T
 const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)]
 
-const { rides, jobs, rates, spoken, legends } = JSON.parse(
-  one('#data').textContent ?? '',
-) as Data
+const { rides, jobs, rates, spoken, legends } = JSON.parse(one('#data').textContent ?? '') as Data
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 document.documentElement.classList.add('js')
 
@@ -105,9 +103,13 @@ track.addEventListener('pointerdown', (down) => {
     track.scrollLeft = from - (e.clientX - down.clientX)
   }
   track.addEventListener('pointermove', move)
-  track.addEventListener('lostpointercapture', () => track.removeEventListener('pointermove', move), {
-    once: true,
-  })
+  track.addEventListener(
+    'lostpointercapture',
+    () => track.removeEventListener('pointermove', move),
+    {
+      once: true,
+    },
+  )
 })
 
 // The plate.
@@ -142,9 +144,7 @@ let car: Promise<Car | null> | null = null
 let shown = ''
 
 function wake(): Promise<Car | null> {
-  car ??= import('./car.ts')
-    .then((m) => m.open(canvas, stage, still.matches))
-    .catch(() => null)
+  car ??= import('./car.ts').then((m) => m.open(canvas, stage, still.matches)).catch(() => null)
   return car
 }
 
@@ -176,7 +176,7 @@ function pick(next: Shown) {
   shown = ''
   picture.style.visibility = ''
   picture.src = next.still[0]
-  picture.srcset = `${next.still[0]} 560w, ${next.still[1]} 1000w`
+  picture.srcset = `${next.still[0]} 640w, ${next.still[1]} 1000w`
   const last = one<HTMLImageElement>('.end img')
   last.src = next.still[0]
   last.height = Math.round(1000 / ROOM / next.aspect / 0.94)
@@ -245,7 +245,13 @@ fetch('/prices.json')
   .then((live) => {
     if (!live) return
     const { week, quota, home, ac, dc } = live
-    Object.assign(rates, { week, home, ac, dc, quotaLitres: quotaLitres(quota, monthOf(Date.now())) })
+    Object.assign(rates, {
+      week,
+      home,
+      ac,
+      dc,
+      quotaLitres: quotaLitres(quota, monthOf(Date.now())),
+    })
     say(pumpWords(week, spoken))
     show()
   })

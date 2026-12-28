@@ -3,8 +3,18 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths:
-      ["apps/cloudflare/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/cloudflare.yml"]
+    paths: [
+        "apps/cloudflare/**",
+        "apps/web/**",
+        # What the website takes from the app.
+        "apps/mobile/src/theme/tokens.ts",
+        "apps/mobile/src/ui/car/**",
+        "apps/mobile/src/ui/icons.generated.ts",
+        "apps/mobile/src/data/actions.ts",
+        "packages/**",
+        "pnpm-lock.yaml",
+        ".github/workflows/cloudflare.yml",
+      ]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +30,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: [jobs, ota, api]
+        folder:
+          - apps/cloudflare/workers/jobs
+          - apps/cloudflare/workers/ota
+          - apps/cloudflare/workers/api
+          - apps/web
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -34,8 +48,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - &install
-        run: pnpm install --frozen-lockfile --filter '{./apps/cloudflare/workers/*}...' --filter kete
-      - working-directory: apps/cloudflare/workers/${{ matrix.worker }}
+        run: pnpm install --frozen-lockfile --filter '{./apps/cloudflare/workers/*}...' --filter '@kete/web...' --filter kete
+      - working-directory: ${{ matrix.folder }}
         run: |
           pnpm typecheck
           pnpm exec wrangler deploy --dry-run
@@ -88,3 +102,7 @@ jobs:
           for worker in jobs ota api; do
             (cd "apps/cloudflare/workers/$worker" && pnpm exec wrangler deploy)
           done
+      - name: Deploy the website, which reads its prices from the API
+        env: *credentials
+        working-directory: apps/web
+        run: pnpm exec wrangler deploy

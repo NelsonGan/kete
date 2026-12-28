@@ -33,8 +33,9 @@ const get = (path: string, headers = {}) => new Request(`https://kete.my${path}`
 test('the first of our languages in the list wins, by weight', () => {
   assert.equal(languageOf(null), 'en')
   assert.equal(languageOf('ms-MY,ms;q=0.9,en;q=0.8'), 'ms')
-  assert.equal(languageOf('zh-MY,en-GB;q=0.8,ms;q=0.7'), 'en')
+  assert.equal(languageOf('zh-MY,en-GB;q=0.8,ms;q=0.7'), 'zh')
   assert.equal(languageOf('en;q=0.4, ms;q=0.9'), 'ms')
+  assert.equal(languageOf('ta-MY,en-GB;q=0.8,ms;q=0.7'), 'en')
   assert.equal(languageOf('ms;q=0, fr'), 'en')
 })
 
@@ -44,6 +45,13 @@ test('/ sends a visitor to their language and is never kept', async () => {
   assert.equal(reply.status, 302)
   assert.equal(reply.headers.get('location'), '/ms/')
   assert.match(reply.headers.get('cache-control') ?? '', /no-store/)
+})
+
+test('www goes to the address without it', async () => {
+  const { it } = env(() => new Response())
+  const reply = await worker.fetch(new Request('https://www.kete.my/terms'), it)
+  assert.equal(reply.status, 301)
+  assert.equal(reply.headers.get('location'), 'https://kete.my/terms')
 })
 
 test('prices are the week in force, not the one announced for tomorrow', () => {
@@ -59,7 +67,10 @@ test('prices are trimmed and kept a while, and a failure is not kept', async () 
   const reply = await worker.fetch(get('/prices.json'), good.it)
   assert.deepEqual(Object.keys(await reply.json()), ['week', 'quota', 'home', 'ac', 'dc'])
   assert.match(reply.headers.get('cache-control') ?? '', /max-age=900/)
-  const bad = await worker.fetch(get('/prices.json'), env(() => new Response('', { status: 500 })).it)
+  const bad = await worker.fetch(
+    get('/prices.json'),
+    env(() => new Response('', { status: 500 })).it,
+  )
   assert.equal(bad.status, 502)
   assert.equal(bad.headers.get('cache-control'), 'no-store')
 })

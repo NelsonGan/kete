@@ -1,41 +1,45 @@
+import type { Language } from '../site.ts'
+
 /**
- * The page in English. `ms.ts` is the same page in Malay, and is written, not
+ * The page in English. `ms.ts` and `zh.ts` are the same page, written and not
  * translated. `<b>` is what matters in a sentence, and `<i>name</i>` a tile in it.
  */
 export const en = {
-  title: 'Kete app: petrol, EV, service and roadtax in one place',
+  title: 'Kete app: petrol, EV, service and roadtax costs',
   description:
-    'Know what your car or motorcycle really costs. Petrol, EV charging, real km/L, service, roadtax, tolls and BUDI95 litres in one app for Malaysian drivers.',
+    'Log petrol, EV charging, real km/L, service, roadtax, tolls and BUDI95 litres for your car or motorcycle in Malaysia. Coming to iPhone and Android.',
   skip: 'Skip to the page',
-  other: 'Bahasa Malaysia',
-  heading: 'Know what your ride really costs.',
-  lede: 'Petrol, charging, service, road tax, washes and tolls in one app, for cars, motorcycles and EVs.',
+  languages: 'Language',
+  heading: 'See what your vehicle costs a month',
+  lede: 'Kete is an app for logging petrol, charging, service, road tax, washes and tolls. It works for cars, motorcycles and EVs in Malaysia.',
   soon: 'Coming to iPhone and Android',
+  date: '{day} {month}',
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  sen: 'sen',
 
   dial: {
     fuel: '<b>Petrol</b> a month, about',
     diesel: '<b>Diesel</b> a month, about',
     charge: '<b>Charging</b> a month, about',
     plate: 'Number plate',
-    plateHint: 'Type yours',
+    plateHint: 'Type your plate',
     turn: 'Drag to turn it round',
-    turnLeft: 'Turn left',
-    turnRight: 'Turn right',
     km: 'Kilometres a month',
     spoken: '{km} km, {amount} a month',
     goes: 'The {name} should do about <b>{value} {unit}</b>, at <b>{rate}</b> {measure}.',
+    goesEv: 'The {name} should do about <b>{value} {unit}</b>, at <b>{rate}</b> {measure}.',
     litre: 'a litre',
     kwh: 'a kWh',
-    past: 'Of that, <b>{litres} L</b> is past the BUDI95 limit of {quota} L, at {rate}.',
+    past: 'About <b>{litres} L</b> of it is past the BUDI95 limit of {quota} L, at {rate}.',
   },
   rig: {
-    which: 'Which one is yours?',
+    which: 'Vehicle',
     paint: 'Paint',
     any: 'Any colour',
     paints: {
       white: 'White',
       silver: 'Silver',
-      graphite: 'Graphite',
+      graphite: 'Dark grey',
       black: 'Black',
       red: 'Red',
       blue: 'Blue',
@@ -44,8 +48,8 @@ export const en = {
       green: 'Green',
       brown: 'Brown',
     },
-    pump: 'At the pump',
-    plug: 'Where do you charge most?',
+    pump: 'Pump price',
+    plug: 'Charged at',
     supplies: {
       budi: 'With BUDI',
       market: 'Market price',
@@ -56,45 +60,49 @@ export const en = {
   },
 
   receipt: {
-    heading: 'The rest only you know.',
-    body: 'Pump prices, road tax and what parts usually cost are published, so this page can print them. Your tolls, parking, washes and insurance are not. Log those in Kete and it adds up the whole month, down to the sen for each kilometre.',
+    heading: 'What the month adds up to',
+    body: 'Fuel, parts and road tax are worked out here from published prices. Insurance, tolls, parking and washes are blank, because those figures are yours. Log them in Kete and it totals the month and the cost of each kilometre.',
     driven: '{km} km a month',
+    diesel: 'Diesel',
     fuel: '{grade}, {units} L',
     charge: '{units} kWh',
     at: 'At {rate}',
+    atKwh: 'At {rate}',
     past: 'Past the BUDI95 limit, {units} L',
     care: 'Tyres, oil and parts',
-    careDetail: 'Spread over their life',
+    careDetail: 'Averaged over how long they last',
     tax: 'Road tax',
     taxDetail: '{amount} a year, {region}',
     insurance: 'Insurance',
     toll: 'Toll and parking',
     wash: 'Washes',
-    yours: 'Yours to add',
-    total: 'So far',
+    yours: 'Left blank',
+    total: 'Subtotal',
     each: 'Cost to drive',
     senKm: '{sen} sen a km',
     estimate: 'An estimate, from published rates.',
     regions: { peninsular: 'Peninsular', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Log a fill and Kete works out your <i>gauge-fill</i> <b>real km/L</b> and how much <i>gas-pump-fill</i> <b>BUDI95</b> is left. It counts down to the next <i>wrench-fill</i> <b>service</b>, and to <i>shield-check-fill</i> <b>road tax and insurance</b>. It keeps every <i>letter-circle-p-fill</i> <b>toll and parking</b>, <i>drop-fill</i> <b>wash</b> and <i>charging-station-fill</i> <b>charge</b>, holds your <i>file-text-fill</i> <b>papers</b>, adds up a <i>briefcase-fill</i> <b>work claim</b>, and prices the drive <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  say: 'Log a fill and Kete works out your <i>gauge-fill</i> <b>real km/L</b> and about how much <i>gas-pump-fill</i> <b>BUDI95</b> is left. It reminds you when <i>wrench-fill</i> <b>service</b>, <i>shield-check-fill</i> <b>road tax and insurance</b> are due. It keeps <i>letter-circle-p-fill</i> <b>toll and parking</b>, <i>drop-fill</i> <b>washes</b> and <i>charging-station-fill</i> <b>charges</b> in one logbook, with photos of your <i>file-text-fill</i> <b>papers</b>. It makes a PDF of your <i>briefcase-fill</i> <b>work claims</b>, and works out petrol and toll for <i>road-horizon-fill</i> <b>balik kampung</b>.',
 
   shots: {
-    heading: 'Inside the app',
-    body: 'Real screens. The vehicles and amounts in them are made up.',
+    heading: 'Screens from the app',
+    body: 'The vehicles and amounts in them are made up.',
+    /** Whose screens they are. */
+    from: 'en' as Language,
     list: [
-      ['dash', 'Dash', 'What is left, and what is due'],
-      ['logbook', 'Logbook', 'Every fill, toll and wash, by odometer'],
-      ['care', 'Care', 'What needs doing, and where'],
-      ['charge', 'Charging', 'Laid out like the charger’s own screen'],
-      ['claims', 'Work claims', 'Mileage and toll, ready to send'],
-      ['papers', 'Glovebox', 'Road tax and licence, with no signal'],
-    ],
+      ['dash', 'Dash', 'BUDI95 left, and what is due'],
+      ['logbook', 'Logbook', 'Fills, tolls and washes, by odometer'],
+      ['care', 'Care', 'Which parts are due'],
+      ['charge', 'Charging', 'Amount, kWh and battery'],
+      ['claims', 'Work claims', 'Mileage and toll for the month'],
+      ['papers', 'Glovebox', 'Road tax, licence and insurance'],
+    ] as [id: string, title: string, detail: string][],
   },
 
   pump: {
-    heading: 'At the pump',
+    heading: 'Pump prices',
     from: 'RM a litre, from {date}',
     budi95: 'RON95 with BUDI',
     ron97: 'RON97',
@@ -105,32 +113,35 @@ export const en = {
   },
 
   answers: {
-    heading: 'Before you ask',
+    heading: 'Questions',
     list: [
-      ['When is it out?', 'There is no date yet. The store links will be on this page.'],
       [
         'What does it cost?',
         'Logging by hand, reminders and every calculator are free. Kete Pro is a subscription for more photo reading, more vehicles, sharing a garage and exports.',
       ],
       [
-        'Do I have to type everything?',
-        'No. Take a photo of the pump, the odometer or a receipt, or say “full tank, RM60”. Leave out the odometer and Kete guesses, and marks it as a guess.',
+        'Which vehicles are in it?',
+        'Cars, motorcycles and EVs registered in Malaysia. A model that is not listed can be typed in.',
+      ],
+      [
+        'Can it read a receipt?',
+        'Yes. Take a photo of the pump, the odometer or a receipt, then check what it read. You can also say “full tank, RM60”. If you leave out the odometer, Kete estimates it and marks it as an estimate.',
       ],
       [
         'Can it renew my roadtax?',
-        'No. It tells you from two months before that you can renew, and again before it runs out. You renew with JPJ or an authorised agent.',
+        'No. It reminds you when you can renew, two months before the date, and again before it runs out. Renewal is with JPJ or an authorised agent.',
       ],
       [
         'Is the BUDI95 figure official?',
-        'No. It is an estimate from the fills you log. Your official balance is on the <a>BUDI Madani portal</a>.',
+        'No. It is an estimate from the fills you log. The official balance is on the <a>BUDI Madani portal</a>.',
       ],
     ] as [string, string][],
   },
 
   end: {
-    heading: 'Coming to iPhone and Android.',
-    body: 'Not in the stores yet. The links will be here when it is.',
-    top: 'Try another ride',
+    heading: 'Coming to iPhone and Android',
+    body: 'It is not in the stores yet. The links will be on this page.',
+    top: 'Change the vehicle',
   },
   foot: {
     independent:
@@ -141,6 +152,5 @@ export const en = {
     terms: 'Terms',
     help: 'Help',
   },
-  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 }
 export type Copy = typeof en

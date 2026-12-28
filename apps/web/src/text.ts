@@ -1,23 +1,33 @@
-import { decimal, formatAmount, formatKm, formatRm, formatRmShort, type PriceWeek, ringgit } from '@kete/shared'
+import {
+  decimal,
+  formatAmount,
+  formatKm,
+  formatRm,
+  formatRmShort,
+  type PriceWeek,
+  ringgit,
+} from '@kete/shared'
 import type { Copy } from './copy/en.ts'
 import type { Month, Ride, Supply } from './model.ts'
 
 /** The words that change with the dial, for the build and for the browser alike. */
-export type Spoken = Pick<Copy, 'dial' | 'receipt' | 'pump' | 'months'>
+export type Spoken = Pick<Copy, 'dial' | 'receipt' | 'pump' | 'months' | 'date' | 'sen'>
 
 export const fill = (text: string, values: Record<string, string>): string =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all)
 
 /** A litre is priced in ringgit and a kWh, being less than one, in sen. */
-const perUnit = (sen: number) =>
-  sen < 100 ? `${decimal(sen, 1).replace(/\.0$/, '')} sen` : formatRm(sen)
+const perUnit = (sen: number, word: string) =>
+  sen < 100 ? `${decimal(sen, 1).replace(/\.0$/, '')} ${word}` : formatRm(sen)
 
 const units = (thousandths: number) => decimal(thousandths / 1000, 1)
 
-/** `24 Dec`, or `24 Dis`. */
-export function dayText(date: string, months: readonly string[]): string {
-  return `${Number(date.slice(8, 10))} ${months[Number(date.slice(5, 7)) - 1]}`
-}
+/** `24 Dec`, `24 Dis`, or `12月24日`. */
+export const dayText = (date: string, { months, date: shape }: Spoken): string =>
+  fill(shape, {
+    day: String(Number(date.slice(8, 10))),
+    month: months[Number(date.slice(5, 7)) - 1] ?? '',
+  })
 
 /**
  * What each `data-t` on the page says. The values are HTML, made of our own copy, a
@@ -29,13 +39,13 @@ export function wordsFor(
   state: { km: number; supply: Supply },
   month: Month,
   quotaLitres: number,
-  { dial, receipt }: Spoken,
+  { dial, receipt, sen }: Spoken,
 ): Record<string, string> {
   const ev = ride.grade === null
   const amount = ringgit(month.energySen)
-  const rate = perUnit(month.rate)
+  const rate = perUnit(month.rate, sen)
   const grade =
-    (ride.grade === 'diesel' ? 'Diesel' : 'RON95') + (state.supply === 'budi' ? ' BUDI' : '')
+    (ride.grade === 'diesel' ? receipt.diesel : 'RON95') + (state.supply === 'budi' ? ' BUDI' : '')
   const past = month.past
   const within = month.energySen - (past?.sen ?? 0)
   return {
@@ -43,7 +53,7 @@ export function wordsFor(
     rm: amount.rm,
     sen: `.${amount.sen}`,
     km: `${formatKm(state.km)} km`,
-    goes: fill(dial.goes, {
+    goes: fill(ev ? dial.goesEv : dial.goes, {
       name: ride.name,
       value: decimal(ride.goes, 1),
       unit: ev ? 'km/kWh' : 'km/L',
@@ -64,7 +74,7 @@ export function wordsFor(
       units: units(month.units - (past?.ml ?? 0)),
     }),
     'r-fuel-sen': formatAmount(within),
-    'r-at': fill(receipt.at, { rate }),
+    'r-at': fill(ev ? receipt.atKwh : receipt.at, { rate }),
     'r-past': past ? fill(receipt.past, { units: units(past.ml) }) : '',
     'r-past-sen': past ? formatAmount(past.sen) : '',
     'r-past-at': past ? fill(receipt.at, { rate: formatRm(past.rate) }) : '',
@@ -79,10 +89,11 @@ export function wordsFor(
   }
 }
 
-export function pumpWords(week: PriceWeek, { pump, months }: Spoken): Record<string, string> {
+export function pumpWords(week: PriceWeek, spoken: Spoken): Record<string, string> {
+  const { pump } = spoken
   const rm = (sen: number) => decimal(sen / 100, 2)
   return {
-    'p-from': fill(pump.from, { date: dayText(week.date, months) }),
+    'p-from': fill(pump.from, { date: dayText(week.date, spoken) }),
     'p-95': rm(week.ron95_budi),
     'p-95-market': fill(pump.market, { price: formatRm(week.ron95) }),
     'p-97': rm(week.ron97),

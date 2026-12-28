@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { formatRm, regionOfPlate, roadTaxSen } from '@kete/shared'
+import { formatRm, regionOfPlate } from '@kete/shared'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
 import { builtRates, jobs, rides, WATCHED } from '../src/rides.ts'
 
@@ -65,14 +65,10 @@ test('every vehicle has figures, a plate of its own and a needle on the scale', 
         assert.ok(at > 0 && at <= 1 && Number.isFinite(m.senPerKm), `${r.look} ${supply} ${km}`)
       }
   }
-  assert.ok(typeof roadTaxSen === 'function')
 })
 
 test('what wears out is what the app watches from the first day', () => {
-  const source = readFileSync(
-    new URL('../../mobile/src/data/actions.ts', import.meta.url),
-    'utf8',
-  )
+  const source = readFileSync(new URL('../../mobile/src/data/actions.ts', import.meta.url), 'utf8')
   const block = /const WATCHED = \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
   const app = Object.fromEntries(
     [...block.matchAll(/(\w+): \[([^\]]+)\]/g)].map(([, key, list]) => [

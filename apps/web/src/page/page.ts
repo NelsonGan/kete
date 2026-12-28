@@ -3,9 +3,9 @@ import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
 import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
 import { builtRates, jobs, rides } from '../rides.ts'
-import { HELP, type Language, ORIGIN } from '../site.ts'
+import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
-import { barcode, dial, escape, icon, logo, plate, say } from './parts.ts'
+import { attribute, barcode, dial, icon, logo, plate, say } from './parts.ts'
 import { panelColor } from './theme.ts'
 
 export interface Assets {
@@ -20,7 +20,7 @@ const linked = (text: string, href: string) =>
   text.replace('<a>', `<a href="${href}" rel="noopener">`)
 
 export function page(language: Language, copy: Copy, assets: Assets): string {
-  const other: Language = language === 'en' ? 'ms' : 'en'
+  const others = LANGUAGES.filter((l) => l !== language)
   const ride = rides[0]
   if (!ride) throw new Error('No vehicles')
   const supply = suppliesFor(ride)[0] ?? 'budi'
@@ -31,6 +31,8 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
     receipt: copy.receipt,
     pump: copy.pump,
     months: copy.months,
+    date: copy.date,
+    sen: copy.sen,
   }
   const words = {
     ...wordsFor(ride, start, month, builtRates.quotaLitres, spoken),
@@ -52,7 +54,7 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
         name: 'Kete',
         alternateName: 'Kete app',
         url: `${ORIGIN}/`,
-        inLanguage: ['en-MY', 'ms-MY'],
+        inLanguage: LANGUAGES.map((l) => NAMES[l].region),
       },
       {
         '@type': 'MobileApplication',
@@ -63,7 +65,7 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
         image,
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'iOS, Android',
-        inLanguage: ['en-MY', 'ms-MY'],
+        inLanguage: LANGUAGES.map((l) => NAMES[l].region),
         countriesSupported: 'MY',
       },
     ],
@@ -77,27 +79,26 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
   const blank = `<span class="blank" aria-hidden="true"></span><span class="sr">${r.yours}</span>`
 
   return `<!doctype html>
-<html lang="${language}">
+<html lang="${NAMES[language].tag}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escape(copy.title)}</title>
-<meta name="description" content="${escape(copy.description)}">
+<title>${attribute(copy.title)}</title>
+<meta name="description" content="${attribute(copy.description)}">
 <link rel="canonical" href="${url}">
-<link rel="alternate" hreflang="en-MY" href="${ORIGIN}/en/">
-<link rel="alternate" hreflang="ms-MY" href="${ORIGIN}/ms/">
+${LANGUAGES.map((l) => `<link rel="alternate" hreflang="${NAMES[l].region}" href="${ORIGIN}/${l}/">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${ORIGIN}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kete">
 <meta property="og:url" content="${url}">
-<meta property="og:title" content="${escape(copy.title)}">
-<meta property="og:description" content="${escape(copy.description)}">
+<meta property="og:title" content="${attribute(copy.title)}">
+<meta property="og:description" content="${attribute(copy.description)}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${escape(copy.heading)}">
+<meta property="og:image:alt" content="${attribute(copy.heading)}">
 <meta property="og:locale" content="${language}_MY">
-<meta property="og:locale:alternate" content="${other}_MY">
+${others.map((l) => `<meta property="og:locale:alternate" content="${l}_MY">`).join('\n')}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
@@ -112,7 +113,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <div class="hero" data-face="${ride.face}">
 <header class="top">
 <a href="/${language}/" aria-label="Kete">${logo()}</a>
-<a class="chip" href="/${other}/" hreflang="${other}" lang="${other}">${copy.other}</a>
+<nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
 </header>
 <main id="main" tabindex="-1" class="ride">
 <div class="words">
@@ -120,7 +121,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <p class="lede">${copy.lede}</p>
 <p class="soon">${copy.soon}</p>
 </div>
-<section class="gauge" aria-label="${escape(copy.heading)}">
+<section class="gauge" aria-label="${attribute(copy.heading)}">
 <label class="tag">${plate(`<span class="letters"><span data-plate>${ride.plate}</span><input id="plate" type="text" value="${ride.plate}" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="${d.plate}"></span>`)}<span class="hint">${icon('pencil-simple-fill')}${d.plateHint}</span></label>
 ${t('label', 'p', ' class="label"')}
 <p class="number"><small>RM</small>${t('rm')}${t('sen', 'small')}</p>
@@ -130,7 +131,7 @@ ${dial(
   [1, 2].map((n) => `RM${(scaleOf(ride.kind) * n) / 300}`),
 )}
 <div class="stage" style="--w:${ride.width};--a:${ride.aspect}" tabindex="0" role="slider" aria-label="${d.turn}" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
-<img src="${car(ride.look, '560')}" srcset="${car(ride.look, '560')} 560w, ${car(ride.look, '1000')} 1000w" sizes="(min-width:1000px) 530px, 78vw" width="1000" height="${high(ride)}" alt="" fetchpriority="high">
+<img src="${car(ride.look, '640')}" srcset="${car(ride.look, '640')} 640w, ${car(ride.look, '1000')} 1000w" sizes="(min-width:1000px) 530px, 78vw" width="1000" height="${high(ride)}" alt="" fetchpriority="high">
 <canvas hidden></canvas>
 </div>
 </div>
@@ -195,7 +196,7 @@ ${barcode(ride.plate)}
 <ul tabindex="0" aria-labelledby="shots">${copy.shots.list
     .map(
       ([id, title, detail]) =>
-        `<li><h3>${title}</h3><p>${detail}</p><img src="${assets.url(`shots/${language}-${id}.webp`)}" width="603" height="1311" alt="" loading="lazy" decoding="async"></li>`,
+        `<li><h3>${title}</h3><p>${detail}</p><img src="${assets.url(`shots/${copy.shots.from}-${id}.webp`)}" width="603" height="1311" alt="" loading="lazy" decoding="async"></li>`,
     )
     .join('')}</ul>
 </section>
@@ -222,16 +223,16 @@ ${barcode(ride.plate)}
 
 <section class="wrap"><div class="end" data-face="kuning">
 <h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
-<div class="face">${dial(1, [])}<img src="${car(ride.look, '560')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
+<div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
 
 <footer class="wrap">
 <p>${copy.foot.independent}</p>
 <p>${copy.foot.sources}</p>
-<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}" rel="noopener">${copy.foot.help}</a><a href="/${other}/" hreflang="${other}" lang="${other}">${copy.other}</a></nav>
+<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
 </footer>
 <script type="application/json" id="data">${json({
-    rides: rides.map((v) => ({ ...v, still: [car(v.look, '560'), car(v.look, '1000')] })),
+    rides: rides.map((v) => ({ ...v, still: [car(v.look, '640'), car(v.look, '1000')] })),
     jobs,
     rates: builtRates,
     spoken,
@@ -263,9 +264,10 @@ function ruler(): string {
   return `<svg width="${width}" height="56" viewBox="0 0 ${width} 56" aria-hidden="true"><path class="short" d="${short}"/><path class="long" d="${long}"/>${labels}</svg>`
 }
 
-/** For an address that is not there, in both languages at once. */
+/** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${assets.css}</style></head>
 <body><div class="hero lost" data-face="kuning"><header class="top"><a href="/" aria-label="Kete">${logo()}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
-<p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>${dial(0, [])}</main></div></body></html>`
+<p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>
+<p class="lede" lang="zh-Hans">找不到这一页。<a href="/zh/">Kete 简体中文</a></p>${dial(0, [])}</main></div></body></html>`

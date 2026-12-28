@@ -3,12 +3,11 @@ import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { build, transform } from 'esbuild'
-import { en } from '../src/copy/en.ts'
-import { ms } from '../src/copy/ms.ts'
+import { copies } from '../src/copy/index.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { appIcon } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
-import { type Language, ORIGIN } from '../src/site.ts'
+import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
 
 const root = join(import.meta.dirname, '..')
 const dist = join(root, 'dist')
@@ -60,20 +59,18 @@ const assets: Assets = {
   script: script[0].replace(/^dist/, ''),
 }
 
-const languages: [Language, typeof en][] = [
-  ['en', en],
-  ['ms', ms],
-]
-for (const [language, copy] of languages)
-  put(`${language}/index.html`, page(language, copy, assets))
+for (const language of LANGUAGES)
+  put(`${language}/index.html`, page(language, copies[language], assets))
 put('404.html', lost(assets))
 put('icon.svg', appIcon())
 cpSync(join(root, 'public/apple-touch-icon.png'), join(dist, 'apple-touch-icon.png'))
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
-const links = `<xhtml:link rel="alternate" hreflang="en-MY" href="${ORIGIN}/en/"/><xhtml:link rel="alternate" hreflang="ms-MY" href="${ORIGIN}/ms/"/><xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/"/>`
+const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
+  .map(([tag, path]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${ORIGIN}${path}"/>`)
+  .join('')
 put(
   'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${languages.map(([l]) => `<url><loc>${ORIGIN}/${l}/</loc>${links}</url>`).join('')}</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${LANGUAGES.map((l) => `<url><loc>${ORIGIN}/${l}/</loc>${links}</url>`).join('')}</urlset>\n`,
 )
 put(
   '_headers',

@@ -37,7 +37,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       canvas.height = height
     }
     drawing.draw({ yaw, pitch: 0, paint, width, height, shadow: true })
-    const degrees = Math.round((((yaw * 180) / Math.PI + 180) % 360 + 360) % 360) - 180
+    const degrees = Math.round(((((yaw * 180) / Math.PI + 180) % 360) + 360) % 360) - 180
     stage.setAttribute('aria-valuenow', String(degrees))
   }
   const ask = () => {

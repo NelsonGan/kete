@@ -1,10 +1,9 @@
 import type { PriceWeek } from '@kete/shared'
-import { LANGUAGES } from './site.ts'
+import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
- * kete.my is files. The Worker runs only for the addresses named in
- * `run_worker_first`: picking a language at `/`, and what it passes on from the API
- * Worker, so that nothing here has to be told where that one lives.
+ * kete.my is files. The Worker sends www to the address without it, picks a language at
+ * `/`, and passes on what the API Worker has: prices, the two documents, the drawings.
  */
 interface Fetcher {
   fetch(request: Request): Promise<Response>
@@ -76,6 +75,8 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
     const url = new URL(request.url)
+    if (url.hostname.startsWith('www.'))
+      return Response.redirect(`${ORIGIN}${url.pathname}${url.search}`, 301)
     if (url.pathname === '/')
       return new Response(null, {
         status: 302,

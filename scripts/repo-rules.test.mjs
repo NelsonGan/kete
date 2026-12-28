@@ -75,9 +75,11 @@ test('store builds require a dispatch, OTA goes through beta and the soak', () =
   for (const file of workflows)
     if (!file.endsWith('/deploy.yml'))
       assert.doesNotMatch(read(file), /hot-updater(?:\/dist\/index\.mjs)? deploy\b|eas submit\b/)
+  // A change to the website is not a change to the app, and must not reach phones.
+  assert.match(deploy, /NON_APP_PATHS: '[^']*\|apps\/web\//)
   const backend = read('.github/workflows/cloudflare.yml')
   assert.match(backend, /deploy:\s+needs: schema/)
-  assert.match(backend, /for worker in jobs ota api;/)
+  assert.match(backend, /for worker in jobs ota api;[\s\S]*working-directory: apps\/web/)
 })
 
 test('Claude and Codex share one skills directory', () => {
