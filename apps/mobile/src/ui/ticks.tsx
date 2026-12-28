@@ -26,7 +26,6 @@ export function Ticks({
   height = 26,
   stroke = 3,
   gapAfter,
-  offColor,
   width,
   label,
 }: {
@@ -37,7 +36,6 @@ export function Ticks({
   stroke?: number
   /** Leaves a space after these ticks, to group them: one group for each fill. */
   gapAfter?: readonly number[]
-  offColor?: string
   width?: DimensionValue
   label?: string
 }) {
@@ -81,7 +79,7 @@ export function Ticks({
         {rest ? (
           <Path
             d={rest}
-            stroke={offColor ?? face?.off ?? color['tick-off']}
+            stroke={face?.off ?? color['tick-off']}
             strokeWidth={stroke}
             strokeLinecap="round"
           />
@@ -107,26 +105,15 @@ export function Ticks({
 export function Progress({
   value,
   total = 50,
-  color: colorProp,
   height,
-  label,
 }: {
   /** 0 to 1. Past 1 is full. */
   value: number
   total?: number
-  color?: string
   height?: number
-  label?: string
 }) {
   const { color } = useTheme()
   const face = useFace()
   const count = progressTicks(value, total)
-  return (
-    <Ticks
-      total={total}
-      height={height}
-      label={label}
-      runs={[{ count, color: colorProp ?? face?.on ?? color.tick }]}
-    />
-  )
+  return <Ticks total={total} height={height} runs={[{ count, color: face?.on ?? color.tick }]} />
 }

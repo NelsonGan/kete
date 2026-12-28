@@ -20,7 +20,7 @@ import {
  * and anything else waits for the next free one, so three jobs due together are
  * three quiet mornings and not three buzzes in a row.
  */
-export type Nudge =
+type Nudge =
   | { kind: 'care'; vehicleId: string; reminderId: string; dueIn: number }
   | { kind: 'cover_renew'; vehicleId: string; what: 'insurance' | 'road_tax'; until: DateString }
   | { kind: 'cover_soon'; vehicleId: string; what: 'insurance' | 'road_tax'; dueIn: number }

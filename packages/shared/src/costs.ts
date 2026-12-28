@@ -2,7 +2,7 @@ import type { Entry, EntryKind } from './schema.ts'
 import { type DateString, dateOf, daysInMonth, type MonthString, startOfDate } from './time.ts'
 
 /** The five places money goes, plus the rest. Colours and icons hang off these names. */
-export const COST_GROUPS = ['fuel', 'toll', 'care', 'cover', 'wash', 'other'] as const
+const COST_GROUPS = ['fuel', 'toll', 'care', 'cover', 'wash', 'other'] as const
 export type CostGroup = (typeof COST_GROUPS)[number]
 
 const GROUP: Record<EntryKind, CostGroup | null> = {
@@ -48,7 +48,7 @@ export function costsBetween(entries: readonly Entry[], from: number, to: number
   }
 }
 
-export interface DaySpend {
+interface DaySpend {
   date: DateString
   sen: number
   /** The group that cost most that day, which is the colour its bar takes. */

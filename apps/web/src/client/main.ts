@@ -8,10 +8,10 @@ import {
   needleAt,
   type Rates,
   type Ride,
-  ROOM,
   type Supply,
   scaleOf,
   suppliesFor,
+  vehicleHeight,
 } from '../model.ts'
 import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import type { LiveRates } from '../worker.ts'
@@ -263,7 +263,7 @@ async function dress() {
   for (const img of [picture, ...echoes]) {
     img.removeAttribute('srcset')
     img.src = plain || img === picture ? large : small
-    img.height = Math.round(1000 / ROOM / ride.aspect / 0.94)
+    img.height = vehicleHeight(ride)
     img.classList.toggle('shape', plain)
     img.style.setProperty('--w', String(ride.width))
     img.style.setProperty('--a', String(ride.aspect))

@@ -38,7 +38,7 @@ function accountId() {
 }
 const DAY = 86_400_000
 export const INSTALL_DAYS = 14
-export const MARK_MIN_INSTALLS = 10
+const MARK_MIN_INSTALLS = 10
 const PREFIX = 'native-builds/'
 const UUID7 = /^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[a-f0-9]{4}-[a-f0-9]{12}$/
 
@@ -166,7 +166,7 @@ export function markBuild(b, run = hu) {
 }
 
 // The R2 adapter hot-updater.config.ts uses.
-export function bucket() {
+function bucket() {
   const accessKeyId = process.env.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID
   const secretAccessKey = process.env.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY
   if (!accessKeyId || !secretAccessKey) throw new Error('The R2 access key is not set')

@@ -6,7 +6,7 @@
  * balance loan at the same printed percentage costs roughly half. People still
  * quote both, so the calculator takes either and always shows the other.
  */
-export interface LoanResult {
+interface LoanResult {
   borrowedSen: number
   months: number
   monthlySen: number

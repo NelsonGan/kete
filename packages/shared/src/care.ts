@@ -12,20 +12,20 @@ import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } f
  */
 
 type Care = EntryOf<'care'>
-export const isCare = (entry: Entry): entry is Care => entry.kind === 'care'
+const isCare = (entry: Entry): entry is Care => entry.kind === 'care'
 
 /** The bundled visit a workshop does: oil, filter, checks. Named by its milestone. */
 export const SERVICE = 'service'
 /** Doing any of these counts as having had the service. */
 const SERVICE_ITEMS = ['engine_oil', 'oil_filter']
 
-export interface DoneAt {
+interface DoneAt {
   km: number | null
   on: DateString
   entryId: string | null
 }
 
-export type Urgency = 'overdue' | 'soon' | 'later'
+type Urgency = 'overdue' | 'soon' | 'later'
 
 export interface CareStatus {
   reminder: Reminder

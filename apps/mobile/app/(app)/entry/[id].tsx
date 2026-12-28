@@ -461,7 +461,7 @@ function Photos({ entry }: { entry: Entry }) {
   )
 }
 
-export function Photo({ garage, id }: { garage: string; id: string }) {
+function Photo({ garage, id }: { garage: string; id: string }) {
   const { t } = useTranslation()
   const uri = useMediaUri(garage, id)
   const [open, setOpen] = useState(false)

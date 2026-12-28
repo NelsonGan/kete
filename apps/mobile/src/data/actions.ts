@@ -31,7 +31,7 @@ const firstReminders = (vehicle: Vehicle, spec: CatalogueEngine | null): Reminde
   }))
 
 /** How an entry came to be: typed, read off a photo, said, or one tap on an old one. */
-export type How = 'form' | 'photo' | 'said' | 'again'
+type How = 'form' | 'photo' | 'said' | 'again'
 
 export function useActions() {
   const write = useWrite()

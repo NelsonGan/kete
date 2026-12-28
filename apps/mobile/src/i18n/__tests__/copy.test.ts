@@ -17,10 +17,10 @@ test.each(Object.entries(others))(
   '%s fills in the same gaps and marks the same things',
   (_, words) => {
     const wrong = english.filter(([key, text]) => {
+      if (key.endsWith('_one')) return false
       const other = words.get(key)
       if (!other) return true
-      // English says "one vehicle" in words where the others count it, and either is right.
-      const same = /_(one|other)$/.test(key) || String(holes(text)) === String(holes(other))
+      const same = String(holes(text)) === String(holes(other))
       return !same || String(marks(text)) !== String(marks(other))
     })
     expect(wrong.map(([key]) => key)).toEqual([])

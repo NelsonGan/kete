@@ -7,7 +7,7 @@
   "scripts": {
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "test": "node --no-warnings --import ./test/register.mjs --test 'test/**/*.test.ts'",
+    "test": "node --no-warnings --import ../../../../scripts/register.mjs --test 'test/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -16,7 +16,6 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
-    "@types/node": "^26.1.2",
     "typescript": "~6.0.3",
     "wrangler": "^4.177.0"
   }

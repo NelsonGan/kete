@@ -3,7 +3,7 @@ import { bestTank, isFill, type Tank } from './fuel.ts'
 import type { Entry } from './schema.ts'
 import { dateOf } from './time.ts'
 
-export interface YearReview {
+interface YearReview {
   year: number
   km: number
   fills: number

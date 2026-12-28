@@ -52,7 +52,7 @@ const hasPostHogKey = (dotenv: string) =>
   Boolean(process.env.POSTHOG_CLI_API_KEY?.trim()) ||
   (existsSync(dotenv) && /^POSTHOG_CLI_API_KEY=\S/m.test(readFileSync(dotenv, 'utf8')))
 
-export function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapterFactory {
+function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapterFactory {
   return (context) => {
     const adapter = factory(context)
     return {
@@ -114,7 +114,7 @@ export function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapte
 // paginated R2 listing per deploy replaces thousands of HEAD requests on a
 // warm bucket. Never persist the index across runs or use it during pruning.
 type Storage = ReturnType<typeof r2Storage>
-export function withAssetIndex(storage: Storage): Storage {
+function withAssetIndex(storage: Storage): Storage {
   let index: Promise<Set<string> | null> | undefined
   return {
     ...storage,

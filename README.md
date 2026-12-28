@@ -138,7 +138,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.
-- Copy says what is true and useful. No reassurance and no cheering.
+- Copy says what is true and useful. No reassurance and no cheering. English uses
+  both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
 
 ### Vehicles
 
@@ -160,7 +161,8 @@ node scripts/publish-cars.mjs --remote
 
 They go in the gitignored `.car-models/code/`. `thumbs.py` makes the small picture of
 each one that lists show. Each file is published under a hash of its contents, and the
-index goes last. A look with no description yet falls back to the nearest version of
+index goes last. Every KCAR file ends with two six-byte plate positions. A height of
+zero leaves that end bare. A look with no description yet falls back to the nearest version of
 the same model, then to a drawing of its body type.
 
 The other drawings are made by scripts too, and only need running after a change to one:
@@ -210,7 +212,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   who saves data or asks for less motion.
 - `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
   over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
-  the week in `src/prices.json`, with its date.
+  the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
 - No cookies, no analytics, and nothing loaded from another address. A configuration

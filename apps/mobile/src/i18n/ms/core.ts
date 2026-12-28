@@ -25,24 +25,19 @@ export const core: Core = {
   loading: 'Sekejap',
   about: 'lebih kurang',
   perKm: 'sen sekilometer',
-  days_one: '{{count}} hari',
   days_other: '{{count}} hari',
-  months_one: '{{count}} bulan',
   months_other: '{{count}} bulan',
   km: '{{km}} km',
   backspace: 'Padam digit terakhir',
   point: 'Titik perpuluhan',
   offline: 'Tiada isyarat',
   offlineSaved: 'Disimpan di sini, dihantar bila ada talian',
-  waiting_one: '{{count}} perubahan menunggu isyarat',
   waiting_other: '{{count}} perubahan menunggu isyarat',
   somethingWrong: 'Tidak berjaya. Cuba lagi.',
 
   sync: {
     gone: 'Rekod ini telah dipadam pada telefon lain.',
-    left_one: 'Anda tiada lagi akses ke garaj ini. {{count}} perubahan belum dihantar.',
     left_other: 'Anda tiada lagi akses ke garaj ini. {{count}} perubahan belum dihantar.',
-    discardAll_one: 'Buang semua {{count}} perubahan untuk garaj ini?',
     discardAll_other: 'Buang semua {{count}} perubahan untuk garaj ini?',
     sharedFull: 'Garaj penuh. Arkibkan kenderaan lain untuk menghantar rekod {{plate}}.',
     failed: 'Garaj tidak dapat dimuatkan',
@@ -131,8 +126,6 @@ export const core: Core = {
     termsLink: 'terma',
     privacyLink: 'dasar privasi',
     ended: 'Anda telah dilog keluar. Log masuk untuk sambung.',
-    kept_one:
-      '{{count}} perubahan masih di telefon ini. Log masuk sebagai {{email}} untuk menghantarnya.',
     kept_other:
       '{{count}} perubahan masih di telefon ini. Log masuk sebagai {{email}} untuk menghantarnya.',
     failed: 'Tidak berjaya. Cuba lagi, atau guna cara lain.',

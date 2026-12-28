@@ -19,7 +19,6 @@ export function Calendar({
   marks,
   ring,
   max,
-  min,
   onPick,
 }: {
   month: MonthString
@@ -29,7 +28,6 @@ export function Calendar({
   /** A day to circle, such as when the quota resets. */
   ring?: DateString
   max?: DateString
-  min?: DateString
   onPick?: (date: DateString) => void
 }) {
   const { color } = useTheme()
@@ -51,7 +49,7 @@ export function Calendar({
         <View key={week[0]?.date} className="flex-row">
           {week.map(({ date, inMonth }) => {
             const mark = marks?.get(date)
-            const off = Boolean((max && date > max) || (min && date < min))
+            const off = Boolean(max && date > max)
             const isSelected = selected === date
             const isToday = date === today
             const ink = isSelected
