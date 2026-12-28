@@ -22,7 +22,7 @@
     "APPLE_CLIENT_IDS": "com.nelsongan.kete",
     // OAuth client ids whose ID tokens are accepted: iOS, then web (which
     // Android's tokens are issued for). Empty: the app hides Google.
-    "GOOGLE_CLIENT_IDS": "",
+    "GOOGLE_CLIENT_IDS": "382630675287-167iog2k9bkbfbdspp1matv5ue2aubha.apps.googleusercontent.com,382630675287-5v4lgt1tc7lgm46errlq3ljuf8nadeui.apps.googleusercontent.com",
     // Empty: codes are not mailed and the app hides email sign-in.
     "EMAIL_FROM": "hello@kete.my",
     "REVENUECAT_ENTITLEMENT_ID": "pro",
