@@ -108,7 +108,7 @@ export async function pull(
     }
     at += 1
   }
-  return { cursor: writeCursor(next), garages, rows, gone, full }
+  return { cursor: writeCursor(next), through: next, garages, rows, gone, full }
 }
 
 const MAX_OPS = 100
@@ -117,7 +117,7 @@ interface Prepared {
   op: string
   garage: string
   statements: D1PreparedStatement[]
-  put?: boolean
+  put?: TableName
 }
 
 /**
@@ -171,7 +171,7 @@ export async function mutate(
         garage: target.garage_id,
         statements: [
           ...remove(env.DB, table, target.id, target.garage_id, op),
-          remember(env.DB, op, target.garage_id, now, null),
+          remember(env.DB, op, target.garage_id, now, 'delete'),
         ],
       })
       continue
@@ -229,9 +229,9 @@ export async function mutate(
         ...(undo ? [revive(env.DB, table, row.id, row.garage_id)] : []),
         remember(env.DB, op, row.garage_id, now, { table, id: row.id, undo }),
         // If the delete never arrived, its late delivery must leave the live row alone.
-        ...(cancel ? [remember(env.DB, cancel, row.garage_id, now, null)] : []),
+        ...(cancel ? [remember(env.DB, cancel, row.garage_id, now, 'cancel')] : []),
       ],
-      put: true,
+      put: table,
     })
   }
 
@@ -247,8 +247,13 @@ export async function mutate(
     // including a second request racing the original one.
     batch.push(
       env.DB.prepare(
-        `SELECT garage_id, op, rev FROM applied WHERE garage_id IN (SELECT value FROM json_each(?1))
-       AND op IN (SELECT value FROM json_each(?2))`,
+        // Between the revision migration and the Worker deploy an older
+        // Worker could still write a zero. Only a pull can confirm those rows.
+        `SELECT a.garage_id, a.op, COALESCE(NULLIF(a.rev, 0), g.rev) AS rev,
+          a.changed AND a.rev > 0 AS changed
+         FROM applied a JOIN garage g ON g.id = a.garage_id
+         WHERE a.garage_id IN (SELECT value FROM json_each(?1))
+           AND a.op IN (SELECT value FROM json_each(?2))`,
       ).bind(JSON.stringify([...garages.keys()]), JSON.stringify(order)),
     )
     const outcome = await env.DB.batch<{
@@ -256,16 +261,28 @@ export async function mutate(
       garage_id: string
       op: string
       rev: number
+      changed: number
     }>(batch)
-    const receipts = new Map(outcome.pop()?.results.map((r) => [`${r.garage_id}:${r.op}`, r.rev]))
+    const receipts = new Map(outcome.pop()?.results.map((r) => [`${r.garage_id}:${r.op}`, r]))
     let at = 0
     for (const { op, garage, statements, put } of prepared) {
       at += 1
       const code = put ? outcome[at]?.results[0]?.reason : null
-      const rev = receipts.get(`${garage}:${op}`)
       if (code && code !== 'applied') results.set(op, { op, ok: false, code })
-      else if (rev !== undefined) results.set(op, { op, ok: true, rev })
-      else throw new Error('Missing operation receipt')
+      else {
+        const receipt = receipts.get(`${garage}:${op}`)
+        if (!receipt) throw new Error('Missing operation receipt')
+        const { rev, changed } = receipt
+        const result: MutationResult = { op, ok: true, rev, changed: !!changed }
+        if (put && changed) {
+          const record = outcome[at + (code === 'applied' ? 0 : 1)]?.results[0]
+          if (record?.rev === rev) {
+            const { rev: _rev, updated_at: _at, ...row } = fromSql(put, record)
+            result.row = row as Rows[TableName]
+          }
+        }
+        results.set(op, result)
+      }
       at += statements.length
     }
   }

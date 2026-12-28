@@ -722,7 +722,15 @@ export type Mutation = {
 )
 
 export type MutationResult =
-  | { op: string; ok: true; rev: number }
+  | {
+      op: string
+      ok: true
+      rev: number
+      /** False for an Undo of a live row, including on retry. */
+      changed: boolean
+      /** The merged row, only while it is still at this revision. */
+      row?: Rows[TableName]
+    }
   /** `code` says whether to try again, tell the driver, or offer Pro. */
   | { op: string; ok: false; code: MutationError; field?: string }
 
@@ -755,6 +763,8 @@ export interface Gone {
 export interface SyncResponse {
   /** Opaque. Send it back next time to get only what changed since. */
   cursor: string
+  /** Each garage's revision covered by this pull, including deletions. */
+  through?: Record<string, number>
   garages: GarageSummary[]
   rows: Partial<SyncRows>
   gone: Gone[]

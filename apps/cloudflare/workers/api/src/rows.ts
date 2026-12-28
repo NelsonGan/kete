@@ -139,10 +139,16 @@ export function upsert(
         .map((c) => `${c} = excluded.${c}`)
         .join(', ')},
       rev = excluded.rev, updated_at = excluded.updated_at
-    WHERE ${table}.garage_id = excluded.garage_id`
+    WHERE ${table}.garage_id = excluded.garage_id RETURNING *`
   const args = [...values, now, edit.baseRev ?? null, edit.op]
   return [
-    db.prepare(`${candidate} SELECT reason FROM checked`).bind(...args),
+    // A retry writes nothing. Return the existing row alongside its reason
+    // so the API can still confirm it if it has the receipt's revision.
+    db
+      .prepare(`${candidate} SELECT checked.reason, prior.* FROM checked
+      LEFT JOIN ${table} prior ON checked.reason = 'applied'
+        AND prior.id = ${id} AND prior.garage_id = ${garage}`)
+      .bind(...args),
     db.prepare(sql).bind(...args),
   ]
 }
@@ -223,19 +229,23 @@ export function remember(
   op: string,
   garageId: string,
   now: number,
-  written: { table: TableName; id: string; undo: boolean } | null,
+  written: { table: TableName; id: string; undo: boolean } | 'delete' | 'cancel',
 ): D1PreparedStatement {
   // A no-op Undo acknowledges the live row's revision, which can be older
   // than the garage counter. The phone may edit it again before pulling.
-  const source = written
+  const put = typeof written === 'object'
+  const changed = put
+    ? 'rev = (SELECT rev FROM garage WHERE id = ?1)'
+    : Number(written === 'delete')
+  const source = put
     ? `FROM ${written.table} WHERE id = ?4 AND garage_id = ?1
          ${written.undo ? '' : 'AND rev = (SELECT rev FROM garage WHERE id = ?1)'}`
     : 'FROM garage WHERE id = ?1'
   return db
     .prepare(
-      `INSERT INTO applied (garage_id, op, at, rev)
-       SELECT ?1, ?2, ?3, rev ${source}
+      `INSERT INTO applied (garage_id, op, at, rev, changed)
+       SELECT ?1, ?2, ?3, rev, ${changed} ${source}
        ON CONFLICT (garage_id, op) DO NOTHING`,
     )
-    .bind(garageId, op, now, ...(written ? [written.id] : []))
+    .bind(garageId, op, now, ...(put ? [written.id] : []))
 }
