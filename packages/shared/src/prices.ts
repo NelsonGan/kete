@@ -41,11 +41,14 @@ export function marketPrice(week: PriceWeek, grade: Grade, region: Region = 'pen
   return isEast(region) ? week.diesel_east : week.diesel
 }
 
+// Earlier imports fill the required price columns with market prices. Those
+// placeholders do not mean the driver could draw on a quota.
+export const BUDI_FROM = { '95': '2025-09-30', diesel: '2026-07-01' } as const
+
 /** What a litre costs within a BUDI quota, or null for a fuel that has none. */
-export function budiPrice(week: PriceWeek, grade: Grade): number | null {
-  if (grade === '95') return week.ron95_budi
-  if (grade === 'diesel') return week.diesel_budi
-  return null
+export function budiPrice(week: PriceWeek, grade: Grade, date = week.date): number | null {
+  if (grade === '97' || date < BUDI_FROM[grade] || week.date < BUDI_FROM[grade]) return null
+  return grade === '95' ? week.ron95_budi : week.diesel_budi
 }
 
 export interface PumpQuote {
@@ -60,6 +63,7 @@ interface QuoteInput {
   week: PriceWeek
   grade: Grade
   region?: Region
+  date?: DateString
   /** Litres left on the driver's quota, or 0 for somebody without one. */
   budiLeftMl: number
 }
@@ -73,7 +77,7 @@ const toPumpMl = (ml: number) => Math.round(ml / 10) * 10
  */
 export function quoteForAmount(amountSen: number, input: QuoteInput): PumpQuote {
   const market = marketPrice(input.week, input.grade, input.region)
-  const budi = budiPrice(input.week, input.grade)
+  const budi = budiPrice(input.week, input.grade, input.date)
   if (budi === null || input.budiLeftMl <= 0) {
     return {
       amount_sen: amountSen,
@@ -107,7 +111,7 @@ export function quoteForAmount(amountSen: number, input: QuoteInput): PumpQuote 
 /** Ringgit for a number of litres, split the same way. */
 export function quoteForLitres(litresMl: number, input: QuoteInput): PumpQuote {
   const market = marketPrice(input.week, input.grade, input.region)
-  const budi = budiPrice(input.week, input.grade)
+  const budi = budiPrice(input.week, input.grade, input.date)
   const budiMl = budi === null ? 0 : Math.min(litresMl, Math.max(0, input.budiLeftMl))
   const cost = (budiMl / 1000) * (budi ?? 0) + ((litresMl - budiMl) / 1000) * market
   return {
@@ -115,6 +119,27 @@ export function quoteForLitres(litresMl: number, input: QuoteInput): PumpQuote {
     litres_ml: litresMl,
     budi_ml: budiMl,
     price_sen: budiMl > 0 && budi !== null ? budi : market,
+    market_sen: market,
+  }
+}
+
+/** Both figures came from the pump. Infer the split, allowing for pump rounding. */
+export function quoteForReceipt(
+  amountSen: number,
+  litresMl: number,
+  input: QuoteInput,
+  usedCard: boolean,
+): PumpQuote {
+  const paid = litresMl ? (amountSen * 1000) / litresMl : 0
+  const market = marketPrice(input.week, input.grade, input.region)
+  const budi = budiPrice(input.week, input.grade, input.date)
+  const share =
+    !usedCard || budi === null || market === budi ? 0 : (market - paid) / (market - budi)
+  return {
+    amount_sen: amountSen,
+    litres_ml: litresMl,
+    budi_ml: share > 0.97 ? litresMl : share < 0.03 ? 0 : Math.round(litresMl * share),
+    price_sen: Math.min(10_000, Math.round(paid)),
     market_sen: market,
   }
 }

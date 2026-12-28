@@ -127,3 +127,10 @@ test('RON97 never draws on a quota', () => {
   assert.equal(quote.budi_ml, 0)
   assert.equal(quote.price_sen, 370)
 })
+
+test('a backdated fill sees only earlier fills and balance checks, down to the minute', () => {
+  const driver = { ...aina, balance_ml: 10_000, balance_at: at('2026-12-09', 10) }
+  const before = quotaState(driver, december, steps, at('2026-12-09', 9, 40))
+  assert.deepEqual([before.leftMl, before.checkedAt, before.fills.length], [269_850, null, 1])
+  assert.equal(quotaState(driver, december, steps, at('2026-12-09', 9, 42)).leftMl, 242_210)
+})

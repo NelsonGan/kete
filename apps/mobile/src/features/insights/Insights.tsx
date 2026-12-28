@@ -29,9 +29,11 @@ export function FillAdviceNotice({ vehicle }: { vehicle: Vehicle }) {
       look={advice.when === 'tonight' ? 'warn' : 'card'}
       icon="gas-pump-fill"
       title={
-        advice.when === 'tonight'
-          ? t('insights.tonight', names)
-          : t('insights.wait', { ...names, day: sayDate(advice.from) })
+        advice.reset
+          ? t('insights.reset', { day: sayDate(advice.reset) })
+          : advice.when === 'tonight'
+            ? t('insights.tonight', names)
+            : t('insights.wait', { ...names, day: sayDate(advice.from) })
       }
       detail={t(advice.when === 'tonight' ? 'insights.tonightDetail' : 'insights.waitDetail', {
         amount,

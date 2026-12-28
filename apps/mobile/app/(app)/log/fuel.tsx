@@ -9,12 +9,12 @@ import {
   formatRm,
   formatRmShort,
   type Grade as GradeName,
-  marketPrice,
   type PumpQuote,
   pricesOn,
   quotaState,
   quoteForAmount,
   quoteForLitres,
+  quoteForReceipt,
   type Vehicle,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
@@ -109,13 +109,13 @@ function FuelForm({
     existing?.detail.full ?? draft.full ?? lastFill?.detail.full ?? true,
   )
   const [missed, setMissed] = useState(existing?.detail.missed_before ?? false)
-  // What was typed. One of them drives and the other is worked out, until both
-  // have been typed, when the pump is believed over the arithmetic.
+  // Only store figures from the receipt or a deliberate choice. The opening
+  // suggestion must give way to whichever field is typed first.
+  const suggested = lastFill?.amount_sen ?? (motorcycle ? 800 : 5_000)
   const [amount, setAmount] = useState<number | null>(
-    existing?.amount_sen ??
-      draft.amount_sen ??
-      (draft.litres_ml ? null : (lastFill?.amount_sen ?? (motorcycle ? 800 : 5_000))),
+    existing?.amount_sen ?? draft.amount_sen ?? null,
   )
+  const [fullEstimate, setFullEstimate] = useState<number | null>(null)
   const [litres, setLitres] = useState<number | null>(
     existing?.detail.litres_ml ?? draft.litres_ml ?? null,
   )
@@ -128,7 +128,7 @@ function FuelForm({
     const others = Object.values(everyEntry).filter((e) => e.id !== existing?.id)
     return quotaState(form.person, others, reference.budi95.quota, form.at)
   }, [form.person, everyEntry, existing?.id, reference, form.at])
-  const subsidised = week ? budiPrice(week, grade) !== null : false
+  const subsidised = week ? budiPrice(week, grade, dateOf(form.at)) !== null : false
   const left = quota && subsidised ? quota.leftMl : 0
 
   const quote: PumpQuote = useMemo(() => {
@@ -140,39 +140,35 @@ function FuelForm({
         price_sen: 0,
         market_sen: 0,
       }
-    const input = { week, grade, region: vehicle.region, budiLeftMl: left }
-    if (amount !== null && litres !== null) {
-      // Both read off the pump. Which price it was says whether BUDI was used.
-      const paid = litres ? amount / (litres / 1000) : 0
-      const market = marketPrice(week, grade, vehicle.region)
-      const budi = budiPrice(week, grade)
-      const share = budi === null || market === budi ? 0 : (market - paid) / (market - budi)
-      const budiMl =
-        budi === null || !form.person?.budi
-          ? 0
-          : Math.round(litres * Math.max(0, Math.min(1, share)))
-      return {
-        amount_sen: amount,
-        litres_ml: litres,
-        budi_ml: budiMl > litres * 0.97 ? litres : budiMl < litres * 0.03 ? 0 : budiMl,
-        // Half typed, the two can make a price no pump has. The typo is pointed out below.
-        price_sen: Math.min(10_000, Math.round(paid)),
-        market_sen: market,
-      }
-    }
-    if (litres !== null) return quoteForLitres(litres, input)
-    return quoteForAmount(amount ?? 0, input)
-  }, [week, grade, vehicle.region, left, amount, litres, form.person])
+    const input = { week, grade, region: vehicle.region, budiLeftMl: left, date: dateOf(form.at) }
+    if (amount !== null && litres !== null)
+      return quoteForReceipt(amount, litres, input, !!form.person?.budi)
+    if (litres !== null || fullEstimate !== null)
+      return quoteForLitres(litres ?? fullEstimate ?? 0, input)
+    return quoteForAmount(amount ?? suggested, input)
+  }, [
+    week,
+    grade,
+    vehicle.region,
+    left,
+    amount,
+    litres,
+    form.person,
+    form.at,
+    fullEstimate,
+    suggested,
+  ])
 
   const pick = (sen: number) => {
     setAmount(sen)
-    setLitres(null)
+    setFullEstimate(null)
     setText(null)
   }
   const fillUp = () => {
     const room = Math.max(0, (vehicle.tank_ml ?? 40_000) - (form.summary.level?.leftMl ?? 0) * 0.98)
     const enough = Math.max(motorcycle ? 1_500 : 10_000, Math.round(room / 10) * 10)
-    setLitres(enough)
+    setFullEstimate(enough)
+    setLitres(null)
     setAmount(null)
     setFull(true)
     setText(null)
@@ -188,14 +184,9 @@ function FuelForm({
       fresh: text === null,
     })
     setText(next)
-    const value = next === '' ? 0 : Number(next)
-    if (typing === 'amount') {
-      setAmount(Math.round(value * 100))
-      if (!existing && !draft.litres_ml) setLitres(null)
-    } else {
-      setLitres(Math.round(value * 1000))
-      if (!existing && !draft.amount_sen) setAmount(null)
-    }
+    setFullEstimate(null)
+    if (typing === 'amount') setAmount(next === '' ? null : Math.round(Number(next) * 100))
+    else setLitres(next === '' ? null : Math.round(Number(next) * 1000))
   }
 
   const typo = checkFill(quote.litres_ml, quote.amount_sen, vehicle.tank_ml)
@@ -343,9 +334,7 @@ function FuelForm({
             <View className="flex-row gap-2.5">
               {[...amounts, null].map((sen) => {
                 const on =
-                  sen === null
-                    ? litres !== null && amount === null
-                    : quote.amount_sen === sen && amount !== null
+                  sen === null ? fullEstimate !== null : quote.amount_sen === sen && litres === null
                 return (
                   <Press
                     key={sen ?? 'full'}
@@ -375,15 +364,11 @@ function FuelForm({
                   <Chip
                     key={sen}
                     title={formatRmShort(sen)}
-                    on={amount !== null && quote.amount_sen === sen}
+                    on={litres === null && quote.amount_sen === sen}
                     onPress={() => pick(sen)}
                   />
                 ))}
-                <Chip
-                  title={t('log.full')}
-                  on={litres !== null && amount === null}
-                  onPress={fillUp}
-                />
+                <Chip title={t('log.full')} on={fullEstimate !== null} onPress={fillUp} />
               </View>
             </>
           )}
@@ -467,7 +452,7 @@ function FuelForm({
                 end={<Toggle on={full} onChange={setFull} label={t('log.filledUp')} />}
               />
               <WhenRow at={form.at} onChange={form.setAt} />
-              {subsidised && form.people.length > 1 ? (
+              {subsidised ? (
                 <PersonRow people={form.people} value={form.person} onChange={form.setPerson} />
               ) : null}
               <PhotoRow garage={vehicle.garage_id} media={form.media} onChange={form.setMedia} />

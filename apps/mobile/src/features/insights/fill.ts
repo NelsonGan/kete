@@ -33,6 +33,8 @@ export function fillContextOf(
     // Never logged a full tank: half of one is as good a guess as any.
     roomMl: Math.max(0, vehicle.tank_ml - (summary.level?.leftMl ?? vehicle.tank_ml / 2)),
     budiLeftMl: quota?.leftMl ?? 0,
+    resetsOn: quota?.resetsOn,
+    nextQuotaMl: quota?.nextQuotaMl,
   }
 }
 

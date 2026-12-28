@@ -4,7 +4,6 @@ import {
   type EvPlan,
   findRoute,
   type Highways,
-  isEast,
   marketPrice,
   type PriceWeek,
   planEv,
@@ -77,7 +76,7 @@ export function planTrip(input: {
 
   const litres = route.km / summary.kmPerL.value
   const grade = vehicle.grade ?? '95'
-  const budi = isEast(vehicle.region) && grade === 'diesel' ? null : budiPrice(week, grade)
+  const budi = budiPrice(week, grade)
   const covered = budi !== null && quota ? Math.min(litres, quota.leftMl / 1000) : 0
   const energySen = Math.round(
     covered * (budi ?? 0) + (litres - covered) * marketPrice(week, grade, vehicle.region),

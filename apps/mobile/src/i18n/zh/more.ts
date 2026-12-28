@@ -753,6 +753,7 @@ export const more = {
   },
 
   insights: {
+    reset: '配额将在{{day}}重置',
     tonight: '{{grade}} 午夜涨 {{sen}} 仙',
     tonightDetail: '今晚打满约省 {{amount}}',
     wait: '{{grade}} {{day}}跌 {{sen}} 仙',

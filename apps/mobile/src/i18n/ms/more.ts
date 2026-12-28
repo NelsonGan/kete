@@ -764,6 +764,7 @@ export const more: Words<typeof English> = {
   },
 
   insights: {
+    reset: 'Kuota bermula semula pada {{day}}',
     tonight: '{{grade}} naik {{sen}} sen tengah malam ini',
     tonightDetail: 'Isi malam ini jimat lebih kurang {{amount}}',
     wait: '{{grade}} turun {{sen}} sen pada {{day}}',

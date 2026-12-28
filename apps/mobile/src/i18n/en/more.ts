@@ -757,6 +757,7 @@ export const more = {
   },
 
   insights: {
+    reset: 'Your quota resets on {{day}}',
     tonight: '{{grade}} goes up {{sen}} sen at midnight',
     tonightDetail: 'Filling up tonight saves about {{amount}}',
     wait: '{{grade}} goes down {{sen}} sen on {{day}}',

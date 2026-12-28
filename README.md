@@ -65,6 +65,11 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   the database are tested against that one description. A new column is a
   migration in `d1/app`, a line there, and nothing else.
 
+A fuel receipt can give ringgit, litres or both. The pump figures take priority.
+The quota estimate uses only fills and balance checks up to that moment, across
+the driver's vehicles. Advice about waiting for a new price uses the new month's
+allowance if the quota resets first.
+
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does
 not rewrite a claim already sent.

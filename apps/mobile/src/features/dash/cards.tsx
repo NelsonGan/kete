@@ -1,4 +1,5 @@
 import {
+  budiPrice,
   type CostGroup,
   coverState,
   dateOf,
@@ -9,6 +10,7 @@ import {
   formatSen,
   isCharge,
   isFill,
+  marketPrice,
   nextPriceDate,
   shareTicks,
   type Vehicle,
@@ -199,13 +201,9 @@ export function PriceCard({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const week = usePriceWeek()
-  const east =
-    vehicle.region === 'sabah' || vehicle.region === 'sarawak' || vehicle.region === 'labuan'
-  const prices = [
-    ['95', week.ron95_budi],
-    ['97', week.ron97],
-    ['diesel', east ? week.diesel_east : week.diesel_budi],
-  ] as const
+  const prices = (['95', '97', 'diesel'] as const).map(
+    (grade) => [grade, budiPrice(week, grade) ?? marketPrice(week, grade, vehicle.region)] as const,
+  )
   const next = nextPriceDate(Date.now())
   return (
     <Card onPress={() => router.push('/prices')} label={t('dash.price')} className="gap-3.5">
