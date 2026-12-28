@@ -31,6 +31,7 @@ value "c" makes a point a sharp corner, and a number is that corner's radius in 
     ends.glass       half of the screen, from the top middle round to the bottom middle
     ends.gaps        bonnet or tailgate lines.   mirror  where its arm meets the door
     ends.foot        height of the bottom of the bumper
+    ends.plate       height of the middle of the number plate, if the plainest spot is wrong
     panels      dark or bright parts. look: paint, black, bars, chromebars, mesh, honeycomb,
                 slats, silver, chrome or a colour. frame: black or chrome. bars: lines
                 across it. One that starts and ends at x 0 is a single piece across the car
@@ -322,6 +323,7 @@ def glazing(car):
     s = car["side"]
     found = {
         "mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100],
+        "plates": [car["front"].get("plate"), car["rear"].get("plate")],
         "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
     }
     line = along([[p[0], p[1], *p[2:]] for p in s["outline"]])

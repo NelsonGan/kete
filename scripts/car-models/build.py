@@ -464,7 +464,7 @@ def told_screens(sheet, levels):
     return joins, posts
 
 
-def plate_place(view, limits, levels, floor, L, H, W, front):
+def plate_place(view, limits, levels, floor, L, H, W, front, told=None):
     """Where a number plate goes: the plainest 470 by 120 mm in the middle of an
     end, near where most cars have it, and how the car slopes there."""
     rgb, _ = view
@@ -482,7 +482,7 @@ def plate_place(view, limits, levels, floor, L, H, W, front):
         cost = busy[rows, w // 2 - half : w // 2 + half].mean() + 60 * abs(y - usual)
         if best is None or cost < best[0]:
             best = cost, y
-    y = best[1]
+    y = told / 100 if told else best[1]
     ys = y + np.array([-55, -28, 0, 28, 55]) / H
     x = (np.interp(ys, levels, limits[:, int(front)]) - 0.5) * L
     lean = np.clip(x[-1] - x[0], -90, 90)
@@ -539,10 +539,11 @@ def build(row, sheet, path):
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
     known = Path(sheet).with_suffix(".json")
-    black_mirror = False
+    black_mirror, heights = False, [None, None]
     if known.exists():
         note = json.loads(known.read_text())
         anchor, black_mirror = note["mirror"], note.get("blackMirror", False)
+        heights = note.get("plates", heights)
     else:
         anchor = mirror_anchor(rgb)
         rgb = without_mirror(rgb, anchor, L, H)
@@ -758,8 +759,8 @@ def build(row, sheet, path):
     if told_paint is None:
         guess_paint(atlas, row, wheels, L, H)
     plates = [
-        plate_place(f_, limits, levels, floor, L, H, W, True),
-        plate_place(b_, limits, levels, floor, L, H, W, False),
+        plate_place(f_, limits, levels, floor, L, H, W, True, heights[0]),
+        plate_place(b_, limits, levels, floor, L, H, W, False, heights[1]),
     ]
     mesh.write(path, (L, H, W), wheels, atlas, plates)
     return mask

@@ -42,6 +42,8 @@ engine  at, r    middle and radius of its round cover.   look  metal or dark
         barrels  [x, y, degrees, width, length, fins], from the foot of the cylinder. 90
                  is upright, 0 points at the front wheel. No fins: water cooled
         covers   smaller round covers [x, y, radius]
+boxer   at, size a cylinder that points at you, as on a BMW boxer: the head cover from its
+                 end, over its fins. size is [long, high].   turn.   look
 exhaust pipe     points along it.   wide  its width.   pipeLook
         can      [rear end, front end] of the silencer.   width  [at the rear, at the front]
         shield   [from, to] along the can, 0 to 1.   shieldLook.   cover  [low, high] across
@@ -578,6 +580,31 @@ def cylinder(g, spec, look):
     g.add("</g>")
 
 
+def boxer(g, spec):
+    """The end of a flat cylinder: fins behind, and a ribbed head cover bolted over them."""
+    x, y = px([spec["at"]])[0]
+    w, h = (v * S / 2 for v in spec["size"])
+    look = spec.get("look", "metal")
+    ink, lit = ("#4d5155", "#ffffff") if look != "dark" else ("#0c0d0e", "#8a8f94")
+    q = lambda pts: [(a * w, b * h) for a, b in pts]
+    g.add(f'<g transform="translate({x:.1f} {y:.1f}) rotate({-spec.get("turn", 0)})">')
+    for i in range(7):
+        k = -0.9 + i * 0.3
+        half = w * (1.1 - 0.16 * abs(k))
+        g.body(crisp([(-half, k * h - h * 0.07), (half, k * h - h * 0.07), (half, k * h + h * 0.07), (-half, k * h + h * 0.07)], 3), "dark", deep=0.3)
+    outline = q([(-0.98, 0.1), (-0.86, -0.5), (-0.46, -0.94), (0.42, -1), (0.84, -0.62), (1, 0.06), (0.84, 0.66), (0.4, 0.96), (-0.5, 0.92), (-0.88, 0.58)])
+    g.body(crisp(outline, 14), look)
+    g.body(crisp([(a * 0.8, b * 0.78) for a, b in outline], 12), look, deep=0.7)
+    # The raised middle of the cover, with a rib either side of it.
+    g.body(crisp(q([(-0.6, 0.12), (-0.34, -0.42), (0.36, -0.48), (0.64, 0), (0.36, 0.34), (-0.4, 0.4)]), 9), "dark", deep=0.7)
+    for k in (-0.58, 0.54):
+        a, b = q([(-0.5, k), (0.5, k)])
+        g.add(f'<g class="s"><path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}" stroke="{ink}" stroke-width="5" stroke-linecap="round" opacity=".6"/><path d="M{a[0]:.1f} {a[1] - 2:.1f}L{b[0]:.1f} {b[1] - 2:.1f}" stroke="{lit}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>')
+    for p in q([(-0.78, -0.38), (0.72, -0.5), (0.76, 0.5), (-0.74, 0.52)]):
+        g.bolt(p, 5)
+    g.add("</g>")
+
+
 def exhaust(g, spec):
     """The pipe from the engine, the silencer and its heat shield."""
     if "pipe" in spec:
@@ -815,7 +842,7 @@ def blinker(g, spec):
     g.add(f'<g clip-path="url(#{clip})"><rect x="{0.08 * k:.1f}" y="{-k / 2:.1f}" width="{k / 2:.1f}" height="{k}" {g.fill(spec.get("look", "lens"))}/><g class="s"><rect x="{0.08 * k:.1f}" y="{-k / 2:.1f}" width="2" height="{k}" fill="#0c0d0e"/><ellipse cx="{0.28 * k:.1f}" cy="{0.02 * k:.1f}" rx="{0.1 * k:.1f}" ry="{0.12 * k:.1f}" fill="#ee9433" opacity=".7"/><ellipse cx="{0.24 * k:.1f}" cy="{-0.13 * k:.1f}" rx="{0.12 * k:.1f}" ry="{0.04 * k:.1f}" fill="#fff" opacity=".9"/></g></g></g>')
 
 
-KINDS = {f.__name__: f for f in (shape, wheel, engine, exhaust, fork, shock, bar, arm, grip, mirror, peg, pedal, chain, caliper, blinker)}
+KINDS = {f.__name__: f for f in (shape, wheel, engine, boxer, exhaust, fork, shock, bar, arm, grip, mirror, peg, pedal, chain, caliper, blinker)}
 
 DEFS = """
 <filter id="b05" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".55"/></filter>
