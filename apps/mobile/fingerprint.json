@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "1eefa42dac8fb29bea8acb36ff518e1ad193169eb15379026923eb2c6043cfb9",
+    "hash": "f072ed80289606344be7fe19d55b3b06a3787bdc30ab8733c86b84db032cfbf1",
     "sources": [
       {
         "type": "contents",
@@ -173,6 +173,15 @@
           "native-dependency"
         ],
         "hash": "15964e71acd646c89af9b9f1703d5c7b7e6ed1f2b94853ba05e25f15dc71bc19"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-device",
+        "contents": "expo-device@58.0.5",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "a4b917359b97f16464179c7a1c3fb15c76695260a63afe4fc63c7e57f425eaf0"
       },
       {
         "type": "contents",
@@ -1095,7 +1104,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "01cd0ddf02cd7ca73ab8c48fd4f3dc4d2dc2204a77a970adc300a9e61150d2a6",
+    "hash": "e90b048a491eb178e2432f860a4fbea084105af8520a8d07f9fc0e82affc3221",
     "sources": [
       {
         "type": "contents",
@@ -1258,6 +1267,15 @@
           "native-dependency"
         ],
         "hash": "15964e71acd646c89af9b9f1703d5c7b7e6ed1f2b94853ba05e25f15dc71bc19"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-device",
+        "contents": "expo-device@58.0.5",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "a4b917359b97f16464179c7a1c3fb15c76695260a63afe4fc63c7e57f425eaf0"
       },
       {
         "type": "contents",

@@ -2,6 +2,7 @@ import { careJobs } from '@kete/data'
 import {
   type CatalogueEngine,
   type Entry,
+  firstCare,
   newId,
   type Person,
   type Reminder,
@@ -15,52 +16,19 @@ import { haptic } from '@/lib/haptics'
 import { useToast } from '@/ui'
 import { useTablesNow, useWrite } from './garage'
 
-/** Which jobs are watched from the first day. The rest are one switch away in Care. */
-const WATCHED = {
-  car: ['service', 'tyres', 'battery', 'brake_fluid', 'cabin_filter'],
-  ev: ['tyre_rotation', 'tyres', 'cabin_filter', 'brake_fluid', 'battery'],
-  chain: ['chain_lube', 'engine_oil', 'brake_pads_front', 'tyre_rear', 'battery'],
-  scooter: ['engine_oil', 'gear_oil', 'cvt_belt', 'brake_pads_front', 'tyre_rear', 'battery'],
-}
-
-/**
- * The reminders a new vehicle starts with, so Care is useful before anything has
- * been logged. Intervals are the maker's where the catalogue has them.
- */
-function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminder[] {
-  const set =
-    vehicle.kind === 'motorcycle'
-      ? vehicle.body === 'scooter' && spec?.drive !== 'chain'
-        ? WATCHED.scooter
-        : WATCHED.chain
-      : vehicle.power === 'ev'
-        ? WATCHED.ev
-        : WATCHED.car
-  return set.map((item): Reminder => {
-    const job = careJobs.find((j) => j.id === item)
-    const usual = vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car
-    const every =
-      item === 'service'
-        ? { km: spec?.serviceKm ?? 10_000, months: spec?.serviceMonths ?? 6 }
-        : item === 'engine_oil' && vehicle.kind === 'motorcycle'
-          ? // Honda says 6,000 km. Workshops here say 3,000, which is the safer reminder.
-            { km: Math.min(spec?.oilKm ?? 3_000, 3_000), months: 6 }
-          : { km: usual?.km ?? null, months: usual?.months ?? null }
-    return {
-      id: newId(),
-      garage_id: vehicle.garage_id,
-      vehicle_id: vehicle.id,
-      item,
-      title: null,
-      every_km: every.km,
-      every_months: every.months,
-      last_km: null,
-      last_on: null,
-      enabled: true,
-      snoozed_until: null,
-    }
-  })
-}
+/** The reminders a new vehicle starts with. */
+const firstReminders = (vehicle: Vehicle, spec: CatalogueEngine | null): Reminder[] =>
+  firstCare(vehicle, spec, careJobs).map((first) => ({
+    id: newId(),
+    garage_id: vehicle.garage_id,
+    vehicle_id: vehicle.id,
+    ...first,
+    title: null,
+    last_km: null,
+    last_on: null,
+    enabled: true,
+    snoozed_until: null,
+  }))
 
 /** How an entry came to be: typed, read off a photo, said, or one tap on an old one. */
 export type How = 'form' | 'photo' | 'said' | 'again'

@@ -6,6 +6,7 @@ import {
   findSpec,
   type Gauge,
   gaugeOf,
+  PETROL_ONLY,
   type Person,
   type QuotaState,
   quotaState,
@@ -145,16 +146,7 @@ export function jobsFor(vehicle: Pick<Vehicle, 'kind' | 'power'> & { drive?: str
     if (vehicle.kind === 'motorcycle') {
       if (!job.motorcycle) return false
       if (vehicle.power === 'ev') {
-        return ![
-          'engine_oil',
-          'oil_filter',
-          'spark_plugs',
-          'air_filter',
-          'valves',
-          'coolant',
-          'gear_oil',
-          'cvt_belt',
-        ].includes(job.id)
+        return !PETROL_ONLY.includes(job.id)
       }
       return true
     }
