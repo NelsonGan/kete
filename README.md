@@ -51,19 +51,25 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   Each edit carries the row revision the phone saw and the fields it changed.
   D1 merges those fields in arrival order. A deleted driver or entry link becomes
   empty. A paper that belongs to a missing vehicle stays on the phone.
-  Undo cancels an unsent delete locally. On the server it can restore a deleted
+  One Undo cancels every pending delete of the row. On the server it can restore a deleted
   row and leaves a live one alone. If the delete is still in flight, Undo
   carries its id so a late delivery cannot delete the row again. If the row
   was still there, the phone sends any edits waiting before the delete with
   just the fields the driver changed.
-- **The phone combines edits only before sending.** It saves the exact request
-  before sending and retries it under the same id if the answer is lost.
+- **The phone sends changes in the driver's order.** When combining unsent
+  edits, it takes only the fields changed in the later edit. Before deleting a
+  vehicle it waits for moves out of it to succeed, even across batches. If a
+  replacement needs its slot, the phone archives the old vehicle first.
+- **The phone saves the exact request before sending.** It retries under the
+  same id if the answer is lost or membership lapses. D1 remembers a refusal
+  for a full garage, a missing parent or a conflict, so a late copy cannot
+  take effect. A new attempt after one of those refusals gets a new id.
   `POST /v1/mutate` answers with the revision, whether the operation changed
   anything and the merged row if it is still at that revision. The phone saves
   a new result before clearing the request. Only a pull moves the cursor.
   The phone ignores receipts covered by a pull or a newer saved row, even
   after leaving and rejoining a garage. The garage keeps operation ids,
-  revisions and whether a change took effect until the garage is deleted.
+  revisions, effects and refusal reasons until the garage is deleted.
 - **A refused change stays on the phone.** The dash offers retry or discard.
   When the garage is full, a driver can archive a vehicle already there or the
   owner can get Pro. If access ends, the phone stops sending that garage’s

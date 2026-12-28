@@ -685,3 +685,30 @@ test('a lost delete receipt cannot hide a row restored before rejoining', async 
   expect(replica.queue).toEqual([])
   expect(replica.state.tables.entry[e.id]).toEqual(e)
 })
+
+test('a move, delete and replacement are delivered in order even across pushes', async () => {
+  const { replica, sent } = world()
+  const old = car(newId())
+  const other = car(newId())
+  const next = car(newId())
+  const e = fill(newId(), old.id)
+  replica.apply(
+    answer({
+      rows: {
+        vehicle: [old, other].map((v) => ({ ...v, rev: 1, updated_at: 1 })),
+        entry: [{ ...e, rev: 2, updated_at: 1 }],
+      },
+    }),
+  )
+  replica.write([
+    { table: 'entry', put: { ...e, vehicle_id: other.id } },
+    { table: 'vehicle', del: { id: old.id, garage_id: G } },
+    { table: 'vehicle', put: next },
+  ])
+  await replica.sync()
+  expect(sent.flat().map((op) => ('put' in op ? op.put.id : op.del.id))).toEqual([
+    e.id,
+    old.id,
+    next.id,
+  ])
+})

@@ -21,8 +21,8 @@ import {
  * - Only edits still on this phone can be combined. Save the exact request before
  *   sending: if its answer is lost, retry under the same id.
  * - An acceptance saves the row and its revision without moving the pull cursor.
- * - They are sent in an order the server can take: what was deleted, then each row
- *   after the ones it points at. Whatever pointed at something deleted lets go of it.
+ * - Keep the driver's order. A child may be moving away from a vehicle
+ *   about to be deleted. D1 must see that move before it cascades the delete.
  * - Refused changes stay in the queue. Confirmed rows stay separate so that
  *   discarding a local edit never sends a delete to the server.
  */
@@ -80,8 +80,6 @@ export const emptyState = (): ReplicaState => ({
 })
 
 const BATCH = 50
-/** A row comes after everything it can point at. */
-const ORDER: readonly TableName[] = ['person', 'vehicle', 'entry', 'reminder', 'trip', 'document']
 /** What only points at a row, and stays when it goes. The server clears the same ones. */
 const MENTIONS: Partial<Record<TableName, { tables: TableName[]; field: string }>> = {
   person: { tables: ['vehicle', 'entry', 'document'], field: 'person_id' },
@@ -113,27 +111,31 @@ function ordered(queue: Pending[]): Pending[] {
       frozen.push(op)
       continue
     }
-    const key = 'put' in op && op.undo ? op.op : `${op.table}:${targetOf(op)}`
+    const key = 'del' in op || op.undo ? op.op : `${op.table}:${op.put.id}`
     const before = rows.get(key)
     if (before && 'put' in before && 'put' in op) {
+      // A refused edit may be hidden. Only take the values the driver
+      // actually changed in the later edit, even when it shows an older row.
+      const fields = op.fields ?? Object.keys(op.put)
+      const put = patch(before.put, op.put, fields)
+      // The new parent may have been added between edits to this row.
+      if (fields.some((f) => f === 'vehicle_id' || f === 'person_id' || f === 'entry_id')) {
+        rows.delete(key)
+      }
       rows.set(key, {
         ...op,
+        put,
         baseRev: before.baseRev,
-        fields: [
-          ...new Set([
-            ...(before.fields ?? Object.keys(before.put)),
-            ...(op.fields ?? Object.keys(op.put)),
-          ]),
-        ],
+        fields: [...new Set([...(before.fields ?? Object.keys(before.put)), ...fields])],
       })
     } else rows.set(key, op)
   }
-  const priority = (q: Pending) => {
-    if ('del' in q) return -1
-    const archived = q.table === 'vehicle' && 'archived_at' in q.put && q.put.archived_at !== null
-    return ORDER.indexOf(q.table) * 2 - Number(archived)
-  }
-  return [...frozen, ...[...rows.values()].sort((a, b) => priority(a) - priority(b))]
+  return [...frozen, ...rows.values()]
+}
+
+function patch(before: Rows[TableName], after: Rows[TableName], fields: string[]): Rows[TableName] {
+  const edits = Object.entries(after).filter(([key]) => fields.includes(key))
+  return { ...before, ...Object.fromEntries(edits) }
 }
 
 export class Replica {
@@ -203,13 +205,7 @@ export class Replica {
       // A pending edit and an acknowledgement both change only their own fields.
       const prior = rows[op.put.id]
       const fields = op.fields
-      const row =
-        prior && fields && !op.undo
-          ? {
-              ...prior,
-              ...Object.fromEntries(Object.entries(op.put).filter(([key]) => fields.includes(key))),
-            }
-          : op.put
+      const row = prior && fields && !op.undo ? patch(prior, op.put, fields) : op.put
       this.#set(op.table, { ...rows, [op.put.id]: row } as never)
     } else {
       this.#hide(op.table, op.del.id)
@@ -247,6 +243,8 @@ export class Replica {
       op.baseRev = this.state.revisions[`${op.table}:${id}`] ?? 0
       const here = (q: Pending) => same(q, op.table, id)
       if ('del' in op) {
+        // Repeated taps are still one delete, including after a lost reply.
+        if (queue.some((q) => here(q) && 'del' in q)) continue
         // Deleting the vehicle supersedes even uncertain creates. If they made
         // it to D1, the delete cascades. Otherwise its tombstone stops them.
         if (op.table === 'vehicle') {
@@ -257,14 +255,17 @@ export class Replica {
         }
         queue.push(op)
       } else if (op.undo) {
-        const cancelled = queue.findLast((q) => here(q) && 'del' in q)
-        if (cancelled) queue = queue.filter((q) => q !== cancelled)
-        if (cancelled?.phase) {
-          // The delete might still arrive. Cancel it in the same transaction as Undo.
-          op.cancelDelete = cancelled.op
-          op.beforeDelete = cancelled.beforeDelete
-        } else if (cancelled) {
-          if (cancelled.beforeDelete) queue.push(...cancelled.beforeDelete)
+        const deletes = queue.filter((q) => here(q) && 'del' in q)
+        queue = queue.filter((q) => !here(q) || !('del' in q))
+        const prior = deletes.flatMap((q) => q.beforeDelete ?? [])
+        const sent = deletes.filter((q) => q.phase)
+        if (sent.length) {
+          // Cancel every uncertain id, including duplicates saved by an older phone.
+          for (const q of sent.slice(1)) queue.push({ ...op, op: newId(), cancelDelete: q.op })
+          op.cancelDelete = sent[0]?.op
+          op.beforeDelete = prior
+        } else if (deletes.length) {
+          queue.push(...prior)
           this.state = this.#confirmed
           this.#overlay(ordered(queue))
           continue
@@ -350,10 +351,54 @@ export class Replica {
     return this.#running
   }
 
+  // Don't cascade a vehicle delete until moves out of it have actually
+  // succeeded. Even an earlier put in the same batch could be refused.
+  #ready(tried: Set<string>): Pending[] {
+    const moving = new Set<string>()
+    const full = new Set(
+      this.queue.flatMap((q) => (q.refused === 'vehicle_limit' ? [targetOf(q)] : [])),
+    )
+    for (const op of this.queue) {
+      if (!('put' in op) || !('vehicle_id' in op.put)) continue
+      const old = this.#confirmed.tables[op.table][op.put.id]
+      if (!old || !('vehicle_id' in old) || !old.vehicle_id || old.vehicle_id === op.put.vehicle_id)
+        continue
+      moving.add(old.vehicle_id)
+      // A replacement may need the old car's slot before it can take its
+      // history. Archive the old car first, leaving the actual delete last.
+      if (!op.put.vehicle_id || !full.has(op.put.vehicle_id)) continue
+      const car = this.#confirmed.tables.vehicle[old.vehicle_id]
+      if (!car || car.archived_at !== null) continue
+      const index = this.queue.findIndex((q) => same(q, 'vehicle', car.id))
+      const removal = this.queue[index]
+      if (!removal || !('del' in removal) || removal.refused) continue
+      const archive: Pending = {
+        op: newId(),
+        table: 'vehicle',
+        put: { ...car, archived_at: Date.now() },
+        baseRev: this.#confirmed.revisions[`vehicle:${car.id}`],
+        fields: ['archived_at'],
+      }
+      this.queue = [...this.queue.slice(0, index), archive, ...this.queue.slice(index)]
+    }
+    const ready: Pending[] = []
+    for (const q of this.queue) {
+      if (q.refused === 'not_member' || tried.has(q.op)) continue
+      if (q.table === 'vehicle' && 'del' in q && moving.has(q.del.id)) {
+        // Finish earlier moves before the delete and anything after it.
+        // If one was refused, let unrelated work continue this time.
+        if (ready.length) break
+        continue
+      }
+      ready.push(q)
+    }
+    return ready
+  }
+
   async #push(): Promise<void> {
     const tried = new Set<string>()
     for (;;) {
-      const pending = this.queue.filter((q) => q.refused !== 'not_member' && !tried.has(q.op))
+      const pending = this.#ready(tried)
       if (!pending.length) return
       const retry = pending.filter((q) => q.phase === 'sent')
       const batch = (retry.length ? retry : pending).slice(0, BATCH)
@@ -383,11 +428,29 @@ export class Replica {
         tried.add(op.op)
         if (!result.ok && !op.refused) this.onRefused?.({ code: result.code, table: op.table })
       }
-      this.#acknowledge(request, answered)
+      this.#acknowledge(request, answered, tried)
+      // A later archive or delete may have made room. Give the waiting
+      // vehicle and its history another try without moving the delete earlier.
+      for (const op of request) {
+        const result = answered.get(op.op)
+        if (op.table !== 'vehicle' || !result?.ok || !result.changed) continue
+        if ('put' in op && !('archived_at' in op.put && op.put.archived_at != null)) continue
+        for (const q of this.queue) {
+          if (
+            garageOf(q) === garageOf(op) &&
+            (q.refused === 'vehicle_limit' || q.refused === 'missing_parent')
+          )
+            tried.delete(q.op)
+        }
+      }
     }
   }
 
-  #acknowledge(request: Mutation[], answered: Map<string, MutationResult>): void {
+  #acknowledge(
+    request: Mutation[],
+    answered: Map<string, MutationResult>,
+    tried: Set<string>,
+  ): void {
     const visible = this.state
     this.state = this.#confirmed
     const revisions = { ...this.state.revisions }
@@ -430,7 +493,10 @@ export class Replica {
         waiting.push({ ...op, refused: 'not_member' })
         continue
       }
-      const pending = result ? { ...op, phase: undefined, refused: result.code } : op
+      // D1 remembers definitive refusals. Only a new attempt may succeed
+      // later. A duplicate of the old request must still be refused.
+      const pending = result ? { ...op, op: newId(), phase: undefined, refused: result.code } : op
+      if (result) tried.add(pending.op)
       // A second edit may have been typed while its create was on the wire.
       const rev = revisions[`${op.table}:${targetOf(op)}`]
       waiting.push(

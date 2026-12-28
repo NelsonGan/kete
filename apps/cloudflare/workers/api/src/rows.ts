@@ -139,17 +139,22 @@ export function upsert(
         .map((c) => `${c} = excluded.${c}`)
         .join(', ')},
       rev = excluded.rev, updated_at = excluded.updated_at
-    WHERE ${table}.garage_id = excluded.garage_id RETURNING *`
+    WHERE ${table}.garage_id = excluded.garage_id`
   const args = [...values, now, edit.baseRev ?? null, edit.op]
   return [
-    // A retry writes nothing. Return the existing row alongside its reason
-    // so the API can still confirm it if it has the receipt's revision.
+    // Save a definitive refusal before the insert. The same receipt guard
+    // then covers both this request and any later copy of it.
     db
-      .prepare(`${candidate} SELECT checked.reason, prior.* FROM checked
-      LEFT JOIN ${table} prior ON checked.reason = 'applied'
-        AND prior.id = ${id} AND prior.garage_id = ${garage}`)
+      .prepare(`${candidate}
+      INSERT INTO applied (garage_id, op, at, rev, changed, refused)
+      SELECT ${garage}, ${op}, ${stamp}, (SELECT rev FROM garage WHERE id = ${garage}), 0, reason
+      FROM checked WHERE reason IS NOT NULL AND reason <> 'applied'`)
       .bind(...args),
     db.prepare(sql).bind(...args),
+    // The receipt may be a retry. Return the row only while still at its revision.
+    db
+      .prepare(`SELECT * FROM ${table} WHERE id = ?1 AND garage_id = ?2`)
+      .bind(row.id, row.garage_id),
   ]
 }
 
