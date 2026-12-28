@@ -82,20 +82,22 @@ The catalogue (`packages/data/src/catalogue.json`) covers the cars and
 motorcycles registered in Malaysia, ordered by JPJ's registration counts, so a
 popular model is found first. `packages/data/scripts/catalogue.py` builds it.
 
-A vehicle is drawn in the paint its owner picked, and can be turned around. The
-drawings are small 3D models made by `scripts/car-models` into the gitignored
-`.car-models/`, one for each look, and published to R2:
+A vehicle is drawn in the paint its owner picked, and can be turned around. Every
+one is drawn in code from a short description, `scripts/car-models/drawn/<look>.json`:
+its outline, windows, lamps, grille and wheels, in numbers. `drawn/kit.py` explains
+the format for cars and `drawn/bike.py` for motorcycles. Nothing is a photograph or a
+generated picture. To make the small 3D models and publish them to R2:
 
 ```sh
-uv run scripts/car-models/batch.py --start 1 --count 40
+uv run scripts/car-models/batch.py          # what changed, or name some looks
 uv run scripts/car-models/thumbs.py
 node scripts/publish-cars.mjs --remote
 ```
 
-`thumbs.py` makes the small picture of each one that lists show. Each file is
-published under a hash of its contents, and the index goes last. A look with no
-model yet falls back to the nearest version of the same model, then to a drawing of
-its body type.
+They go in the gitignored `.car-models/code/`. `thumbs.py` makes the small picture of
+each one that lists show. Each file is published under a hash of its contents, and the
+index goes last. A look with no description yet falls back to the nearest version of
+the same model, then to a drawing of its body type.
 
 The other drawings are made by scripts too, and only need running after a change to
 one: `scripts/vehicle-art/build.py` for the body types, `scripts/app-icons/build.mjs`
