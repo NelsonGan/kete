@@ -1,18 +1,37 @@
 import { reference } from '@kete/data'
 import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
+import { pack, unpack, usualYear } from '../list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
-import { builtRates, jobs, rides } from '../rides.ts'
+import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import { attribute, barcode, dial, icon, logo, plate } from './parts.ts'
 import { panelColor } from './theme.ts'
+
+/** With only their own brands, or the page would carry the names of all of them. */
+const packed = pack(
+  quick,
+  makes.filter((m) => quick.some(({ model }) => model.make === m.id)),
+)
+const list = unpack(packed)
+
+/** A row of chips. Hidden when there is only one thing to choose. */
+const choice = (name: string, legend: string, all: (string | number)[], on: string | number) =>
+  `<fieldset class="choice" data-choice="${name}"${all.length > 1 ? '' : ' hidden'}><legend>${legend}</legend><div class="chips">${all
+    .map(
+      (value) =>
+        `<label><input type="radio" name="${name}" value="${value}"${value === on ? ' checked' : ''}><span>${value}</span></label>`,
+    )
+    .join('')}</div></fieldset>`
 
 export interface Assets {
   /** The address of a file in `public/`, with its hash in it. */
   url(path: string): string
   css: string
   script: string
+  /** The app icon, square. */
+  icon: string
   /** Every model there is, fetched when the picker is opened. */
   list: string
 }
@@ -26,6 +45,8 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
   const ride = rides[0]
   if (!ride) throw new Error('No vehicles')
   const supply = suppliesFor(ride)[0] ?? 'budi'
+  const years = list.years(ride.id, thisYear)
+  const year = usualYear(years) ?? thisYear
   const start = { km: KM.start, supply, plate: ride.plate }
   const month = monthOfDriving(ride, start, builtRates, jobs)
   const spoken: Spoken = {
@@ -104,7 +125,7 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${l}_MY">`).j
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
 <style>${assets.css}</style>
@@ -140,19 +161,21 @@ ${dial(
 <p class="turn">${icon('arrows-clockwise-bold')}${d.turn}</p>
 <div class="reach">
 <p><label for="km">${d.km}</label>${t('km', 'b')}</p>
-<div class="ruler"><input id="km" type="range" min="${KM.min}" max="${KM.max}" step="${KM.step}" value="${KM.start}" aria-valuetext="${fill(d.spoken, { km: formatKm(KM.start), amount: formatRm(month.energySen) })}"><div class="track" tabindex="-1">${ruler()}</div></div>
+<div class="ruler"><input id="km" type="range" autocomplete="off" min="${KM.min}" max="${KM.max}" step="${KM.step}" value="${KM.start}" aria-valuetext="${fill(d.spoken, { km: formatKm(KM.start), amount: formatRm(month.energySen) })}"><div class="track" tabindex="-1">${ruler()}</div></div>
 </div>
 <p class="goes">${t('goes')} ${t('past')}</p>
 </section>
 <form class="rig" autocomplete="off">
 <fieldset><legend>${rig.which}</legend>
-<button class="field" type="button" aria-haspopup="dialog"><span><small>${copy.picker.field}</small><b data-chosen>${ride.make} ${ride.name}</b></span>${icon('caret-down-bold')}</button>
+<button class="field" type="button" aria-haspopup="dialog"><img src="${car(ride.look, '640')}" width="92" height="40" alt=""><span><small>${copy.picker.field}</small><b data-chosen>${ride.make} ${ride.name}</b></span>${icon('caret-down-bold')}</button>
 <div class="garage">${rides
     .map(
       (v, i) =>
         `<label><input type="radio" name="ride" value="${i}"${i ? '' : ' checked'}><img src="${car(v.look, 'thumb')}" width="176" height="96" alt="" loading="lazy" decoding="async"><span><span class="sr">${v.make} </span>${v.name}</span></label>`,
     )
     .join('')}</div></fieldset>
+${choice('year', rig.year, years, year)}
+${choice('engine', rig.engine, list.engines(ride.id, year), ride.engine)}
 <fieldset><legend>${rig.paint}</legend>
 <div class="paints">${(Object.entries(PAINTS) as [Paint, string][])
     .map(
@@ -228,7 +251,7 @@ ${barcode(ride.plate)}
 </section>
 
 <section class="wrap"><div class="end" data-face="kuning">
-<img class="app" src="/icon.svg" width="88" height="88" alt="" loading="lazy">
+<img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
@@ -250,7 +273,10 @@ ${barcode(ride.plate)}
 <nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
 </footer>
 <script type="application/json" id="data">${json({
-    rides: rides.map((v) => ({ ...v, still: [car(v.look, '640'), car(v.look, '1000')] })),
+    quick: packed,
+    stills: Object.fromEntries(
+      rides.map(({ look }) => [look, [car(look, '640'), car(look, '1000')]]),
+    ),
     jobs,
     rates: builtRates,
     spoken,
@@ -303,7 +329,7 @@ function ruler(): string {
 
 /** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${assets.css}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png" type="image/png" sizes="96x96"><style>${assets.css}</style></head>
 <body><div class="hero lost" data-face="kuning"><header class="top"><a href="/" aria-label="Kete">${logo()}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
 <p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>

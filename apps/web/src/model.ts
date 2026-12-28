@@ -12,16 +12,13 @@ import {
   type VehicleKind,
 } from '@kete/shared'
 
-/**
- * What a month costs in one of the vehicles on this page.
- *
- * Every figure comes out of `packages/shared`, the same functions the app calls, so
- * the page and the app cannot disagree. What is here only puts a day into a month.
- */
 /** The drawings the app falls back to, one for each sort of body. */
 export type Shape = (typeof SHAPES)[Body]
 
+/** One engine in one shape of a model, with what it costs to run worked out. */
 export interface Ride {
+  /** The model's, the same in every year. */
+  id: string
   look: string
   name: string
   make: string
@@ -81,6 +78,12 @@ export interface Month {
 
 const DAYS = 365 / 12
 
+/**
+ * What a month costs in one of the vehicles on this page.
+ *
+ * Every figure comes out of `packages/shared`, the same functions the app calls, so
+ * the page and the app cannot disagree. What is here only puts a day into a month.
+ */
 export function monthOfDriving(
   ride: Ride,
   input: { km: number; supply: Supply; plate: string },

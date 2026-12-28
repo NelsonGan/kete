@@ -669,6 +669,36 @@ legend {
   }
 }
 
+/* Years and engines, in a strip that scrolls. */
+.chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 0 -18px;
+  padding: 3px 18px;
+  scrollbar-width: none;
+}
+.chips label {
+  position: relative;
+  flex: none;
+  border-radius: 22px;
+  background: var(--inset);
+  padding: 11px 16px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.chips label:has(:checked) {
+  background: var(--cta);
+  color: var(--on-cta);
+}
+@media (prefers-color-scheme: dark) {
+  .chips label {
+    background: var(--card);
+  }
+}
+
 /* The button that opens the whole list, and the list. */
 .field {
   display: flex;
@@ -685,6 +715,17 @@ legend {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.field img {
+  width: 92px;
+  height: 40px;
+  object-fit: contain;
+  object-position: bottom;
+  flex: none;
+  margin-left: -8px;
+}
+.field span {
+  flex: 1;
 }
 .field small {
   display: block;
@@ -1293,6 +1334,8 @@ body:lang(zh) {
 }
 .paper:lang(zh) {
   font-family: Narrow, var(--cjk), sans-serif;
+  /* Our narrow face is a semibold one, and Chinese beside it has to be as dark. */
+  font-weight: 600;
 }
 h1:lang(zh) {
   font-size: clamp(32px, 9vw, 46px);
@@ -1383,6 +1426,10 @@ h1:lang(zh) {
     padding-bottom: 48px;
   }
   .gauge {
+    /* The dial answers while the choices beside it are scrolled through. */
+    position: sticky;
+    top: 24px;
+    align-self: start;
     grid-column: 2;
     grid-row: 1 / 3;
     --n: clamp(100px, 9vw, 130px);
@@ -1406,6 +1453,10 @@ h1:lang(zh) {
   }
   h1:lang(zh) {
     font-size: clamp(40px, 4.2vw, 60px);
+  }
+  .chips {
+    margin: 0 -24px;
+    padding: 3px 24px;
   }
   .garage {
     display: grid;

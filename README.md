@@ -124,12 +124,13 @@ picks, and a receipt of what a month costs that ends where only they know the re
 - `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
   runs it before a deploy.
 - **It takes the look and the sums from the app and copies neither**: the colours
-  (`theme/tokens.ts`), the icons, the app icon (the API Worker's `brand.ts`), the 3D
+  (`theme/tokens.ts`), the icons, the app icon, the 3D
   renderer, and every figure from `packages/shared`.
 - **Any model in the catalogue can be picked**, by brand or by name with the app's own
-  search. The build works out every model's figures into one file (`src/list.ts`), which
-  is fetched when the picker is opened. A look with no 3D drawing shows the shape the
-  app falls back to.
+  search, then its year and engine where there is more than one. Years show only for a
+  model whose shape changed. The build works out every figure into one file
+  (`src/list.ts`), which is fetched when the picker is opened. A look with no 3D drawing
+  shows the shape the app falls back to. A 3D one wears the plate that is typed.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion.

@@ -1,15 +1,15 @@
 // Writes the site into dist/. `wrangler deploy` and `wrangler dev` run this first.
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { PAINTS, SHAPES } from '@kete/shared'
 import { build, transform } from 'esbuild'
 import sharp from 'sharp'
+import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import { copies } from '../src/copy/index.ts'
-import { type Packed, type Picture, pack } from '../src/list.ts'
+import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
-import { appIcon } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
 import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
@@ -54,8 +54,11 @@ const { metafile } = await build({
 const script = Object.entries(metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('main.ts'))
 if (!script) throw new Error('No script was built')
 
+/** The app icon, from the app. */
+const icon = sharp(join(root, '../mobile/assets/icons/icon.png'))
+
 // The drawings the app falls back to for a model with no 3D one, from the app's own files.
-const shapes = {} as Packed['shapes']
+const shapes = {} as ListFile['shapes']
 await Promise.all(
   [...new Set(Object.values(SHAPES))].map(async (shape) => {
     const paints: Record<string, Picture> = {}
@@ -81,14 +84,29 @@ const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
   script: script[0].replace(/^dist/, ''),
-  list: url('vehicles.json', JSON.stringify(pack(everyModel(), makes, shapes))),
+  icon: url('icon.webp', await icon.clone().resize(264).webp({ quality: 88 }).toBuffer()),
+  list: url('vehicles.json', JSON.stringify({ ...pack(everyModel, makes), shapes })),
 }
 
 for (const language of LANGUAGES)
   put(`${language}/index.html`, page(language, copies[language], assets))
 put('404.html', lost(assets))
-put('icon.svg', appIcon())
-cpSync(join(root, 'public/apple-touch-icon.png'), join(dist, 'apple-touch-icon.png'))
+// The two documents come from the API Worker and ask for it by this name.
+put('icon.svg', iconSvg(100))
+put('apple-touch-icon.png', await icon.clone().resize(180).png().toBuffer())
+// Search results and browser tabs do not round it, so it comes with its corners cut.
+const corners = Buffer.from(
+  '<svg viewBox="0 0 96 96"><rect width="96" height="96" rx="21.6"/></svg>',
+)
+put(
+  'favicon.png',
+  await icon
+    .clone()
+    .resize(96)
+    .composite([{ input: corners, blend: 'dest-in' }])
+    .png()
+    .toBuffer(),
+)
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
 const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
   .map(([tag, path]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${ORIGIN}${path}"/>`)

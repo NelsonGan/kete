@@ -3,9 +3,9 @@ import { catalogue } from '@kete/data/catalogue'
 import {
   type CareJob,
   type CatalogueEngine,
+  type CatalogueGen,
   type CatalogueModel,
   firstCare,
-  genIn,
   monthOf,
   PAINTS,
   quotaLitres,
@@ -18,29 +18,25 @@ import {
 } from '@kete/shared'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
+import { type Entry, pack, unpack, usualYear } from './list.ts'
 import type { Rates, Ride } from './model.ts'
 import week from './prices.json' with { type: 'json' }
 
 /** One tap away, commonest first with an electric one and a motorcycle near the front. */
-const CHOSEN: [look: string, plate: string][] = [
-  ['perodua-myvi-3f', 'VJY 4827'],
-  ['proton-e-mas-5-1', 'VQC 5021'],
-  ['yamaha-y15zr-1', 'VFK 308'],
-  ['proton-saga-3f3', 'JXA 2208'],
-  ['perodua-axia-2', 'PQR 619'],
-  ['honda-ex5-2', 'KEK 7314'],
+const CHOSEN: [id: string, plate: string][] = [
+  ['perodua-myvi', 'VJY 4827'],
+  ['proton-e-mas-5', 'VQC 5021'],
+  ['yamaha-y15zr', 'VFK 308'],
+  ['proton-saga', 'JXA 2208'],
+  ['perodua-axia', 'PQR 619'],
+  ['honda-ex5', 'KEK 7314'],
 ]
 /** What a vehicle picked from the whole list wears until its owner types theirs. */
 const PLATE = 'VJY 4827'
 
-/**
- * A model as it is sold now, or was last: its newest shape with the engine most of
- * them have. As the app sets one up before anything about it is changed.
- */
-export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
-  const gen = genIn(model, 2100)
-  const engine = gen.engines[0] as CatalogueEngine
+function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngine): Ride {
   const { look } = gen
+  const plate = CHOSEN.find(([id]) => id === model.id)?.[1] ?? PLATE
   const ev = engine.power === 'ev'
   const [length = 4000] = gen.dims ?? []
   const drawing = SHAPES[gen.body]
@@ -90,6 +86,7 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
   const economy = ev ? summary.kmPerKwh : summary.kmPerL
   const tax = (region: Region) => roadTaxSen(vehicle(region), reference.roadTax)
   return {
+    id: model.id,
     look,
     name: model.name,
     make: catalogue.makes.find((m) => m.id === model.make)?.name ?? '',
@@ -120,19 +117,30 @@ export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
   }
 }
 
-export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
-  const model = catalogue.models.find((m) => genIn(m, 2100).look === look)
-  if (!model) throw new Error(`Not in the catalogue: ${look}`)
-  return rideOf(model, plate)
-})
-
-/** Every model there is, commonest first, for the picker. */
-export const everyModel = (): { model: CatalogueModel; ride: Ride }[] =>
-  catalogue.models.map((model) => ({ model, ride: rideOf(model) }))
+/** Every model there is, commonest first, in every shape with every engine. */
+export const everyModel: Entry[] = catalogue.models.map((model) => ({
+  model,
+  rides: model.gens.map((gen) => gen.engines.map((engine) => rideOf(model, gen, engine))),
+}))
 export const makes = catalogue.makes
 
+/** The ones that are one tap away. `rides` is each as it is first shown. */
+export const quick: Entry[] = CHOSEN.map(([id]) => {
+  const entry = everyModel.find(({ model }) => model.id === id)
+  if (!entry) throw new Error(`Not in the catalogue: ${id}`)
+  return entry
+})
+/** The year the page was built in. A visitor in a new one has the years worked out again. */
+export const thisYear = Number(week.date.slice(0, 4))
+const near = unpack(pack(quick, catalogue.makes))
+export const rides: Ride[] = quick.map(({ model }) =>
+  near.ride(model.id, usualYear(near.years(model.id, thisYear)) ?? thisYear),
+)
+
 /** Only the jobs something here is reminded of, so the page does not carry the whole list. */
-const watched = new Set(everyModel().flatMap(({ ride }) => ride.wears.map((w) => w.item)))
+const watched = new Set(
+  everyModel.flatMap(({ rides: all }) => all.flat().flatMap((r) => r.wears.map((w) => w.item))),
+)
 export const jobs: CareJob[] = careJobs.filter(
   // The price of a service is the price of its oil.
   (job) => job.id === 'engine_oil' || watched.has(job.id),

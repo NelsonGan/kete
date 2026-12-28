@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { formatRm, regionOfPlate, searchModels } from '@kete/shared'
-import { type Packed, pack, unpack } from '../src/list.ts'
+import { pack, unpack, usualYear } from '../src/list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
 import { builtRates, everyModel, jobs, makes, rides } from '../src/rides.ts'
 
+/** Every engine of every shape of every model. */
+const all = everyModel.flatMap(({ rides: r }) => r.flat())
 const ride = (look: string): Ride => {
-  const found = everyModel().find(({ ride }) => ride.look === look)
+  const found = all.find((r) => r.look === look)
   assert.ok(found, look)
-  return found.ride
+  return found
 }
 const month = (r: Ride, km: number, supply = suppliesFor(r)[0], plate = r.plate) =>
   monthOfDriving(r, { km, supply: supply ?? 'budi', plate }, builtRates, jobs)
@@ -54,8 +56,8 @@ test('the first letter of a plate picks the road tax table', () => {
 
 test('every model in the catalogue has figures and a needle on the scale', () => {
   assert.equal(new Set(rides.map((r) => r.plate)).size, rides.length)
-  assert.ok(everyModel().length > 1000)
-  for (const { ride: r } of everyModel()) {
+  assert.ok(everyModel.length > 1000 && all.length > 1800)
+  for (const r of all) {
     assert.ok(r.goes > 2 && r.goes < 90, `${r.look} ${r.goes}`)
     assert.ok(r.tax.peninsular === null || r.tax.peninsular > 0, r.look)
     assert.equal(r.tax.sabah, r.tax.sarawak)
@@ -70,28 +72,45 @@ test('every model in the catalogue has figures and a needle on the scale', () =>
 })
 
 test('a model with no engine size leaves its road tax blank', () => {
-  const unknown = everyModel().filter(({ ride: r }) => r.tax.peninsular === null)
+  const unknown = all.filter((r) => r.tax.peninsular === null)
   assert.ok(unknown.length > 0)
-  const m = month((unknown[0] as { ride: Ride }).ride, 1500)
+  const m = month(unknown[0] as Ride, 1500)
   assert.equal(m.taxSen, null)
   assert.equal(m.totalSen, m.energySen + m.careSen)
 })
 
 test('nothing electric is charged for engine oil', () => {
-  const electric = everyModel().filter(({ ride: r }) => r.grade === null)
-  assert.ok(electric.some(({ ride: r }) => r.kind === 'motorcycle'))
-  for (const { ride: r } of electric)
+  const electric = all.filter((r) => r.grade === null)
+  assert.ok(electric.some((r) => r.kind === 'motorcycle'))
+  for (const r of electric)
     assert.ok(!r.wears.some((w) => w.item === 'engine_oil' || w.item === 'service'), r.look)
 })
 
+const list = unpack(JSON.parse(JSON.stringify(pack(everyModel, makes))))
+
 test('the packed list opens to what was put in, and can be searched', () => {
-  const every = everyModel()
-  const packed = pack(every, makes, {} as Packed['shapes'])
-  const list = unpack(JSON.parse(JSON.stringify(packed)), 'VJY 4827')
-  for (const { model, ride: r } of every) {
-    const opened = list.rideOf(model.id)
-    assert.deepEqual(opened, r)
-  }
+  for (const { model, rides: shapes } of everyModel)
+    for (const [i, gen] of model.gens.entries())
+      for (const r of shapes[i] ?? [])
+        assert.deepEqual(list.ride(model.id, gen.from, r.engine), r, `${r.look} ${r.engine}`)
   assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
   assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')
+})
+
+test('a year picks the shape, and an engine what it costs', () => {
+  const id = 'perodua-myvi'
+  assert.equal(list.years(id, 2026)[0], 2026)
+  assert.equal(list.years(id, 2026).at(-1), 2005)
+  assert.equal(list.ride(id, 2026).look, 'perodua-myvi-3f')
+  assert.equal(list.ride(id, 2012).look, 'perodua-myvi-2')
+  assert.deepEqual(list.engines(id, 2012), ['1.3', '1.5'])
+  assert.deepEqual(list.engines(id, 2009), ['1.3'])
+  // An engine that year did not have gives way to the first one.
+  assert.equal(list.ride(id, 2009, '1.5').engine, '1.3')
+  assert.equal(list.ride(id, 2026, '1.3').tax.peninsular, 7000)
+  // The app starts on the fourth newest, and so does the page.
+  assert.equal(usualYear(list.years(id, 2026)), 2023)
+  assert.equal(rides.find((r) => r.id === 'proton-saga')?.look, list.ride('proton-saga', 2023).look)
+  // One shape since it came out, so its years are all the same.
+  assert.deepEqual(list.years('yamaha-y15zr', 2026), [])
 })

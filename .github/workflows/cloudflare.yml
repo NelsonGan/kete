@@ -11,6 +11,7 @@ on:
         "apps/mobile/src/ui/car/**",
         "apps/mobile/src/ui/icons.generated.ts",
         "apps/mobile/assets/vehicles/**",
+        "apps/mobile/assets/icons/icon.png",
         "packages/**",
         "pnpm-lock.yaml",
         ".github/workflows/cloudflare.yml",

@@ -1,5 +1,5 @@
 import { type CatalogueModel, searchModels, type VehicleKind } from '@kete/shared'
-import { type Listed, type Packed, unpack } from '../list.ts'
+import { type Listed, type ListFile, NEWEST, unpack } from '../list.ts'
 import type { Ride } from '../model.ts'
 
 /** The app's "Which one is it?" sheet: a brand, then a model, or any part of a name. */
@@ -9,7 +9,7 @@ export interface Words {
   count: string
   failed: string
 }
-export type List = Listed & Pick<Packed, 'shapes'>
+export type List = Listed & Pick<ListFile, 'shapes'>
 
 const one = <T extends Element>(selector: string) =>
   document.querySelector(`.picker ${selector}`) as T
@@ -19,9 +19,9 @@ export const fetchList = (url: string): Promise<List> => {
   list ??= fetch(url)
     .then((reply) => {
       if (!reply.ok) throw new Error(`${reply.status}`)
-      return reply.json() as Promise<Packed>
+      return reply.json() as Promise<ListFile>
     })
-    .then((packed) => ({ ...unpack(packed, 'VJY 4827'), shapes: packed.shapes }))
+    .then((packed) => ({ ...unpack(packed), shapes: packed.shapes }))
   // Tried again the next time it is opened.
   list.catch(() => {
     list = null
@@ -29,7 +29,7 @@ export const fetchList = (url: string): Promise<List> => {
   return list
 }
 
-type Chosen = (ride: Ride, list: List) => void
+type Chosen = (id: string, list: List) => void
 let make: string | null = null
 let chosen: Chosen = () => {}
 let words: Words
@@ -90,10 +90,10 @@ function showModels(all: List) {
 }
 
 function row(model: CatalogueModel, all: List): HTMLLIElement {
-  const ride = all.rideOf(model.id)
+  const ride = all.ride(model.id, NEWEST)
   const it = button('', () => {
     dialog.close()
-    chosen(ride, all)
+    chosen(model.id, all)
   })
   const picture = new Image(82, 40)
   picture.alt = ''

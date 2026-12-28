@@ -6,6 +6,10 @@ export interface Car {
   /** Its length over its height, or null when another was asked for before it arrived. */
   load(look: string): Promise<number | null>
   face(paint: string, fade: boolean): void
+  /** Puts a number plate on both ends, on this vehicle and on any after it. */
+  wear(text: string, ev: boolean): void
+  /** Turns the front to the visitor when neither plate can be read from where it is. */
+  present(): void
   /** Lets go of what is drawn, so that it cannot come back under another name. */
   clear(): void
   /** The vehicle side on, as a picture, in the paint it has now. */
@@ -37,6 +41,10 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   let fading = 0
   let model: Model | null = null
   let held: number | null = null
+  let plate = { text: '', ev: false }
+  /** Asked to show the plate before there was a vehicle to turn. */
+  let due = false
+  let presenting = false
 
   const draw = () => {
     asked = false
@@ -51,6 +59,10 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     drawing.draw({ yaw, pitch: 0, paint, width, height, shadow: true })
     const degrees = Math.round(((((yaw * 180) / Math.PI + 180) % 360) + 360) % 360) - 180
     stage.setAttribute('aria-valuenow', String(degrees))
+  }
+  const make = (from: Model) => {
+    drawing = create(gl, from)
+    drawing.wear(plate.text ? plate : null)
   }
   const ask = () => {
     if (asked) return
@@ -136,6 +148,22 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     e.preventDefault()
   })
   new ResizeObserver(ask).observe(stage)
+  const present = () => {
+    if (!model) {
+      due = true
+      return
+    }
+    if (!model.plates.length || held !== null) return
+    // Whatever was turning it stops here, or it would carry the plate out of sight.
+    turn += 1
+    presenting = true
+    if (Math.abs(Math.sin(yaw)) > 0.5) return
+    const from = yaw
+    const to = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI + 0.9
+    if (reduced) set(to)
+    else run(600, (at) => set(from + (to - from) * ease(at)))
+  }
+
   // A phone short of memory takes the drawing away, and may give it back.
   const picture = stage.querySelector('img')
   const swap = (drawn: boolean) => {
@@ -149,7 +177,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   })
   canvas.addEventListener('webglcontextrestored', () => {
     if (!model) return
-    drawing = create(gl, model)
+    make(model)
     draw()
     swap(true)
   })
@@ -187,10 +215,13 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       drawing?.dispose()
       const geometry = load(mesh)
       model = { ...geometry, texture }
-      drawing = create(gl, model)
+      make(model)
       limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
+      presenting = false
+      if (due) present()
+      due = false
       return geometry.length / geometry.height
     },
     face(next, fade) {
@@ -213,6 +244,13 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       }
       requestAnimationFrame(tick)
     },
+    wear(text, ev) {
+      if (plate.text === text && plate.ev === ev) return
+      plate = { text, ev }
+      drawing?.wear(text ? plate : null)
+      ask()
+    },
+    present,
     clear() {
       request += 1
       fading += 1
@@ -235,6 +273,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       set(yaw - (pixels * Math.PI) / stage.clientWidth)
     },
     nod() {
+      if (presenting) return
       run(2200, (at) => set(Math.sin(at * Math.PI) ** 2 * 0.62))
     },
   }

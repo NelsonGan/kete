@@ -35,6 +35,8 @@ export const zh: Copy = {
   },
   rig: {
     which: '车辆',
+    year: '年份',
+    engine: '引擎',
     paint: '车身颜色',
     any: '任何颜色',
     paints: {
