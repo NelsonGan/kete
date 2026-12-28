@@ -188,7 +188,7 @@ p{position:absolute;left:64px;bottom:58px;margin:0;font:27px/1.3 Text;color:var(
 const screens = process.argv[2]
 if (screens)
   await Promise.all(
-    LANGUAGES.filter((language) => copies[language].shots.from === language).flatMap((language) =>
+    LANGUAGES.flatMap((language) =>
       copies[language].shots.list.map(([id]) =>
         sharp(join(screens, `${language}-${id}.png`))
           .resize({ width: 603 })
