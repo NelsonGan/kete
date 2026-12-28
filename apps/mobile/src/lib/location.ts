@@ -1,6 +1,6 @@
 import * as Location from 'expo-location'
 import { useCallback, useEffect, useState } from 'react'
-import { AppState } from 'react-native'
+import { AppState, Linking, Platform } from 'react-native'
 import { createJsonStore } from './store'
 
 export interface Position {
@@ -16,11 +16,12 @@ const store = createJsonStore<Position | null>('kete-position', (v) =>
 )
 const KEY = 'last'
 
-export type LocationState = 'unknown' | 'ask' | 'allowed' | 'refused'
+/** `off` is the whole phone's location, switched off for every app. */
+export type LocationState = 'unknown' | 'ask' | 'allowed' | 'refused' | 'off'
 
 async function permission(): Promise<LocationState> {
   const { granted, canAskAgain, status } = await Location.getForegroundPermissionsAsync()
-  if (granted) return 'allowed'
+  if (granted) return (await Location.hasServicesEnabledAsync()) ? 'allowed' : 'off'
   return status === 'undetermined' || canAskAgain ? 'ask' : 'refused'
 }
 
@@ -64,20 +65,33 @@ export function useLocation({ watch = false }: { watch?: boolean } = {}) {
     void (async () => {
       const recent = await Location.getLastKnownPositionAsync({ maxAge: 120_000 }).catch(() => null)
       if (recent && live) store.set(KEY, toPosition(recent))
+      // An Android phone with Google's location accuracy off only has GPS, and never
+      // answers a request for anything less.
+      const { networkAvailable } = await Location.getProviderStatusAsync()
+      const accuracy =
+        networkAvailable === false ? Location.Accuracy.High : Location.Accuracy.Balanced
+      if (!live) return
       if (watch) {
         const sub = await Location.watchPositionAsync(
-          { accuracy: Location.Accuracy.Balanced, distanceInterval: 25, timeInterval: 4_000 },
+          {
+            accuracy,
+            distanceInterval: 25,
+            timeInterval: 4_000,
+            mayShowUserSettingsDialog: false,
+          },
           (fix) => store.set(KEY, toPosition(fix)),
         ).catch(() => null)
         if (sub && live) stop = () => sub.remove()
         else sub?.remove()
       } else {
         const fix = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy,
+          // Google's own dialog about accuracy, over whatever was on screen.
+          mayShowUserSettingsDialog: false,
         }).catch(() => null)
         if (fix && live) store.set(KEY, toPosition(fix))
       }
-    })()
+    })().catch(() => {})
     return () => {
       live = false
       stop?.()
@@ -87,9 +101,10 @@ export function useLocation({ watch = false }: { watch?: boolean } = {}) {
   const ask = useCallback(async (): Promise<boolean> => {
     const answer = await Location.requestForegroundPermissionsAsync().catch(() => null)
     const allowed = answer?.granted ?? false
-    setState(allowed ? 'allowed' : answer?.canAskAgain ? 'ask' : 'refused')
+    if (allowed) check()
+    else setState(answer?.canAskAgain ? 'ask' : 'refused')
     return allowed
-  }, [])
+  }, [check])
 
   return {
     state,
@@ -100,5 +115,11 @@ export function useLocation({ watch = false }: { watch?: boolean } = {}) {
     fresh: state === 'allowed' && last !== null && Date.now() - last.at < 5 * 60_000 ? last : null,
   }
 }
+
+/** The switch that is off: the phone's own on Android, Kete's page on iOS. */
+export const openLocationSettings = (state: LocationState) =>
+  state === 'off' && Platform.OS === 'android'
+    ? Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS')
+    : Linking.openSettings()
 
 export const forgetPosition = () => store.remove(KEY)

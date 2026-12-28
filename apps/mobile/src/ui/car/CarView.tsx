@@ -11,6 +11,7 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
+import { reportError } from '@/lib/errors'
 import { create, type Model } from './renderer'
 
 type Props = {
@@ -54,7 +55,14 @@ export function CarView({ model, paint, style, shadow = true, pitch = 0, onReady
   )
   useEffect(() => {
     if (!gl) return
-    const car = create(gl, model)
+    let car: ReturnType<typeof create>
+    try {
+      car = create(gl, model)
+    } catch (error) {
+      // The phone took the context back. The still picture stays where it is.
+      reportError(error, { where: 'car view' })
+      return
+    }
     renderer.current = car
     return () => {
       renderer.current = null
@@ -62,12 +70,12 @@ export function CarView({ model, paint, style, shadow = true, pitch = 0, onReady
     }
   }, [gl, model])
   useEffect(() => {
-    if (!model || !gl) return
+    if (!gl || !renderer.current) return
     render(yaw.value)
     // One frame later it has reached the screen.
     const frame = requestAnimationFrame(() => onReady?.())
     return () => cancelAnimationFrame(frame)
-  }, [gl, model, render, yaw, onReady])
+  }, [gl, render, yaw, onReady])
   // Only the newest angle is drawn. The ones passed on the way are skipped.
   const latest = useRef({ angle: 0, asked: false, render })
   latest.current.render = render

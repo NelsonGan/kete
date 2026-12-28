@@ -1,9 +1,8 @@
 import { driveMinutes, type NearbyResult, type PoiKind, rankNearby } from '@kete/shared'
 import type { CameraRef } from '@maplibre/maplibre-react-native'
-import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,7 +10,7 @@ import { useCurrentVehicle, useNearby, usePlaceSearch } from '@/data'
 import { sayDistance } from '@/features/map/distance'
 import { rememberPlace } from '@/features/map/open-place'
 import { KL, type Pin, PlaceMap } from '@/features/map/PlaceMap'
-import { useLocation } from '@/lib/location'
+import { openLocationSettings, useLocation } from '@/lib/location'
 import { useOnline } from '@/lib/online'
 import { fonts, useTheme } from '@/theme'
 import {
@@ -74,6 +73,13 @@ export default function Nearby() {
   const camera = useRef<CameraRef>(null)
 
   const near = useNearby(kind, position)
+  // Indoors a phone may never find itself, and a wait with no end says nothing.
+  const [waited, setWaited] = useState(false)
+  useEffect(() => {
+    if (position) return
+    const timer = setTimeout(() => setWaited(true), 10_000)
+    return () => clearTimeout(timer)
+  }, [position])
   const typed = query.trim()
   const found = usePlaceSearch(typed, null)
   const looking = typed.length >= 2
@@ -99,7 +105,9 @@ export default function Nearby() {
     setPicked(place.id)
     camera.current?.easeTo({ center: [place.lon, place.lat], duration: 350 })
   }
-  const asking = !position && !searching && (state === 'ask' || state === 'refused')
+  const asking = !position && !searching && state !== 'unknown' && state !== 'allowed'
+  // Off for Kete or off for the whole phone: either way the answer is in Settings.
+  const closed = state === 'refused' || state === 'off'
 
   const pins: Pin[] = asking
     ? []
@@ -240,15 +248,21 @@ export default function Nearby() {
           </View>
           <Text variant="heading" accessibilityRole="header" style={{ paddingTop: 6 }}>
             {t(
-              state === 'refused' ? 'nearby.refused' : ev ? 'nearby.askEvTitle' : 'nearby.askTitle',
+              state === 'off'
+                ? 'nearby.off'
+                : state === 'refused'
+                  ? 'nearby.refused'
+                  : ev
+                    ? 'nearby.askEvTitle'
+                    : 'nearby.askTitle',
             )}
           </Text>
           <Text tone="ink2" style={{ paddingBottom: 8 }}>
-            {t(state === 'refused' ? 'nearby.refusedDetail' : 'nearby.askDetail')}
+            {t(closed ? 'nearby.refusedDetail' : 'nearby.askDetail')}
           </Text>
           <Button
-            title={t(state === 'refused' ? 'scan.openSettings' : 'nearby.use')}
-            onPress={() => void (state === 'refused' ? Linking.openSettings() : ask())}
+            title={t(closed ? 'scan.openSettings' : 'nearby.use')}
+            onPress={() => void (closed ? openLocationSettings(state) : ask())}
           />
           <Button look="quiet" title={t('nearby.byArea')} onPress={() => setSearching(true)} />
         </View>
@@ -289,14 +303,18 @@ export default function Nearby() {
               <Notice icon="cloud-slash-fill" title={t('offline')} detail={t('nearby.offline')} />
             ) : null}
             {places.length === 0 ? (
-              (looking ? found.isFetching : near.isFetching) ? (
+              (
+                looking
+                  ? found.isFetching
+                  : near.isFetching || (!position && !searching && !waited)
+              ) ? (
                 <View className="py-10">
                   <Loader label={t('loading')} />
                 </View>
               ) : (
                 <Empty
                   icon={KINDS[kind]}
-                  title={t('nearby.none')}
+                  title={t(position || looking ? 'nearby.none' : 'nearby.lost')}
                   detail={t('nearby.noneDetail')}
                 />
               )

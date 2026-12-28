@@ -133,7 +133,13 @@ export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }
           <VehicleArt {...props} />
         </View>
       )}
-      <CarView model={model} paint={vehicle.paint} onReady={show} style={{ width, height }} />
+      <CarView
+        key={car.version}
+        model={model}
+        paint={vehicle.paint}
+        onReady={show}
+        style={{ width, height }}
+      />
     </View>
   )
 }

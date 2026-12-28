@@ -54,6 +54,17 @@ export async function mapAsset(env: Env, path: string): Promise<Response> {
     throw new HttpError(404, 'not_found')
   }
   const object = await env.TILES.get(path)
+  // A name in Thai or Tamil asks for letters that are not kept. No letters is a
+  // valid answer and the rest of the map draws; a 404 is an error in the phone.
+  if (!object && path.startsWith('fonts/')) {
+    return new Response(new Uint8Array(), {
+      headers: {
+        'content-type': 'application/x-protobuf',
+        'cache-control': 'public, max-age=86400',
+        'access-control-allow-origin': '*',
+      },
+    })
+  }
   if (!object) throw new HttpError(404, 'not_found')
   return new Response(object.body, {
     headers: {

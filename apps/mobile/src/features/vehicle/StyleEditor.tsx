@@ -16,6 +16,7 @@ import {
   SpinArt,
   Text,
 } from '@/ui'
+import { useCar } from '@/ui/car/library'
 
 export type Styled = Pick<Vehicle, 'body' | 'look' | 'paint' | 'face' | 'plate' | 'ev_plate'>
 
@@ -31,6 +32,7 @@ export function StyleEditor({
   const { scheme } = useTheme()
   const window = useWindowDimensions()
   const width = Math.min(window.width, MAX_WIDTH) - 40 - 28
+  const spins = useCar(vehicle.look) !== null
   const [anyColour, setAnyColour] = useState(false)
   const named = Object.values(PAINTS) as string[]
 
@@ -48,7 +50,7 @@ export function StyleEditor({
             <SpinArt vehicle={vehicle} width={width * 0.8} dark={scheme === 'dark'} />
           </Dial>
         </View>
-        {vehicle.look ? (
+        {spins ? (
           <View className="flex-row items-center justify-center gap-1.5 pt-1">
             <Icon name="hand-tap-fill" size={15} tone="ink2" />
             <Text variant="caption" tone="ink2">
