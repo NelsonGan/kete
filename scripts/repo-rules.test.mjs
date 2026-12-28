@@ -180,6 +180,21 @@ test('copy has matching files and nested keys in every language', () => {
   assert.deepEqual(translated, keys('zh'))
 })
 
+// Plugins write the same phone setting, and one that says `false` takes the permission
+// away from the others: the store build then closes, or never listens.
+test('plugins agree on every permission they share', () => {
+  const said = {}
+  for (const plugin of JSON.parse(read('apps/mobile/app.json')).expo.plugins) {
+    if (!Array.isArray(plugin)) continue
+    for (const [key, value] of Object.entries(plugin[1] ?? {}))
+      if (key.endsWith('Permission')) {
+        said[key] ??= value
+        assert.equal(value, said[key], `${plugin[0]}: ${key}`)
+      }
+  }
+  assert.equal(typeof said.microphonePermission, 'string')
+})
+
 test('README analytics tables match literal app events', () => {
   if (!files.includes('README.md')) return
   const section = read('README.md').match(
