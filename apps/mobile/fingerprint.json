@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "d9a6d5246fdfb4b204349dee2621b29ea38b489be2fb5a288a72c3ca06840024",
+    "hash": "817e053127510eeb45a0b1dec00db53b77255cdd622702652809e412c7c746f6",
     "sources": [
       {
         "type": "contents",
@@ -616,7 +616,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "7e7895087c8ebeb41cfdb26c4f08060585af7970cf231421e71f30962feee333"
+        "hash": "12baabbf705cfb495eff6ecc045dabaed75e051aec4049144f9790c5f15efe22"
       },
       {
         "type": "file",
@@ -780,6 +780,14 @@
       },
       {
         "type": "file",
+        "filePath": "locales/zh.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e4bae3f53002ddbe37e383b6a7ce7b6aa958a32cb566cebb682f5e02e218c140"
+      },
+      {
+        "type": "file",
         "filePath": "modules/install-source/ios/InstallSource.podspec",
         "reasons": [
           "local-dependency-native"
@@ -868,6 +876,14 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values-zh/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "3fe7c63824e38db7c5fa732ab00c8e85d6a0bfad79f853d6c90d395d9dc68e5f"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/src/main/res/values/strings.xml",
         "reasons": [
           "extra-source"
@@ -928,7 +944,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "f0e712709521dd383aee0bfbfc64fc2640941ef34440b21e69843f08d735fb9d"
+        "hash": "03d08a8a429b49bf6d11772d6569eed284bc8ab5ac9e19b833bc0022cf75e681"
       },
       {
         "type": "file",
@@ -1057,12 +1073,20 @@
           "extra-source"
         ],
         "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/zh-Hans.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "8868b69baaf02cb0ac1d796807b4a420b6d31b283b3b547ce36e986d4cda0932"
       }
     ]
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "11e26c46024db81c505b29959e91e3146bc28a3a1a334f88fdffc49aa5671011",
+    "hash": "22ff744cb14979551fa4c2173b6585118e67c72968b8af042869c22dc2952b34",
     "sources": [
       {
         "type": "contents",
@@ -1650,7 +1674,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "7e7895087c8ebeb41cfdb26c4f08060585af7970cf231421e71f30962feee333"
+        "hash": "12baabbf705cfb495eff6ecc045dabaed75e051aec4049144f9790c5f15efe22"
       },
       {
         "type": "file",
@@ -1814,6 +1838,14 @@
       },
       {
         "type": "file",
+        "filePath": "locales/zh.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e4bae3f53002ddbe37e383b6a7ce7b6aa958a32cb566cebb682f5e02e218c140"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/build.gradle",
         "reasons": [
           "local-dependency-native"
@@ -1934,6 +1966,14 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values-zh/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "3fe7c63824e38db7c5fa732ab00c8e85d6a0bfad79f853d6c90d395d9dc68e5f"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/src/main/res/values/strings.xml",
         "reasons": [
           "extra-source"
@@ -1970,7 +2010,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "f0e712709521dd383aee0bfbfc64fc2640941ef34440b21e69843f08d735fb9d"
+        "hash": "03d08a8a429b49bf6d11772d6569eed284bc8ab5ac9e19b833bc0022cf75e681"
       },
       {
         "type": "file",
@@ -2099,6 +2139,14 @@
           "extra-source"
         ],
         "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/zh-Hans.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "8868b69baaf02cb0ac1d796807b4a420b6d31b283b3b547ce36e986d4cda0932"
       }
     ]
   },

@@ -3,8 +3,11 @@ import {
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition'
 import { useCallback, useState } from 'react'
-import { currentLanguage } from '@/i18n'
+import { currentLanguage, type Language } from '@/i18n'
 import { reportError } from '@/lib/errors'
+
+/** Neither phone knows Malaysian Mandarin, so Chinese borrows the nearest there is. */
+const VOICES: Record<Language, string> = { en: 'en-MY', ms: 'ms-MY', zh: 'zh-CN' }
 
 /**
  * What the driver says, as words. The phone's own recogniser does it, so there is
@@ -29,7 +32,7 @@ export function useSpeech(onWords: (words: string, final: boolean) => void) {
     const { granted } = await Speech.requestPermissionsAsync()
     if (!granted) return false
     Speech.start({
-      lang: currentLanguage() === 'ms' ? 'ms-MY' : 'en-MY',
+      lang: VOICES[currentLanguage()],
       interimResults: true,
       continuous: false,
       maxAlternatives: 1,
@@ -43,6 +46,8 @@ export function useSpeech(onWords: (words: string, final: boolean) => void) {
         'Caltex',
         'snow wash',
         'minyak hitam',
+        '打油',
+        '黑油',
       ],
     })
     return true

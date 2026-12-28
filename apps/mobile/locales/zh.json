@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Kete 使用相机读取油泵、里程表或收据，您不用自己输入。",
+    "NSPhotoLibraryUsageDescription": "Kete 会打开您选择的照片，例如收据或路税。",
+    "NSLocationWhenInUseUsageDescription": "Kete 只在打开时使用您的位置，查找附近的油站、充电站和车厂。",
+    "NSMicrophoneUsageDescription": "您按下麦克风时，Kete 会听您说的内容，不用打字就能记录。",
+    "NSSpeechRecognitionUsageDescription": "Kete 会把您说的话变成记录。"
+  }
+}

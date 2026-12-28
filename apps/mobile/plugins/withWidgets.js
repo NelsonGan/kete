@@ -20,7 +20,7 @@ const {
  */
 const TARGET = 'KeteWidgets'
 const FONTS = ['KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf']
-const LANGUAGES = ['en', 'ms']
+const LANGUAGES = ['en', 'ms', 'zh-Hans']
 const RESOURCES = [...FONTS, 'Icons.xcassets', ...LANGUAGES.map((l) => `${l}.lproj`)]
 const GROUPS_KEY = 'com.apple.security.application-groups'
 

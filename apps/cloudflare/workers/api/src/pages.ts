@@ -3,13 +3,13 @@ import type { Env } from './env.ts'
 import { isInviteCode } from './garages.ts'
 
 /**
- * The few pages Kete serves itself until kete.my exists: what it is, an invite's
- * landing page, and the two documents both stores ask for. Self-contained HTML,
+ * The few pages the API serves itself: what Kete is, an invite's landing page, and
+ * the two documents both stores ask for. Self-contained HTML,
  * no script except the invite's one redirect, no cookies, nothing loaded from
  * anywhere else.
  */
 const { night } = BRAND
-const SUPPORT = 'https://github.com/NelsonGan/kete/issues'
+const SUPPORT = 'mailto:support@kete.my'
 
 const CSS = `
 :root{color-scheme:light dark;--bg:${BRAND.canvas};--card:${BRAND.card};--ink:${BRAND.ink};--ink2:${BRAND.ink2};--line:${BRAND.line}}
@@ -63,7 +63,7 @@ export function joinPage(code: string): Response {
   if (!isInviteCode(code)) {
     return page(
       'Kete: link not found',
-      '<h1>This link does not work.</h1><p>Ask for a new one. Invite links last a week.</p><p>Pautan ini tidak sah. Minta pautan baharu.</p>',
+      '<h1>This link does not work.</h1><p>Ask for a new one. Invite links last a week.</p><p>Pautan ini tidak sah. Minta pautan baharu.</p><p>这个链接已失效，请对方再发一个。</p>',
       { status: 404 },
     )
   }
@@ -71,7 +71,7 @@ export function joinPage(code: string): Response {
   return page(
     'Join a garage on Kete',
     `<h1>You are invited to a garage.</h1><p>Open it in Kete to share the same vehicles, fills and reminders.</p>
-<p>Anda dijemput berkongsi garaj. Buka dalam aplikasi Kete.</p><a class="btn" href="${link}">Open in Kete</a>
+<p>Anda dijemput berkongsi garaj. Buka dalam aplikasi Kete.</p><p>您受邀共用车库，请用 Kete 应用打开。</p><a class="btn" href="${link}">Open in Kete</a>
 <div class="card"><p style="margin:0">No Kete yet? Install it first, then open this link again.</p></div>`,
     { script: `location.href=${JSON.stringify(link)}` },
   )
@@ -80,7 +80,7 @@ export function joinPage(code: string): Response {
 export const privacyPage = () =>
   page(
     'Kete: privacy',
-    `<h1>Privacy</h1><p>Last changed 28 December 2026. <a href="#ms">Bahasa Malaysia</a></p>
+    `<h1>Privacy</h1><p>Last changed 28 December 2026. <a href="#ms">Bahasa Malaysia</a>, <a href="#zh">中文</a></p>
 <div class="card">
 <h2>What Kete keeps</h2>
 <ul><li><b>Your sign-in:</b> your email address and name, from Apple, Google or the code we email you.</li>
@@ -92,10 +92,10 @@ export const privacyPage = () =>
 <h2>Photos you scan</h2>
 <p>When you scan a pump, an odometer or a receipt, the photo is sent to our server and read by an AI model run by Cloudflare, or by Anthropic through OpenRouter. We do not keep the photo unless you attach it to what you save. A photo you take off or delete is erased within six weeks.</p>
 <h2>Who else sees it</h2>
-<p>People you invite to your garage see everything in it. Our providers handle data for us: Cloudflare (servers and storage), RevenueCat (subscriptions), and PostHog (how the app is used, and crashes) once it is switched on. We do not sell data and there are no advertising trackers.</p>
+<p>People you invite to your garage see everything in it. Our providers handle data for us: Cloudflare (servers and storage), RevenueCat (subscriptions), and PostHog (how the app is used, and crashes, with no plates, places or amounts). We do not sell data and there are no advertising trackers.</p>
 <h2>Keeping and deleting</h2>
 <p>Your data stays until you delete it. Deleting your account in Settings erases your garage, files and sign-in straight away and cannot be undone. Under the Personal Data Protection Act 2010 you may also ask to see or correct what we hold.</p>
-<h2>Questions</h2><p>Write to us at <a href="${SUPPORT}">Help</a>.</p></div>
+<h2>Questions</h2><p>Write to <a href="${SUPPORT}">support@kete.my</a>.</p></div>
 <div class="card" id="ms" lang="ms">
 <h2>Apa yang Kete simpan</h2>
 <ul><li><b>Log masuk anda:</b> alamat e-mel dan nama, daripada Apple, Google atau kod yang kami e-mel.</li>
@@ -104,8 +104,20 @@ export const privacyPage = () =>
 <li><b>Sama ada anda melanggan Kete Pro.</b> Bayaran dibuat kepada Apple atau Google. Kami tidak melihat kad anda.</li></ul>
 <h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca.</p>
 <h2>Gambar yang diimbas</h2><p>Gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Gambar yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
-<h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare, RevenueCat dan PostHog. Kami tidak menjual data dan tiada penjejak iklan.</p>
-<h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. Memadam akaun di Tetapan akan memadam garaj, fail dan log masuk serta-merta. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p></div>`,
+<h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan ranap, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan.</p>
+<h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. Memadam akaun di Tetapan akan memadam garaj, fail dan log masuk serta-merta. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p>
+<h2>Soalan</h2><p>Tulis kepada <a href="${SUPPORT}">support@kete.my</a>.</p></div>
+<div class="card" id="zh" lang="zh-Hans">
+<h2>Kete 保存什么</h2>
+<ul><li><b>您的登录：</b>电邮地址和名字，来自 Apple、Google 或我们电邮给您的验证码。</li>
+<li><b>您记录的内容：</b>车辆、车牌、打油、充电、保养、过路费、洗车、行程和司机的名字。</li>
+<li><b>您附上的内容：</b>收据的照片，以及路税、驾照等文件。</li>
+<li><b>您有没有订阅 Kete Pro。</b>付款由 Apple 或 Google 处理，我们看不到您的卡。</li></ul>
+<h2>您的位置</h2><p>只在应用打开时使用，而且要您允许。查找油站、充电站和天气时，手机只发送所在的约 5 公里方格，不是确切位置。如果您在某个油站保存打油记录，那个油站也会一起保存。</p>
+<h2>您扫描的照片</h2><p>油泵、里程表或收据的照片会发送到我们的服务器，由 Cloudflare 的 AI 模型，或经 OpenRouter 由 Anthropic 的模型读取。除非您把照片附在记录里，否则我们不会保存。您移除或删除的照片会在六个星期内清除。</p>
+<h2>还有谁能看到</h2><p>您邀请进车库的人能看到里面的一切。替我们处理资料的公司有 Cloudflare（服务器和储存）、RevenueCat（订阅）和 PostHog（应用的使用情况和故障，不含车牌、地点或金额）。我们不出售资料，也没有广告追踪。</p>
+<h2>保存和删除</h2><p>资料会一直保存，直到您删除。在设置里删除账号，会立即清除您的车库、文件和登录，无法恢复。根据 2010 年个人资料保护法令，您也可以要求查看或更正我们保存的资料。</p>
+<h2>有疑问</h2><p>请写信到 <a href="${SUPPORT}">support@kete.my</a>。</p></div>`,
   )
 
 export const termsPage = () =>

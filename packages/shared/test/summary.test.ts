@@ -176,3 +176,24 @@ test('what people say at a pump', () => {
   assert.equal(said('parking 3 ringgit').kind, 'parking')
   assert.equal(parseSpoken('good morning'), null)
 })
+
+test('Chinese is understood without a space to find a word by', () => {
+  const said = (text: string) => {
+    const x = parseSpoken(text)
+    assert.ok(x, text)
+    return [x.kind, x.amount_sen, x.full, x.days_ago]
+  }
+  assert.deepEqual(said('打满油60块'), ['fuel', 6_000, true, 0])
+  assert.deepEqual(said('昨天在Shell打油六十块'), ['fuel', 6_000, null, 1])
+  assert.deepEqual(said('三天前洗车25令吉'), ['wash', 2_500, null, 3])
+  assert.deepEqual(said('过路费七块'), ['toll', 700, null, 0])
+  const litres = parseSpoken('RON97 打油一百二十五块 32.5公升 五万八千六百公里')
+  assert.deepEqual(
+    [litres?.grade, litres?.amount_sen, litres?.litres_ml, litres?.odometer_km],
+    ['97', 12_500, 32_500, 58_600],
+  )
+  const care = parseSpoken('换黑油和轮胎 350令吉')
+  assert.deepEqual([care?.kind, care?.items], ['care', ['engine_oil', 'tyres']])
+  assert.equal(parseSpoken('昨天在Petronas打油60块')?.merchant, 'Petronas')
+  assert.equal(parseSpoken('你好'), null)
+})

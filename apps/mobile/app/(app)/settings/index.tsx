@@ -40,7 +40,7 @@ import {
   TopBar,
 } from '@/ui'
 
-const HELP = 'https://github.com/NelsonGan/kete/issues'
+const HELP = 'mailto:support@kete.my'
 
 export default function Settings() {
   const { t } = useTranslation()

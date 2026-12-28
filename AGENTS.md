@@ -40,8 +40,9 @@ Biome, the repo rules in `scripts/repo-rules.test.mjs` and the native fingerprin
   wherever it is shown.
 - **Use the pieces in `apps/mobile/src/ui`.** The same job looks the same on every
   screen. If a screen needs something new, add it there.
-- **Copy is short and carried in English and Malay** (`src/i18n/en`, `src/i18n/ms`),
-  written side by side. Drop words before shrinking type.
+- **Copy is short and carried in English, Malay and Chinese** (`src/i18n/en`, `ms`,
+  `zh`), written side by side. Chinese is Simplified, in the words Malaysians use.
+  Say what it does: no slogans, cheering or jokes. Drop words before shrinking type.
 - **This repository is public.** Secrets live in `.secrets/` (gitignored) or the
   console that issued them. Never commit a key, an account address, a store
   identifier, our own prices, or user and revenue numbers.

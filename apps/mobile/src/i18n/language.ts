@@ -2,7 +2,7 @@ import { getLocales } from 'expo-localization'
 import { useSyncExternalStore } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 
-export const LANGUAGES = ['en', 'ms'] as const
+export const LANGUAGES = ['en', 'ms', 'zh'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 const storage = createMMKV({ id: 'kete-language' })

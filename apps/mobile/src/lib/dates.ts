@@ -9,11 +9,12 @@ import {
 import { currentLanguage, type Language } from '@/i18n/language'
 
 /**
- * Dates as Malaysians write them, in both languages.
+ * Dates as Malaysians write them, in all three languages.
  *
- * Written out by hand because Hermes ships no Malay date names, and a month that
+ * Written out by hand because Hermes ships no Malay or Chinese date names, and a month that
  * reads "M12" is worse than none.
  */
+const ZH_MONTHS = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
 const NAMES: Record<
   Language,
   { months: string[]; short: string[]; days: string[]; dayShort: string[]; letters: string[] }
@@ -58,12 +59,22 @@ const NAMES: Record<
     dayShort: ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'],
     letters: ['I', 'S', 'R', 'K', 'J', 'S', 'A'],
   },
+  zh: {
+    months: ZH_MONTHS,
+    short: ZH_MONTHS,
+    days: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'],
+    dayShort: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+    letters: ['一', '二', '三', '四', '五', '六', '日'],
+  },
 }
 const TODAY: Record<Language, [string, string, string]> = {
   en: ['Today', 'Yesterday', 'Tomorrow'],
   ms: ['Hari ini', 'Semalam', 'Esok'],
+  zh: ['今天', '昨天', '明天'],
 }
 
+/** Chinese says the year and the month before the day. */
+const chinese = () => currentLanguage() === 'zh'
 const names = () => NAMES[currentLanguage()]
 const monthIndex = (value: string) => +value.slice(5, 7) - 1
 
@@ -72,13 +83,16 @@ export const today = (): DateString => dateOf(Date.now())
 /** `December`. With a year when it is not this one. */
 export function monthName(month: MonthString, now = today()): string {
   const name = names().months[monthIndex(month)] as string
-  return month.slice(0, 4) === now.slice(0, 4) ? name : `${name} ${month.slice(0, 4)}`
+  return month.slice(0, 4) === now.slice(0, 4) ? name : monthYear(month)
 }
 /** `December 2025`, always with its year, for paper. */
-export const monthYear = (month: MonthString): string =>
-  `${names().months[monthIndex(month)]} ${month.slice(0, 4)}`
+export const monthYear = (month: MonthString): string => {
+  const [year, name] = [month.slice(0, 4), names().months[monthIndex(month)]]
+  return chinese() ? `${year}年${name}` : `${name} ${year}`
+}
 const monthShort = (month: MonthString): string => names().short[monthIndex(month)] as string
-export const monthLetter = (month: MonthString): string => monthShort(month).charAt(0)
+export const monthLetter = (month: MonthString): string =>
+  chinese() ? `${monthIndex(month) + 1}` : monthShort(month).charAt(0)
 export const dayLetters = (): string[] => names().letters
 const weekdayName = (date: DateString): string => names().days[weekdayOf(date)] as string
 export const weekdayShort = (date: DateString): string =>
@@ -86,14 +100,17 @@ export const weekdayShort = (date: DateString): string =>
 
 /** `28 Dec`, with the year when somebody might otherwise wonder which. */
 export function shortDate(date: DateString, now = today()): string {
-  const base = `${+date.slice(8, 10)} ${monthShort(date.slice(0, 7))}`
+  const [day, month] = [+date.slice(8, 10), monthShort(date.slice(0, 7))]
   const clear = date.slice(0, 4) === now.slice(0, 4) || Math.abs(daysBetween(now, date)) < 180
-  return clear ? base : `${base} ${date.slice(0, 4)}`
+  if (chinese()) return clear ? `${month}${day}日` : longDate(date)
+  return clear ? `${day} ${month}` : `${day} ${month} ${date.slice(0, 4)}`
 }
 
 /** `28 December 2026`, for a paper or a receipt. */
 export const longDate = (date: DateString): string =>
-  `${+date.slice(8, 10)} ${names().months[monthIndex(date)]} ${date.slice(0, 4)}`
+  chinese()
+    ? `${monthYear(date.slice(0, 7))}${+date.slice(8, 10)}日`
+    : `${+date.slice(8, 10)} ${names().months[monthIndex(date)]} ${date.slice(0, 4)}`
 
 /** `Mon 28`, for a list already under its month. */
 export const listDate = (date: DateString): string => `${weekdayShort(date)} ${+date.slice(8, 10)}`
@@ -109,11 +126,15 @@ export function sayDate(date: DateString, now = today()): string {
   return shortDate(date, now)
 }
 
-/** `9:41 am`, or `9:41 pagi`. */
+/** `9:41 am`, `9:41 pagi` or `早上 9:41`. */
 export function sayClock(at: number): string {
   const { hour, minute } = clockOf(at)
   const twelve = hour % 12 || 12
   const clock = minute ? `${twelve}:${String(minute).padStart(2, '0')}` : String(twelve)
+  if (chinese()) {
+    const part = hour < 12 ? '早上' : hour < 13 ? '中午' : hour < 19 ? '下午' : '晚上'
+    return `${part} ${minute ? clock : `${clock} 点`}`
+  }
   if (currentLanguage() === 'en') return `${clock} ${hour < 12 ? 'am' : 'pm'}`
   const part = hour < 12 ? 'pagi' : hour < 14 ? 'tengah hari' : hour < 19 ? 'petang' : 'malam'
   return `${clock} ${part}`

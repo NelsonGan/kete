@@ -134,7 +134,7 @@ function visit(node, fn) {
   ts.forEachChild(node, (child) => visit(child, fn))
 }
 
-test('English and Malay copy have matching files and nested keys', () => {
+test('copy has matching files and nested keys in every language', () => {
   function keys(locale) {
     const result = []
     for (const path of mobile) {
@@ -165,6 +165,7 @@ test('English and Malay copy have matching files and nested keys', () => {
     return result.sort()
   }
   assert.deepEqual(keys('en'), keys('ms'))
+  assert.deepEqual(keys('en'), keys('zh'))
 })
 
 test('README analytics tables match literal app events', () => {
