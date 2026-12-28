@@ -85,3 +85,15 @@ test('jobs, prices, tolls and weather areas are usable', () => {
   assert.ok(cityTolls.every((t) => t.sen >= 0 && t.sen < 3_000))
   assert.equal(weatherAreas.length, 168)
 })
+
+test('island rates keep small engines at the base rate and halve larger engines and EVs', () => {
+  for (const region of ['langkawi', 'labuan'] as const) {
+    assert.equal(tax({ region, cc: 1000 }), 2000)
+    assert.equal(tax({ region, cc: 1496 }), region === 'langkawi' ? 4500 : 3600)
+    assert.equal(tax({ region, power: 'ev', motor_kw: 100 }), 3500)
+    assert.equal(tax({ region, kind: 'motorcycle', cc: 150 }), 200)
+    const mainland = region === 'langkawi' ? 'peninsular' : 'sabah'
+    const bike = { kind: 'motorcycle', cc: 151 } as const
+    assert.equal(tax({ ...bike, region }), Number(tax({ ...bike, region: mainland })) / 2)
+  }
+})

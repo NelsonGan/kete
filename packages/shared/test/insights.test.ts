@@ -90,3 +90,19 @@ test('the one thing that changed is the group that moved most', () => {
   )
   assert.equal(whatChanged(month([['fuel', 100]]), month([])), null)
 })
+
+test('an empty quota resets on the first even if the market price goes up', () => {
+  const january = { ...now, date: '2027-01-01', ron95: 350 }
+  const driver = car({ grade: '95', budiLeftMl: 0, resetsOn: '2027-01-01', nextQuotaMl: 300_000 })
+  assert.deepEqual(fillAdvice([now, january], '2026-12-31', driver), {
+    when: 'wait',
+    from: january.date,
+    bySen: 138,
+    savesSen: 4140,
+    reset: '2027-01-01',
+  })
+  assert.equal(
+    fillAdvice([now, january], '2026-12-31', { ...driver, nextQuotaMl: 0 })?.when,
+    'tonight',
+  )
+})

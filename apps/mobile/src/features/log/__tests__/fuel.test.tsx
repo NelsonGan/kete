@@ -1,0 +1,150 @@
+import { act, type ReactElement } from 'react'
+import { createRoot } from 'test-renderer'
+import FuelRoute from '../../../../app/(app)/log/fuel'
+
+jest.mock('expo-router', () => ({ useRouter: () => ({}) }))
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+jest.mock('@/lib/online', () => ({ useOnline: () => true }))
+jest.mock('@/data', () => ({
+  useEntries: () => [],
+  useTable: () => ({}),
+  useReference: () => ({
+    reference: { budi95: { quota: [] } },
+    prices: [{ date: '2026-12-01', ron95: 337, ron95_budi: 199, ron97: 370 }],
+  }),
+}))
+jest.mock('@/features/NoVehicle', () => ({}))
+jest.mock('../FormBar', () => ({ FormBar: 'FormBar' }))
+jest.mock('../PersonRow', () => ({ PersonRow: 'PersonRow' }))
+jest.mock('../parts', () => ({
+  OdometerRow: 'OdometerRow',
+  PhotoRow: 'PhotoRow',
+  PlaceRow: 'PlaceRow',
+  Refused: 'Refused',
+  WhenRow: 'WhenRow',
+}))
+jest.mock('../useFinish', () => ({ useFinish: () => jest.fn() }))
+const mockTarget = jest.fn()
+jest.mock('../useLogForm', () => ({
+  useLogTarget: () => mockTarget(),
+  useLogForm: () => {
+    const driver = {
+      id: 'driver',
+      budi: true,
+      quota_ml: 300000,
+      balance_at: null,
+      balance_ml: null,
+    }
+    const [person, setPerson] = jest.requireActual('react').useState(driver)
+    return {
+      at: Date.UTC(2026, 11, 2),
+      people: [driver],
+      person,
+      setPerson,
+      odo: { source: null },
+      summary: { kmPerL: { value: 12 } },
+      build: jest.fn(),
+      refused: () => null,
+    }
+  },
+}))
+jest.mock('@/ui', () => ({
+  ...jest.requireActual('@/ui/typing'),
+  gradeLook: () => ({}),
+  ...Object.fromEntries(
+    'Button Card Chip Grade Icon Keypad Notice Press PumpPanel PumpRow Row Rows Ruler Screen Text Toggle'
+      .split(' ')
+      .map((name) => [name, name]),
+  ),
+}))
+
+async function pump(existing?: { amount_sen: number; litres_ml: number }, kind = 'car') {
+  mockTarget.mockReturnValue({
+    vehicle: { id: 'v', kind, grade: '95', tank_ml: 36000 },
+    existing: existing && {
+      id: 'fill',
+      kind: 'fuel',
+      amount_sen: existing.amount_sen,
+      detail: { grade: '95', litres_ml: existing.litres_ml },
+    },
+    draft: {},
+  })
+  const root = createRoot()
+  await act(async () => root.render(<FuelRoute />))
+  const row = (type: string, index = 0) => {
+    const found = root.container.queryAll((n) => n.type === type)[index]
+    if (!found) throw new Error(`Missing ${type}`)
+    return found.props
+  }
+  const type = async (index: number, digits: string) => {
+    await act(async () => (row('PumpRow', index).onPress as () => void)())
+    for (const key of digits)
+      await act(async () => (row('Keypad').onKey as (k: string) => void)(key))
+  }
+  return { row, type, root }
+}
+
+test.each([true, false])('both receipt figures survive, amount first = %s', async (amountFirst) => {
+  const { type, row } = await pump()
+  const amount = () => type(0, '60')
+  const litres = () => type(1, '28')
+  if (amountFirst) {
+    await amount()
+    await litres()
+  } else {
+    await litres()
+    await amount()
+  }
+  expect(Number(row('PumpRow', 0).value)).toBe(60)
+  expect(Number(row('PumpRow', 1).value)).toBe(28)
+})
+
+test('a single driver can choose no subsidy and pay market price', async () => {
+  const { row } = await pump()
+  expect(row('PersonRow')).toBeDefined()
+  await act(async () => (row('PersonRow').onChange as (p: null) => void)(null))
+  expect(row('PumpRow', 2).value).toBe('3.37')
+})
+
+test('litres alone replace the suggested amount, and clearing a correction restores the estimate', async () => {
+  const { type, row } = await pump()
+  await type(1, '28')
+  expect(row('PumpRow', 0).value).toBe('55.72')
+  await type(0, '60')
+  await act(async () => (row('Keypad').onKey as (k: string) => void)('back'))
+  await act(async () => (row('Keypad').onKey as (k: string) => void)('back'))
+  await act(async () => (row('PumpRow').onPress as () => void)())
+  expect(row('PumpRow', 0).value).toBe('55.72')
+})
+
+const receipt = { amount_sen: 5000, litres_ml: 25130 }
+
+test.each(['Chip', 'Ruler'])(
+  'choosing RM60 with the %s recalculates an edited fill',
+  async (control) => {
+    const { row } = await pump(receipt)
+    await act(async () => {
+      if (control === 'Chip') (row('Chip', 2).onPress as () => void)()
+      else (row('Ruler').onChange as (rm: number) => void)(60)
+    })
+    expect(row('PumpRow', 1).value).toBe('30.15')
+    expect(row('PumpRow', 2).value).toBe('1.99')
+    expect(row('Chip', 2).on).toBe(true)
+  },
+)
+
+test('a motorcycle amount tile recalculates litres and stays selected', async () => {
+  const { row } = await pump({ amount_sen: 500, litres_ml: 2510 }, 'motorcycle')
+  await act(async () => (row('Press', 1).onPress as () => void)())
+  expect(row('PumpRow', 1).value).toBe('4.02')
+  expect(row('Press', 1).accessibilityState).toEqual({ selected: true })
+})
+
+test('accepting the RM50 correction clears the extra tankfuls', async () => {
+  const { row, root } = await pump({ amount_sen: 50000, litres_ml: 251260 })
+  const correction = row('Notice').end as ReactElement<{ onPress: () => void }>
+  await act(async () => correction.props.onPress())
+  expect(row('PumpRow', 1).value).toBe('25.13')
+  expect(row('PumpRow', 2).value).toBe('1.99')
+  expect(root.container.queryAll((n) => n.props.title === 'log.tanks')).toHaveLength(0)
+})

@@ -1,4 +1,5 @@
 import {
+  chargeCostSen,
   clockOf,
   dateOf,
   formatKwh,
@@ -90,7 +91,6 @@ function HomeCharge({ vehicle, battery }: { vehicle: Vehicle; battery: number })
     timeOfUse: setup.timeOfUse,
   })
   const waits = plan.startAt > now + 60_000
-  const added = ((soc.to - soc.from) / 100) * (battery / 1000)
   const month = useMemo(() => {
     const [from, to] = monthRange(monthOf(now))
     const mine = entries.filter(
@@ -188,7 +188,11 @@ function HomeCharge({ vehicle, battery }: { vehicle: Vehicle; battery: number })
           <Row title={t('home.doneBy')} end={<Text variant="label">{sayClock(plan.endAt)}</Text>} />
           <Row
             title={<Text tone="ink2">{t('home.atFast')}</Text>}
-            end={<Text variant="label">{formatRm(added * reference.publicCharge.dcSen)}</Text>}
+            end={
+              <Text variant="label">
+                {formatRm(chargeCostSen(plan.storedWh, reference.publicCharge.dcSen))}
+              </Text>
+            }
           />
           <Row
             title={t('home.plan')}

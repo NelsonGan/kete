@@ -80,12 +80,12 @@ export function planReminders({ now, vehicles, quotas, spent, choices }: Reminde
         // Something due every few weeks is said once. A service is said a week
         // before as well, because a workshop wants booking.
         const long = (reminder.every_months ?? 0) >= 3 || (reminder.every_km ?? 0) >= 5_000
-        const days = long ? [addDays(due, -7), due] : [due]
-        // Overdue already: once now, and then left alone until it is dealt with.
-        for (const date of status.daysLeft < 0 ? [first] : days) {
-          if (reminder.snoozed_until && date < reminder.snoozed_until) continue
-          wanted.push({ date, rank: 2, nudge, due })
-        }
+        const snooze = reminder.snoozed_until
+        const early = addDays(due, -7)
+        if (long && (!snooze || early >= snooze)) wanted.push({ date: early, rank: 2, nudge, due })
+        // Keep the original due day for the overdue count when the snooze ends.
+        const date = status.daysLeft < 0 ? first : due
+        wanted.push({ date: snooze && snooze > date ? snooze : date, rank: 2, nudge, due })
       }
     }
     if (choices.cover) {

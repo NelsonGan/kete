@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   averageKmPerKwh,
   batteryLevel,
+  chargedTo,
   chargeMinutes,
   chargeShares,
   findRoute,
@@ -205,7 +206,14 @@ test('KL to Penang takes the expressway and passes only northbound stops', () =>
 test('an EV stops once, at a stop with a charger, and arrives with something left', () => {
   const route = findRoute(map, 'kl', 'penang')
   assert.ok(route)
-  const plan = planEv({ route, startPercent: 100, batteryWh: BATTERY, kmPerKwh: 7 })
+  const plan = planEv({
+    route,
+    startPercent: 100,
+    batteryWh: BATTERY,
+    kmPerKwh: 7,
+    homeSen: 50,
+    dcSen: 150,
+  })
   assert.equal(plan.charges.length, 1)
   assert.equal(plan.charges[0]?.stop.stop.id, 'perak-n')
   assert.equal(plan.reaches, true)
@@ -260,4 +268,57 @@ test('a nearer station that needs a U-turn drops below one on your side', () => 
     parked.map((r) => r.id),
     ['across', 'mine'],
   )
+})
+
+test('a missing battery uses the same estimated 50 kWh in every stop and the total', () => {
+  const route = findRoute(map, 'kl', 'penang')
+  assert.ok(route)
+  const stop = route.stops.find((s) => s.stop.ev)
+  assert.ok(stop)
+  const plan = planEv({
+    route: { ...route, km: 350, stops: [{ ...stop, atKm: 200 }] },
+    startPercent: 100,
+    batteryWh: null,
+    kmPerKwh: 5,
+    dcSen: 150,
+    homeSen: 50,
+  })
+  assert.equal(plan.estimatedBatteryWh, 50000)
+  assert.equal(plan.charges.length, 1)
+  const charge = plan.charges[0]
+  assert.ok(charge)
+  assert.deepEqual(
+    [charge.fromPercent, charge.toPercent, charge.energyWh, charge.costSen, charge.minutes],
+    [20, 80, 30000, 4500, chargeMinutes(20, 80, 50000, 60, true)],
+  )
+  assert.equal(plan.energySen, 6500)
+})
+
+test('a partial percentage takes only its share of time at the charger', () => {
+  assert.equal(chargeMinutes(79.75, 80, 50000, 7.4, false), 1)
+})
+
+test('the home plan separates stored energy from energy drawn at the wall', () => {
+  const plan = planHomeCharge({
+    now: at('2026-12-28'),
+    fromPercent: 20,
+    toPercent: 80,
+    batteryWh: 50000,
+    chargerKw: 7.4,
+    tariff: { flatSen: 50, peakSen: 58, offPeakSen: 41.8, peakFrom: 14, peakTo: 22 },
+    timeOfUse: false,
+  })
+  assert.deepEqual([plan.storedWh, plan.energyWh, plan.costSen], [30000, 33000, 1650])
+})
+
+test('the timer and the estimate follow the same curve across the fast charging threshold', () => {
+  for (const kw of [22, 25, 60]) {
+    const session = { vehicleId: 'car', startedAt: 0, from: 45, target: 90, kw, priceSen: 150 }
+    const minutes = chargeMinutes(45, 90, 50000, kw)
+    const progress = chargedTo(session, 50000, 600000)
+    assert.equal(progress.fast, kw >= 25)
+    assert.equal(progress.minutesLeft, minutes - 10)
+    assert.equal(chargedTo(session, 50000, (minutes + 1) * 60000).minutesLeft, 0)
+    assert.ok(chargedTo(session, 50000, (minutes - 1) * 60000).percent < 90)
+  }
 })

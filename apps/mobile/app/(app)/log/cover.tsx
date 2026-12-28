@@ -74,20 +74,7 @@ function CoverForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    const moved = settle(existing, entry)
-    const after = moved.find((m) => m.put.id === vehicle.id)?.put ?? vehicle
-    // The insurer and the discount are the vehicle's only while this is the cover it has.
-    const also =
-      insurance && after[field] === date
-        ? [
-            ...moved.filter((m) => m.put.id !== vehicle.id),
-            {
-              table: 'vehicle' as const,
-              put: { ...after, insurer: insurer.trim() || null, ncd_percent: ncd },
-            },
-          ]
-        : moved
-    if (form.save(entry, also)) finish(entry.id)
+    if (form.save(entry, settle(existing, entry))) finish(entry.id)
   }
   return (
     <Screen
