@@ -17,6 +17,10 @@ export const icon = (name: string): string => {
 export const logo = (): string =>
   `<span class="logo"><span>kete</span><svg viewBox="2 -1.2 95 41.7" aria-hidden="true"><g transform="translate(84 17.5)">${[-78, -45, -12].map((turn) => `<path transform="rotate(${turn})" d="M7.5 0h5.5"/>`).join('')}</g></svg></span>`
 
+/** kete.my on the long number plate, for the top of a page. */
+export const titlePlate = (day: string, night: string): string =>
+  `<picture><source srcset="${night}" media="(prefers-color-scheme:dark)"><img class="title-plate" src="${day}" width="1080" height="256" alt="kete.my"></picture>`
+
 export function dial(value: number, labels: string[]): string {
   const { on, off } = dialTicks(value)
   const text = labels.map((label, i) => {

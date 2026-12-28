@@ -6,7 +6,17 @@ import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '@/data'
 import { useTheme } from '@/theme'
-import { Button, Column, Dial, FacePanel, Logo, Notice, OffFace, Text, VehicleArt } from '@/ui'
+import {
+  Button,
+  Column,
+  Dial,
+  FacePanel,
+  Notice,
+  OffFace,
+  Text,
+  TitlePlate,
+  VehicleArt,
+} from '@/ui'
 
 const CAR = { body: 'hatch', paint: PAINTS.white } as const
 
@@ -29,7 +39,7 @@ export default function Welcome() {
         style={{ paddingTop: insets.top + 26, paddingBottom: Math.max(18, insets.bottom + 4) }}
       >
         <Column className="gap-4 px-7">
-          <Logo />
+          <TitlePlate />
           <Text
             variant="title"
             accessibilityRole="header"

@@ -12,6 +12,7 @@ on:
         "apps/mobile/src/ui/icons.generated.ts",
         "apps/mobile/assets/vehicles/**",
         "apps/mobile/assets/icons/icon.png",
+        "apps/mobile/assets/brand/**",
         "packages/**",
         "pnpm-lock.yaml",
         ".github/workflows/cloudflare.yml",
