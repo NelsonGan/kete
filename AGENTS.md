@@ -5,7 +5,7 @@ service, road tax, washes and tolls.
 
 ```
 apps/mobile      Expo app (expo-router, NativeWind)
-apps/cloudflare  workers/ (api, jobs, ota) and d1/ (app, places, ota)
+apps/cloudflare  workers/ (api, jobs, ota) and d1/ (app, common, ota)
 packages/shared  every calculation, and the shape of every synced row
 packages/data    rates, vehicles, highways: built from research/ by `pnpm data:build`
 design/          the design board. docs/ the store listing guide

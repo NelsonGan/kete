@@ -1,0 +1,241 @@
+# Kete
+
+Kete keeps track of a Malaysian driver's cars, motorcycles and EVs: fuel and
+charging, real km/L, service, road tax and insurance, washes, tolls, work
+claims, and what it all costs.
+
+This repository holds the app (`apps/mobile`), its Cloudflare Workers
+(`apps/cloudflare`), and what the two share (`packages`). The code, its types and
+its tests are the reference for how it works. This file keeps what they cannot
+hold.
+
+Kete is independent. It is not affiliated with JPJ, the Ministry of Finance or
+any government agency.
+
+## Getting set up
+
+You need Node 24, pnpm, and for native builds Xcode or the Android SDK with
+JDK 17 (`ANDROID_HOME` and `JAVA_HOME` exported).
+
+```sh
+pnpm install
+pnpm check          # types, tests, Biome, repo rules, native fingerprint
+```
+
+| Command | What it does |
+| --- | --- |
+| `pnpm check` | Everything CI checks except the bundle. Run it before you say you are done |
+| `pnpm lint:fix` | Formats and fixes what Biome can |
+| `pnpm start` | Metro for a development build |
+| `pnpm api:dev` | The API Worker with a local database |
+| `pnpm sim:build ios\|android [device]` | A development build, only after a native change |
+| `pnpm sim:run <device> <agent-device>` | Metro, the local API and this checkout's JavaScript on a leased simulator |
+| `pnpm data:build` | Rebuilds the bundled rates, highways and services from `packages/data/research` |
+| `pnpm --filter @kete/mobile icons` | Rebuilds the icon set after adding a name to `scripts/gen-icons.mjs` |
+
+`pnpm sim:run` applies the local migrations and prints sign-in codes in the API
+log, so no email is needed. It uses its own local API. Anything else takes the
+API's address from `EXPO_PUBLIC_API_URL`, in the gitignored
+`apps/mobile/.env.local`. The live address is on `workers.dev`, which names the
+Cloudflare account, so it is not written down in this repository.
+
+## How the app works
+
+- **The server has the truth and the phone never waits for it.** A write goes
+  through `src/data`: it shows at once, is queued on the phone, and is sent when
+  there is signal. `GET /v1/sync` returns what changed since the last revision.
+- **A garage owns the data, not a person.** Everybody in a garage sees the same
+  vehicles. A row carries its `garage_id`, and the API checks membership for each.
+- **Every number is worked out in `packages/shared`** from the entries. Totals and
+  averages are never stored, so correcting an entry corrects everything after it.
+- **A guess is stored as a guess.** An odometer nobody read has
+  `odo_source: 'guess'`. It places the entry on the logbook's scale and is never
+  used to work out fuel use.
+- **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
+  the database are tested against that one description. A new column is a
+  migration in `d1/app`, a line there, and nothing else.
+
+A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
+are entries of their own. It keeps the rate it was logged at, so a new rate does
+not rewrite a claim already sent.
+
+### Design
+
+`design/index.html` is the board the app was drawn from. One idea runs through it:
+a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
+
+- Screens are built from `src/ui`. The same job looks the same everywhere: one
+  thing to log is one form, with the same rows in the same order, and one button.
+- Colours are roles in `src/theme/tokens.ts`, with a day and a night value.
+- The tab bar is Apple's Liquid Glass on iOS 26 and later, and a solid panel elsewhere.
+- A ruler is for amounts. Give a large one a `step`.
+- Copy says what is true and useful. No reassurance and no cheering.
+
+### Vehicles
+
+The catalogue (`packages/data/src/catalogue.json`) covers the cars and
+motorcycles registered in Malaysia, ordered by JPJ's registration counts, so a
+popular model is found first. `packages/data/scripts/catalogue.py` builds it.
+
+A vehicle is drawn in the paint its owner picked, and can be turned around. The
+drawings are small 3D models made by `scripts/car-models` into the gitignored
+`.car-models/`, one for each look, and published to R2:
+
+```sh
+uv run scripts/car-models/batch.py --start 1 --count 40
+node scripts/publish-cars.mjs --remote
+```
+
+Each file is published under a hash of its contents, and the index goes last. A
+look with no model yet falls back to a drawing of its body type.
+
+### Free and Pro
+
+Logging by hand, reminders and every calculator are free. Pro adds photo reading
+all month, more vehicles, sharing a garage, and exports. The allowances are `FREE`
+and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
+only explains them. Prices are set in the stores and read from RevenueCat, and
+never written here.
+
+## Services
+
+| Worker | What it does |
+| --- | --- |
+| `kete-api` | Sign-in, sync, garages, files, photo reading, places, prices, weather, map tiles |
+| `kete-jobs` | On a schedule: pump prices, places, the forecast, clearing out what was deleted |
+| `kete-ota` | Tells an installed app about over-the-air updates, and serves them |
+
+| Store | What is in it |
+| --- | --- |
+| D1 `kete-d1-app` | Accounts and everything drivers log. `d1/app/migrations` |
+| D1 `kete-d1-common` | The same for everybody: places, pump prices, the forecast. `d1/common/schema.sql` |
+| D1 `kete-d1-ota` | The update catalogue. `d1/ota/migrations` |
+| R2 `kete-media` | Receipts and papers. Private, read through the API |
+| R2 `kete-map` | The map of Malaysia, its fonts, and the vehicle drawings |
+| R2 `kete-ota` | Update bundles |
+
+What is common can be fetched again from its source, so it has a schema and no
+migrations. What drivers log cannot, so it has migrations, and they only add.
+
+A job can be run by hand with `POST /run/<job>` and the `JOBS_TOKEN`. The jobs
+Worker has no public address, so use `wrangler dev --remote` or a temporary route.
+
+### Signing in
+
+Three ways, none with a password: Apple, Google, and a code by email. The app asks
+`GET /v1/methods` and shows only what is set up, so a button never leads nowhere.
+
+| To turn on | Set |
+| --- | --- |
+| Email | A sending domain in Cloudflare Email Service, and `EMAIL_FROM` |
+| Google | `GOOGLE_CLIENT_IDS` on the API, `EXPO_PUBLIC_GOOGLE_*` and `GOOGLE_IOS_URL_SCHEME` in EAS |
+| Apple | The Sign in with Apple capability on the App ID. The `APPLE_*` secrets revoke tokens on deletion |
+
+### Secrets
+
+Set with `wrangler secret put` in the Worker's folder. The comments at the end of
+each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
+
+| Where | Name |
+| --- | --- |
+| `kete-api` | `BETTER_AUTH_SECRET`, `REVENUECAT_WEBHOOK_TOKEN`, `REVENUECAT_SECRET_KEY` |
+| `kete-api`, optional | `OPENROUTER_API_KEY` (photos are read by Workers AI without it), `TURNSTILE_SECRET_KEY`, `PRO_ACCOUNTS`, `REVIEW_ACCOUNTS`, `REVIEW_CODE`, `APPLE_*` |
+| `kete-jobs` | `JOBS_TOKEN` |
+| `kete-ota` | `FILE_URL_SECRET` |
+| GitHub, repository | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OTA_D1_READ_TOKEN`, `EXPO_TOKEN`, `ASC_APP_ID` |
+| GitHub, `ota` environment | `HOT_UPDATER_CLOUDFLARE_API_TOKEN`, `HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID`, `HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `HOT_UPDATER_BUNDLE_SIGNING_KEY`, `STORE_BUILD_HANDOFF_KEY` |
+| EAS, `production` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_HOT_UPDATER_API_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` |
+
+The GitHub environment `ota-soak` holds no secrets. Its wait timer is the hour an
+update spends on beta.
+
+## Deploying
+
+A merge to `main` runs `cloudflare.yml`: the D1 schemas, then the jobs, update and
+API Workers, in that order. `deploy.yml` waits for it before sending the app an
+update. An older app keeps calling a newer API, so the API only grows: add a field
+with a default, and never rename, narrow or require one.
+
+### First store build
+
+1. Put both Workers on a domain. An installed app asks one address for updates for
+   as long as it is installed, so settle it first.
+2. Set `otaOrigin` in `apps/mobile/version.json` and `EXPO_PUBLIC_API_URL` in EAS.
+   A store build with either missing is refused.
+3. Create the client key with `hot-updater`, and set it in EAS.
+4. Fill in the secrets above, and add the public half of the hand-off key as
+   `.github/keys/store-build-handoff.pem`.
+5. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
+   registers it for updates. Google Play receives it as a draft.
+
+## Over-the-air updates
+
+HotUpdater, on our own Worker. An update is signed, and a phone installs only what
+the key in `apps/mobile/keys/public-key.pem` verifies.
+
+### What needs a store build
+
+Anything that changes `apps/mobile/fingerprint.json`: a native package, a config
+plugin, `app.json`, an icon or a font. `pnpm check` rewrites the file when it is
+stale. Commit it. The version is in `version.json` so that raising it does not cut
+older installs off.
+
+### What a merge ships
+
+For each platform whose fingerprint matches a registered store build, a merge that
+touches the app goes to `beta` at once, which TestFlight installs follow, and to
+`production` an hour later. With no matching store build it ships nothing until the
+next one. If a store build was submitted but not registered, import it by hand from
+`apps/mobile`:
+
+```sh
+npx hot-updater native-build import <file> --channel production
+```
+
+### Rolling out and rolling back
+
+`ota.yml`, run from `main`:
+
+| Action | What it does |
+| --- | --- |
+| `list` | Recent updates and their labels |
+| `disable` | Phones go back to the update before, in about 15 seconds. On beta it is then never promoted |
+| `enable` | Restores a disabled update |
+| `rollout` | Sets the percentage of phones that get it |
+| `promote` | Sends a beta update to production now instead of after its hour |
+
+A phone whose update crashes at launch goes back by itself.
+
+### OTA storage and retention
+
+`ota-storage.yml` retires old updates and deletes files nothing refers to, weekly.
+Run by hand, it only shows what it would delete.
+
+## Error tracking
+
+Errors go through `src/lib/errors.ts`. Until Kete has a PostHog project nothing is
+sent anywhere, and source maps are not uploaded.
+
+## Analytics
+
+Nothing is measured yet. When `EXPO_PUBLIC_POSTHOG_KEY` exists, every event is
+listed here in a table whose first column is `Event`, and
+`scripts/repo-rules.test.mjs` checks that the table and the code agree. No event
+carries a plate, a place, an amount or a name.
+
+## Where the numbers come from
+
+`packages/data/research` keeps the source of every rate beside it.
+
+| What | Source |
+| --- | --- |
+| Pump prices | data.gov.my, read every Wednesday evening, when the new ones are announced |
+| BUDI95 quota | The Ministry of Finance's rules. What is left is an estimate, and labelled as one |
+| Road tax | JPJ's published bands, by engine or motor and by region |
+| Vehicles | JPJ registrations on data.gov.my |
+| Service intervals and list prices | The makers' published schedules |
+| Places and the map | © OpenStreetMap contributors |
+| Weather | MET Malaysia, on data.gov.my |
+
+A rate that changes goes into the research with its source, then `pnpm data:build`.
+The app also asks the API for newer rates, so a change does not wait for an update.
