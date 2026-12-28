@@ -124,7 +124,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
 - `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
   runs it before a deploy.
 - **It takes the look and the sums from the app and copies neither**: the colours
-  (`theme/tokens.ts`), the icons, the 3D renderer, and every figure from
+  (`theme/tokens.ts`), the icons, the app icon (the API Worker's `brand.ts`), the 3D renderer, and every figure from
   `packages/shared`. Tests hold what wears out,
   and which shape stands in, to the app's.
 - **Any model in the catalogue can be picked**, by brand or by name with the app's own

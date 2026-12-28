@@ -228,6 +228,7 @@ ${barcode(ride.plate)}
 </section>
 
 <section class="wrap"><div class="end" data-face="kuning">
+<img class="app" src="/icon.svg" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>

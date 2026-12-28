@@ -855,7 +855,7 @@ legend {
   height: auto;
   aspect-ratio: var(--a);
 }
-.end img.shape {
+.end .face img.shape {
   width: calc(var(--w) * 100%);
   bottom: 4%;
 }
@@ -1221,7 +1221,12 @@ details p {
   max-width: 560px;
   margin: 34px auto 14px;
 }
-.end img {
+.end .app {
+  margin: 0 auto 24px;
+  border-radius: 21px;
+  box-shadow: 0 10px 26px rgb(21 24 29 / 0.22);
+}
+.end .face img {
   position: absolute;
   bottom: 0;
   left: 50%;

@@ -1,3 +1,4 @@
+import { iconSvg } from '../../../cloudflare/workers/api/src/brand.ts'
 import { type IconName, icons } from '../../../mobile/src/ui/icons.generated.ts'
 import { DIAL, dialTicks, labelAt, NEEDLE, needleTurn } from '../dial.ts'
 
@@ -17,16 +18,8 @@ export const icon = (name: string): string => {
 export const logo = (): string =>
   `<span class="logo"><span>kete</span><svg viewBox="2 -1.2 95 41.7" aria-hidden="true"><g transform="translate(84 17.5)">${[-78, -45, -12].map((turn) => `<path transform="rotate(${turn})" d="M7.5 0h5.5"/>`).join('')}</g></svg></span>`
 
-/** The app icon: the dial at its smallest, thirteen ticks and a needle. */
-export function appIcon(): string {
-  const ticks = Array.from({ length: 13 }, (_, i) => {
-    const angle = Math.PI + (i / 12) * (Math.PI / 2)
-    const point = (r: number) =>
-      `${(80 + r * Math.cos(angle)).toFixed(1)} ${(80 + r * Math.sin(angle)).toFixed(1)}`
-    return `M${point(i % 6 === 0 ? 46 : 51)}L${point(62)}`
-  }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#FFCB05"/><path d="${ticks}" stroke="#15181D" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M80 80 47 47" stroke="#15181D" stroke-width="6" stroke-linecap="round"/><circle cx="78" cy="78" r="10" fill="#15181D"/></svg>`
-}
+/** The app icon, from the one place it is drawn. */
+export const appIcon = (size = 100): string => iconSvg(size)
 
 export function dial(value: number, labels: string[]): string {
   const { on, off } = dialTicks(value)

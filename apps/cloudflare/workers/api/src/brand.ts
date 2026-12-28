@@ -1,4 +1,4 @@
-/** The design board's colours and mark, for the few pages and the one email sent from here. */
+/** The design board's colours and the mark, for the few pages and the one email sent from here. */
 export const BRAND = {
   canvas: '#EDEFF2',
   card: '#FFFFFF',
@@ -6,6 +6,7 @@ export const BRAND = {
   ink2: '#565E68',
   yellow: '#FFCB05',
   line: '#E3E6EA',
+  needle: '#F0562B',
   night: { canvas: '#0D0F12', card: '#1B1F25', ink: '#F3F5F7', ink2: '#A9B1BB', line: '#2D333B' },
 } as const
 
@@ -17,15 +18,12 @@ export const escapeHtml = (text: string): string =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
   )
 
-/** The app icon: the dial at its smallest, thirteen ticks and a needle. */
+// The same paths as `scripts/app-icons/build.mjs`.
+const NEEDLE = 'M37.8 48.6 77.3 17.7A2.1 2.1 0 0 1 80.2 20.600L49.8 60Z'
+const LETTER =
+  'M22.5 15H34.500A4 4 0 0 1 38.5 19V43.500A13 13 0 0 1 55.2 58.300L69.6 73.700A4 4 0 0 1 69.4 79.400L60.2 88A4 4 0 0 1 54.5 87.800L38.5 70.700V85A4 4 0 0 1 34.5 89H22.500A4 4 0 0 1 18.5 85V19A4 4 0 0 1 22.5 15Z'
+
+/** The app icon: the k of the wordmark, with a gauge needle for its arm. */
 export function iconSvg(size: number): string {
-  const ticks = Array.from({ length: 13 }, (_, i) => {
-    const angle = Math.PI + (i / 12) * (Math.PI / 2)
-    const long = i % 6 === 0
-    const [from, to] = [long ? 46 : 51, 62]
-    const point = (r: number) =>
-      `${(80 + r * Math.cos(angle)).toFixed(1)} ${(80 + r * Math.sin(angle)).toFixed(1)}`
-    return `M${point(from)}L${point(to)}`
-  }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Kete"><rect width="100" height="100" rx="24" fill="${BRAND.yellow}"/><path d="${ticks}" stroke="${BRAND.ink}" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M80 80 47 47" stroke="${BRAND.ink}" stroke-width="6" stroke-linecap="round"/><circle cx="78" cy="78" r="10" fill="${BRAND.ink}"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Kete"><rect width="100" height="100" rx="24" fill="${BRAND.yellow}"/><path fill="${BRAND.needle}" d="${NEEDLE}"/><path fill="${BRAND.ink}" d="${LETTER}"/><circle cx="42.5" cy="56" r="4.6" fill="${BRAND.yellow}"/></svg>`
 }

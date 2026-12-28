@@ -201,7 +201,7 @@ function turns(can: boolean) {
 function dress() {
   const shape = every?.shapes[ride.drawing]
   const [small, large] = ride.still ?? shape?.paints[nearest(paint, shape.paints)] ?? ['', '']
-  const last = one<HTMLImageElement>('.end img')
+  const last = one<HTMLImageElement>('.end .face img')
   for (const img of [picture, last]) {
     img.removeAttribute('srcset')
     img.src = ride.still && img === picture ? large : ride.still ? small : large

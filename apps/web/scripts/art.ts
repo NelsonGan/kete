@@ -170,12 +170,12 @@ for (const language of LANGUAGES) {
     `<body data-face="kuning" lang="${NAMES[language].tag}"><style>
 @font-face{font-family:Wide;src:url(${font('KeteWide-SemiBold')})}@font-face{font-family:Text;src:url(${font('KeteText-SemiBold')})}
 ${themeCss()}*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--panel);color:var(--p-ink);position:relative}
-h1{position:absolute;left:64px;top:150px;width:560px;margin:0;font:400 70px/1.03 Wide;letter-spacing:-.045em}
+h1{position:absolute;left:64px;top:176px;width:560px;margin:0;font:400 70px/1.03 Wide;letter-spacing:-.045em;text-wrap:balance}
 p{position:absolute;left:64px;bottom:58px;margin:0;font:27px/1.3 Text;color:var(--p-ink2)}
-.logo{position:absolute;left:62px;top:54px;font:57px/62.5px Wide;letter-spacing:-3.1px}.logo svg{position:absolute;left:3px;top:0;width:142px;height:62.5px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.app{position:absolute;left:64px;top:46px;height:92px;border-radius:22px;box-shadow:0 8px 22px rgb(21 24 29/.2)}.logo{position:absolute;left:176px;top:62px;font:57px/62.5px Wide;letter-spacing:-3.1px}.logo svg{position:absolute;left:3px;top:0;width:142px;height:62.5px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
 .face{position:absolute;right:-30px;bottom:62px;width:640px}.dial{display:block;width:100%;overflow:visible}.dial path{stroke-width:3;stroke-linecap:round}.on{stroke:var(--p-on)}.off{stroke:var(--p-off)}.needle{transform-origin:180px 200px}.needle path{fill:var(--p-needle)}
 .face img{position:absolute;left:7%;bottom:0;width:86%}h1:lang(ms){font-size:58px}h1:lang(zh){font:700 62px/1.25 Wide,"PingFang SC",sans-serif;letter-spacing:0}</style>
-${logo()}<h1>${copy.heading}</h1><p>${copy.soon}</p>
+<div class="app">${appIcon(92)}</div>${logo()}<h1>${copy.heading}</h1><p>${copy.soon}</p>
 <div class="face">${dial(0.7, [])}<img src="${pathToFileURL(pub(`cars/${car.look}-1000.webp`)).href}"></div>`,
   )
   await evaluate('document.fonts.ready.then(() => true)')
