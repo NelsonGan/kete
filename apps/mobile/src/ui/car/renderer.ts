@@ -93,6 +93,10 @@ void main(){
  } else if(kind>2.5){
    tex=texture2D(atlas,st);
    if(tex.a<.21) discard;
+   // An edge fades through the alpha that means paint, so ask the texels beside it.
+   vec2 near=vec2(.0007,.0014);
+   tex.a=max(tex.a,max(max(texture2D(atlas,st+vec2(near.x,0.)).a,texture2D(atlas,st-vec2(near.x,0.)).a),
+     max(texture2D(atlas,st+vec2(0.,near.y)).a,texture2D(atlas,st-vec2(0.,near.y)).a)));
  } else {
    tex=texture2D(atlas,vec2(st.x,clamp(st.y,.002,.998)/3.));
    if(kind<.5){
