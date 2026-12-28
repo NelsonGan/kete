@@ -11,7 +11,6 @@ import {
   quotaLitres,
   type Region,
   roadTaxSen,
-  SHAPES,
   startOfDate,
   summarise,
   type Vehicle,
@@ -19,8 +18,11 @@ import {
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
 import { type Entry, pack, unpack, usualYear } from './list.ts'
-import type { Rates, Ride } from './model.ts'
+import { isBorrowed, type Rates, type Ride, shapeOf } from './model.ts'
 import week from './prices.json' with { type: 'json' }
+
+/** Length over height of each picture `scripts/art.ts` drew, by look or by shape. */
+const known: Record<string, number> = aspects
 
 /** One tap away, commonest first with an electric one and a motorcycle near the front. */
 const CHOSEN: [id: string, plate: string][] = [
@@ -39,7 +41,7 @@ function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngin
   const plate = CHOSEN.find(([id]) => id === model.id)?.[1] ?? PLATE
   const ev = engine.power === 'ev'
   const [length = 4000] = gen.dims ?? []
-  const drawing = SHAPES[gen.body]
+  const drawing = shapeOf(gen.body)
   const vehicle = (region: Region): Vehicle => ({
     id: look,
     garage_id: '',
@@ -108,7 +110,10 @@ function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngin
     wears: firstCare({ kind: model.kind, power: engine.power, body: gen.body }, engine, careJobs),
     drawing,
     aspect:
-      (aspects as Record<string, number>)[look] ?? sizes[drawing].width / sizes[drawing].height,
+      known[look] ??
+      (isBorrowed(drawing)
+        ? (known[drawing] ?? 2.8)
+        : sizes[drawing].width / sizes[drawing].height),
     // A longer car takes a little more of the dial, and a motorcycle a good deal less.
     width:
       model.kind === 'motorcycle'

@@ -1,4 +1,4 @@
-// Draws the pictures in public/: every vehicle side on, and the link previews. Only
+// Draws the pictures in public/: the vehicles side on, and the link previews. Only
 // needed after a change to one of them.
 //
 //   pnpm --filter @kete/web art [folder of app screenshots]
@@ -6,15 +6,23 @@
 // Needs Google Chrome, and the 3D drawings in `.car-models/` (see scripts/car-models).
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
+import { drawnLook, PAINTS } from '@kete/shared'
 import { build } from 'esbuild'
 import sharp from 'sharp'
 import { copies } from '../src/copy/index.ts'
-import { ROOM } from '../src/model.ts'
+import { BORROWED, ROOM } from '../src/model.ts'
 import { dial, logo } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { rides } from '../src/rides.ts'
@@ -111,12 +119,13 @@ const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 const canvas = document.createElement('canvas')
 canvas.width = 1000
 const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true })
-window.draw = async ({ paint, mesh, picture }) => {
+window.draw = async ({ paint, mesh, picture, alone }) => {
   const texture = await createImageBitmap(new Blob([bytes(picture)], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
   const geometry = load(bytes(mesh).buffer)
-  canvas.height = Math.round((${1000 / ROOM} * geometry.height) / geometry.length / 0.94)
+  // Alone, it fills the picture from edge to edge, as the app's plain drawings do.
+  canvas.height = Math.round(((alone ? 1000 : ${1000 / ROOM}) * geometry.height) / geometry.length / (alone ? 1 : 0.94))
   const car = create(gl, { ...geometry, texture })
-  car.draw({ yaw: 0, pitch: 0, paint, width: canvas.width, height: canvas.height, shadow: true })
+  car.draw({ yaw: 0, pitch: 0, paint, width: canvas.width, height: canvas.height, shadow: !alone, baseline: canvas.height * (alone ? 1 : 0.94) })
   car.dispose()
   return canvas.toDataURL().split(',')[1]
 }`,
@@ -149,6 +158,30 @@ await Promise.all(
       .toFile(pub(`cars/${look}-thumb.webp`))
   }),
 )
+
+// Bodies with no plain drawing in the app, from the car that stands in for each, in every
+// paint: a coupe shown as a sedan is wrong at a glance.
+const made = Object.fromEntries(
+  readdirSync(models)
+    .filter((file) => file.endsWith('.kcar'))
+    .map((file) => [file.replace('.kcar', ''), true]),
+)
+for (const body of BORROWED) {
+  const look = drawnLook('', made, body)
+  if (!look) throw new Error(`Nothing stands in for a ${body}`)
+  mkdirSync(pub(`shapes/${body}`), { recursive: true })
+  const files = { mesh: base64(look, 'kcar'), picture: base64(look, 'webp') }
+  for (const [name, paint] of Object.entries(PAINTS)) {
+    const input = JSON.stringify({ ...files, paint, alone: true })
+    const image = sharp(Buffer.from(String(await evaluate(`draw(${input})`)), 'base64'))
+    const { height = 0 } = await image.metadata()
+    aspects[body] = Number((1000 / height).toFixed(3))
+    await image
+      .resize({ width: 800 })
+      .webp({ quality: 78, alphaQuality: 80 })
+      .toFile(pub(`shapes/${body}/${name}.webp`))
+  }
+}
 
 writeFileSync(
   join(root, 'src/aspects.json'),

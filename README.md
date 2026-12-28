@@ -129,8 +129,9 @@ picks, and a receipt of what a month costs that ends where only they know the re
 - **Any model in the catalogue can be picked**, by brand or by name with the app's own
   search, then its year and engine where there is more than one. Years show only for a
   model whose shape changed. The build works out every figure into one file
-  (`src/list.ts`), which is fetched when the picker is opened. A look with no 3D drawing
-  shows the shape the app falls back to. A 3D one wears the plate that is typed.
+  (`src/list.ts`), which is fetched when the picker is opened. The drawing is the one
+  `drawnLook` in `packages/shared` picks, as in the app, and wears the plate that is
+  typed. Where there is none, a picture of the shape stands in.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion.

@@ -198,7 +198,7 @@ async function park(greet = false) {
   if (!drawn) return
   try {
     if (shown !== wanted) {
-      if (coming?.look !== wanted) coming = { look: wanted, done: drawn.load(wanted) }
+      if (coming?.look !== wanted) coming = { look: wanted, done: drawn.load(wanted, ride.drawing) }
       const { done } = coming
       const aspect = await done.finally(() => {
         if (coming?.done === done) coming = null

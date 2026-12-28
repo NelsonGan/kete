@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { test } from 'node:test'
-import { formatRm, regionOfPlate, searchModels } from '@kete/shared'
+import { formatRm, PAINTS, regionOfPlate, searchModels } from '@kete/shared'
 import { pack, unpack, usualYear } from '../src/list.ts'
-import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
+import { BORROWED, KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
 import { builtRates, everyModel, jobs, makes, rides } from '../src/rides.ts'
 
 /** Every engine of every shape of every model. */
@@ -95,6 +96,21 @@ test('the packed list opens to what was put in, and can be searched', () => {
         assert.deepEqual(list.ride(model.id, gen.from, r.engine), r, `${r.look} ${r.engine}`)
   assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
   assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')
+})
+
+test('a coupe, a van and a wagon are never shown as a sedan', () => {
+  const shapes = new Map<string, string>(
+    everyModel.flatMap(({ model, rides: r }) =>
+      model.gens.map((gen, i): [string, string] => [gen.body, r[i]?.[0]?.drawing ?? '']),
+    ),
+  )
+  assert.equal(shapes.get('coupe'), 'coupe')
+  assert.equal(shapes.get('van'), 'van')
+  assert.equal(shapes.get('wagon'), 'wagon')
+  assert.equal(shapes.get('naked'), 'sport')
+  for (const body of BORROWED)
+    for (const paint of Object.keys(PAINTS))
+      assert.ok(existsSync(new URL(`../public/shapes/${body}/${paint}.webp`, import.meta.url)))
 })
 
 test('a year picks the shape, and an engine what it costs', () => {
