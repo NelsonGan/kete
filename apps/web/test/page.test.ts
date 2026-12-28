@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { copies } from '../src/copy/index.ts'
+import { page } from '../src/page/page.ts'
+import { rides } from '../src/rides.ts'
+import { LANGUAGES, NAMES } from '../src/site.ts'
+
+const file = (path: string) => new URL(`../public/${path}`, import.meta.url)
+const asked = new Set<string>()
+const assets = {
+  url: (path: string) => {
+    asked.add(path)
+    return `/_a/${path}`
+  },
+  css: '',
+  script: '/_a/main.js',
+  list: '/_a/vehicles.json',
+}
+const pages = LANGUAGES.map((language) => ({
+  language,
+  copy: copies[language],
+  html: page(language, copies[language], assets),
+}))
+
+test('every picture and font the pages ask for is there', () => {
+  assert.ok(asked.size > 30)
+  for (const path of asked) assert.ok(existsSync(file(path)), path)
+})
+
+test('each page names itself, the others, and where to choose', () => {
+  for (const { language, html } of pages) {
+    assert.match(html, new RegExp(`<html lang="${NAMES[language].tag}">`))
+    assert.ok(html.includes(`rel="canonical" href="https://kete.my/${language}/"`))
+    for (const [tag, path] of [
+      ['en-MY', '/en/'],
+      ['ms-MY', '/ms/'],
+      ['zh-Hans-MY', '/zh/'],
+      ['x-default', '/'],
+    ])
+      assert.ok(html.includes(`hreflang="${tag}" href="https://kete.my${path}"`), tag)
+    assert.equal(html.match(/<h1/g)?.length, 1)
+  }
+})
+
+test('titles and descriptions fit in a search result', () => {
+  // A Chinese character takes the room of two letters.
+  const room = (text: string) => text.replace(/[\u3000-\uffef]/g, '  ').length
+  for (const { copy } of pages) {
+    assert.ok(room(copy.title) <= 60, copy.title)
+    assert.ok(room(copy.description) <= 160, `${copy.description} ${room(copy.description)}`)
+  }
+})
+
+test('structured data is sound and claims no price and no rating', () => {
+  for (const { html } of pages) {
+    const data = /ld\+json">(.*?)<\/script>/s.exec(html)?.[1] ?? ''
+    assert.ok(JSON.parse(data)['@graph'].length)
+    assert.doesNotMatch(data, /offers|rating[VC]|aggregateRating|review/i)
+  }
+})
+
+test('no placeholder is left unfilled, and nothing links to a store', () => {
+  for (const { html } of pages) {
+    const shown = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
+    assert.doesNotMatch(shown, /\{\w+\}|undefined|NaN/)
+    assert.doesNotMatch(html, /apps\.apple\.com|play\.google\.com/)
+    assert.doesNotMatch(html, /\u2014/)
+    assert.match(shown, /JPJ/)
+  }
+})
+
+test('nothing is loaded from anywhere else', () => {
+  for (const { html } of pages)
+    for (const [, url] of html.matchAll(/(?:src|srcset)="([^"]+)"/g))
+      assert.match(url ?? '', /^\/(?!\/)/)
+})
+
+test('every vehicle on the page has its three pictures', () => {
+  for (const { look } of rides)
+    for (const size of ['1000', '640', 'thumb'])
+      assert.ok(readFileSync(file(`cars/${look}-${size}.webp`)).length > 500, look)
+})

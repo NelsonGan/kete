@@ -5,7 +5,7 @@ charging, real km/L, service, road tax and insurance, washes, tolls, work
 claims, and what it all costs.
 
 This repository holds the app (`apps/mobile`), its Cloudflare Workers
-(`apps/cloudflare`), and what the two share (`packages`). The code, its types and
+(`apps/cloudflare`), the website (`apps/web`), and what they share (`packages`). The code, its types and
 its tests are the reference for how it works. This file keeps what they cannot
 hold.
 
@@ -30,6 +30,7 @@ pnpm check          # types, tests, Biome, repo rules, native fingerprint
 | `pnpm api:dev` | The API Worker with a local database |
 | `pnpm sim:build ios\|android [device]` | A development build, only after a native change |
 | `pnpm sim:run <device> <agent-device>` | Metro, the local API and this checkout's JavaScript on a leased simulator |
+| `pnpm --filter @kete/web dev` | The website, with a local API Worker behind it |
 | `pnpm data:build` | Rebuilds the bundled rates, highways and services from `packages/data/research` |
 | `pnpm --filter @kete/mobile icons` | Rebuilds the icon set after adding a name to `scripts/gen-icons.mjs` |
 
@@ -114,6 +115,32 @@ and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
 only explains them. Prices are set in the stores and read from RevenueCat, and
 never written here.
 
+## The website
+
+`apps/web` is kete.my: one page in each language, at `/en/`, `/ms/` and `/zh/`, and `/` sends
+a visitor to theirs. It is the dial from the app, set up for a vehicle the visitor
+picks, and a receipt of what a month costs that ends where only they know the rest.
+
+- `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
+  runs it before a deploy.
+- **It takes the look and the sums from the app and copies neither**: the colours
+  (`theme/tokens.ts`), the icons, the app icon (the API Worker's `brand.ts`), the 3D
+  renderer, and every figure from `packages/shared`.
+- **Any model in the catalogue can be picked**, by brand or by name with the app's own
+  search. The build works out every model's figures into one file (`src/list.ts`), which
+  is fetched when the picker is opened. A look with no 3D drawing shows the shape the
+  app falls back to.
+- The page works as HTML alone. The script moves the dial, and the 3D drawing (about
+  240 KB) comes after the page has loaded, or not until it is touched for a visitor
+  who saves data or asks for less motion.
+- `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
+  over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
+  the week in `src/prices.json`, with its date.
+- `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
+  are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
+- No cookies, no analytics, and nothing loaded from another address. A configuration
+  rule on the zone keeps Cloudflare from adding its own analytics script.
+
 ## Services
 
 | Worker | What it does |
@@ -121,6 +148,7 @@ never written here.
 | `kete-api`, `api.kete.my` | Sign-in, sync, garages, files, photo reading, places, prices, weather, map tiles |
 | `kete-jobs` | On a schedule: pump prices, places, the forecast, clearing out what was deleted |
 | `kete-ota`, `ota.kete.my` | Tells an installed app about over-the-air updates, and serves them |
+| `kete-web`, `kete.my` | The website |
 
 | Store | What is in it |
 | --- | --- |
@@ -169,7 +197,7 @@ update spends on beta.
 ## Deploying
 
 A merge to `main` runs `cloudflare.yml`: the D1 schemas, then the jobs, update and
-API Workers, in that order. `deploy.yml` waits for it before sending the app an
+API Workers, then the website, in that order. `deploy.yml` waits for it before sending the app an
 update. An older app keeps calling a newer API, so the API only grows: add a field
 with a default, and never rename, narrow or require one.
 

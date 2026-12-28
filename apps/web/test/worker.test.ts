@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import worker, { type Env, languageOf, liveRates } from '../src/worker.ts'
+
+const week = (date: string) => ({
+  date,
+  ron95: 337,
+  ron95_budi: 199,
+  ron97: 370,
+  diesel: 422,
+  diesel_budi: 210,
+  diesel_east: 422,
+})
+const reference = {
+  budi95: { quota: [{ from: '2026-09-01', litres: 300 }] },
+  home: { flatSen: 44.43 },
+  publicCharge: { acSen: 100, dcSen: 150 },
+}
+
+function env(reply: () => Response) {
+  const asked: string[] = []
+  const answer = (from: string, make: () => Response) => ({
+    fetch: async (request: Request) => {
+      asked.push(`${from} ${new URL(request.url).pathname}`)
+      return make()
+    },
+  })
+  const it: Env = { API: answer('api', reply), ASSETS: answer('file', () => new Response('file')) }
+  return { it, asked }
+}
+const get = (path: string, headers = {}) => new Request(`https://kete.my${path}`, { headers })
+
+test('the first of our languages in the list wins, by weight', () => {
+  assert.equal(languageOf(null), 'en')
+  assert.equal(languageOf('ms-MY,ms;q=0.9,en;q=0.8'), 'ms')
+  assert.equal(languageOf('zh-MY,en-GB;q=0.8,ms;q=0.7'), 'zh')
+  assert.equal(languageOf('en;q=0.4, ms;q=0.9'), 'ms')
+  assert.equal(languageOf('ta-MY,en-GB;q=0.8,ms;q=0.7'), 'en')
+  assert.equal(languageOf('ms;q=0, fr'), 'en')
+})
+
+test('/ sends a visitor to their language and is never kept', async () => {
+  const { it } = env(() => new Response())
+  const reply = await worker.fetch(get('/', { 'accept-language': 'ms' }), it)
+  assert.equal(reply.status, 302)
+  assert.equal(reply.headers.get('location'), '/ms/')
+  assert.match(reply.headers.get('cache-control') ?? '', /no-store/)
+})
+
+test('www goes to the address without it', async () => {
+  const { it } = env(() => new Response())
+  const reply = await worker.fetch(new Request('https://www.kete.my/terms'), it)
+  assert.equal(reply.status, 301)
+  assert.equal(reply.headers.get('location'), 'https://kete.my/terms')
+})
+
+test('prices are the week in force, not the one announced for tomorrow', () => {
+  const prices = [week('2026-12-31'), week('2026-12-24'), week('2026-12-17')]
+  assert.equal(liveRates({ prices, reference }, '2026-12-30')?.week.date, '2026-12-24')
+  assert.equal(liveRates({ prices, reference }, '2026-12-31')?.week.date, '2026-12-31')
+  assert.equal(liveRates({ prices: [], reference }, '2026-12-31'), null)
+  assert.equal(liveRates(null, '2026-12-31'), null)
+  const odd = [week('2026-12-2?'), ...prices]
+  assert.equal(liveRates({ prices: odd, reference }, '2026-12-30')?.week.date, '2026-12-24')
+  const { ron95_budi: _, ...partial } = week('2026-12-24')
+  assert.equal(liveRates({ prices: [partial], reference }, '2026-12-31'), null)
+  assert.equal(liveRates({ prices, reference: { ...reference, home: {} } }, '2026-12-31'), null)
+})
+
+test('prices are trimmed and kept a while, and a failure is not kept', async () => {
+  const good = env(() => Response.json({ prices: [week('2026-01-01')], reference }))
+  const reply = await worker.fetch(get('/prices.json'), good.it)
+  assert.deepEqual(Object.keys(await reply.json()), ['week', 'quota', 'home', 'ac', 'dc'])
+  assert.match(reply.headers.get('cache-control') ?? '', /max-age=900/)
+  const bad = await worker.fetch(
+    get('/prices.json'),
+    env(() => new Response('', { status: 500 })).it,
+  )
+  assert.equal(bad.status, 502)
+  const garbled = await worker.fetch(get('/prices.json'), env(() => new Response('<html>')).it)
+  assert.equal(garbled.status, 502)
+  assert.equal(bad.headers.get('cache-control'), 'no-store')
+})
+
+test('only the documents and the drawings are passed on', async () => {
+  const { it, asked } = env(() => new Response('api'))
+  for (const path of ['/privacy', '/terms', '/cars/index.json', '/v1/account', '/cars/a/b'])
+    await worker.fetch(get(path), it)
+  assert.deepEqual(asked, [
+    'api /privacy',
+    'api /terms',
+    'api /cars/index.json',
+    'file /v1/account',
+    'file /cars/a/b',
+  ])
+  const post = new Request('https://kete.my/privacy', { method: 'POST' })
+  assert.equal((await worker.fetch(post, it)).status, 405)
+})

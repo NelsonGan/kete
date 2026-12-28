@@ -79,6 +79,9 @@
         "rules": {
           "suspicious": {
             "noUnknownAtRules": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
           }
         }
       }

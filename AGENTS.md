@@ -5,6 +5,7 @@ service, road tax, washes and tolls.
 
 ```
 apps/mobile      Expo app (expo-router, NativeWind)
+apps/web         kete.my: a small build of static pages, and the Worker that serves them
 apps/cloudflare  workers/ (api, jobs, ota) and d1/ (app, common, ota)
 packages/shared  every calculation, and the shape of every synced row
 packages/data    rates, vehicles, highways: built from research/ by `pnpm data:build`
