@@ -96,7 +96,7 @@ void main(){
  } else {
    tex=texture2D(atlas,vec2(st.x,clamp(st.y,.002,.998)/3.));
    if(kind<.5){
-     float r=p.x<0.?axles.y:axles.w;
+     float r=p.x<0.?axles.y:abs(axles.w);
      float x=p.x-(p.x<0.?axles.x:axles.z);
      float arch=length(vec2(x,max(0.,p.y-r)))/r;
      if(arch<1.075 && abs(p.z)>size.z*.32) discard;
@@ -105,7 +105,7 @@ void main(){
      vec4 face=texture2D(atlas,vec2(p.x>0.?.25-z*.5:.75+z*.5,(1.+v)/3.));
      vec4 roof=texture2D(atlas,vec2(st.x,(2.5+z)/3.));
      // Let the nearest orthographic view carry the fine panel edges.
-     float end=smoothstep(.28,.74,weights.x)*smoothstep(.0,.54,abs(camera.y)+abs(camera.w));
+     float end=smoothstep(.28,.74,weights.x)*smoothstep(.01,.13,abs(camera.y)+abs(camera.w));
      float top=smoothstep(.4,.56,weights.y);
      tex=mix(tex,mix(face,roof,top),max(end,top*weights.x*smoothstep(.02,.2,abs(camera.w))));
      if(arch<1.105 || p.y<.22*size.y && abs(z)<.33 && abs(p.x)<size.x*.42) tex=vec4(.045,.046,.05,1.);

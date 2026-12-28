@@ -209,6 +209,24 @@ def build(bike, page, row, mesh):
     bodywork = nd.gaussian_filter(bodywork, 3)
 
     grips = next((sp["to"] for _, k, sp, _ in parts if k == "grip"), None)
+    pipes = [k for k, part in enumerate(parts) if part[1] == "exhaust"]
+
+    def on_can(i):
+        """Whether a part lies on the silencer, and so is only on its side."""
+        if parts[i][1] not in ("shape", "bar", "arm"):
+            return False
+        own = solid[crop(i)]
+        for k in pipes:
+            if k >= i or not own.any():
+                continue
+            ys, xs = np.nonzero(own)
+            ys, xs = ys + boxes[i][1] - boxes[k][1], xs + boxes[i][0] - boxes[k][0]
+            can = solid[crop(k)]
+            fits = (ys >= 0) & (xs >= 0) & (ys < can.shape[0]) & (xs < can.shape[1])
+            if can[ys[fits], xs[fits]].sum() > 0.6 * len(ys):
+                return True
+        return False
+
     joints = np.zeros_like(whole)
     sides = [Side((gy, gx), 1), Side((gy, gx), -1)]
     for i, (name, kind, spec, _) in enumerate(parts):
@@ -228,7 +246,7 @@ def build(bike, page, row, mesh):
         if not lines:
             continue
         for side in sides:
-            if side.sign < 0 and (kind == "exhaust" or name in RIGHT):
+            if side.sign < 0 and (kind == "exhaust" or name in RIGHT or on_can(i)):
                 continue
             if side.sign > 0 and kind == "chain":
                 continue
@@ -287,7 +305,7 @@ def hanger(parts, boxes, places, solid, s):
         back = (x + mask.argmax(1)[rows] - s.x0) * s.unit - s.L / 2
         high = -(y + rows) * s.unit
         # A backrest or a high tail is no place for it.
-        if high.min() > 640:
+        if name in ("flap", "tail") and high.min() > 640:
             continue
         # The steepest hundred millimetres: a plate stands up, a flap trails off below it.
         best = None
@@ -301,7 +319,17 @@ def hanger(parts, boxes, places, solid, s):
                 best = cost, back[on].min(), top - 50, np.clip(slope, -0.7, 0.7)
         if best:
             _, x, y, slope = best
-            return x - 7, y, slope * 110
+            # Clear of a lamp that reaches further back above it.
+            for k, (_, kind, _, _) in enumerate(parts):
+                if kind != "shape":
+                    continue
+                (bx, by, bw, bh), (qx, qy) = boxes[k], places[k]
+                part = solid[qy : qy + bh, qx : qx + bw]
+                level = np.flatnonzero(part.any(1))
+                level = level[np.abs(-(by + level) * s.unit - y) < 36]
+                if len(level):
+                    x = min(x, (bx + part.argmax(1)[level].min() - s.x0) * s.unit - s.L / 2)
+            return x - 9, y, slope * 110
     return 0, 0, 0
 
 
@@ -386,9 +414,10 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
         at = root + (285 - root) * np.clip(way, 0, 1)
         face, hollow, under = at + t, at - t, np.zeros_like(under)
     elif kind in ("peg", "pedal"):
-        at = 168 if kind == "peg" else 150
+        # Folded up against whatever carries it.
         t = np.minimum(plump, 14)
-        face, hollow = at + t + (30 if kind == "peg" else 0), at - t
+        face = np.full(xs.shape, float(np.median(under[here])) + 4) + 2 * t
+        hollow = face - 2 * t
     elif kind == "caliper":
         at = tyre + 8
         face, hollow = np.full(xs.shape, at + 26.0), np.full(xs.shape, at - 14.0)
@@ -422,6 +451,12 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
             plain = np.sqrt(np.clip(1 - (1 - np.clip(fat / 75, 0, 1)) ** 2, 0, 1))
             face = 140 * (0.4 + 0.6 * plain)
 
+    if spec.get("face") == "round":
+        # A round lamp, and the bowl it sits in: as wide at each height as a circle is.
+        top, foot = float(ys[here].min()), float(ys[here].max())
+        level = np.clip((ys - (top + foot) / 2) / max((foot - top) / 2, 1), -1, 1)
+        face = np.maximum((foot - top) / 2 * unit * np.sqrt(1 - level**2), 4)
+        under = np.zeros_like(under)
     face = np.broadcast_to(np.asarray(face, float), xs.shape).copy()
     # Over whatever is already there, eased so that it bends instead of stepping.
     need = np.where(here, under + lift, 0)
@@ -474,10 +509,21 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
     if hollow is not None and kind not in ("bar", "arm", "chain", "caliper", "peg", "pedal"):
         p = s.place(points[:, 0] + bx, points[:, 1] + by, sample(hollow, points) * side.sign)
         s.mesh.free(p, uv(points), n * [1, 1, -side.sign], triangles, side.sign < 0)
+    # A pair of lamps in a fairing wraps round its corners. One on the handlebar, or on a
+    # bike with no fairing, goes right across.
+    wraps = (
+        look in ("lens", "clear")
+        and middle > 60
+        and grips is not None
+        and rise < grips[1] - 11
+        and np.mean(under[here] > 30) > 0.6
+    )
     # The walls. Each takes the colour just inside the edge it stands on.
     # Its rim is drawn with a line of light and one of shade, which across a wall would
     # be stripes.
     depth = 8 if deep.max() > 16 else 2
+    if look in ("black", "seat", "dark", "void", "") and deep.max() > 30:
+        depth = 16
     if look in ("lens", "clear", "red", "amber"):
         depth = deep.max() * 0.75
     pull = nd.distance_transform_edt(deep < depth, return_indices=True, return_distances=False)
@@ -498,14 +544,23 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
         fx = np.clip(((q[:, 0] + away[:, 0] * 7 + bx - ox) // CELL).astype(int), 0, side.reach.shape[1] - 1)
         fy = np.clip(((q[:, 1] + away[:, 1] * 7 + by - oy) // CELL).astype(int), 0, side.reach.shape[0] - 1)
         bare = side.reach[fy, fx] < out - 7
-        rows = np.stack(
-            [
-                s.place(q[:, 0] + bx, q[:, 1] + by, out * side.sign),
-                s.place(q[:, 0] + bx, q[:, 1] + by, back * side.sign),
-            ]
-        )
+        if wraps:
+            back = np.maximum(back, out * 0.5)
         flat = np.stack([away[:, 0], -away[:, 1], np.full(m + 1, 0.0)], 1)
-        s.mesh.wall(rows, uv(within), flat, bare)
+        # Round a corner the picture carries on, folded over, instead of stretching.
+        rows, skins = [], []
+        for part in (0, 0.5, 1):
+            z = out + (back - out) * part
+            # The back of a dark panel is plain. Folds in its side would only smear there.
+            plain = (away[:, 0] < 0) & (look not in ("paint", "red", "amber", "lens", "clear"))
+            shift = np.abs(out - z) / unit * 0.75 * np.abs(away[:, 0]) ** 2 * ~plain
+            sx = np.clip(within[:, 0] - np.sign(away[:, 0]) * shift, 0, w - 1).astype(int)
+            sy = np.clip(within[:, 1], 0, h - 1).astype(int)
+            rows.append(s.place(q[:, 0] + bx, q[:, 1] + by, z * side.sign))
+            skins.append(uv(np.stack([pull[1][sy, sx], pull[0][sy, sx]], 1).astype(float)))
+        # What faces up or down needs no fold in the middle.
+        facing = np.abs(away[:, 0]) > 0.45
+        s.mesh.wall(rows, skins, flat, bare, facing)
 
 
 def wheel(s, c, r, spec, half, place, box, size):

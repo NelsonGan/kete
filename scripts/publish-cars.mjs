@@ -8,7 +8,7 @@
 // that was cut short carries on where it stopped.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,63 +22,90 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const models = join(root, '.car-models/code')
 const done = join(models, `published${where}.json`)
 const before = existsSync(done) ? JSON.parse(readFileSync(done, 'utf8')) : {}
+const work = mkdtempSync(join(tmpdir(), 'kete-cars-'))
 
 const index = {}
-const upload = []
-let fresh = 0
+const files = []
 for (const { look } of JSON.parse(readFileSync(join(models, 'index.json'), 'utf8'))) {
-  const files = ['kcar', 'webp'].map((ext) => join(models, 'out', `${look}.${ext}`))
-  if (!files.every(existsSync)) continue
+  const parts = [`${look}.kcar`, `${look}.webp`, `${look}-thumb.webp`]
+  if (!parts.every((part) => existsSync(join(models, 'out', part)))) {
+    console.warn(`${look} is not finished, and is left as it was`)
+    if (before[look]) index[look] = before[look]
+    continue
+  }
+  // A build may go on while this sends, so what is named and sent is a copy.
   const hash = createHash('sha256')
-  for (const file of files) hash.update(readFileSync(file))
+  for (const part of parts) {
+    copyFileSync(join(models, 'out', part), join(work, part))
+    hash.update(readFileSync(join(work, part)))
+  }
   const version = hash.digest('hex').slice(0, 8)
   index[look] = version
-  if (before[look] === version) continue
-  fresh++
-  for (const file of files) {
-    upload.push({ key: `cars/${look}.${version}.${file.split('.').pop()}`, file })
+  if (where === '--local' && before[look] === version) continue
+  for (const part of parts) {
+    const [name, ext] = part.split('.')
+    files.push({ key: `cars/${name}.${version}.${ext}`, file: join(work, part) })
   }
-  // The small picture for lists goes by its drawing's version.
-  const thumb = join(models, 'out', `${look}-thumb.webp`)
-  if (existsSync(thumb)) upload.push({ key: `cars/${look}-thumb.${version}.webp`, file: thumb })
 }
 
-async function missing(files) {
+/** Which of these are not there yet. Any answer but yes or no stops the run. */
+async function missing(all) {
   const lacking = []
-  const queue = [...files]
+  const queue = [...all]
   const ask = async () => {
     for (let one = queue.pop(); one; one = queue.pop()) {
-      const reply = await fetch(`https://api.kete.my/${one.key}?${Date.now()}`, { method: 'HEAD' })
-      if (reply.status !== 200) lacking.push(one)
+      for (let tries = 1; ; tries++) {
+        const reply = await fetch(`https://api.kete.my/${one.key}`, { method: 'HEAD' }).catch(
+          (error) => ({ status: error.message }),
+        )
+        if (reply.status === 200) break
+        if (reply.status === 404) {
+          lacking.push(one)
+          break
+        }
+        if (tries === 5) throw new Error(`${one.key}: ${reply.status}`)
+        await new Promise((go) => setTimeout(go, 2000 * tries))
+      }
     }
   }
   await Promise.all(Array.from({ length: 24 }, ask))
   return lacking
 }
 
-const work = mkdtempSync(join(tmpdir(), 'kete-cars-'))
 const put = (list) => {
   const manifest = join(work, 'files.json')
   writeFileSync(manifest, JSON.stringify(list))
   execFileSync(
     'npx',
-    ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--filename', manifest, where],
-    {
-      cwd: join(root, 'apps/cloudflare/workers/api'),
-      stdio: 'inherit',
-    },
+    ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--force', '--filename', manifest, where],
+    { cwd: join(root, 'apps/cloudflare/workers/api'), stdio: 'inherit' },
   )
 }
 // Each file is named after what is in it, so one that is there needs no sending.
-const waiting = where === '--local' ? upload : await missing(upload)
+const waiting = where === '--local' ? files : await missing(files)
+console.log(`${waiting.length} files to send`)
 // Cloudflare takes 1,200 calls in five minutes, and stalls whoever sends more.
-const PART = 1000
-for (let at = 0; at < waiting.length; at += PART) {
-  if (at && where === '--remote') await new Promise((go) => setTimeout(go, 300_000))
-  put(waiting.slice(at, at + PART))
+const PART = 900
+const rest = () => new Promise((go) => setTimeout(go, 300_000))
+for (let left = waiting, tries = 1; left.length; ) {
+  const part = left.slice(0, PART)
+  try {
+    put(part)
+    left = left.slice(PART)
+    tries = 1
+  } catch (error) {
+    // One refusal ends a whole part, so ask what did arrive and send the rest.
+    if (where === '--local' || tries === 4) throw error
+    tries += 1
+    await rest()
+    left = [...(await missing(part)), ...left.slice(PART)]
+    continue
+  }
+  if (left.length && where === '--remote') await rest()
 }
 const list = join(work, 'index.json')
 writeFileSync(list, JSON.stringify(index))
 put([{ key: 'cars/index.json', file: list }])
 writeFileSync(done, JSON.stringify(index))
-console.log(`${Object.keys(index).length} drawings, ${fresh} new`)
+rmSync(work, { recursive: true })
+console.log(`${Object.keys(index).length} drawings`)

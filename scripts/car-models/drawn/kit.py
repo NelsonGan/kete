@@ -296,6 +296,9 @@ def panel(v, spec):
     if frame:
         g += f'<path d="{d}" fill="none" stroke="{"url(#chrome)" if frame == "chrome" else "#101113"}" stroke-width="{spec.get("frameWidth", 4)}" stroke-linejoin="round"/>'
     for bar in spec.get("bars", []):
+        # A gradient has nothing to run across on a line that is dead straight up or level.
+        if len({p[0] for p in bar}) == 1 or len({p[1] for p in bar}) == 1:
+            bar = [*bar[:-1], [bar[-1][0] + 0.06, bar[-1][1] + 0.06, *bar[-1][2:]]]
         g += f'<path d="{v.path(bar, False)}" fill="none" stroke="#33373b" stroke-width="{spec.get("barWidth", 5)}"/><path d="{v.path(bar, False)}" fill="none" stroke="url(#silver)" stroke-width="{spec.get("barWidth", 5) - 2}"/>' if spec.get("shiny") else f'<path d="{v.path(bar, False)}" fill="none" stroke="#3c4045" stroke-width="{spec.get("barWidth", 5)}"/>'
     return g
 
