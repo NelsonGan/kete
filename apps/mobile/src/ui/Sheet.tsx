@@ -96,7 +96,7 @@ export function Sheet({
         <KeyboardAvoidingView
           behavior="padding"
           pointerEvents="box-none"
-          style={{ flex: 1, justifyContent: 'flex-end' }}
+          style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top + 24 }}
         >
           <Animated.View
             accessibilityViewIsModal
@@ -105,7 +105,8 @@ export function Sheet({
                 width: '100%',
                 maxWidth: MAX_WIDTH,
                 alignSelf: 'center',
-                maxHeight: window.height - insets.top - 24,
+                // Shorter when the keyboard is up, so the title and the field stay in view.
+                flexShrink: 1,
                 backgroundColor: color.canvas,
                 borderTopLeftRadius: 36,
                 borderTopRightRadius: 36,

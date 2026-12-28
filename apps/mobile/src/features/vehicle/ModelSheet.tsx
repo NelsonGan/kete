@@ -1,4 +1,4 @@
-import { type CatalogueModel, genIn, searchModels, type VehicleKind } from '@kete/shared'
+import { type CatalogueModel, genIn, makesOf, searchModels, type VehicleKind } from '@kete/shared'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -24,12 +24,11 @@ export function ModelSheet({
   const [make, setMake] = useState<string | null>(null)
   const { makes, found, names } = useMemo(() => {
     const catalogue = loadCatalogue()
-    const mine = catalogue.makes.filter((m) => m.kind.includes(kind))
     const within = make
       ? { ...catalogue, models: catalogue.models.filter((m) => m.make === make) }
       : catalogue
     return {
-      makes: mine,
+      makes: makesOf(catalogue, kind),
       names: new Map(catalogue.makes.map((m) => [m.id, m.name])),
       found: searchModels(within, query, kind, make ? 120 : 30),
     }

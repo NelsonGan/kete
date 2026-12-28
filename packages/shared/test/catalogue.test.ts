@@ -6,6 +6,7 @@ import {
   drawnLook,
   findSpec,
   genIn,
+  makesOf,
   searchModels,
   specId,
   yearsOf,
@@ -93,4 +94,23 @@ test('a version with no drawing borrows the closest one of the same model', () =
   const more = { ...drawn, 'nissan-fairlady-z-1': 'd' }
   assert.equal(drawnLook('lotus-elise-1', more, 'coupe'), 'nissan-fairlady-z-1')
   assert.equal(drawnLook('kia-rio-1', more, 'sedan'), null)
+})
+
+test('makes come in the order of the kind being picked', () => {
+  const of = (make: string, kind: 'car' | 'motorcycle', n: number, rank: number) =>
+    ({ ...myvi, id: `${make}-${rank}`, make, kind, n, rank }) as CatalogueModel
+  const both: Catalogue = {
+    makes: ['honda', 'bmw', 'yamaha'].map((id) => ({ id, name: id, kind: ['car'], n: 0 })),
+    models: [
+      of('bmw', 'car', 9, 1),
+      of('honda', 'car', 6, 2),
+      of('honda', 'car', 6, 3),
+      of('yamaha', 'motorcycle', 0, 1),
+      of('honda', 'motorcycle', 0, 2),
+      of('bmw', 'motorcycle', 0, 3),
+    ],
+  }
+  const ids = (kind: 'car' | 'motorcycle') => makesOf(both, kind).map((m) => m.id)
+  assert.deepEqual(ids('car'), ['honda', 'bmw'])
+  assert.deepEqual(ids('motorcycle'), ['yamaha', 'honda', 'bmw'])
 })

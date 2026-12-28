@@ -79,6 +79,26 @@ export function searchModels(
     .map((s) => s.model)
 }
 
+/**
+ * Who makes cars, or motorcycles, commonest first. Motorcycles are ranked but not
+ * counted, so theirs go by each make's best model.
+ */
+export function makesOf(catalogue: Catalogue, kind: VehicleKind): Catalogue['makes'] {
+  const seen = new Map<string, { n: number; rank: number }>()
+  for (const model of catalogue.models) {
+    if (model.kind !== kind) continue
+    const make = seen.get(model.make) ?? { n: 0, rank: Number.POSITIVE_INFINITY }
+    seen.set(model.make, {
+      n: make.n + (model.n ?? 0),
+      rank: Math.min(make.rank, model.rank),
+    })
+  }
+  const of = (id: string) => seen.get(id) as { n: number; rank: number }
+  return catalogue.makes
+    .filter((make) => seen.has(make.id))
+    .sort((a, b) => of(b.id).n - of(a.id).n || of(a.id).rank - of(b.id).rank)
+}
+
 /** The years a model was sold, newest first. */
 export function yearsOf(model: CatalogueModel, thisYear: number): number[] {
   const years = new Set<number>()
