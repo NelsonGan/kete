@@ -11,6 +11,7 @@ Only what changed since last time is made again. Everything goes in `.car-models
 
 import argparse
 import csv
+import fcntl
 import hashlib
 import json
 import subprocess
@@ -78,6 +79,9 @@ def main():
         make(args.looks, args.part)
         return
 
+    # Two of these at once would write over each other's list of what is made.
+    turn = open(root / "lock", "w")
+    fcntl.flock(turn, fcntl.LOCK_EX)
     with open("packages/data/research/catalogue/looks.csv") as f:
         known = [row["look"] for row in csv.DictReader(f)]
     described = {path.stem for path in drawn.glob("*.json")}

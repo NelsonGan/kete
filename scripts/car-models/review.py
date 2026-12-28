@@ -105,8 +105,8 @@ def check_wheels(mesh, side):
 
 
 def validate(mesh, webp, views, bodies, mask, cycle):
-    if len(mesh) + len(webp) >= 260000:
-        raise ValueError("over 260 KB")
+    if len(mesh) + len(webp) >= (300000 if cycle else 260000):
+        raise ValueError("too large a file")
     side = crop(np.asarray(views[0])[:, :, 3] > 127)
     source = (
         cv2.resize(

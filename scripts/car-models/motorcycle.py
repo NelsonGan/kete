@@ -301,7 +301,17 @@ def hanger(parts, boxes, places, solid, s):
                 best = cost, back[on].min(), top - 50, np.clip(slope, -0.7, 0.7)
         if best:
             _, x, y, slope = best
-            return x - 7, y, slope * 110
+            # Clear of a lamp that reaches further back above it.
+            for k, (_, kind, _, _) in enumerate(parts):
+                if kind != "shape":
+                    continue
+                (bx, by, bw, bh), (qx, qy) = boxes[k], places[k]
+                part = solid[qy : qy + bh, qx : qx + bw]
+                level = np.flatnonzero(part.any(1))
+                level = level[np.abs(-(by + level) * s.unit - y) < 36]
+                if len(level):
+                    x = min(x, (bx + part.argmax(1)[level].min() - s.x0) * s.unit - s.L / 2)
+            return x - 9, y, slope * 110
     return 0, 0, 0
 
 
@@ -386,9 +396,10 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
         at = root + (285 - root) * np.clip(way, 0, 1)
         face, hollow, under = at + t, at - t, np.zeros_like(under)
     elif kind in ("peg", "pedal"):
-        at = 168 if kind == "peg" else 150
+        # Folded up against whatever carries it.
         t = np.minimum(plump, 14)
-        face, hollow = at + t + (30 if kind == "peg" else 0), at - t
+        face = np.full(xs.shape, float(np.median(under[here])) + 4) + 2 * t
+        hollow = face - 2 * t
     elif kind == "caliper":
         at = tyre + 8
         face, hollow = np.full(xs.shape, at + 26.0), np.full(xs.shape, at - 14.0)
@@ -474,6 +485,15 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
     if hollow is not None and kind not in ("bar", "arm", "chain", "caliper", "peg", "pedal"):
         p = s.place(points[:, 0] + bx, points[:, 1] + by, sample(hollow, points) * side.sign)
         s.mesh.free(p, uv(points), n * [1, 1, -side.sign], triangles, side.sign < 0)
+    # A pair of lamps in a fairing wraps round its corners. One on the handlebar, or on a
+    # bike with no fairing, goes right across.
+    wraps = (
+        look in ("lens", "clear")
+        and middle > 60
+        and grips is not None
+        and rise < grips[1] - 11
+        and np.mean(under[here] > 30) > 0.6
+    )
     # The walls. Each takes the colour just inside the edge it stands on.
     # Its rim is drawn with a line of light and one of shade, which across a wall would
     # be stripes.
@@ -498,14 +518,21 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
         fx = np.clip(((q[:, 0] + away[:, 0] * 7 + bx - ox) // CELL).astype(int), 0, side.reach.shape[1] - 1)
         fy = np.clip(((q[:, 1] + away[:, 1] * 7 + by - oy) // CELL).astype(int), 0, side.reach.shape[0] - 1)
         bare = side.reach[fy, fx] < out - 7
-        rows = np.stack(
-            [
-                s.place(q[:, 0] + bx, q[:, 1] + by, out * side.sign),
-                s.place(q[:, 0] + bx, q[:, 1] + by, back * side.sign),
-            ]
-        )
+        if wraps:
+            back = np.maximum(back, out * 0.5)
         flat = np.stack([away[:, 0], -away[:, 1], np.full(m + 1, 0.0)], 1)
-        s.mesh.wall(rows, uv(within), flat, bare)
+        # Round a corner the picture carries on, folded over, instead of stretching.
+        rows, skins = [], []
+        for part in (0, 0.5, 1):
+            z = out + (back - out) * part
+            shift = np.abs(out - z) / unit * 0.75 * np.abs(away[:, 0]) ** 2
+            sx = np.clip(within[:, 0] - np.sign(away[:, 0]) * shift, 0, w - 1).astype(int)
+            sy = np.clip(within[:, 1], 0, h - 1).astype(int)
+            rows.append(s.place(q[:, 0] + bx, q[:, 1] + by, z * side.sign))
+            skins.append(uv(np.stack([pull[1][sy, sx], pull[0][sy, sx]], 1).astype(float)))
+        # What faces up or down needs no fold in the middle.
+        facing = np.abs(away[:, 0]) > 0.45
+        s.mesh.wall(rows, skins, flat, bare, facing)
 
 
 def wheel(s, c, r, spec, half, place, box, size):

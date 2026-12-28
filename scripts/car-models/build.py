@@ -193,23 +193,33 @@ class Mesh:
             k = start + j * w + i
             self.indices.extend([k, k + 1, k + w, k + 1, k + w + 1, k + w])
 
-    def wall(self, rows, uv, normals, seen):
-        n = len(uv)
+    def wall(self, rows, uv, normals, seen, folded):
+        """From the edge of a face, by way of a fold where there is one, to its back."""
+        n = len(normals)
         used = np.flatnonzero(seen[:-1] | seen[1:])
         if not len(used):
             return
         keep = np.unique(np.concatenate([used, used + 1]))
-        at = np.full(n, -1)
-        at[keep] = np.arange(len(keep))
-        start = self.points(
-            np.concatenate([rows[0][keep], rows[1][keep]]),
-            np.concatenate([uv[keep], uv[keep]]),
-            np.concatenate([normals[keep], normals[keep]]),
-        )
-        m = len(keep)
+        fold = np.zeros(n, bool)
         for i in used:
-            a, b = start + at[i], start + at[i + 1]
-            self.indices.extend([a, b, a + m, b, b + m, a + m])
+            if folded[i] or folded[i + 1]:
+                fold[[i, i + 1]] = True
+        at = np.full((3, n), -1)
+        order = []
+        for row, some in enumerate((keep, np.flatnonzero(fold), keep)):
+            at[row, some] = np.arange(len(some)) + len(order)
+            order += [(row, i) for i in some]
+        start = self.points(
+            [rows[row][i] for row, i in order],
+            [uv[row][i] for row, i in order],
+            [normals[i] for _, i in order],
+        )
+        for i in used:
+            bands = ((0, 1), (1, 2)) if fold[i] and fold[i + 1] else ((0, 2),)
+            for above, below in bands:
+                a, b = start + at[above, i], start + at[above, i + 1]
+                c, d = start + at[below, i], start + at[below, i + 1]
+                self.indices.extend([a, b, c, b, d, c])
 
     def write(self, path, dims, wheels, atlas, plates=(), cycle=False):
         header = struct.pack(
@@ -233,7 +243,7 @@ class Mesh:
         tex = path.with_suffix(".webp")
         for quality in (88, 82, 76, 70, 64, 58):
             Image.fromarray(atlas).save(tex, quality=quality, method=5)
-            if tex.stat().st_size + len(blob) < 260000:
+            if tex.stat().st_size + len(blob) < (300000 if cycle else 260000):
                 break
         print(
             path,
