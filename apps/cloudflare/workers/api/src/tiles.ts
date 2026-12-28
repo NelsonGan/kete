@@ -94,7 +94,7 @@ export async function carFile(env: Env, name: string): Promise<Response> {
         : name.endsWith('.webp')
           ? 'image/webp'
           : 'application/octet-stream',
-      'cache-control': list ? 'public, max-age=3600' : 'public, max-age=31536000, immutable',
+      'cache-control': list ? 'public, max-age=300' : 'public, max-age=31536000, immutable',
       'access-control-allow-origin': '*',
     },
   })
