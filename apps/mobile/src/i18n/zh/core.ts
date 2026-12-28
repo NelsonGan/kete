@@ -270,7 +270,7 @@ export const core = {
     speak: '用说的',
     listening: '正在听',
     notUnderstood: '试试说“打满油 60 块”或“洗车 25 块”。',
-    noMic: 'Kete 需要麦克风才能听到您。',
+    noMic: '请在手机设置中允许使用麦克风和语音识别。',
   },
 
   log: {

@@ -271,7 +271,7 @@ export const core = {
     speak: 'Say it',
     listening: 'Listening',
     notUnderstood: 'Try “full tank RM60” or “snow wash 25”.',
-    noMic: 'Kete needs the microphone to hear you.',
+    noMic: 'Allow the microphone and speech recognition in your phone settings.',
   },
 
   log: {

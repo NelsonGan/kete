@@ -87,7 +87,7 @@
         "expo-camera",
         {
           "cameraPermission": "Kete uses the camera to read a petrol pump, an odometer or a receipt for you.",
-          "microphonePermission": false,
+          "microphonePermission": "Kete listens when you tap the microphone, so you can say a fill instead of typing it.",
           "recordAudioAndroid": false
         }
       ],
@@ -96,7 +96,7 @@
         {
           "photosPermission": "Kete opens the photos you pick, such as a receipt or your road tax.",
           "cameraPermission": "Kete uses the camera to read a petrol pump, an odometer or a receipt for you.",
-          "microphonePermission": false
+          "microphonePermission": "Kete listens when you tap the microphone, so you can say a fill instead of typing it."
         }
       ],
       [
@@ -130,7 +130,7 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Kete listens when you hold the microphone, so you can say a fill instead of typing it.",
+          "microphonePermission": "Kete listens when you tap the microphone, so you can say a fill instead of typing it.",
           "speechRecognitionPermission": "Kete turns what you say into a log entry."
         }
       ],
