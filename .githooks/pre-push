@@ -1,0 +1,28 @@
+#!/bin/sh
+#
+# Refuses a direct push to main. Work goes through a pull request.
+#
+# A guardrail, not a control: it runs on this machine only, and
+# `git push --no-verify` skips it. Installed by the root `prepare` script.
+
+PROTECTED_BRANCH="main"
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/$PROTECTED_BRANCH" ]; then
+    cat >&2 <<MSG
+
+  Direct push to '$PROTECTED_BRANCH' refused. Open a pull request instead:
+
+    git switch -c <branch-name>
+    git push -u origin <branch-name>
+    gh pr create --fill
+
+  A push to main deploys the Workers and sends an over-the-air update.
+  To override deliberately: git push --no-verify
+
+MSG
+    exit 1
+  fi
+done
+
+exit 0

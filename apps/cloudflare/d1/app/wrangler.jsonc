@@ -1,0 +1,14 @@
+{
+  // Only for `wrangler d1 migrations`. The Workers name this database in their
+  // own configs.
+  "name": "kete-d1-app",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kete-d1-app",
+      "database_id": "local",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

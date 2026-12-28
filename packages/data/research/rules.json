@@ -1,0 +1,2920 @@
+{
+  "meta": {
+    "checked": "2026-12-28",
+    "currency": "MYR",
+    "moneyUnit": "integer sen, except the tnb block where rates are sen per kWh with decimals",
+    "bandRule": "First band with value <= upTo (null = no limit). Annual fee = baseSen + (value - over) * perUnitSen. When over is null the fee is flat."
+  },
+  "roadTax": {
+    "period": "12 months",
+    "scheduleInForce": "JPJ LKM guideline as amended after Budget 2009, re-uploaded by JPJ July 2026",
+    "car": {
+      "ownership": "private individual",
+      "peninsular": {
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 5500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 7000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 9000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 20000,
+            "perUnitSen": 40,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 28000,
+            "perUnitSen": 50,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 38000,
+            "perUnitSen": 100,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 88000,
+            "perUnitSen": 250,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 213000,
+            "perUnitSen": 450,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 8500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 10000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 12000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 30000,
+            "perUnitSen": 30,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 36000,
+            "perUnitSen": 40,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 44000,
+            "perUnitSen": 80,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 84000,
+            "perUnitSen": 160,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 164000,
+            "perUnitSen": 160,
+            "over": 3000
+          }
+        ]
+      },
+      "eastMalaysia": {
+        "appliesTo": ["Sabah", "Sarawak"],
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4400,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5600,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 7200,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16000,
+            "perUnitSen": 32,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 22400,
+            "perUnitSen": 25,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 27400,
+            "perUnitSen": 50,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 52400,
+            "perUnitSen": 100,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 102400,
+            "perUnitSen": 135,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4250,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 6000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16500,
+            "perUnitSen": 17,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 19900,
+            "perUnitSen": 22,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 24300,
+            "perUnitSen": 44,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 46300,
+            "perUnitSen": 88,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 90300,
+            "perUnitSen": 120,
+            "over": 3000
+          }
+        ],
+        "exception": "JPJ says diesel four-wheel-drive private vehicles in Sabah stay on an older rate that the guideline does not print for use codes AD/AE.",
+        "sabahDiesel4x4": null
+      }
+    },
+    "companyOwned": {
+      "peninsular": {
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 11000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 14000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 18000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 40000,
+            "perUnitSen": 80,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 56000,
+            "perUnitSen": 100,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 76000,
+            "perUnitSen": 300,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 226000,
+            "perUnitSen": 750,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 601000,
+            "perUnitSen": 1350,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 8500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 10000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 12000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 30000,
+            "perUnitSen": 30,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 36000,
+            "perUnitSen": 40,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 44000,
+            "perUnitSen": 80,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 84000,
+            "perUnitSen": 160,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 164000,
+            "perUnitSen": 160,
+            "over": 3000
+          }
+        ]
+      },
+      "eastMalaysia": {
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4400,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5600,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 7200,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16000,
+            "perUnitSen": 32,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 22400,
+            "perUnitSen": 25,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 27400,
+            "perUnitSen": 50,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 52400,
+            "perUnitSen": 100,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 102400,
+            "perUnitSen": 135,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4250,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 6000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16500,
+            "perUnitSen": 17,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 19900,
+            "perUnitSen": 22,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 24300,
+            "perUnitSen": 44,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 46300,
+            "perUnitSen": 88,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 90300,
+            "perUnitSen": 120,
+            "over": 3000
+          }
+        ]
+      },
+      "note": "Only Peninsular saloons cost more when company-owned."
+    },
+    "classification": {
+      "rule": "Use the JPJ use code / body type on the registration record, not the marketing label.",
+      "useCodes": {
+        "AA": "motorcycle",
+        "AB": "private saloon, individual",
+        "AC": "private saloon, company",
+        "AD": "private non-saloon, individual",
+        "AE": "private non-saloon, company",
+        "AH": "private e-hailing"
+      },
+      "usuallySaloon": ["sedan", "hatchback", "coupe"],
+      "usuallyNonSaloon": [
+        "SUV",
+        "MPV",
+        "4x4",
+        "van registered private",
+        "pickup registered private"
+      ],
+      "bodyListSource": "secondary guides; the JPJ guideline does not list body styles"
+    },
+    "hybrids": "Hybrids and plug-in hybrids are charged by engine cc.",
+    "pickupPrivate": {
+      "different": false,
+      "useTable": "nonSaloon",
+      "note": "Applies when registered AD/AE. A commercial goods registration is charged by weight and is not covered here."
+    },
+    "motorcycle": {
+      "peninsular": [
+        {
+          "upTo": 150,
+          "baseSen": 200,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 200,
+          "baseSen": 3000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 250,
+          "baseSen": 5000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 500,
+          "baseSen": 18000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 800,
+          "baseSen": 25000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": null,
+          "baseSen": 35000,
+          "perUnitSen": 0,
+          "over": null
+        }
+      ],
+      "eastMalaysia": [
+        {
+          "upTo": 150,
+          "baseSen": 200,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 200,
+          "baseSen": 900,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 250,
+          "baseSen": 1200,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 500,
+          "baseSen": 3000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": 800,
+          "baseSen": 4000,
+          "perUnitSen": 0,
+          "over": null
+        },
+        {
+          "upTo": null,
+          "baseSen": 4200,
+          "perUnitSen": 0,
+          "over": null
+        }
+      ],
+      "note": "RM2 for 150cc and below comes from secondary sources; JPJ only says that band keeps its existing rate. 251-500cc in the Peninsula is RM180 in the JPJ guideline; sites showing RM100 are wrong."
+    },
+    "ev": {
+      "effectiveFrom": "2026-01-01",
+      "unit": "kW of registered total motor output",
+      "appliesTo": "battery electric and fuel cell vehicles only",
+      "source": "https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-B-01.04.2026-Garis-Panduan-Kadar-LKM-Bagi-Kenderaan-Motor-Elektrik-ZEVs.pdf",
+      "car": {
+        "bands": [
+          {
+            "upTo": 50,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 60,
+            "baseSen": 3000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 70,
+            "baseSen": 4000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 80,
+            "baseSen": 5000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 90,
+            "baseSen": 6000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 100,
+            "baseSen": 7000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 110,
+            "baseSen": 8000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 120,
+            "baseSen": 10000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 130,
+            "baseSen": 12000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 140,
+            "baseSen": 14000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 150,
+            "baseSen": 16000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 160,
+            "baseSen": 18000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 170,
+            "baseSen": 20000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 180,
+            "baseSen": 22000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 190,
+            "baseSen": 24000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 200,
+            "baseSen": 26000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 210,
+            "baseSen": 28000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 220,
+            "baseSen": 30500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 230,
+            "baseSen": 33500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 240,
+            "baseSen": 36500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 250,
+            "baseSen": 39500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 260,
+            "baseSen": 42500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 270,
+            "baseSen": 45500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 280,
+            "baseSen": 48500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 290,
+            "baseSen": 51500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 300,
+            "baseSen": 54500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 310,
+            "baseSen": 57500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 320,
+            "baseSen": 61500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 330,
+            "baseSen": 66500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 340,
+            "baseSen": 71500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 350,
+            "baseSen": 76500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 360,
+            "baseSen": 81500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 370,
+            "baseSen": 86500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 380,
+            "baseSen": 91500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 390,
+            "baseSen": 96500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 400,
+            "baseSen": 101500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 410,
+            "baseSen": 106500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 420,
+            "baseSen": 114000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 430,
+            "baseSen": 124000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 440,
+            "baseSen": 134000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 450,
+            "baseSen": 144000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 460,
+            "baseSen": 154000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 470,
+            "baseSen": 164000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 480,
+            "baseSen": 174000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 490,
+            "baseSen": 184000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 500,
+            "baseSen": 194000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 510,
+            "baseSen": 204000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 520,
+            "baseSen": 216500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 530,
+            "baseSen": 231500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 540,
+            "baseSen": 246500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 550,
+            "baseSen": 261500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 560,
+            "baseSen": 276500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 570,
+            "baseSen": 291500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 580,
+            "baseSen": 306500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 590,
+            "baseSen": 321500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 600,
+            "baseSen": 336500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 610,
+            "baseSen": 351500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 620,
+            "baseSen": 369000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 630,
+            "baseSen": 389000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 640,
+            "baseSen": 409000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 650,
+            "baseSen": 429000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 660,
+            "baseSen": 449000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 670,
+            "baseSen": 469000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 680,
+            "baseSen": 489000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 690,
+            "baseSen": 509000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 700,
+            "baseSen": 529000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 710,
+            "baseSen": 549000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 720,
+            "baseSen": 571500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 730,
+            "baseSen": 596500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 740,
+            "baseSen": 621500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 750,
+            "baseSen": 646500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 760,
+            "baseSen": 671500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 770,
+            "baseSen": 696500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 780,
+            "baseSen": 721500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 790,
+            "baseSen": 746500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 800,
+            "baseSen": 771500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 810,
+            "baseSen": 796500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 820,
+            "baseSen": 824000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 830,
+            "baseSen": 854000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 840,
+            "baseSen": 884000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 850,
+            "baseSen": 914000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 860,
+            "baseSen": 944000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 870,
+            "baseSen": 974000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 880,
+            "baseSen": 1004000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 890,
+            "baseSen": 1034000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 900,
+            "baseSen": 1064000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 910,
+            "baseSen": 1094000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 920,
+            "baseSen": 1126500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 930,
+            "baseSen": 1161500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 940,
+            "baseSen": 1196500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 950,
+            "baseSen": 1231500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 960,
+            "baseSen": 1266500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 970,
+            "baseSen": 1301500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 980,
+            "baseSen": 1336500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 990,
+            "baseSen": 1371500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1000,
+            "baseSen": 1406500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 1010,
+            "baseSen": 1441500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": null,
+            "baseSen": 2000000,
+            "perUnitSen": 0,
+            "over": null
+          }
+        ],
+        "scope": "Same table for saloon, non-saloon, individual, company and private e-hailing, in the Peninsula, Sabah and Sarawak.",
+        "formula": {
+          "text": "kW <= 50: RM20. kW > 1010: RM20,000. Otherwise find the group with fromKw < kW <= toKw; fee = startSen + (ceil((kW - fromKw)/10) - 1) * stepSen.",
+          "groups": [
+            {
+              "fromKw": 50,
+              "toKw": 100,
+              "startSen": 3000,
+              "stepSen": 1000
+            },
+            {
+              "fromKw": 100,
+              "toKw": 210,
+              "startSen": 8000,
+              "stepSen": 2000
+            },
+            {
+              "fromKw": 210,
+              "toKw": 310,
+              "startSen": 30500,
+              "stepSen": 3000
+            },
+            {
+              "fromKw": 310,
+              "toKw": 410,
+              "startSen": 61500,
+              "stepSen": 5000
+            },
+            {
+              "fromKw": 410,
+              "toKw": 510,
+              "startSen": 114000,
+              "stepSen": 10000
+            },
+            {
+              "fromKw": 510,
+              "toKw": 610,
+              "startSen": 216500,
+              "stepSen": 15000
+            },
+            {
+              "fromKw": 610,
+              "toKw": 710,
+              "startSen": 369000,
+              "stepSen": 20000
+            },
+            {
+              "fromKw": 710,
+              "toKw": 810,
+              "startSen": 571500,
+              "stepSen": 25000
+            },
+            {
+              "fromKw": 810,
+              "toKw": 910,
+              "startSen": 824000,
+              "stepSen": 30000
+            },
+            {
+              "fromKw": 910,
+              "toKw": 1010,
+              "startSen": 1126500,
+              "stepSen": 35000
+            }
+          ]
+        },
+        "workedExamples": [
+          {
+            "model": "BYD Dolphin Dynamic",
+            "kw": 70,
+            "annualSen": 4000
+          },
+          {
+            "model": "Hyundai Kona e-Lite",
+            "kw": 100,
+            "annualSen": 7000
+          },
+          {
+            "model": "BYD Atto 3 Ultra / Perodua QV-E",
+            "kw": 150,
+            "annualSen": 16000
+          },
+          {
+            "model": "Proton e.MAS 7",
+            "kw": 160,
+            "annualSen": 18000
+          },
+          {
+            "model": "Tesla Model 3 RWD",
+            "kw": 208,
+            "annualSen": 28000
+          },
+          {
+            "model": "Tesla Model Y RWD",
+            "kw": 220,
+            "annualSen": 30500
+          },
+          {
+            "model": "BYD Seal Premium",
+            "kw": 230,
+            "annualSen": 33500
+          },
+          {
+            "model": "BYD Seal Performance",
+            "kw": 390,
+            "annualSen": 96500
+          }
+        ]
+      },
+      "motorcycle": {
+        "bands": [
+          {
+            "upTo": 7.5,
+            "baseSen": 200,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 10,
+            "baseSen": 900,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 12.5,
+            "baseSen": 1200,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 25,
+            "baseSen": 3000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 40,
+            "baseSen": 4000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": null,
+            "baseSen": 4200,
+            "perUnitSen": 0,
+            "over": null
+          }
+        ],
+        "exemptionPercentAbove7_5kW": 50,
+        "payableBands": [
+          {
+            "upTo": 7.5,
+            "baseSen": 200,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 10,
+            "baseSen": 450,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 12.5,
+            "baseSen": 600,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 25,
+            "baseSen": 1500,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": 40,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": null
+          },
+          {
+            "upTo": null,
+            "baseSen": 2100,
+            "perUnitSen": 0,
+            "over": null
+          }
+        ],
+        "note": "The circular prints base rates, then a 50% exemption. payableBands is our arithmetic; MyJPJ shows the final figure."
+      },
+      "exemption": {
+        "carFullExemption": {
+          "from": "2022-01-01",
+          "to": "2025-12-31"
+        },
+        "car2026": false,
+        "car2027": false,
+        "note": "No 2026 or 2027 exemption for cars found. Budget 2027 is reported to contain no change to EV road tax."
+      },
+      "langkawiLabuan": {
+        "percentOfRate": 50,
+        "note": "For vehicles registered and used there. The EV circular does not mention Pangkor."
+      }
+    },
+    "islands": {
+      "langkawiPangkor": {
+        "car": {
+          "upTo1000ccSen": 2000,
+          "above1000ccPercentOf": {
+            "percent": 50,
+            "of": "peninsular"
+          }
+        },
+        "motorcycle": {
+          "upTo150cc": "existing rate",
+          "above150ccPercentOf": {
+            "percent": 50,
+            "of": "peninsular"
+          }
+        }
+      },
+      "labuan": {
+        "car": {
+          "upTo1000ccSen": 2000,
+          "above1000ccPercentOf": {
+            "percent": 50,
+            "of": "sabah"
+          }
+        },
+        "motorcycle": {
+          "upTo150cc": "existing rate",
+          "above150ccPercentOf": {
+            "percent": 50,
+            "of": "sabah"
+          }
+        }
+      }
+    }
+  },
+  "roadTaxRenewal": {
+    "earliestBeforeExpiryMonths": 2,
+    "earlyRenewalLosesDays": false,
+    "termsMonths": [6, 12],
+    "insurance": {
+      "rule": "Insurance must be bought and valid for the whole road tax term.",
+      "minimumCoverType": "third party",
+      "minimumCoverMonths": {
+        "for6MonthRoadTax": 6,
+        "for12MonthRoadTax": 12
+      }
+    },
+    "gracePeriodDays": 0,
+    "expiredOverYearsNeedsInspection": 3,
+    "physicalSticker": {
+      "required": false,
+      "note": "From 1 February 2026 JPJ stopped printing slips for private vehicles owned by Malaysians. Foreign owners can still get a printed copy. The position for company vehicles rests on commercial sites only."
+    },
+    "digital": {
+      "name": "e-LKM",
+      "acceptedSince": "2023-02-10",
+      "where": ["MyJPJ app", "JPJ public portal (mySIKAP)"],
+      "login": "MyDigital ID (only login method since March 2026, per a November 2026 guide)",
+      "canShareWithOtherDriver": true
+    },
+    "channels": {
+      "available": [
+        "MyJPJ",
+        "JPJ public portal",
+        "JPJ counters",
+        "JPJ kiosks",
+        "JPJ mobile counters",
+        "Pos Malaysia",
+        "PUSPAKOM"
+      ],
+      "suspended": [
+        {
+          "name": "MyEG",
+          "from": "2026-10-05",
+          "note": "No reinstatement reported as of 30 November 2026."
+        }
+      ]
+    },
+    "penalties": {
+      "expiredRoadTax": {
+        "law": "Road Transport Act 1987 s.23(1)",
+        "courtMaxFineSen": 200000,
+        "compoundWithValidInsuranceSen": {
+          "days1to15": 15000,
+          "days16to30": 20000,
+          "days31to60": 30000
+        }
+      },
+      "noInsurance": {
+        "law": "Road Transport Act 1987 s.90(2)",
+        "courtMaxFineSen": 100000,
+        "maxJailMonths": 3,
+        "finesAndJailCanCombine": true,
+        "licenceDisqualificationMonths": 12,
+        "compoundable": false
+      }
+    },
+    "upcoming": [
+      {
+        "from": "2027-01-01",
+        "change": "Anyone other than a family member who renews for you at a counter, even a friend helping for free, must be registered and approved by JPJ."
+      }
+    ]
+  },
+  "licence": {
+    "cdl": {
+      "classD": {
+        "perYearSen": 3000,
+        "tenYearSen": 27000
+      },
+      "classB2_B_C": {
+        "perYearSen": 2000,
+        "tenYearSen": 18000
+      },
+      "classA_A1": {
+        "perYearSen": 200
+      },
+      "nonCitizenPerYearSen": 12000
+    },
+    "tenYearNote": "Pay nine years, get ten, Malaysian citizens only. RM270 for class D is widely reported; RM180 for B2 is from one guide citing the ministry.",
+    "holdingCarAndMotorcycle": {
+      "perYearSen": null,
+      "note": "Unresolved. Several 2026 guides add the fees (RM50 for D + B2); JPJ's pages do not say."
+    },
+    "change2026": {
+      "feePerYear": false,
+      "physicalCardSen": 2000,
+      "physicalCardFrom": "2026-01-23",
+      "note": "Yearly fees did not change. A printed card now costs RM20 for most citizens; the MyJPJ digital licence is accepted."
+    },
+    "minYears": 1,
+    "maxYears": {
+      "citizenAndPR": 10,
+      "nonCitizen": 5
+    },
+    "earliestRenewal": "any time",
+    "lateRenewal": {
+      "withoutRetestUpToYearsExpired": 3,
+      "after": "Appeal to JPJ. If approved, Part I (theory) is waived and Parts II and III must be passed; if rejected, start again.",
+      "drivingWhileExpired": "An offence from the first day; compound RM150 / RM200 / RM300 by payment time."
+    }
+  },
+  "insurance": {
+    "ncd": {
+      "privateCar": [
+        {
+          "claimFreeYears": 0,
+          "percent": 0
+        },
+        {
+          "claimFreeYears": 1,
+          "percent": 25
+        },
+        {
+          "claimFreeYears": 2,
+          "percent": 30
+        },
+        {
+          "claimFreeYears": 3,
+          "percent": 38.33
+        },
+        {
+          "claimFreeYears": 4,
+          "percent": 45
+        },
+        {
+          "claimFreeYears": 5,
+          "percent": 55
+        }
+      ],
+      "motorcycle": [
+        {
+          "claimFreeYears": 0,
+          "percent": 0
+        },
+        {
+          "claimFreeYears": 1,
+          "percent": 15
+        },
+        {
+          "claimFreeYears": 2,
+          "percent": 20
+        },
+        {
+          "claimFreeYears": 3,
+          "percent": 25
+        }
+      ],
+      "lastStepMeansOrMore": true,
+      "afterClaim": "Falls to 0% at the next renewal after an own-damage claim or a third-party claim on your policy, then rebuilds from year 1.",
+      "keepsNcdWhen": "The other driver is at fault and you claim against their insurer, or use an own-damage knock-for-knock claim that meets PIAM's conditions.",
+      "validity": {
+        "exactMonths": null,
+        "note": "Needs 12 continuous months of cover per step. A short lapse does not wipe it out. PIAM is quoted as saying it can fall gradually to zero after five years without a policy; another guide says three years. Check mycarinfo.com.my."
+      },
+      "checkUrl": "https://www.mycarinfo.com.my/"
+    },
+    "serviceTaxPercent": 8,
+    "serviceTaxFrom": "2024-03-01",
+    "serviceTaxBase": "gross premium after NCD, including add-ons",
+    "stampDutySen": 1000,
+    "howPremiumsWork": "Since 1 July 2017 each insurer sets its own price for comprehensive and third party, fire and theft cover, using factors such as sum insured, model, car age, location, driver age and claims record, so quotes for the same car differ. Third-party-only cover is still priced on the Motor Tariff. NCD steps remain the same at every insurer. The bill is basic premium, less NCD, plus add-ons, plus 8% service tax, plus RM10 stamp duty.",
+    "tariff": {
+      "status": "Published 2015 Motor Tariff. Binding only for third-party-only cover; for comprehensive it is a rough benchmark, not a quote.",
+      "excludes": ["age and claims loadings", "add-ons", "service tax", "stamp duty"],
+      "formula": "comprehensiveFirst1000Sen + ceil((sumInsuredRM - 1000)/1000) * perExtra1000Sen",
+      "tpftPercentOfComprehensive": 75,
+      "peninsular": {
+        "perExtra1000Sen": 2600,
+        "bands": [
+          {
+            "upToCc": 1400,
+            "comprehensiveFirst1000Sen": 27380,
+            "thirdPartySen": 12060
+          },
+          {
+            "upToCc": 1650,
+            "comprehensiveFirst1000Sen": 30550,
+            "thirdPartySen": 13500
+          },
+          {
+            "upToCc": 2200,
+            "comprehensiveFirst1000Sen": 33910,
+            "thirdPartySen": 15120
+          },
+          {
+            "upToCc": 3050,
+            "comprehensiveFirst1000Sen": 37260,
+            "thirdPartySen": 16740
+          },
+          {
+            "upToCc": 4100,
+            "comprehensiveFirst1000Sen": 40430,
+            "thirdPartySen": 18180
+          },
+          {
+            "upToCc": 4250,
+            "comprehensiveFirst1000Sen": 43600,
+            "thirdPartySen": 19620
+          },
+          {
+            "upToCc": 4400,
+            "comprehensiveFirst1000Sen": 46960,
+            "thirdPartySen": 21240
+          },
+          {
+            "upToCc": null,
+            "comprehensiveFirst1000Sen": 50130,
+            "thirdPartySen": 22680
+          }
+        ]
+      },
+      "eastMalaysia": {
+        "perExtra1000Sen": 2030,
+        "bands": [
+          {
+            "upToCc": 1400,
+            "comprehensiveFirst1000Sen": 19620,
+            "thirdPartySen": 6750
+          },
+          {
+            "upToCc": 1650,
+            "comprehensiveFirst1000Sen": 22000,
+            "thirdPartySen": 7560
+          },
+          {
+            "upToCc": 2200,
+            "comprehensiveFirst1000Sen": 24390,
+            "thirdPartySen": 8520
+          },
+          {
+            "upToCc": 3050,
+            "comprehensiveFirst1000Sen": 26650,
+            "thirdPartySen": 9360
+          },
+          {
+            "upToCc": 4100,
+            "comprehensiveFirst1000Sen": 29040,
+            "thirdPartySen": 10170
+          },
+          {
+            "upToCc": 4250,
+            "comprehensiveFirst1000Sen": 31300,
+            "thirdPartySen": 11010
+          },
+          {
+            "upToCc": 4400,
+            "comprehensiveFirst1000Sen": 33690,
+            "thirdPartySen": 11820
+          },
+          {
+            "upToCc": null,
+            "comprehensiveFirst1000Sen": 35950,
+            "thirdPartySen": 12660
+          }
+        ]
+      }
+    }
+  },
+  "budi95": {
+    "asOf": "2026-12-28",
+    "who": [
+      "Malaysian citizen with a MyKad",
+      "Active driving licence: CDL or PDL class A, A1, B, B1, B2, C, D, DA, or LDL class A, B, B1, B2, C",
+      "No income test, no application"
+    ],
+    "minimumAge": 16,
+    "minimumAgeNote": "Reported by news guides; follows from the licence rule.",
+    "expiredLicence": {
+      "counts": null,
+      "note": "Reports conflict. In 2025 the Transport Ministry was reported as counting licences expired under three years as active; later guides say renew first. The MOF FAQ does not define 'active'."
+    },
+    "monthlyQuotaLitres": 300,
+    "pricePerLitreSen": 199,
+    "unsubsidisedPricePerLitreSen": {
+      "from": "2026-12-24",
+      "to": "2026-12-30",
+      "ron95": 337
+    },
+    "maxPerTransactionSen": 25000,
+    "maxPerTransactionNote": "MOF FAQ of 30 June 2026",
+    "resetDayOfMonth": 1,
+    "carryOver": false,
+    "sharedWithDiesel": true,
+    "quotaIsPer": "person (MyKad), not vehicle",
+    "motorcyclesShareSameQuota": true,
+    "whenExhausted": "Pay the unsubsidised pump price until the 1st of next month.",
+    "history": [
+      {
+        "from": "2025-09-30",
+        "ordinaryLitres": 300,
+        "event": "Public launch at RM1.99."
+      },
+      {
+        "from": "2025-10-13",
+        "eHailingMaxLitres": 600,
+        "event": "Extra quota for full-time e-hailing drivers."
+      },
+      {
+        "from": "2025-11-04",
+        "eHailingMaxLitres": 800,
+        "event": "Announcement date. Tiers set at 2,000 km and 5,000 km."
+      },
+      {
+        "from": "2026-04-01",
+        "ordinaryLitres": 200,
+        "eHailingMaxLitres": 800,
+        "event": "Temporary cut, announced 26 March 2026."
+      },
+      {
+        "from": "2026-07-01",
+        "ordinaryLitres": 200,
+        "dieselPickupMaxLitres": 300,
+        "event": "BUDI MADANI starts nationwide: petrol and diesel share one quota."
+      },
+      {
+        "from": "2026-09-01",
+        "ordinaryLitres": 300,
+        "eHailingMaxLitres": 800,
+        "dieselPickupMaxLitres": 400,
+        "event": "Restored, announced 30 August 2026."
+      }
+    ],
+    "eHailing": {
+      "basis": "distance logged by e-hailing operators in the previous month",
+      "activated": "middle of each month",
+      "tiers": [
+        {
+          "minKm": 0,
+          "totalLitres": 300
+        },
+        {
+          "minKm": 2000,
+          "totalLitres": 600
+        },
+        {
+          "minKm": 5000,
+          "totalLitres": 800
+        }
+      ],
+      "tierNote": "The lower limit is uncertain: the MOF FAQ of 30 June 2026 says 1,500 km; Grab's help page dated 1 September 2026 and MOF in November 2025 say 2,000 km.",
+      "airportTaxiMaxLitres": 800
+    },
+    "pHailing": {
+      "separateTier": false,
+      "monthlyQuotaLitres": 300,
+      "note": "A 250-litre tier was proposed in May 2026, when the base was 200. No approval found; the 300-litre base now exceeds it."
+    },
+    "checkBalance": [
+      "budimadani.gov.my with MyKad number",
+      "Touch 'n Go eWallet or an oil company app after e-KYC",
+      "receipt of each subsidised purchase",
+      "helpline 1300-88-9595",
+      "WhatsApp +603-2631 4595"
+    ],
+    "atThePump": [
+      "Insert your own MyKad in the outdoor terminal, or at the counter, to verify",
+      "Pay by cash, card or e-wallet",
+      "Or pay in the Touch 'n Go eWallet or an oil company app after one-time e-KYC, with no MyKad scan"
+    ],
+    "changes2027": {
+      "announced": false,
+      "note": "Budget 2027 (9 October 2026) kept 300 litres at RM1.99. Excluding the T20 was described on 29 October 2026 as needing deeper consideration. Nothing announced for January 2027 as of the check date."
+    }
+  },
+  "budiDiesel": {
+    "asOf": "2026-12-28",
+    "startedNationwide": "2026-07-01",
+    "earlyAccessPeninsular": "2026-06-27",
+    "pricePerLitreSen": 210,
+    "unsubsidisedPricePerLitreSen": {
+      "from": "2026-12-24",
+      "to": "2026-12-30",
+      "diesel": 422
+    },
+    "who": [
+      "Meets the BUDI95 conditions",
+      "Registered owner of a private diesel vehicle with active road tax",
+      "Company-registered private pickups and jeeps, subject to terms"
+    ],
+    "baseMonthlyLitres": 300,
+    "sharedWithRon95": true,
+    "pickupAndJeepExtraLitres": 100,
+    "pickupAndJeepMaxLitres": 400,
+    "extraNeedsApplication": true,
+    "transfer": "One-off transfer to a spouse, parent, child or sibling who actually drives the vehicle.",
+    "peninsular": {
+      "pricePerLitreSen": 210,
+      "sameScheme": true
+    },
+    "sabahSarawakLabuan": {
+      "pricePerLitreSen": 210,
+      "sameScheme": true,
+      "note": "Until 30 June 2026 everyone there paid RM2.15. Now MyKad and eligibility are needed."
+    },
+    "cashAid": "The old RM200 a month BUDI Diesel Individu cash aid was replaced by the MyKad price.",
+    "commercialSkdsPricePerLitreSen": 215
+  },
+  "fuelPriceSchedule": {
+    "announcedWeekday": "Wednesday",
+    "announcedTime": null,
+    "announcedTimeNote": "No official fixed time. The 23 December 2026 notice was in the news by about 18:08.",
+    "announcedBy": "Ministry of Finance",
+    "effectiveWeekday": "Thursday",
+    "effectiveTime": "00:01",
+    "validDays": 7,
+    "timezone": "Asia/Kuala_Lumpur",
+    "current": {
+      "from": "2026-12-24",
+      "to": "2026-12-30",
+      "ron95Sen": 337,
+      "ron95Budi95Sen": 199,
+      "ron97Sen": 370,
+      "dieselSen": 422,
+      "dieselBudiSen": 210
+    },
+    "nextAnnouncement": "2026-12-30"
+  },
+  "hirePurchase": {
+    "law": {
+      "name": "Hire-Purchase (Amendment) Act 2026",
+      "gazetted": "2026-01-30",
+      "effective": "2026-06-01",
+      "transitionUntil": "2027-03-31",
+      "flatRateAbolished": true,
+      "ruleOf78Abolished": true,
+      "appliesTo": "new agreements only",
+      "duringTransition": "A bank that has not switched may still write flat-rate, Rule of 78 loans until 31 March 2027. Ask which method the agreement uses.",
+      "mustQuoteEir": "Yes, once the lender has switched; compulsory for all from 1 April 2027."
+    },
+    "bankProgress": {
+      "asOf": "2026-09-18",
+      "switched": 14,
+      "total": 20,
+      "restExpectedBy": "2026-12-31"
+    },
+    "maxEirPercent": {
+      "fixedUpTo5Years": 17,
+      "fixedOver5Years": 16,
+      "variable": 17
+    },
+    "fixedAndVariableBothAllowed": true,
+    "maxMarginPercent": 90,
+    "minDownPaymentPercent": 10,
+    "maxTenureYears": 9,
+    "limitsNote": "Usual bank limits for new cars. Used cars often get less margin and a shorter term; sources conflict on whether 7 years is a rule or a habit.",
+    "typicalRates": {
+      "asOf": "2026-12-18",
+      "note": "Lowest published or indicative EIRs. Flat equivalents are our calculation. Most large banks publish no rate and quote per deal.",
+      "rates": [
+        {
+          "bank": "BSN",
+          "category": "new",
+          "eirPercent": 4.11,
+          "flatEquivalentPercent": 2.2,
+          "flatEquivalentTenureYears": 9,
+          "note": null
+        },
+        {
+          "bank": "BSN",
+          "category": "ev",
+          "eirPercent": 4.0,
+          "flatEquivalentPercent": 2.14,
+          "flatEquivalentTenureYears": 9,
+          "note": null
+        },
+        {
+          "bank": "BSN",
+          "category": "used",
+          "eirPercent": 5.61,
+          "flatEquivalentPercent": 3.02,
+          "flatEquivalentTenureYears": 7,
+          "note": null
+        },
+        {
+          "bank": "Bank Islam",
+          "category": "new national",
+          "eirPercent": 4.32,
+          "flatEquivalentPercent": 2.32,
+          "flatEquivalentTenureYears": 9,
+          "note": "floating"
+        },
+        {
+          "bank": "Bank Islam",
+          "category": "new non-national",
+          "eirPercent": 4.06,
+          "flatEquivalentPercent": 2.17,
+          "flatEquivalentTenureYears": 9,
+          "note": "floating"
+        },
+        {
+          "bank": "Bank Islam",
+          "category": "ev or hybrid",
+          "eirPercent": 3.88,
+          "flatEquivalentPercent": 2.07,
+          "flatEquivalentTenureYears": 9,
+          "note": "floating"
+        },
+        {
+          "bank": "Bank Islam",
+          "category": "used",
+          "eirPercent": 5.95,
+          "flatEquivalentPercent": 3.22,
+          "flatEquivalentTenureYears": 7,
+          "note": "floating"
+        },
+        {
+          "bank": "CIMB",
+          "category": "new national",
+          "eirPercent": 6.75,
+          "flatEquivalentPercent": 3.74,
+          "flatEquivalentTenureYears": 9,
+          "note": "indicative"
+        },
+        {
+          "bank": "CIMB",
+          "category": "new foreign",
+          "eirPercent": 5.1,
+          "flatEquivalentPercent": 2.77,
+          "flatEquivalentTenureYears": 9,
+          "note": "indicative"
+        },
+        {
+          "bank": "CIMB",
+          "category": "used foreign",
+          "eirPercent": 7.4,
+          "flatEquivalentPercent": 4.06,
+          "flatEquivalentTenureYears": 7,
+          "note": "indicative"
+        },
+        {
+          "bank": "CIMB",
+          "category": "used national",
+          "eirPercent": 8.15,
+          "flatEquivalentPercent": 4.51,
+          "flatEquivalentTenureYears": 7,
+          "note": "indicative"
+        }
+      ],
+      "stillQuotedFlat": [
+        {
+          "bank": "Affin Bank",
+          "category": "new",
+          "flatPercentMin": 2.6,
+          "flatPercentMax": 2.92,
+          "eirAt9YearsMin": 4.81,
+          "eirAt9YearsMax": 5.36
+        },
+        {
+          "bank": "Affin Bank",
+          "category": "used",
+          "flatPercentMin": 3.0,
+          "flatPercentMax": 3.0,
+          "eirAt9YearsMin": 5.5,
+          "eirAt9YearsMax": 5.5
+        },
+        {
+          "bank": "RHB Bank",
+          "category": "new",
+          "flatPercentMin": 2.8,
+          "flatPercentMax": 3.18,
+          "eirAt9YearsMin": 5.16,
+          "eirAt9YearsMax": 5.8
+        }
+      ],
+      "stillQuotedFlatNote": "One comparison site, December 2026."
+    },
+    "earlySettlement": {
+      "before": "Flat-rate loan: pay the remaining instalments less a Rule of 78 rebate. Extra payments do not cut interest.",
+      "after": "Reducing balance: pay the outstanding principal. No rebate, because future interest never accrues.",
+      "existingLoans": "Old agreements keep their terms. From 1 June 2026 banks give a goodwill discount when an eligible Rule of 78 loan is settled early; the amount comes with the settlement quote.",
+      "goodwillExcludes": [
+        "arrears over 90 days",
+        "legal action or repossession order",
+        "restructured loan or debt management programme"
+      ]
+    },
+    "formulas": {
+      "flatInstalment": "(P + P*f*y) / n, with n = 12*y and f as a decimal",
+      "reducingInstalment": "P*r / (1 - (1+r)^-n), with r = EIR/12",
+      "flatToEir": "Solve r in (1 + f*y)/n = r / (1 - (1+r)^-n), for example by bisection; EIR = 12*r",
+      "eirToFlat": "f = (n*r/(1-(1+r)^-n) - 1) / y",
+      "ruleOf78Rebate": "T * m*(m+1) / (n*(n+1)), T = total interest, m = instalments left",
+      "outstandingReducing": "P*(1+r)^k - A*((1+r)^k - 1)/r after k instalments"
+    },
+    "flatToEirTable": [
+      {
+        "flatPercent": 2,
+        "years": 5,
+        "eirPercent": 3.82
+      },
+      {
+        "flatPercent": 2,
+        "years": 7,
+        "eirPercent": 3.79
+      },
+      {
+        "flatPercent": 2,
+        "years": 9,
+        "eirPercent": 3.75
+      },
+      {
+        "flatPercent": 2.5,
+        "years": 5,
+        "eirPercent": 4.73
+      },
+      {
+        "flatPercent": 2.5,
+        "years": 7,
+        "eirPercent": 4.69
+      },
+      {
+        "flatPercent": 2.5,
+        "years": 9,
+        "eirPercent": 4.64
+      },
+      {
+        "flatPercent": 3,
+        "years": 5,
+        "eirPercent": 5.64
+      },
+      {
+        "flatPercent": 3,
+        "years": 7,
+        "eirPercent": 5.57
+      },
+      {
+        "flatPercent": 3,
+        "years": 9,
+        "eirPercent": 5.5
+      },
+      {
+        "flatPercent": 3.5,
+        "years": 5,
+        "eirPercent": 6.54
+      },
+      {
+        "flatPercent": 3.5,
+        "years": 7,
+        "eirPercent": 6.44
+      },
+      {
+        "flatPercent": 3.5,
+        "years": 9,
+        "eirPercent": 6.34
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "BNM: RM100,000 over 9 years",
+        "source": "https://www.bnm.gov.my/documents/20124/40668/HP+Consumer+Guide_EN_2026.pdf",
+        "principalSen": 10000000,
+        "months": 108,
+        "offers": [
+          {
+            "rate": "3% flat",
+            "instalmentSen": 117593,
+            "totalInterestSen": 2700000
+          },
+          {
+            "rate": "5.5% EIR",
+            "instalmentSen": 117593,
+            "totalInterestSen": 2700000
+          },
+          {
+            "rate": "5% EIR",
+            "instalmentSen": 115176,
+            "totalInterestSen": 2439000
+          }
+        ],
+        "note": "BNM rounds: exact 3% flat is 5.4985% EIR; exact 5% EIR is RM1,151.73 and RM24,386.55."
+      },
+      {
+        "title": "Same loan settled after 36 instalments",
+        "source": "https://calculatorlib.com/malaysia-hire-purchase-calculator",
+        "remainingInstalmentsSen": 8466652,
+        "ruleOf78RebateSen": 1205505,
+        "ruleOf78SettlementSen": 7261147,
+        "reducingBalanceSettlementSen": 7197990,
+        "differenceSen": 63157,
+        "note": "From a calculator site, not a bank; recomputed here and matches."
+      }
+    ]
+  },
+  "tnb": {
+    "unit": "sen per kWh",
+    "area": "Peninsular Malaysia",
+    "effectiveFrom": "2025-07-01",
+    "effectiveTo": "2027-12-31",
+    "general": {
+      "energy": {
+        "upTo1500kWh": 27.03,
+        "above1500kWh": 37.03
+      },
+      "capacity": 4.55,
+      "network": 12.85,
+      "totalUpTo1500kWh": 44.43,
+      "totalAbove1500kWh": 54.43,
+      "tierRule": "Above 1,500 kWh in a month, the higher energy rate applies to every kWh."
+    },
+    "retailChargeSenPerMonth": 1000,
+    "afa": {
+      "december2026": 3.79,
+      "november2026": 3.6,
+      "rule": "Charged on every kWh once the household passes the threshold.",
+      "january2027": null
+    },
+    "protection": {
+      "thresholdKwh": 800,
+      "from": "2026-09-01",
+      "to": "2026-12-31",
+      "waives": ["AFA", "retail charge", "service tax"],
+      "normalThresholdKwh": 600,
+      "from2027": null,
+      "note2027": "A new segment-based AFA starts 1 January 2027. The household threshold and January rate were not published on the check date."
+    },
+    "serviceTax": {
+      "percent": 8,
+      "appliesTo": "the part of usage above the threshold"
+    },
+    "kwtbb": {
+      "percent": 1.6,
+      "exemptUpToKwh": 300
+    },
+    "eei": {
+      "rule": "Rebate for the band of the month's total use, applied to every kWh. None above 1,000 kWh.",
+      "bands": [
+        {
+          "upToKwh": 200,
+          "rebate": 25.0
+        },
+        {
+          "upToKwh": 250,
+          "rebate": 24.5
+        },
+        {
+          "upToKwh": 300,
+          "rebate": 22.5
+        },
+        {
+          "upToKwh": 350,
+          "rebate": 21.0
+        },
+        {
+          "upToKwh": 400,
+          "rebate": 17.0
+        },
+        {
+          "upToKwh": 450,
+          "rebate": 14.5
+        },
+        {
+          "upToKwh": 500,
+          "rebate": 12.0
+        },
+        {
+          "upToKwh": 550,
+          "rebate": 10.5
+        },
+        {
+          "upToKwh": 600,
+          "rebate": 9.0
+        },
+        {
+          "upToKwh": 650,
+          "rebate": 7.5
+        },
+        {
+          "upToKwh": 700,
+          "rebate": 5.5
+        },
+        {
+          "upToKwh": 750,
+          "rebate": 4.5
+        },
+        {
+          "upToKwh": 800,
+          "rebate": 4.0
+        },
+        {
+          "upToKwh": 850,
+          "rebate": 2.5
+        },
+        {
+          "upToKwh": 900,
+          "rebate": 1.0
+        },
+        {
+          "upToKwh": 1000,
+          "rebate": 0.5
+        }
+      ]
+    },
+    "timeOfUse": {
+      "optIn": true,
+      "needsSmartMeter": true,
+      "peak": {
+        "days": "Monday-Friday",
+        "start": "14:00",
+        "end": "22:00",
+        "energyUpTo1500kWh": 28.52,
+        "energyAbove1500kWh": 38.52
+      },
+      "offPeak": {
+        "weekdays": "22:00-14:00",
+        "weekends": "all day",
+        "publicHolidays": "all day on 15 listed holidays",
+        "energyUpTo1500kWh": 24.43,
+        "energyAbove1500kWh": 34.43
+      },
+      "otherCharges": "Capacity, network and retail charges as in general."
+    },
+    "evHomeOffPeak": {
+      "allInBase": 41.83,
+      "computation": "24.43 energy + 4.55 capacity + 12.85 network",
+      "withKwtbb": 42.5,
+      "december2026Above800kWh": {
+        "marginal": 49.94,
+        "computation": "41.83 + 3.79 AFA = 45.62; + 8% service tax 3.65; + 1.6% KWTBB on 41.83 = 0.67"
+      },
+      "above1500kWhBase": 51.83,
+      "warning": "Charging also raises monthly use, which can shrink the EEI rebate on all other units and cross the 800 kWh threshold, so the true extra cost can be higher."
+    },
+    "sesco": {
+      "area": "Sarawak",
+      "tariff": "D domestic",
+      "method": "One rate for the whole month's use, set by the band it falls in.",
+      "bands": [
+        {
+          "upToKwh": 150,
+          "rate": 18.0
+        },
+        {
+          "upToKwh": 200,
+          "rate": 22.0
+        },
+        {
+          "upToKwh": 300,
+          "rate": 25.0
+        },
+        {
+          "upToKwh": 400,
+          "rate": 27.0
+        },
+        {
+          "upToKwh": 500,
+          "rate": 29.5
+        },
+        {
+          "upToKwh": 700,
+          "rate": 30.0
+        },
+        {
+          "upToKwh": 800,
+          "rate": 30.5
+        },
+        {
+          "upToKwh": 1300,
+          "rate": 31.0
+        },
+        {
+          "upToKwh": null,
+          "rate": 31.5
+        }
+      ],
+      "minimumSenPerMonth": 500,
+      "discount": {
+        "percent": 25,
+        "from": "2026-04-01",
+        "to": "2027-12-31"
+      },
+      "confidence": "medium: read from search extracts of the Sarawak Energy PDF, which no longer opened"
+    },
+    "sesb": {
+      "area": "Sabah and Labuan",
+      "tariff": "DM domestic",
+      "effectiveFrom": "2026-02-01",
+      "method": "Progressive blocks",
+      "bands": [
+        {
+          "upToKwh": 200,
+          "rate": 22.02
+        },
+        {
+          "upToKwh": 300,
+          "rate": 37.76
+        },
+        {
+          "upToKwh": 600,
+          "rate": 49.26
+        },
+        {
+          "upToKwh": 1000,
+          "rate": 51.49
+        },
+        {
+          "upToKwh": 1500,
+          "rate": 54.69
+        },
+        {
+          "upToKwh": null,
+          "rate": 59.85
+        }
+      ],
+      "minimumSenPerMonth": 500,
+      "confidence": "medium: one site citing the SESB tariff booklet"
+    }
+  },
+  "evCharging": {
+    "asOf": "2026-12-28",
+    "regulated": false,
+    "note": "Prices are set per site and shown in each app. Ranges below are reported examples, not rate cards.",
+    "operators": [
+      {
+        "name": "Gentari",
+        "acSenPerKwh": {
+          "min": 100,
+          "max": 115
+        },
+        "dcSenPerKwh": {
+          "min": 130,
+          "max": 180
+        },
+        "idleFee": {
+          "senPerMinute": 40,
+          "graceMinutes": 15
+        },
+        "plans": "Go Starter RM350/year (15% off), Go Plus RM699/year (30% off); 15% off midnight-6:59am at selected DC sites"
+      },
+      {
+        "name": "chargEV",
+        "acSenPerKwh": {
+          "min": 100,
+          "max": 100
+        },
+        "dcSenPerKwh": {
+          "min": 140,
+          "max": 160
+        },
+        "idleFee": {
+          "senPerMinute": 50,
+          "graceMinutes": 20,
+          "note": "selected sites"
+        },
+        "plans": "One EV Pass with DC Handal since 17 December 2026: RM0.99/kWh from RM19.90/month, excluding Sarawak and chargers not billed by kWh"
+      },
+      {
+        "name": "JomCharge",
+        "acSenPerKwh": {
+          "min": 100,
+          "max": 110
+        },
+        "dcSenPerKwh": {
+          "min": 120,
+          "max": 150
+        },
+        "idleFee": {
+          "senPerMinute": null,
+          "graceMinutes": null,
+          "note": "set per charger"
+        },
+        "plans": "Elite RM9.90/month (10% off), Platinum RM39.90/month (25% off)"
+      },
+      {
+        "name": "TNB Electron",
+        "acSenPerKwh": {
+          "min": 100,
+          "max": 100
+        },
+        "dcSenPerKwh": {
+          "min": 150,
+          "max": 180
+        },
+        "idleFee": null,
+        "plans": null
+      },
+      {
+        "name": "SonicBoom",
+        "acSenPerKwh": null,
+        "dcSenPerKwh": null,
+        "idleFee": null,
+        "plans": null,
+        "note": "No current price found."
+      },
+      {
+        "name": "DC Handal",
+        "acSenPerKwh": null,
+        "dcSenPerKwh": {
+          "min": 90,
+          "max": 150
+        },
+        "idleFee": null,
+        "plans": "One EV Pass, see chargEV"
+      },
+      {
+        "name": "ChargeSini",
+        "acSenPerKwh": {
+          "min": 99,
+          "max": 99
+        },
+        "dcSenPerKwh": {
+          "min": 119,
+          "max": 138
+        },
+        "idleFee": null,
+        "plans": null,
+        "from2027-01-01": {
+          "acFromSenPerKwh": 105,
+          "dcFromSenPerKwh": 125
+        }
+      },
+      {
+        "name": "Tesla Supercharger",
+        "acSenPerKwh": {
+          "min": 88,
+          "max": 88,
+          "note": "destination chargers"
+        },
+        "dcSenPerKwh": {
+          "teslaOwners": {
+            "min": 69,
+            "max": 118,
+            "note": "third-party estimate; other guides say 93 to 125"
+          },
+          "otherCars": {
+            "min": 126,
+            "max": 155,
+            "note": "four Klang Valley sites since November 2026"
+          }
+        },
+        "idleFee": {
+          "maxSenPerMinute": 200,
+          "note": "congestion fee when the site is busy"
+        },
+        "plans": null
+      }
+    ],
+    "idleFeePractice": "Most networks charge per minute once charging ends and a grace period of about 15-20 minutes passes. Check the app per site."
+  },
+  "toll": {
+    "classes": [
+      {
+        "class": 0,
+        "text": "Motorcycles"
+      },
+      {
+        "class": 1,
+        "text": "Two axles and 3 or 4 wheels, except taxis: cars, SUVs, MPVs, pickups, small vans"
+      },
+      {
+        "class": 2,
+        "text": "Two axles and 5 or 6 wheels, except buses: small lorries"
+      },
+      {
+        "class": 3,
+        "text": "Three or more axles: large lorries, trailers"
+      },
+      {
+        "class": 4,
+        "text": "Taxis"
+      },
+      {
+        "class": 5,
+        "text": "Buses"
+      }
+    ],
+    "penangBridgeException": "The first Penang Bridge uses its own numbering: cars are Class 2 there.",
+    "motorcycles": {
+      "free": true,
+      "where": "All tolled expressways, and since 1 January 2019 the Penang Bridge, Second Penang Bridge and Second Link",
+      "confidence": "good for the Penang bridges; the Second Link rests on secondary guides"
+    },
+    "discounts": [
+      {
+        "name": "Christmas 2026",
+        "percent": 50,
+        "from": "2026-12-23",
+        "to": "2026-12-24",
+        "status": "ended"
+      },
+      {
+        "name": "Chinese New Year 2027",
+        "percent": 50,
+        "from": "2027-02-04",
+        "to": "2027-02-05",
+        "status": "announced"
+      }
+    ],
+    "discountRules": {
+      "vehicles": "Class 1 (Class 2 on the Penang Bridge)",
+      "excludedPlazas": ["Bangunan Sultan Iskandar", "Tanjung Kupang"],
+      "note": "No standing annual discount found. Festive discounts are announced close to the date. CNY vehicle rules may still be detailed."
+    },
+    "openPayment": {
+      "live": true,
+      "cards": ["Visa", "Mastercard", "MyDebit"],
+      "highwaysReported": [
+        "AKLEH",
+        "BESRAYA",
+        "DUKE",
+        "GCE",
+        "KESAS",
+        "LDP",
+        "MEX",
+        "NPE",
+        "SMART",
+        "SPRINT",
+        "LKSA",
+        "SILK",
+        "DASH",
+        "SUKE"
+      ],
+      "plusPlazas": ["Jitra", "Kubang Semang", "Lunas", "Penang Bridge (pilot)"]
+    },
+    "numberPlatePayment": {
+      "app": "JustGO",
+      "operator": "PLUS",
+      "live": true,
+      "coverage": "North-South Expressway, plus Penang Bridge since 23 September 2026",
+      "vehicles": "Class 1 only; no motorcycles",
+      "payment": "debit or credit card"
+    },
+    "mlff": {
+      "live": false,
+      "startDate": null,
+      "note": "No highway is barrier-free. Single-lane fast flow is spoken of for 2027, after law changes."
+    }
+  },
+  "links": {
+    "myJpjIos": "https://apps.apple.com/my/app/myjpj/id6443821311",
+    "myJpjAndroid": "https://play.google.com/store/apps/details?id=com.jpj.jpj_info",
+    "jpjPortal": "https://www.jpj.gov.my/",
+    "mySikap": "https://public.jpj.gov.my/",
+    "budiMadani": "https://www.budimadani.gov.my/",
+    "tngRfid": "https://www.touchngo.com.my/consumer/toll/rfid",
+    "tngEwallet": "https://www.tngdigital.com.my/",
+    "jpjRoadTaxRates": "https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-A-Garis_Panduan_Pengiraan_LKM_Bajet_20092-2.pdf",
+    "jpjEvRoadTaxRates": "https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-B-01.04.2026-Garis-Panduan-Kadar-LKM-Bagi-Kenderaan-Motor-Elektrik-ZEVs.pdf",
+    "jpjRoadTaxInfoPage": null,
+    "jpjLicenceRenewal": "https://www.jpj.gov.my/pembaharuan-lesen-memandu-kompeten-cdl/",
+    "ncdCheck": "https://www.mycarinfo.com.my/",
+    "tnbTariff": "https://www.mytnb.com.my/tariff/index.html",
+    "justGo": "https://www.justgo.com.my/"
+  },
+  "sources": [
+    {
+      "for": "roadTax",
+      "url": "https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-A-Garis_Panduan_Pengiraan_LKM_Bajet_20092-2.pdf",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTax",
+      "url": "https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-B-01.04.2026-Garis-Panduan-Kadar-LKM-Bagi-Kenderaan-Motor-Elektrik-ZEVs.pdf",
+      "published": "2026-04-01",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTax",
+      "url": "https://www.stashaway.my/r/calculate-road-tax-malaysia",
+      "published": "2026-07-31",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTax",
+      "url": "https://www.motorist.my/article/6725/car-road-tax-malaysia-2027-rates-by-cc-and-kw",
+      "published": "2026-11-27",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTax",
+      "url": "https://www.misslobang.my/article/ev-road-tax-malaysia-2026",
+      "published": "2026-09-15",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTax",
+      "url": "https://paultan.org/bm/2024/06/04/struktur-cukai-jalan-baharu-bagi-ev-di-msia-bermula-2026-lebih-murah-dari-ice-serendah-rm40-setahun/",
+      "published": "2024-06-04",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://www.jpj.gov.my/wp-content/uploads/2024/12/FAQ-Pembaharuan-eLKM-eLMM-Melalui-MyJPJ_kemaskini-02.01.2024.pdf",
+      "published": "2024-01-02",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://www.jpj.gov.my/wp-content/uploads/2026/01/SENARAI-KESALAHAN-TINDAKAN-PENGUATKUASAAN-JPJ-2026.pdf",
+      "published": "2026-01-14",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://www.apad.gov.my/index.php/en/source-of-information/akta/668-act-333-road-transport-act-1987/file",
+      "published": "2023-10-15",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://www.penangtalk.com/admin-and-council/jpj-road-tax-and-licence-penang/",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://autobuzz.my/2026/01/27/no-more-physical-road-tax-slips-starting-february-1-for-malaysian-private-vehicles/",
+      "published": "2026-01-27",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "roadTaxRenewal",
+      "url": "https://www.misslobang.my/article/renew-road-tax-driving-licence-online-malaysia-2026",
+      "published": "2026-08-20",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "licence",
+      "url": "https://www.jpj.gov.my/pembaharuan-lesen-memandu-kompeten-cdl/",
+      "published": "2025-08-07",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "licence",
+      "url": "https://www.24local.com.my/jpj-driving-licence-renewal-fees-classes-malaysia/",
+      "published": "2026-11-30",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "licence",
+      "url": "https://newswav.com/article/renew-driving-licence-online-myjpj-steps-fees-rules-2026-A2611_aqznVA",
+      "published": "2026-11-30",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "licence",
+      "url": "https://dailymedia.my/lesen-memandu-dah-mati/",
+      "published": "2026-05-16",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "insurance",
+      "url": "https://luluinsure.my/en/guides/car-insurance-price/",
+      "published": "2026-12-05",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "insurance",
+      "url": "https://luluinsure.my/en/guides/car-insurance-expired/",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "insurance",
+      "url": "https://www.qbe.com/media/qbe/asia/malaysia/files/personal-insurance/policy-wordings/personal-motor/03052024/motorcycle-wording-mvamvy007q0324.pdf",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "insurance",
+      "url": "https://online.flipbuilder.com/lhem/slum/files/basic-html/page93.html",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "insurance",
+      "url": "https://kooagency.com.my/motorinsurance_motorpremium.htm",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://www.budimadani.gov.my/assets/pdfs/20260630_BM_SoalanLazim_Final.pdf",
+      "published": "2026-06-30",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://www.mof.gov.my/portal/en/news/press-citations/budi95-quota-restored-to-300-litres-a-month",
+      "published": "2026-08-30",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://www.thevibes.com/articles/news/126783/budi-madani-who-gets-300-litres-and-who-can-get-400-litres-from-september-1",
+      "published": "2026-08-31",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://www.mof.gov.my/portal/en/news/press-citations/budi95-tiered-eligibility-for-e-hailing-drivers-to-be-activated-mid-month-mof",
+      "published": "2025-11-04",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://www.mof.gov.my/portal/en/news/press-citations/budi-madani-a-success-in-targeted-subsidies-curbing-leakages-amir-hamzah",
+      "published": "2026-10-29",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://hargaminyak.my/en/blog/cara-semak-baki-kuota-budi",
+      "published": "2026-12-24",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budi95",
+      "url": "https://help.grab.com/driver/en-my/40001513",
+      "published": "2026-09-01",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budiDiesel",
+      "url": "https://www.mof.gov.my/portal/en/news/press-citations/budi-diesel-starts-tomorrow-700-000-vehicle-owners-to-pay-rm2-10-a-litre",
+      "published": "2026-06-30",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "budiDiesel",
+      "url": "https://paultan.org/2026/09/01/budi95-and-diesel-quota-reinstated-to-300l-from-today-extra-100l-for-pick-up-trucks-jeeps-no-need-to-reapply/",
+      "published": "2026-09-01",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "fuelPriceSchedule",
+      "url": "https://www.freemalaysiatoday.com/category/nation/2026/12/23/fuel-prices-unchanged-59",
+      "published": "2026-12-23",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "fuelPriceSchedule",
+      "url": "https://ringgitplus.com/en/blog/personal-finance-news/petrol-price-malaysia-live-updates-ron95-ron97-diesel.html",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://www.bnm.gov.my/documents/20124/40668/HP+Consumer+Guide_EN_2026.pdf",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://www.abm.org.my/press-releases/banks-in-malaysia-introduce-changes-to-hire-purchase-financing-with-early-settlement-discounts/",
+      "published": "2026-03-16",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://paultan.org/2026/03/16/hire-purchase-amendment-act-2026-comes-into-force-on-june-1/",
+      "published": "2026-03-16",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://www.bernama.com/en/region/news.php?id=2609257",
+      "published": "2026-09-19",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://rates.my/car-loan",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://www.calculator.com.my/car-loan-calculator/",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "hirePurchase",
+      "url": "https://calculatorlib.com/malaysia-hire-purchase-calculator",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://paultan.org/2026/12/02/tnb-bill-afa-rate-december-2026-set-at-3-79-sen-kwh/",
+      "published": "2026-12-02",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://newswav.com/article/electricity-tariff-malaysia-2026-easy-guide-to-tnb-rates-and-afa-A2612_WeC3Xm",
+      "published": "2026-12-22",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://www.mytnb.com.my/tariff/index.html",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://www.mytnb.com.my/announcements/entry/enhanced-afa-mechanism",
+      "published": "2026-12-24",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://sabahguide.com/living/sabah-electricity-tariff-subsidy/",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://soyacincau.com/2026/04/17/sarawak-provides-25-discount-on-electricity-bills-from-april-to-december-2026/",
+      "published": "2026-04-17",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "tnb",
+      "url": "https://dayakdaily.com/swak-budget-2027-rm281-mil-for-25-pct-electricity-discount-rm35-mil-for-water-bill-relief/",
+      "published": "2026-10-12",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://www.misslobang.my/article/ev-charging-prices-malaysia",
+      "published": "2026-10-17",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://evsifu.com/ev-charging/chargev-vs-gentari-vs-jomcharge-malaysia-2026/",
+      "published": "2026-06-05",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://evcharge.my/jomcharge-malaysia-profile-rates-app/",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://paultan.org/2026/12/17/one-ev-pass-joint-app-membership-by-chargev-and-dc-handal-launched-rm0-99-kwh-flat-rate-across-networks/",
+      "published": "2026-12-17",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://newswav.com/article/ev-charging-to-get-costlier-are-electricity-bills-next-A2612_T6ZbMW",
+      "published": "2026-12-25",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "evCharging",
+      "url": "https://soyacincau.com/2026/11/03/tesla-supercharger-malaysia-non-tesla-rates-reduced/",
+      "published": "2026-11-03",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "toll",
+      "url": "https://tollguru.com/malaysia-toll",
+      "published": "2026-08-17",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "toll",
+      "url": "https://www.motorist.my/article/6840/50-toll-discount-christmas-2026-and-chinese-new-year-2027",
+      "published": "2026-12-16",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "toll",
+      "url": "https://paultan.org/2026/12/16/50-highway-toll-discount-for-christmas-2026-chinese-new-year-2027-govt-to-pay-rm38-6m-compensation/",
+      "published": "2026-12-16",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "toll",
+      "url": "https://www.misslobang.my/article/toll-payment-malaysia-justgo-rfid-mlff",
+      "published": "2026-10-05",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "toll",
+      "url": "https://risemalaysia.com.my/mlff-malaysia/",
+      "published": "2026-12-14",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "links",
+      "url": "https://play.google.com/store/apps/details?id=com.jpj.jpj_info",
+      "published": null,
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "links",
+      "url": "https://apps.apple.com/my/app/myjpj/id6443821311",
+      "published": null,
+      "checked": "2026-12-28"
+    }
+  ]
+}

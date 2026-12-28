@@ -1,0 +1,26 @@
+{
+  "name": "@kete/api-worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Kete's API: sign-in, sync, files, photo reading, nearby places, map tiles and prices.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --no-warnings --import ./test/register.mjs --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kete/data": "workspace:*",
+    "@kete/shared": "workspace:*",
+    "better-auth": "1.7.32",
+    "jose": "^6.2.13",
+    "pmtiles": "^4.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/node": "^26.1.2",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

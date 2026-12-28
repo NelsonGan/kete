@@ -1,0 +1,138 @@
+import type { Grade, Region } from './schema.ts'
+import { type DateString, dateOf } from './time.ts'
+
+/**
+ * One week of pump prices, in sen a litre, from the Ministry of Finance through
+ * data.gov.my. `date` is the first day the prices apply.
+ */
+export interface PriceWeek {
+  date: DateString
+  ron95: number
+  /** What a MyKad holder pays within the BUDI95 quota. */
+  ron95_budi: number
+  ron97: number
+  diesel: number
+  diesel_budi: number
+  /** Sabah, Sarawak and Labuan. */
+  diesel_east: number
+}
+
+/** The prices in force on a day: the newest week that had started by then. */
+export function pricesOn(weeks: readonly PriceWeek[], date: DateString): PriceWeek | null {
+  let found: PriceWeek | null = null
+  for (const week of weeks) {
+    if (week.date <= date && (!found || week.date > found.date)) found = week
+  }
+  // A fill older than the history we hold is priced at the oldest week, which
+  // is nearer the truth than today's price.
+  if (!found && weeks.length) {
+    found = weeks.reduce((a, b) => (a.date < b.date ? a : b))
+  }
+  return found
+}
+
+export const isEast = (region: Region) =>
+  region === 'sabah' || region === 'sarawak' || region === 'labuan'
+
+/** What a litre costs with no subsidy, which is what every litre past a quota costs. */
+export function marketPrice(week: PriceWeek, grade: Grade, region: Region = 'peninsular'): number {
+  if (grade === '95') return week.ron95
+  if (grade === '97') return week.ron97
+  return isEast(region) ? week.diesel_east : week.diesel
+}
+
+/** What a litre costs within a BUDI quota, or null for a fuel that has none. */
+export function budiPrice(week: PriceWeek, grade: Grade): number | null {
+  if (grade === '95') return week.ron95_budi
+  if (grade === 'diesel') return week.diesel_budi
+  return null
+}
+
+export interface PumpQuote {
+  amount_sen: number
+  litres_ml: number
+  budi_ml: number
+  price_sen: number
+  market_sen: number
+}
+
+interface QuoteInput {
+  week: PriceWeek
+  grade: Grade
+  region?: Region
+  /** Litres left on the driver's quota, or 0 for somebody without one. */
+  budiLeftMl: number
+}
+
+/** Pumps show two decimals of a litre, so a worked-out volume has two as well. */
+const toPumpMl = (ml: number) => Math.round(ml / 10) * 10
+
+/**
+ * Litres for an amount of ringgit, the way the pump splits it: quota litres
+ * first, then the market price for the rest.
+ */
+export function quoteForAmount(amountSen: number, input: QuoteInput): PumpQuote {
+  const market = marketPrice(input.week, input.grade, input.region)
+  const budi = budiPrice(input.week, input.grade)
+  if (budi === null || input.budiLeftMl <= 0) {
+    return {
+      amount_sen: amountSen,
+      litres_ml: toPumpMl((amountSen / market) * 1000),
+      budi_ml: 0,
+      price_sen: market,
+      market_sen: market,
+    }
+  }
+  const quotaCostSen = (input.budiLeftMl / 1000) * budi
+  if (amountSen <= quotaCostSen) {
+    const litres = toPumpMl((amountSen / budi) * 1000)
+    return {
+      amount_sen: amountSen,
+      litres_ml: litres,
+      budi_ml: litres,
+      price_sen: budi,
+      market_sen: market,
+    }
+  }
+  const rest = toPumpMl(((amountSen - quotaCostSen) / market) * 1000)
+  return {
+    amount_sen: amountSen,
+    litres_ml: input.budiLeftMl + rest,
+    budi_ml: input.budiLeftMl,
+    price_sen: budi,
+    market_sen: market,
+  }
+}
+
+/** Ringgit for a number of litres, split the same way. */
+export function quoteForLitres(litresMl: number, input: QuoteInput): PumpQuote {
+  const market = marketPrice(input.week, input.grade, input.region)
+  const budi = budiPrice(input.week, input.grade)
+  const budiMl = budi === null ? 0 : Math.min(litresMl, Math.max(0, input.budiLeftMl))
+  const cost = (budiMl / 1000) * (budi ?? 0) + ((litresMl - budiMl) / 1000) * market
+  return {
+    amount_sen: Math.round(cost),
+    litres_ml: litresMl,
+    budi_ml: budiMl,
+    price_sen: budiMl > 0 && budi !== null ? budi : market,
+    market_sen: market,
+  }
+}
+
+/** What the same fill would have cost with no subsidy at all. */
+export function marketCost(litresMl: number, marketSen: number): number {
+  return Math.round((litresMl / 1000) * marketSen)
+}
+
+/**
+ * Prices are announced on Wednesday evening and apply from midnight, so the next
+ * change is the Thursday after the newest week's start.
+ */
+export function nextPriceDate(at: number): DateString {
+  const date = dateOf(at)
+  const day = (new Date(`${date}T00:00:00Z`).getUTCDay() + 7) % 7 // 0 is Sunday
+  const toThursday = (4 - day + 7) % 7 || 7
+  const next = new Date(`${date}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + toThursday)
+  return next.toISOString().slice(0, 10)
+}

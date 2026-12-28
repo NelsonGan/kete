@@ -1,0 +1,2041 @@
+{
+  "items": [
+    {
+      "id": "engine_oil",
+      "en": "Engine oil",
+      "ms": "Minyak enjin",
+      "msCommon": "Minyak hitam",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "motorcycle"],
+      "km": 10000,
+      "months": 6,
+      "perType": {
+        "motorcycle": {
+          "km": 3000,
+          "months": 6
+        }
+      },
+      "priceLowSen": 15000,
+      "priceHighSen": 31000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": 4800,
+          "priceHighSen": 11100
+        }
+      },
+      "note": "Car range is a maker service centre oil-change visit (oil, usually with filter and labour): Perodua from RM156.80, Toyota Vios RM238 to RM308. Motorcycle range is a shop or official centre visit. Heavy city or e-hailing use: Proton says 5,000 km or 3 months.",
+      "safety": false,
+      "source": "https://news.imotorbike.com/ms/harga-servis-motor/"
+    },
+    {
+      "id": "oil_filter",
+      "en": "Oil filter",
+      "ms": "Penapis minyak enjin",
+      "msCommon": "Filter minyak hitam",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "motorcycle"],
+      "km": 10000,
+      "months": 6,
+      "perType": {
+        "motorcycle": {
+          "km": 10000,
+          "months": 12
+        }
+      },
+      "priceLowSen": 3860,
+      "priceHighSen": 6270,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": null,
+          "priceHighSen": null
+        }
+      },
+      "note": "Honda petrol cars change it every second oil change (20,000 km). Low is the Toyota part alone; high is Honda part plus labour. Y15ZR shop advice is shorter (4,000 km). Many small Hondas and SYMs only have a strainer to clean.",
+      "safety": false,
+      "source": "https://www.honda.com.my/doc/maintenance/2930"
+    },
+    {
+      "id": "air_filter",
+      "en": "Engine air filter",
+      "ms": "Penapis udara enjin",
+      "msCommon": "Filter angin / air filter",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "motorcycle"],
+      "km": 40000,
+      "months": 24,
+      "perType": {
+        "motorcycle": {
+          "km": 12000,
+          "months": 12
+        }
+      },
+      "priceLowSen": 3200,
+      "priceHighSen": 15240,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": null,
+          "priceHighSen": null
+        }
+      },
+      "note": "Part price only: Proton Saga RM32.08 to Honda City hybrid RM152.32. Proton alternates at 20,000 km, Honda and Nissan 30,000 km, Perodua and Toyota 40,000 km. Motorcycle: SYM 6,000 km, Yamaha NMAX 12,000 km; sooner in dust.",
+      "safety": false,
+      "source": "https://www.toyota.com.my/content/dam/malaysia/price-list-maintenance-packages/periodic-maintenance/july-2026/vios-july-2026.pdf"
+    },
+    {
+      "id": "cabin_filter",
+      "en": "Cabin (air-con) filter",
+      "ms": "Penapis kabin",
+      "msCommon": "Filter aircond",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": 20000,
+      "months": 12,
+      "priceLowSen": 2000,
+      "priceHighSen": 10480,
+      "note": "Part price only: Proton Saga RM20 to Honda RM104.75. Toyota lists RM378 for the Vios hybrid, which is an outlier.",
+      "safety": false,
+      "source": "https://www.honda.com.my/doc/maintenance/2930"
+    },
+    {
+      "id": "spark_plugs",
+      "en": "Spark plugs (normal, nickel or copper)",
+      "ms": "Palam pencucuh biasa",
+      "msCommon": "Plug",
+      "applies": ["petrol_car", "motorcycle"],
+      "km": 40000,
+      "months": 24,
+      "perType": {
+        "motorcycle": {
+          "km": 12000,
+          "months": 12
+        }
+      },
+      "priceLowSen": 3520,
+      "priceHighSen": 10000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": null,
+          "priceHighSen": null
+        }
+      },
+      "note": "Set of four. Low is the Toyota part price for the older Vios (4 x RM8.80). Motorcycle: Honda and SYM replace at 12,000 km. No good fitted price found for motorcycles.",
+      "safety": false,
+      "source": "https://boonsiewhonda.com.my/wp-content/uploads/2023/07/Wave-Alpha-2020-MS-ENG-1.pdf"
+    },
+    {
+      "id": "spark_plugs_iridium",
+      "en": "Spark plugs (iridium)",
+      "ms": "Palam pencucuh iridium",
+      "msCommon": "Plug iridium",
+      "applies": ["petrol_car", "hybrid_car"],
+      "km": 100000,
+      "months": 60,
+      "priceLowSen": 27000,
+      "priceHighSen": 63200,
+      "note": "Set of four, part price: Toyota Vios RM270 package, Honda City RM387.67, Toyota Vios hybrid RM632. The Proton S70 turbo replaces plugs at 40,000 km.",
+      "safety": false,
+      "source": "https://www.toyota.com.my/content/dam/malaysia/price-list-maintenance-packages/periodic-maintenance/july-2026/vios-july-2026.pdf"
+    },
+    {
+      "id": "brake_fluid",
+      "en": "Brake fluid",
+      "ms": "Minyak brek",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev", "motorcycle"],
+      "km": 40000,
+      "months": 24,
+      "perType": {
+        "motorcycle": {
+          "km": null,
+          "months": 24
+        }
+      },
+      "priceLowSen": 4000,
+      "priceHighSen": 20000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": 2500,
+          "priceHighSen": 5000
+        }
+      },
+      "note": "Low is parts only at a maker centre; high is a full brake service that includes the fluid. Honda cars go to 60,000 km or 36 months. Motorcycle: 2 years for Honda and Yamaha.",
+      "safety": true,
+      "source": "https://www.hargakita.com/harga-tukar-brake-pad-kereta/"
+    },
+    {
+      "id": "coolant",
+      "en": "Engine coolant",
+      "ms": "Bendalir penyejuk enjin",
+      "msCommon": "Coolant / air radiator",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "motorcycle"],
+      "km": 60000,
+      "months": 36,
+      "perType": {
+        "motorcycle": {
+          "km": 20000,
+          "months": 36
+        }
+      },
+      "priceLowSen": 4000,
+      "priceHighSen": 18000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": null,
+          "priceHighSen": null
+        }
+      },
+      "note": "Default follows Proton, the shortest. Long-life factory coolant lasts longer: Toyota and Nissan first change at 160,000 km, Honda at 200,000 km. Motorcycle: liquid-cooled models only; Honda 3 years, SYM 20,000 km, Yamaha NMAX 12,000 km.",
+      "safety": false,
+      "source": "https://cms-assets.proton.com/proton-cms-blob/media/tf4h4gbn/2026-s70-warranty-service-booklet.pdf"
+    },
+    {
+      "id": "transmission_at",
+      "en": "Automatic transmission fluid (ATF)",
+      "ms": "Minyak transmisi automatik",
+      "msCommon": "Minyak gearbox auto",
+      "applies": ["petrol_car", "diesel_car"],
+      "km": 40000,
+      "months": 24,
+      "priceLowSen": 17000,
+      "priceHighSen": 35000,
+      "note": "Drain and fill. Used by Perodua for the Bezza automatic. A full machine flush costs more (RM470 to RM930).",
+      "safety": false,
+      "source": "https://onextransmission.com/ms/blog/harga-tukar-minyak-atf-malaysia-2026"
+    },
+    {
+      "id": "transmission_cvt",
+      "en": "CVT fluid",
+      "ms": "Minyak CVT",
+      "msCommon": "Minyak gearbox CVT",
+      "applies": ["petrol_car", "hybrid_car"],
+      "km": 60000,
+      "months": 36,
+      "priceLowSen": 20800,
+      "priceHighSen": 32400,
+      "note": "Makers differ widely: Honda City petrol 40,000 km, Proton Saga 60,000 km, Perodua and Toyota 100,000 km. Always prefer the maker schedule.",
+      "safety": false,
+      "source": "https://paultan.org/2026/09/24/2026-proton-s70-na-maintenance-costs/"
+    },
+    {
+      "id": "transmission_manual",
+      "en": "Manual gearbox oil",
+      "ms": "Minyak kotak gear manual",
+      "msCommon": "Minyak gearbox manual",
+      "applies": ["petrol_car", "diesel_car"],
+      "km": 40000,
+      "months": 24,
+      "priceLowSen": 10000,
+      "priceHighSen": 33500,
+      "note": "Nissan Almera and Perodua Bezza manual change it at 40,000 km. Price is a workshop guide over two years old.",
+      "safety": false,
+      "source": "https://www.carsome.my/news/item/harga-servis-kereta"
+    },
+    {
+      "id": "tyres",
+      "en": "Tyres (replace)",
+      "ms": "Tayar (tukar)",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": 40000,
+      "months": 60,
+      "priceLowSen": 14000,
+      "priceHighSen": 31000,
+      "note": "Price is per tyre, 14 to 15 inch. SUV and EV tyres cost more. Replace at 1.6 mm tread or by age, whichever comes first.",
+      "safety": true,
+      "source": "https://paultan.org/2026/06/22/perodua-myvi-service-cost-price-by-mileage-insurance-road-tax-and-tyre-replacement-costs/"
+    },
+    {
+      "id": "tyre_rotation",
+      "en": "Tyre rotation",
+      "ms": "Pusingan tayar",
+      "msCommon": "Rotate tayar",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": 10000,
+      "months": 6,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "10,000 km from Mazda, BYD and Tesla; the Proton S70 booklet says 20,000 km. Often free with alignment. No good price source.",
+      "safety": true,
+      "source": "https://cdn.prod.website-files.com/61bef282dd6ffdf07ef07304/66bc1e9b5a04f39f6d5b9aa9_240814lb02-byd-service-plan-schedule-update.pdf"
+    },
+    {
+      "id": "wheel_alignment",
+      "en": "Wheel alignment",
+      "ms": "Penjajaran roda",
+      "msCommon": "Alignment",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": 10000,
+      "months": 6,
+      "priceLowSen": 3000,
+      "priceHighSen": 8000,
+      "note": "Ordinary sedans and hatchbacks. Also do it after new tyres or a hard pothole. The interval is common practice, not a maker rule.",
+      "safety": false,
+      "source": "https://enjinkereta.my/harga-alignment-kereta/"
+    },
+    {
+      "id": "wheel_balancing",
+      "en": "Wheel balancing",
+      "ms": "Pengimbangan roda",
+      "msCommon": "Balancing",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": 10000,
+      "months": 6,
+      "priceLowSen": 2000,
+      "priceHighSen": 6000,
+      "note": "Set of four. The interval is common practice.",
+      "safety": false,
+      "source": "https://kirasaiz.com/harga-tayar-kereta-saiz-15/"
+    },
+    {
+      "id": "brake_pads_front",
+      "en": "Front brake pads",
+      "ms": "Pad brek depan",
+      "msCommon": "Brake pad depan",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev", "motorcycle"],
+      "km": 40000,
+      "months": null,
+      "perType": {
+        "motorcycle": {
+          "km": 8000,
+          "months": null
+        }
+      },
+      "priceLowSen": 10000,
+      "priceHighSen": 40000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": 3500,
+          "priceHighSen": 7000
+        }
+      },
+      "note": "The km is a planning estimate; check at every service. EVs and hybrids often last much longer. Motorcycle price adds pad and labour.",
+      "safety": true,
+      "source": "https://www.hargakita.com/harga-tukar-brake-pad-kereta/"
+    },
+    {
+      "id": "brake_pads_rear",
+      "en": "Rear brake pads or shoes",
+      "ms": "Pad atau kasut brek belakang",
+      "msCommon": "Brake pad / brake lining belakang",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev", "motorcycle"],
+      "km": 60000,
+      "months": null,
+      "perType": {
+        "motorcycle": {
+          "km": 10000,
+          "months": null
+        }
+      },
+      "priceLowSen": 10000,
+      "priceHighSen": 28000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": 4000,
+          "priceHighSen": 7500
+        }
+      },
+      "note": "The km is a planning estimate. Many small cars and kapcai have drum shoes at the rear.",
+      "safety": true,
+      "source": "https://www.hargakita.com/harga-tukar-brake-pad-kereta/"
+    },
+    {
+      "id": "brake_discs",
+      "en": "Brake discs",
+      "ms": "Cakera brek",
+      "msCommon": "Disc brek / disc rotor",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": null,
+      "months": null,
+      "priceLowSen": 15000,
+      "priceHighSen": 80000,
+      "note": "Per pair, part price. Replace on thickness, not distance. Skimming the front pair is RM60 to RM120.",
+      "safety": true,
+      "source": "https://www.hargakita.com/harga-tukar-brake-pad-kereta/"
+    },
+    {
+      "id": "battery_12v",
+      "en": "12 V battery",
+      "ms": "Bateri 12 V",
+      "msCommon": "Bateri",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev", "motorcycle"],
+      "km": null,
+      "months": 24,
+      "perType": {
+        "motorcycle": {
+          "km": null,
+          "months": 24
+        }
+      },
+      "priceLowSen": 13000,
+      "priceHighSen": 45000,
+      "perTypePrice": {
+        "motorcycle": {
+          "priceLowSen": 4700,
+          "priceHighSen": 9600
+        }
+      },
+      "note": "Ordinary maintenance-free batteries last about 18 to 24 months in Malaysian heat, AGM 3 to 4 years. Range covers NS40 to DIN55. Motorcycle figures are starting prices at one chain.",
+      "safety": false,
+      "source": "https://www.hargakita.com/harga-bateri-kereta-baru/"
+    },
+    {
+      "id": "wiper_blades",
+      "en": "Wiper blades",
+      "ms": "Bilah pengelap cermin",
+      "msCommon": "Wiper",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": null,
+      "months": 12,
+      "priceLowSen": 1750,
+      "priceHighSen": 8000,
+      "note": "Front pair. The 12 month life is common practice; replace when they streak.",
+      "safety": true,
+      "source": "https://www.dtox.com.my/services/wipers"
+    },
+    {
+      "id": "aircon_service",
+      "en": "Air-con service",
+      "ms": "Servis penyaman udara",
+      "msCommon": "Servis aircond",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car", "ev"],
+      "km": null,
+      "months": 24,
+      "priceLowSen": 8000,
+      "priceHighSen": 30000,
+      "note": "Basic clean to clean with gas and oil. The interval is common practice; go sooner if cooling is weak.",
+      "safety": false,
+      "source": "https://enjinkereta.my/harga-flushing-aircond-kereta/"
+    },
+    {
+      "id": "timing_belt",
+      "en": "Timing belt",
+      "ms": "Tali sawat pemasaan",
+      "msCommon": "Timing belt",
+      "applies": ["petrol_car", "diesel_car"],
+      "km": 90000,
+      "months": 60,
+      "priceLowSen": 30000,
+      "priceHighSen": 90000,
+      "note": "Belt engines only, such as older Proton Saga and Persona. Sources say 90,000 to 100,000 km or 5 years. A snapped belt can wreck the engine.",
+      "safety": true,
+      "source": "https://amyproton.com/blog/panduan-kos-timing-belt-saga-persona-harga-bila-tukar/"
+    },
+    {
+      "id": "timing_chain",
+      "en": "Timing chain (inspect)",
+      "ms": "Rantai pemasaan (periksa)",
+      "msCommon": "Timing chain",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car"],
+      "km": null,
+      "months": null,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "No scheduled replacement. Check only if it rattles or a warning light shows. Do not set a reminder.",
+      "safety": false,
+      "source": null
+    },
+    {
+      "id": "fuel_filter",
+      "en": "Fuel filter",
+      "ms": "Penapis bahan api",
+      "msCommon": "Filter minyak",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car"],
+      "km": 80000,
+      "months": 48,
+      "priceLowSen": 6750,
+      "priceHighSen": 48420,
+      "perTypePrice": {
+        "diesel_car": {
+          "priceLowSen": null,
+          "priceHighSen": null
+        }
+      },
+      "note": "Part price: Proton Saga RM67.49 to Mitsubishi Xpander RM484.20 (2020). Toyota Vios and Hilux diesel: 80,000 km. Isuzu D-Max uses a dashboard warning. The Myvi schedule lists none.",
+      "safety": false,
+      "source": "https://www.toyota.com.my/content/dam/malaysia/price-list-maintenance-packages/periodic-maintenance/july-2026/vios-july-2026.pdf"
+    },
+    {
+      "id": "drive_belt",
+      "en": "Drive (accessory) belt",
+      "ms": "Tali sawat pemacu",
+      "msCommon": "Fan belt",
+      "applies": ["petrol_car", "diesel_car", "hybrid_car"],
+      "km": 110000,
+      "months": 66,
+      "priceLowSen": 6700,
+      "priceHighSen": 14760,
+      "note": "Part price: Proton S70 petrol RM67, turbo RM147.57. Labour is about RM20 to RM50 more.",
+      "safety": false,
+      "source": "https://paultan.org/2026/09/24/2026-proton-s70-na-maintenance-costs/"
+    },
+    {
+      "id": "dpf_check",
+      "en": "Diesel particulate filter check",
+      "ms": "Pemeriksaan penapis zarah diesel (DPF)",
+      "msCommon": "DPF",
+      "applies": ["diesel_car"],
+      "km": 20000,
+      "months": 12,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Only on diesels with a DPF. A regular highway run helps it clean itself. Interval is a planning estimate; no Malaysian maker figure or price found.",
+      "safety": false,
+      "source": null
+    },
+    {
+      "id": "adblue",
+      "en": "AdBlue (diesel exhaust fluid)",
+      "ms": "AdBlue",
+      "applies": ["diesel_car"],
+      "km": null,
+      "months": null,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Only on diesels with SCR. Refill when the car asks. No Malaysian price source checked.",
+      "safety": false,
+      "source": null
+    },
+    {
+      "id": "hybrid_battery_filter",
+      "en": "Hybrid battery fan filter (clean)",
+      "ms": "Penapis kipas bateri hibrid (cuci)",
+      "msCommon": "Filter bateri hybrid",
+      "applies": ["hybrid_car"],
+      "km": 30000,
+      "months": 12,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Only on hybrids with an air-cooled battery. Toyota's US guide cleans it at 20,000 miles (32,000 km). No Malaysian maker figure found.",
+      "safety": false,
+      "source": "https://assets.sia.toyota.com/publications/en/omms-s/T-MMS-26CorollaCrossHV/pdf/T-MMS-26CorollaCrossHV.pdf"
+    },
+    {
+      "id": "ev_reduction_gear_oil",
+      "en": "Reduction gear oil",
+      "ms": "Minyak gear pengurangan",
+      "msCommon": "Minyak gear EV",
+      "applies": ["ev"],
+      "km": 40000,
+      "months": 24,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "BYD New Zealand schedule for the Atto 3 and Dolphin; no Malaysian BYD schedule found. Tesla lists none.",
+      "safety": false,
+      "source": "https://cdn.prod.website-files.com/61bef282dd6ffdf07ef07304/66bc1e9b5a04f39f6d5b9aa9_240814lb02-byd-service-plan-schedule-update.pdf"
+    },
+    {
+      "id": "ev_coolant",
+      "en": "EV battery and motor coolant",
+      "ms": "Bendalir penyejuk bateri dan motor",
+      "msCommon": "Coolant EV",
+      "applies": ["ev"],
+      "km": 80000,
+      "months": 48,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "BYD: 4 years or 80,000 to 100,000 km depending on the edition.",
+      "safety": false,
+      "source": "https://cdn.prod.website-files.com/61bef282dd6ffdf07ef07304/66bc1e9b5a04f39f6d5b9aa9_240814lb02-byd-service-plan-schedule-update.pdf"
+    },
+    {
+      "id": "gear_oil",
+      "en": "Gear oil (scooters)",
+      "ms": "Minyak gear skuter",
+      "msCommon": "Minyak gear",
+      "applies": ["motorcycle"],
+      "km": 12000,
+      "months": 24,
+      "priceLowSen": 1000,
+      "priceHighSen": 5000,
+      "note": "Belt-drive scooters only. Yamaha NMAX: 12,000 km. Honda: 2 years.",
+      "safety": false,
+      "source": "https://web.archive.org/web/20260215060322/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/BC1-Nmax-EN.pdf"
+    },
+    {
+      "id": "chain_lube",
+      "en": "Chain clean and lubricate",
+      "ms": "Pelincir rantai",
+      "msCommon": "Spray / minyak rantai",
+      "applies": ["motorcycle"],
+      "km": 1000,
+      "months": 1,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Chain-drive only, and after riding in rain. Yamaha and the Honda RS-X say 1,000 km; the Wave Alpha and CBR150R say 500 km.",
+      "safety": true,
+      "source": "https://web.archive.org/web/20240912235556/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/B17-Y15ZR-EN.pdf"
+    },
+    {
+      "id": "chain_adjust",
+      "en": "Chain slack check and adjust",
+      "ms": "Laras ketegangan rantai",
+      "msCommon": "Ketatkan rantai",
+      "applies": ["motorcycle"],
+      "km": 1000,
+      "months": 1,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Chain-drive only. Usually done free with a service.",
+      "safety": true,
+      "source": "https://web.archive.org/web/20240912235556/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/B17-Y15ZR-EN.pdf"
+    },
+    {
+      "id": "chain_sprocket",
+      "en": "Chain and sprocket set",
+      "ms": "Set rantai dan sproket",
+      "msCommon": "Rantai spoket",
+      "applies": ["motorcycle"],
+      "km": 12000,
+      "months": 12,
+      "priceLowSen": 4400,
+      "priceHighSen": 25000,
+      "note": "Chain-drive only. 12,000 km is SYM's figure and is cautious; a well-kept chain can last longer. Prices are starting prices at one chain, small to big bikes.",
+      "safety": true,
+      "source": "https://www.sym.mforce.my/img/product/SYM/VF3i185Pro/Download-OwnersManualVF3VFAVFBVFD-VF3i185Pro-20230727092754.pdf"
+    },
+    {
+      "id": "cvt_belt",
+      "en": "Drive belt (scooters)",
+      "ms": "Tali sawat CVT",
+      "msCommon": "Belting",
+      "applies": ["motorcycle"],
+      "km": 25000,
+      "months": null,
+      "priceLowSen": 22000,
+      "priceHighSen": 38000,
+      "note": "Belt-drive scooters only. Yamaha NMAX: every 25,000 km. Price is belt with labour, some with rollers.",
+      "safety": true,
+      "source": "https://web.archive.org/web/20260215060322/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/BC1-Nmax-EN.pdf"
+    },
+    {
+      "id": "cvt_rollers",
+      "en": "CVT rollers (scooters)",
+      "ms": "Penggelek CVT",
+      "msCommon": "Roller",
+      "applies": ["motorcycle"],
+      "km": 25000,
+      "months": null,
+      "priceLowSen": 3000,
+      "priceHighSen": 8000,
+      "note": "Part price only. Change with the belt.",
+      "safety": false,
+      "source": "https://www.enjinhub.com/harga-tukar-belting-skuter/"
+    },
+    {
+      "id": "tyre_front",
+      "en": "Front tyre",
+      "ms": "Tayar depan",
+      "applies": ["motorcycle"],
+      "km": 15000,
+      "months": 36,
+      "priceLowSen": 4300,
+      "priceHighSen": 9700,
+      "note": "Starting prices at one chain, small to big bikes. The km is a planning estimate; one Y15ZR guide says about 10,000 km for tyres.",
+      "safety": true,
+      "source": "https://news.imotorbike.com/ms/harga-servis-motor/"
+    },
+    {
+      "id": "tyre_rear",
+      "en": "Rear tyre",
+      "ms": "Tayar belakang",
+      "applies": ["motorcycle"],
+      "km": 10000,
+      "months": 36,
+      "priceLowSen": 4300,
+      "priceHighSen": 9700,
+      "note": "Starting prices at one chain, small to big bikes. Rears wear faster than fronts.",
+      "safety": true,
+      "source": "https://news.imotorbike.com/ms/servis-y15zr/"
+    },
+    {
+      "id": "valve_clearance",
+      "en": "Valve clearance check",
+      "ms": "Pemeriksaan kelegaan injap",
+      "msCommon": "Tune valve",
+      "applies": ["motorcycle"],
+      "km": 6000,
+      "months": 12,
+      "priceLowSen": null,
+      "priceHighSen": null,
+      "note": "Honda inspects it at every 6,000 km service. Adjust only if out of range.",
+      "safety": false,
+      "source": "https://boonsiewhonda.com.my/wp-content/uploads/2023/07/BEAT_2017-2019_MS_ENG-1.pdf"
+    }
+  ],
+  "schedules": [
+    {
+      "for": {
+        "make": "Perodua"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "Applies to all petrol models.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Myvi 1.3",
+        "yearFrom": 2022,
+        "transmission": "CVT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 17740
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 30068
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 23356
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 43102
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 23356
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 30068
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 23356
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 43102
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 23356
+        },
+        {
+          "km": 100000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "cabin_filter",
+            "spark_plugs_iridium",
+            "transmission_cvt"
+          ],
+          "listPriceSen": 72066
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Myvi 1.5",
+        "yearFrom": 2022,
+        "transmission": "CVT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 18470
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 30798
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24086
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 43832
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24086
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 30798
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24086
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 43832
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24086
+        },
+        {
+          "km": 100000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "cabin_filter",
+            "spark_plugs_iridium",
+            "transmission_cvt"
+          ],
+          "listPriceSen": 72796
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Axia",
+        "yearFrom": 2023,
+        "transmission": "CVT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 15680
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"],
+          "listPriceSen": 33322
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22700
+        },
+        {
+          "km": 40000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "cabin_filter",
+            "spark_plugs",
+            "air_filter",
+            "brake_fluid"
+          ],
+          "listPriceSen": 42472
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22700
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"],
+          "listPriceSen": 33322
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22700
+        },
+        {
+          "km": 80000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "cabin_filter",
+            "spark_plugs",
+            "air_filter",
+            "brake_fluid"
+          ],
+          "listPriceSen": 42472
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22700
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs", "transmission_cvt"],
+          "listPriceSen": 48528
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Bezza 1.0",
+        "yearFrom": 2016,
+        "transmission": "AT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 15680
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 28526
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 26956
+        },
+        {
+          "km": 40000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "transmission_at",
+            "air_filter",
+            "brake_fluid",
+            "spark_plugs"
+          ],
+          "listPriceSen": 64114
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 21620
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 33862
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 21620
+        },
+        {
+          "km": 80000,
+          "items": [
+            "engine_oil",
+            "oil_filter",
+            "transmission_at",
+            "air_filter",
+            "brake_fluid",
+            "spark_plugs"
+          ],
+          "listPriceSen": 64114
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 26956
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 28526
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Bezza 1.3",
+        "yearFrom": 2016,
+        "transmission": "AT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 17740
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22492
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 27828
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"],
+          "listPriceSen": 66010
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22492
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 27828
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 22492
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"],
+          "listPriceSen": 66010
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 27828
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 52416
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Alza 1.5",
+        "yearFrom": 2022,
+        "transmission": "CVT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 18470
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 32296
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 25166
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 42800
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 25166
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 32296
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 25166
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 42800
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 25166
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 74942
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Perodua",
+        "model": "Ativa",
+        "yearFrom": 2021,
+        "transmission": "CVT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-11-27",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 18390
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 30488
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24006
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 42612
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24006
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 30488
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24006
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 42612
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 24006
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 93316
+        }
+      ],
+      "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
+      "source": "https://perodua.com/bm/after-sales/service-maintenance"
+    },
+    {
+      "for": {
+        "make": "Proton"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "Petrol models. Confirmed in the 2026 S70 and X70 booklets. Severe use: oil every 5,000 km or 3 months.",
+      "source": "https://cms-assets.proton.com/proton-cms-blob/media/tf4h4gbn/2026-s70-warranty-service-booklet.pdf"
+    },
+    {
+      "for": {
+        "make": "Proton",
+        "model": "S70",
+        "yearFrom": 2026
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"]
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter"]
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"]
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"]
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "coolant"]
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"]
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"]
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter"]
+        }
+      ],
+      "note": "From the 2026 booklet. CVT oil every 40,000 km. Drive belt at 110,000 km. A June 2026 table for the older turbo totalled RM4,784.94 to 100,000 km.",
+      "source": "https://cms-assets.proton.com/proton-cms-blob/media/tf4h4gbn/2026-s70-warranty-service-booklet.pdf"
+    },
+    {
+      "for": {
+        "make": "Proton",
+        "model": "Saga",
+        "yearFrom": 2026
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "transmission_cvt"]
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "fuel_filter"]
+        }
+      ],
+      "note": "Only items named in the article are listed. RM3,467.58 (CVT) or RM3,356.91 (4AT) in total to 100,000 km.",
+      "source": "https://paultan.org/2026/09/24/2026-proton-s70-na-maintenance-costs/"
+    },
+    {
+      "for": {
+        "make": "Proton",
+        "model": "e.MAS 7",
+        "power": "ev"
+      },
+      "everyKm": 20000,
+      "everyMonths": 12,
+      "firstServiceKm": 5000,
+      "priceDate": "2026",
+      "milestones": [
+        {
+          "km": 5000,
+          "items": null,
+          "listPriceSen": 21220
+        },
+        {
+          "km": 25000,
+          "items": null,
+          "listPriceSen": 9187
+        },
+        {
+          "km": 45000,
+          "items": null,
+          "listPriceSen": 38935
+        },
+        {
+          "km": 65000,
+          "items": null,
+          "listPriceSen": 9187
+        },
+        {
+          "km": 85000,
+          "items": null,
+          "listPriceSen": 71116
+        },
+        {
+          "km": 105000,
+          "items": null,
+          "listPriceSen": 9187
+        }
+      ],
+      "note": "First visit at 3 months or 5,000 km, then 25,000, 45,000 km and so on. Items per visit were not readable, so they are null. The page blocks direct access; figures come from its search copy and the totals match SoyaCincau.",
+      "source": "https://emas.proton.com/services-e-mas-7/"
+    },
+    {
+      "for": {
+        "make": "Proton",
+        "model": "e.MAS 5",
+        "power": "ev"
+      },
+      "everyKm": 20000,
+      "everyMonths": 12,
+      "firstServiceKm": 5000,
+      "priceDate": "2026",
+      "milestones": [
+        {
+          "km": 5000,
+          "items": null,
+          "listPriceSen": 19509
+        },
+        {
+          "km": 25000,
+          "items": null,
+          "listPriceSen": 8982
+        },
+        {
+          "km": 45000,
+          "items": null,
+          "listPriceSen": 22119
+        },
+        {
+          "km": 65000,
+          "items": null,
+          "listPriceSen": 25575
+        },
+        {
+          "km": 85000,
+          "items": null,
+          "listPriceSen": 42636
+        },
+        {
+          "km": 105000,
+          "items": null,
+          "listPriceSen": 8982
+        }
+      ],
+      "note": "First visit at 3 months or 5,000 km, then 25,000, 45,000 km and so on. Items per visit were not readable, so they are null. The page blocks direct access; figures come from its search copy and the totals match SoyaCincau.",
+      "source": "https://emas.proton.com/services-e-mas-5/"
+    },
+    {
+      "for": {
+        "make": "Honda"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "Most current petrol and hybrid cars. Civic turbo oil follows the oil monitor, at most 6 months.",
+      "source": "https://www.honda.com.my/doc/maintenance/2930"
+    },
+    {
+      "for": {
+        "make": "Honda",
+        "model": "City 1.5",
+        "power": "petrol",
+        "yearFrom": 2026
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-09-01",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil"],
+          "listPriceSen": 31840
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 49677
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "air_filter"],
+          "listPriceSen": 28709
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"],
+          "listPriceSen": 72295
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil"],
+          "listPriceSen": 31840
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 48332
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil"],
+          "listPriceSen": 31840
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"],
+          "listPriceSen": 72295
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "air_filter"],
+          "listPriceSen": 28709
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"],
+          "listPriceSen": 72892
+        }
+      ],
+      "note": "Labour, parts, SST and the maker's 15% discount included. 1,000 km visit is free.",
+      "source": "https://www.honda.com.my/doc/maintenance/2930"
+    },
+    {
+      "for": {
+        "make": "Honda",
+        "model": "City e:HEV",
+        "power": "hybrid",
+        "yearFrom": 2026
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-09-01",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil"],
+          "listPriceSen": 28609
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 45432
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "air_filter"],
+          "listPriceSen": 31745
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 45432
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil"],
+          "listPriceSen": 28609
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 51218
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil"],
+          "listPriceSen": 28609
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter"],
+          "listPriceSen": 45432
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "air_filter"],
+          "listPriceSen": 31745
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"],
+          "listPriceSen": 70375
+        }
+      ],
+      "note": "Labour, parts, SST and the maker's 15% discount included. 1,000 km visit is free.",
+      "source": "https://www.honda.com.my/doc/maintenance/3102"
+    },
+    {
+      "for": {
+        "make": "Toyota"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "Passenger cars. Commercial vehicles: 5,000 km or 3 months.",
+      "source": "https://www.toyota.com.my/content/dam/malaysia/servicing-support/owners-manual/TYT-Careplus-Service-Booklet-2021-V1.pdf"
+    },
+    {
+      "for": {
+        "make": "Toyota",
+        "model": "Vios",
+        "yearFrom": 2023
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2026-07-01",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid"],
+          "listPriceSen": 56800
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid", "fuel_filter"],
+          "listPriceSen": 56800
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 36800
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "spark_plugs_iridium", "transmission_cvt"],
+          "listPriceSen": 36800
+        }
+      ],
+      "note": "Package price with synthetic oil; full synthetic adds RM30. Fuel filter, spark plugs (RM270) and CVT fluid (RM320) are charged on top. The list also shows a basic oil visit at 15,000, 25,000 km and so on.",
+      "source": "https://www.toyota.com.my/content/dam/malaysia/price-list-maintenance-packages/periodic-maintenance/july-2026/vios-july-2026.pdf"
+    },
+    {
+      "for": {
+        "make": "Nissan"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 10000,
+      "milestones": [],
+      "note": "From the Almera N17 chart; other models may differ.",
+      "source": "https://nissan.com.my/v2/wp-content/uploads/2026/01/NISSAN-Webchart-2026-260101-Almera.pdf"
+    },
+    {
+      "for": {
+        "make": "Nissan",
+        "model": "Almera N17",
+        "yearFrom": 2012,
+        "yearTo": 2022,
+        "transmission": "AT"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 10000,
+      "priceDate": "2026-01-01",
+      "milestones": [
+        {
+          "km": 10000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 26930
+        },
+        {
+          "km": 20000,
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter"],
+          "listPriceSen": 61720
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil", "oil_filter", "air_filter"],
+          "listPriceSen": 37930
+        },
+        {
+          "km": 40000,
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"],
+          "listPriceSen": 97000
+        },
+        {
+          "km": 50000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 26930
+        },
+        {
+          "km": 60000,
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "air_filter"],
+          "listPriceSen": 72720
+        },
+        {
+          "km": 70000,
+          "items": ["engine_oil", "oil_filter"],
+          "listPriceSen": 26930
+        },
+        {
+          "km": 80000,
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"],
+          "listPriceSen": 97000
+        },
+        {
+          "km": 90000,
+          "items": ["engine_oil", "oil_filter", "air_filter"],
+          "listPriceSen": 37930
+        },
+        {
+          "km": 100000,
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "spark_plugs"],
+          "listPriceSen": 104420
+        }
+      ],
+      "note": "Prices exclude 8% service tax.",
+      "source": "https://nissan.com.my/v2/wp-content/uploads/2026/01/NISSAN-Webchart-2026-260101-Almera.pdf"
+    },
+    {
+      "for": {
+        "make": "Nissan",
+        "model": "Almera Turbo",
+        "yearFrom": 2020
+      },
+      "everyKm": 7000,
+      "everyMonths": 6,
+      "firstServiceKm": null,
+      "milestones": [],
+      "note": "From 2020 coverage; no 2026 chart found.",
+      "source": "https://topgear.com.my/features/ad-is-the-nissan-almera-turbos-three-cylinder-engine-really-cheaper-to-run"
+    },
+    {
+      "for": {
+        "make": "Mazda"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": null,
+      "milestones": [],
+      "note": "Bermaz services at 10,000 km, but the Mazda6 manual tells Malaysian owners to change oil at 5,000 km or 6 months and the filter at 10,000 km.",
+      "source": "https://www.wapcar.my/news/mazda-is-the-only-japanese-brand-to-offer-5years-free-service-in-malaysia-319"
+    },
+    {
+      "for": {
+        "make": "Mitsubishi"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "Same interval reported for the Xpander and Triton. No current official schedule found.",
+      "source": "https://www.carlist.my/news/how-much-does-it-cost-to-maintain-a-mitsubishi-triton-65504/65504/"
+    },
+    {
+      "for": {
+        "make": "Mitsubishi",
+        "model": "Xpander"
+      },
+      "everyKm": 10000,
+      "everyMonths": 6,
+      "firstServiceKm": 1000,
+      "priceDate": "2020",
+      "milestones": [
+        {
+          "km": 1000,
+          "items": null,
+          "listPriceSen": 3710
+        },
+        {
+          "km": 10000,
+          "items": null,
+          "listPriceSen": 21918
+        },
+        {
+          "km": 20000,
+          "items": null,
+          "listPriceSen": 32239
+        },
+        {
+          "km": 40000,
+          "items": null,
+          "listPriceSen": 54664
+        },
+        {
+          "km": 60000,
+          "items": null,
+          "listPriceSen": 91141
+        }
+      ],
+      "note": "2020 prices with 6% tax, so likely higher now.",
+      "source": "https://www.wapcar.my/news/100322020-mitsubishi-xpander-roughly-rm-42k-to-service-over-5-years100k-km-plus-other-costs-10032"
+    },
+    {
+      "for": {
+        "make": "BYD"
+      },
+      "everyKm": 20000,
+      "everyMonths": 12,
+      "firstServiceKm": 5000,
+      "milestones": [
+        {
+          "km": 5000,
+          "items": null
+        },
+        {
+          "km": 20000,
+          "items": ["cabin_filter"]
+        },
+        {
+          "km": 40000,
+          "items": ["cabin_filter", "brake_fluid", "ev_reduction_gear_oil"]
+        },
+        {
+          "km": 60000,
+          "items": ["cabin_filter"]
+        },
+        {
+          "km": 80000,
+          "items": ["cabin_filter", "brake_fluid", "ev_reduction_gear_oil", "ev_coolant"]
+        },
+        {
+          "km": 100000,
+          "items": ["cabin_filter"]
+        }
+      ],
+      "note": "New Zealand schedule for the Atto 3 and Dolphin. A third-party page says Malaysia uses the same interval. First check at 3 months or 5,000 km.",
+      "source": "https://cdn.prod.website-files.com/61bef282dd6ffdf07ef07304/66bc1e9b5a04f39f6d5b9aa9_240814lb02-byd-service-plan-schedule-update.pdf"
+    },
+    {
+      "for": {
+        "make": "Tesla"
+      },
+      "everyKm": null,
+      "everyMonths": null,
+      "firstServiceKm": null,
+      "milestones": [],
+      "note": "No fixed service. Rotate tyres every 10,000 km. Cabin filter: 12 months on the Malaysian page, 2 years in the manual. Brake fluid health check every 4 years. Read from search copies.",
+      "source": "https://www.tesla.com/en_my/support/vehicle-maintenance"
+    },
+    {
+      "for": {
+        "make": "Honda",
+        "type": "motorcycle"
+      },
+      "everyKm": 6000,
+      "everyMonths": 12,
+      "firstServiceKm": 1000,
+      "milestones": [
+        {
+          "km": 1000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 6000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 12000,
+          "items": ["engine_oil", "spark_plugs"]
+        },
+        {
+          "km": 18000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 24000,
+          "items": ["engine_oil", "spark_plugs"]
+        },
+        {
+          "km": 30000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 36000,
+          "items": ["engine_oil", "spark_plugs"]
+        }
+      ],
+      "note": "Read from the Wave Alpha and BeAT charts; small models share the columns. Brake fluid 2 years, coolant 3 years, scooter gear oil 2 years. Workshops usually advise 2,000 to 3,000 km for oil.",
+      "source": "https://boonsiewhonda.com.my/wp-content/uploads/2023/07/Wave-Alpha-2020-MS-ENG-1.pdf"
+    },
+    {
+      "for": {
+        "make": "Yamaha",
+        "type": "motorcycle"
+      },
+      "everyKm": 3000,
+      "everyMonths": 4,
+      "firstServiceKm": 1000,
+      "milestones": [],
+      "note": "From the Y15ZR manual. Check visits are at 1,000, 4,000, 7,000, 10,000 and 13,000 km.",
+      "source": "https://web.archive.org/web/20240912235556/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/B17-Y15ZR-EN.pdf"
+    },
+    {
+      "for": {
+        "make": "Yamaha",
+        "type": "motorcycle",
+        "model": "Y15ZR"
+      },
+      "everyKm": 3000,
+      "everyMonths": 4,
+      "firstServiceKm": 1000,
+      "milestones": [
+        {
+          "km": 1000,
+          "items": ["engine_oil", "oil_filter"]
+        }
+      ],
+      "note": "Oil every 3,000 km, chain every 1,000 km, brake fluid every 2 years.",
+      "source": "https://web.archive.org/web/20240912235556/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/B17-Y15ZR-EN.pdf"
+    },
+    {
+      "for": {
+        "make": "Yamaha",
+        "type": "motorcycle",
+        "model": "NMAX"
+      },
+      "everyKm": 4000,
+      "everyMonths": null,
+      "firstServiceKm": 1000,
+      "milestones": [
+        {
+          "km": 1000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 4000,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 12000,
+          "items": ["engine_oil", "air_filter", "coolant", "gear_oil"]
+        },
+        {
+          "km": 25000,
+          "items": ["cvt_belt"]
+        }
+      ],
+      "note": "First-generation manual. Oil every 4,000 km.",
+      "source": "https://web.archive.org/web/20260215060322/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/BC1-Nmax-EN.pdf"
+    },
+    {
+      "for": {
+        "make": "Modenas",
+        "type": "motorcycle"
+      },
+      "everyKm": null,
+      "everyMonths": null,
+      "firstServiceKm": null,
+      "milestones": [],
+      "note": "No published Modenas interval was found. Use the motorcycle defaults.",
+      "source": "https://www.modenas.my/user-manual"
+    },
+    {
+      "for": {
+        "make": "Modenas",
+        "type": "motorcycle",
+        "model": "Pulsar NS200"
+      },
+      "everyKm": 5000,
+      "everyMonths": null,
+      "firstServiceKm": 500,
+      "milestones": [],
+      "note": "Bajaj export guide, not a Modenas document. First service at 500 to 750 km.",
+      "source": "https://cdn.globalbajaj.com/-/media/Demo/Documents/Pulsar-150/pulsar_ns200-200-as_users-guide.pdf?rev=5dd6d9a9f7854fb2a7dc0eba79c15566"
+    },
+    {
+      "for": {
+        "make": "SYM",
+        "type": "motorcycle",
+        "model": "VF3i 185"
+      },
+      "everyKm": 3000,
+      "everyMonths": 3,
+      "firstServiceKm": 300,
+      "milestones": [
+        {
+          "km": 300,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 6000,
+          "items": ["engine_oil", "air_filter"]
+        },
+        {
+          "km": 12000,
+          "items": ["engine_oil", "air_filter", "spark_plugs", "chain_sprocket"]
+        }
+      ],
+      "note": "Coolant every 20,000 km.",
+      "source": "https://www.sym.mforce.my/img/product/SYM/VF3i185Pro/Download-OwnersManualVF3VFAVFBVFD-VF3i185Pro-20230727092754.pdf"
+    },
+    {
+      "for": {
+        "make": "SYM",
+        "type": "motorcycle",
+        "model": "Sport Rider 125i"
+      },
+      "everyKm": 1000,
+      "everyMonths": 1,
+      "firstServiceKm": 300,
+      "milestones": [
+        {
+          "km": 300,
+          "items": ["engine_oil"]
+        },
+        {
+          "km": 6000,
+          "items": ["engine_oil", "air_filter"]
+        },
+        {
+          "km": 12000,
+          "items": ["engine_oil", "air_filter", "spark_plugs", "chain_sprocket"]
+        }
+      ],
+      "note": "The manual asks for oil every 1,000 km, far more often than other makers.",
+      "source": "https://www.sym.mforce.my/img/product/SYM/SportRider125i/Download-OWNERSMANUALSYMSPORTRIDER125I-SportRider125i-20240710173309.pdf"
+    }
+  ],
+  "inspectionLife": {
+    "tyres": {
+      "inspectEveryKm": 10000,
+      "inspectEveryMonths": 1,
+      "typicalLifeKm": [40000, 60000],
+      "typicalLifeMonths": [36, 60],
+      "limit": "1.6 mm tread; replace by age even with tread left",
+      "source": "https://paultan.org/2026/06/22/perodua-myvi-service-cost-price-by-mileage-insurance-road-tax-and-tyre-replacement-costs/"
+    },
+    "tyres_motorcycle": {
+      "inspectEveryKm": 1000,
+      "inspectEveryMonths": 1,
+      "typicalLifeKm": [10000, 15000],
+      "typicalLifeMonths": [24, 36],
+      "limit": "Tread at the wear mark, cracks or bulges",
+      "source": "https://news.imotorbike.com/ms/servis-y15zr/"
+    },
+    "brake_pads_front": {
+      "inspectEveryKm": 10000,
+      "inspectEveryMonths": 6,
+      "typicalLifeKm": [30000, 50000],
+      "typicalLifeMonths": null,
+      "limit": "About 3 mm of pad left",
+      "source": null
+    },
+    "brake_pads_rear": {
+      "inspectEveryKm": 10000,
+      "inspectEveryMonths": 6,
+      "typicalLifeKm": [40000, 70000],
+      "typicalLifeMonths": null,
+      "limit": "About 3 mm of pad left",
+      "source": null
+    },
+    "brake_pads_motorcycle": {
+      "inspectEveryKm": 3000,
+      "inspectEveryMonths": 3,
+      "typicalLifeKm": [5000, 15000],
+      "typicalLifeMonths": null,
+      "limit": "Pad worn to the groove",
+      "source": "https://www.enjinhub.com/harga-brek-motor/"
+    },
+    "brake_discs": {
+      "inspectEveryKm": 20000,
+      "inspectEveryMonths": 12,
+      "typicalLifeKm": [80000, 120000],
+      "typicalLifeMonths": null,
+      "limit": "Minimum thickness stamped on the disc",
+      "source": null
+    },
+    "battery_12v": {
+      "inspectEveryKm": null,
+      "inspectEveryMonths": 6,
+      "typicalLifeKm": null,
+      "typicalLifeMonths": [18, 24],
+      "limit": "Slow cranking, or a failed load test",
+      "source": "https://mekaniksaya.com/kedai-bateri-kereta/"
+    },
+    "wiper_blades": {
+      "inspectEveryKm": null,
+      "inspectEveryMonths": 3,
+      "typicalLifeKm": null,
+      "typicalLifeMonths": [6, 12],
+      "limit": "Streaks or noise",
+      "source": null
+    },
+    "timing_belt": {
+      "inspectEveryKm": null,
+      "inspectEveryMonths": null,
+      "typicalLifeKm": [90000, 100000],
+      "typicalLifeMonths": [60, 60],
+      "limit": "Never run past the limit",
+      "source": "https://amyproton.com/blog/panduan-kos-timing-belt-saga-persona-harga-bila-tukar/"
+    },
+    "chain_sprocket": {
+      "inspectEveryKm": 1000,
+      "inspectEveryMonths": 1,
+      "typicalLifeKm": [12000, 25000],
+      "typicalLifeMonths": null,
+      "limit": "Hooked teeth, or no adjustment left",
+      "source": "https://www.sym.mforce.my/img/product/SYM/VF3i185Pro/Download-OwnersManualVF3VFAVFBVFD-VF3i185Pro-20230727092754.pdf"
+    },
+    "cvt_belt": {
+      "inspectEveryKm": 4000,
+      "inspectEveryMonths": null,
+      "typicalLifeKm": [15000, 25000],
+      "typicalLifeMonths": null,
+      "limit": "Cracks, or a belt light",
+      "source": "https://web.archive.org/web/20260215060322/https://www.yamaha-motor.com.my/wp-content/uploads/2019/01/BC1-Nmax-EN.pdf"
+    }
+  }
+}

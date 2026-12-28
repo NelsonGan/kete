@@ -1,0 +1,7071 @@
+{
+  "places": [
+    {
+      "id": "kl",
+      "name": "Kuala Lumpur",
+      "state": "Kuala Lumpur",
+      "lat": 3.1478,
+      "lon": 101.6953,
+      "aliases": ["KL", "Kuala Lumpur city centre"]
+    },
+    {
+      "id": "putrajaya",
+      "name": "Putrajaya",
+      "state": "Putrajaya",
+      "lat": 2.9264,
+      "lon": 101.6964,
+      "aliases": []
+    },
+    {
+      "id": "shah-alam",
+      "name": "Shah Alam",
+      "state": "Selangor",
+      "lat": 3.0733,
+      "lon": 101.5185,
+      "aliases": []
+    },
+    {
+      "id": "klang",
+      "name": "Klang",
+      "state": "Selangor",
+      "lat": 3.0449,
+      "lon": 101.4456,
+      "aliases": []
+    },
+    {
+      "id": "klia",
+      "name": "KLIA Sepang",
+      "state": "Selangor",
+      "lat": 2.7558,
+      "lon": 101.7045,
+      "aliases": ["KLIA", "Kuala Lumpur International Airport", "Sepang"]
+    },
+    {
+      "id": "banting",
+      "name": "Banting",
+      "state": "Selangor",
+      "lat": 2.8135,
+      "lon": 101.502,
+      "aliases": []
+    },
+    {
+      "id": "kajang",
+      "name": "Kajang",
+      "state": "Selangor",
+      "lat": 2.9935,
+      "lon": 101.7874,
+      "aliases": []
+    },
+    {
+      "id": "kuala-selangor",
+      "name": "Kuala Selangor",
+      "state": "Selangor",
+      "lat": 3.3396,
+      "lon": 101.2506,
+      "aliases": []
+    },
+    {
+      "id": "sabak-bernam",
+      "name": "Sabak Bernam",
+      "state": "Selangor",
+      "lat": 3.77,
+      "lon": 100.988,
+      "aliases": []
+    },
+    {
+      "id": "tanjung-malim",
+      "name": "Tanjung Malim",
+      "state": "Perak",
+      "lat": 3.6845,
+      "lon": 101.519,
+      "aliases": ["Tanjong Malim"]
+    },
+    {
+      "id": "ipoh",
+      "name": "Ipoh",
+      "state": "Perak",
+      "lat": 4.5975,
+      "lon": 101.0901,
+      "aliases": []
+    },
+    {
+      "id": "taiping",
+      "name": "Taiping",
+      "state": "Perak",
+      "lat": 4.8517,
+      "lon": 100.74,
+      "aliases": []
+    },
+    {
+      "id": "teluk-intan",
+      "name": "Teluk Intan",
+      "state": "Perak",
+      "lat": 4.0252,
+      "lon": 101.0213,
+      "aliases": []
+    },
+    {
+      "id": "kuala-kangsar",
+      "name": "Kuala Kangsar",
+      "state": "Perak",
+      "lat": 4.7731,
+      "lon": 100.9405,
+      "aliases": []
+    },
+    {
+      "id": "tapah",
+      "name": "Tapah",
+      "state": "Perak",
+      "lat": 4.1977,
+      "lon": 101.2612,
+      "aliases": []
+    },
+    {
+      "id": "lumut",
+      "name": "Lumut",
+      "state": "Perak",
+      "lat": 4.2323,
+      "lon": 100.6298,
+      "aliases": ["Pangkor jetty"]
+    },
+    {
+      "id": "sitiawan",
+      "name": "Sitiawan",
+      "state": "Perak",
+      "lat": 4.216,
+      "lon": 100.7005,
+      "aliases": ["Manjung"]
+    },
+    {
+      "id": "parit-buntar",
+      "name": "Parit Buntar",
+      "state": "Perak",
+      "lat": 5.127,
+      "lon": 100.4925,
+      "aliases": []
+    },
+    {
+      "id": "gerik",
+      "name": "Gerik",
+      "state": "Perak",
+      "lat": 5.429,
+      "lon": 101.129,
+      "aliases": ["Grik"]
+    },
+    {
+      "id": "george-town",
+      "name": "George Town",
+      "state": "Pulau Pinang",
+      "lat": 5.4141,
+      "lon": 100.3288,
+      "aliases": ["Penang", "Georgetown", "Pulau Pinang"]
+    },
+    {
+      "id": "butterworth",
+      "name": "Butterworth",
+      "state": "Pulau Pinang",
+      "lat": 5.3992,
+      "lon": 100.3638,
+      "aliases": []
+    },
+    {
+      "id": "bukit-mertajam",
+      "name": "Bukit Mertajam",
+      "state": "Pulau Pinang",
+      "lat": 5.3634,
+      "lon": 100.4663,
+      "aliases": ["BM"]
+    },
+    {
+      "id": "kulim",
+      "name": "Kulim",
+      "state": "Kedah",
+      "lat": 5.365,
+      "lon": 100.5618,
+      "aliases": []
+    },
+    {
+      "id": "sungai-petani",
+      "name": "Sungai Petani",
+      "state": "Kedah",
+      "lat": 5.6436,
+      "lon": 100.4894,
+      "aliases": ["SP"]
+    },
+    {
+      "id": "baling",
+      "name": "Baling",
+      "state": "Kedah",
+      "lat": 5.6767,
+      "lon": 100.917,
+      "aliases": []
+    },
+    {
+      "id": "alor-setar",
+      "name": "Alor Setar",
+      "state": "Kedah",
+      "lat": 6.121,
+      "lon": 100.3678,
+      "aliases": ["Alor Star"]
+    },
+    {
+      "id": "kangar",
+      "name": "Kangar",
+      "state": "Perlis",
+      "lat": 6.4406,
+      "lon": 100.1984,
+      "aliases": []
+    },
+    {
+      "id": "bukit-kayu-hitam",
+      "name": "Bukit Kayu Hitam",
+      "state": "Kedah",
+      "lat": 6.498,
+      "lon": 100.421,
+      "aliases": ["BKH", "Thai border"]
+    },
+    {
+      "id": "seremban",
+      "name": "Seremban",
+      "state": "Negeri Sembilan",
+      "lat": 2.7259,
+      "lon": 101.9378,
+      "aliases": []
+    },
+    {
+      "id": "port-dickson",
+      "name": "Port Dickson",
+      "state": "Negeri Sembilan",
+      "lat": 2.5228,
+      "lon": 101.7959,
+      "aliases": ["PD"]
+    },
+    {
+      "id": "kuala-pilah",
+      "name": "Kuala Pilah",
+      "state": "Negeri Sembilan",
+      "lat": 2.7389,
+      "lon": 102.2487,
+      "aliases": []
+    },
+    {
+      "id": "tampin",
+      "name": "Tampin",
+      "state": "Negeri Sembilan",
+      "lat": 2.47,
+      "lon": 102.23,
+      "aliases": []
+    },
+    {
+      "id": "alor-gajah",
+      "name": "Alor Gajah",
+      "state": "Melaka",
+      "lat": 2.3804,
+      "lon": 102.2089,
+      "aliases": []
+    },
+    {
+      "id": "melaka",
+      "name": "Melaka",
+      "state": "Melaka",
+      "lat": 2.196,
+      "lon": 102.2485,
+      "aliases": ["Malacca", "Melaka City"]
+    },
+    {
+      "id": "jasin",
+      "name": "Jasin",
+      "state": "Melaka",
+      "lat": 2.3096,
+      "lon": 102.4309,
+      "aliases": []
+    },
+    {
+      "id": "muar",
+      "name": "Muar",
+      "state": "Johor",
+      "lat": 2.0442,
+      "lon": 102.5689,
+      "aliases": ["Bandar Maharani"]
+    },
+    {
+      "id": "batu-pahat",
+      "name": "Batu Pahat",
+      "state": "Johor",
+      "lat": 1.8548,
+      "lon": 102.9325,
+      "aliases": ["BP"]
+    },
+    {
+      "id": "kluang",
+      "name": "Kluang",
+      "state": "Johor",
+      "lat": 2.0301,
+      "lon": 103.3185,
+      "aliases": []
+    },
+    {
+      "id": "segamat",
+      "name": "Segamat",
+      "state": "Johor",
+      "lat": 2.5148,
+      "lon": 102.8158,
+      "aliases": []
+    },
+    {
+      "id": "johor-bahru",
+      "name": "Johor Bahru",
+      "state": "Johor",
+      "lat": 1.465,
+      "lon": 103.761,
+      "aliases": ["JB"]
+    },
+    {
+      "id": "kota-tinggi",
+      "name": "Kota Tinggi",
+      "state": "Johor",
+      "lat": 1.7381,
+      "lon": 103.8999,
+      "aliases": []
+    },
+    {
+      "id": "mersing",
+      "name": "Mersing",
+      "state": "Johor",
+      "lat": 2.4312,
+      "lon": 103.8405,
+      "aliases": []
+    },
+    {
+      "id": "desaru",
+      "name": "Desaru",
+      "state": "Johor",
+      "lat": 1.548,
+      "lon": 104.239,
+      "aliases": ["Bandar Penawar"]
+    },
+    {
+      "id": "genting-highlands",
+      "name": "Genting Highlands",
+      "state": "Pahang",
+      "lat": 3.4236,
+      "lon": 101.7932,
+      "aliases": ["Genting"]
+    },
+    {
+      "id": "bentong",
+      "name": "Bentong",
+      "state": "Pahang",
+      "lat": 3.5229,
+      "lon": 101.9086,
+      "aliases": []
+    },
+    {
+      "id": "raub",
+      "name": "Raub",
+      "state": "Pahang",
+      "lat": 3.7935,
+      "lon": 101.8573,
+      "aliases": []
+    },
+    {
+      "id": "kuala-lipis",
+      "name": "Kuala Lipis",
+      "state": "Pahang",
+      "lat": 4.1842,
+      "lon": 102.054,
+      "aliases": ["Lipis"]
+    },
+    {
+      "id": "jerantut",
+      "name": "Jerantut",
+      "state": "Pahang",
+      "lat": 3.936,
+      "lon": 102.3626,
+      "aliases": []
+    },
+    {
+      "id": "temerloh",
+      "name": "Temerloh",
+      "state": "Pahang",
+      "lat": 3.4486,
+      "lon": 102.4163,
+      "aliases": ["Mentakab"]
+    },
+    {
+      "id": "kuantan",
+      "name": "Kuantan",
+      "state": "Pahang",
+      "lat": 3.8077,
+      "lon": 103.326,
+      "aliases": []
+    },
+    {
+      "id": "pekan",
+      "name": "Pekan",
+      "state": "Pahang",
+      "lat": 3.4922,
+      "lon": 103.3895,
+      "aliases": []
+    },
+    {
+      "id": "rompin",
+      "name": "Kuala Rompin",
+      "state": "Pahang",
+      "lat": 2.818,
+      "lon": 103.485,
+      "aliases": ["Rompin"]
+    },
+    {
+      "id": "cameron-highlands",
+      "name": "Cameron Highlands",
+      "state": "Pahang",
+      "lat": 4.4721,
+      "lon": 101.3801,
+      "aliases": ["Tanah Rata", "Brinchang"]
+    },
+    {
+      "id": "kemaman",
+      "name": "Kemaman",
+      "state": "Terengganu",
+      "lat": 4.2333,
+      "lon": 103.425,
+      "aliases": ["Chukai", "Cukai"]
+    },
+    {
+      "id": "dungun",
+      "name": "Dungun",
+      "state": "Terengganu",
+      "lat": 4.759,
+      "lon": 103.417,
+      "aliases": ["Kuala Dungun"]
+    },
+    {
+      "id": "kuala-terengganu",
+      "name": "Kuala Terengganu",
+      "state": "Terengganu",
+      "lat": 5.3302,
+      "lon": 103.1408,
+      "aliases": ["KT"]
+    },
+    {
+      "id": "jerteh",
+      "name": "Jerteh",
+      "state": "Terengganu",
+      "lat": 5.7336,
+      "lon": 102.4897,
+      "aliases": ["Besut"]
+    },
+    {
+      "id": "kota-bharu",
+      "name": "Kota Bharu",
+      "state": "Kelantan",
+      "lat": 6.1248,
+      "lon": 102.2386,
+      "aliases": ["KB"]
+    },
+    {
+      "id": "pasir-mas",
+      "name": "Pasir Mas",
+      "state": "Kelantan",
+      "lat": 6.0424,
+      "lon": 102.1428,
+      "aliases": []
+    },
+    {
+      "id": "machang",
+      "name": "Machang",
+      "state": "Kelantan",
+      "lat": 5.765,
+      "lon": 102.215,
+      "aliases": []
+    },
+    {
+      "id": "kuala-krai",
+      "name": "Kuala Krai",
+      "state": "Kelantan",
+      "lat": 5.531,
+      "lon": 102.202,
+      "aliases": []
+    },
+    {
+      "id": "gua-musang",
+      "name": "Gua Musang",
+      "state": "Kelantan",
+      "lat": 4.8844,
+      "lon": 101.9682,
+      "aliases": []
+    },
+    {
+      "id": "jeli",
+      "name": "Jeli",
+      "state": "Kelantan",
+      "lat": 5.7007,
+      "lon": 101.8432,
+      "aliases": []
+    },
+    {
+      "id": "kota-kinabalu",
+      "name": "Kota Kinabalu",
+      "state": "Sabah",
+      "lat": 5.9804,
+      "lon": 116.0735,
+      "aliases": ["KK"]
+    },
+    {
+      "id": "ranau",
+      "name": "Ranau",
+      "state": "Sabah",
+      "lat": 5.953,
+      "lon": 116.664,
+      "aliases": ["Kundasang"]
+    },
+    {
+      "id": "sandakan",
+      "name": "Sandakan",
+      "state": "Sabah",
+      "lat": 5.8394,
+      "lon": 118.1172,
+      "aliases": []
+    },
+    {
+      "id": "lahad-datu",
+      "name": "Lahad Datu",
+      "state": "Sabah",
+      "lat": 5.0268,
+      "lon": 118.327,
+      "aliases": []
+    },
+    {
+      "id": "tawau",
+      "name": "Tawau",
+      "state": "Sabah",
+      "lat": 4.2447,
+      "lon": 117.8912,
+      "aliases": []
+    },
+    {
+      "id": "keningau",
+      "name": "Keningau",
+      "state": "Sabah",
+      "lat": 5.3378,
+      "lon": 116.1602,
+      "aliases": []
+    },
+    {
+      "id": "sipitang",
+      "name": "Sipitang",
+      "state": "Sabah",
+      "lat": 5.083,
+      "lon": 115.55,
+      "aliases": []
+    },
+    {
+      "id": "kuching",
+      "name": "Kuching",
+      "state": "Sarawak",
+      "lat": 1.5574,
+      "lon": 110.3439,
+      "aliases": []
+    },
+    {
+      "id": "sri-aman",
+      "name": "Sri Aman",
+      "state": "Sarawak",
+      "lat": 1.237,
+      "lon": 111.4621,
+      "aliases": ["Simanggang"]
+    },
+    {
+      "id": "sibu",
+      "name": "Sibu",
+      "state": "Sarawak",
+      "lat": 2.287,
+      "lon": 111.8307,
+      "aliases": []
+    },
+    {
+      "id": "bintulu",
+      "name": "Bintulu",
+      "state": "Sarawak",
+      "lat": 3.1713,
+      "lon": 113.0419,
+      "aliases": []
+    },
+    {
+      "id": "miri",
+      "name": "Miri",
+      "state": "Sarawak",
+      "lat": 4.3995,
+      "lon": 113.9914,
+      "aliases": []
+    },
+    {
+      "id": "limbang",
+      "name": "Limbang",
+      "state": "Sarawak",
+      "lat": 4.75,
+      "lon": 115.008,
+      "aliases": []
+    },
+    {
+      "id": "lawas",
+      "name": "Lawas",
+      "state": "Sarawak",
+      "lat": 4.85,
+      "lon": 115.4,
+      "aliases": []
+    }
+  ],
+  "nodes": [
+    {
+      "id": "jalan-duta",
+      "name": "Jalan Duta",
+      "lat": 3.1755,
+      "lon": 101.6558
+    },
+    {
+      "id": "bukit-lanjan",
+      "name": "Bukit Lanjan",
+      "lat": 3.1779,
+      "lon": 101.6004
+    },
+    {
+      "id": "sungai-buloh",
+      "name": "Sungai Buloh",
+      "lat": 3.1992,
+      "lon": 101.5825
+    },
+    {
+      "id": "rawang",
+      "name": "Rawang",
+      "lat": 3.3046,
+      "lon": 101.5453
+    },
+    {
+      "id": "bukit-beruntung",
+      "name": "Bukit Beruntung",
+      "lat": 3.4273,
+      "lon": 101.5489
+    },
+    {
+      "id": "tanjung-malim-ic",
+      "name": "Tanjung Malim interchange",
+      "lat": 3.6568,
+      "lon": 101.5256
+    },
+    {
+      "id": "behrang",
+      "name": "Behrang",
+      "lat": 3.7359,
+      "lon": 101.4635
+    },
+    {
+      "id": "slim-river",
+      "name": "Slim River",
+      "lat": 3.8471,
+      "lon": 101.3993
+    },
+    {
+      "id": "sungkai",
+      "name": "Sungkai",
+      "lat": 3.9859,
+      "lon": 101.3223
+    },
+    {
+      "id": "bidor",
+      "name": "Bidor",
+      "lat": 4.1125,
+      "lon": 101.3011
+    },
+    {
+      "id": "tapah-ic",
+      "name": "Tapah interchange",
+      "lat": 4.2209,
+      "lon": 101.2651
+    },
+    {
+      "id": "gopeng",
+      "name": "Gopeng",
+      "lat": 4.4507,
+      "lon": 101.1711
+    },
+    {
+      "id": "simpang-pulai",
+      "name": "Simpang Pulai",
+      "lat": 4.5234,
+      "lon": 101.1354
+    },
+    {
+      "id": "ipoh-selatan",
+      "name": "Ipoh Selatan",
+      "lat": 4.5796,
+      "lon": 101.1438
+    },
+    {
+      "id": "ipoh-utara",
+      "name": "Ipoh Utara (Jelapang)",
+      "lat": 4.6671,
+      "lon": 101.0746
+    },
+    {
+      "id": "kuala-kangsar-ic",
+      "name": "Kuala Kangsar interchange",
+      "lat": 4.7644,
+      "lon": 100.9022
+    },
+    {
+      "id": "changkat-jering",
+      "name": "Changkat Jering",
+      "lat": 4.7821,
+      "lon": 100.7141
+    },
+    {
+      "id": "taiping-utara",
+      "name": "Taiping Utara (Kamunting)",
+      "lat": 4.8971,
+      "lon": 100.6664
+    },
+    {
+      "id": "bukit-merah",
+      "name": "Bukit Merah",
+      "lat": 4.9931,
+      "lon": 100.6547
+    },
+    {
+      "id": "alor-pongsu",
+      "name": "Alor Pongsu",
+      "lat": 5.0701,
+      "lon": 100.5892
+    },
+    {
+      "id": "bandar-baharu",
+      "name": "Bandar Baharu",
+      "lat": 5.1059,
+      "lon": 100.5608
+    },
+    {
+      "id": "jawi",
+      "name": "Jawi",
+      "lat": 5.1851,
+      "lon": 100.498
+    },
+    {
+      "id": "bandar-cassia-ic",
+      "name": "Bandar Cassia interchange (E1/E28)",
+      "lat": 5.248,
+      "lon": 100.4721
+    },
+    {
+      "id": "bandar-cassia",
+      "name": "Bandar Cassia plaza (Batu Kawan)",
+      "lat": 5.233,
+      "lon": 100.4536
+    },
+    {
+      "id": "bukit-tambun",
+      "name": "Bukit Tambun",
+      "lat": 5.2771,
+      "lon": 100.455
+    },
+    {
+      "id": "juru",
+      "name": "Juru",
+      "lat": 5.3238,
+      "lon": 100.4367
+    },
+    {
+      "id": "perai",
+      "name": "Perai (Penang Bridge interchange)",
+      "lat": 5.3732,
+      "lon": 100.4014
+    },
+    {
+      "id": "seberang-jaya",
+      "name": "Seberang Jaya",
+      "lat": 5.3951,
+      "lon": 100.406
+    },
+    {
+      "id": "sungai-dua",
+      "name": "Sungai Dua",
+      "lat": 5.4586,
+      "lon": 100.419
+    },
+    {
+      "id": "bertam",
+      "name": "Bertam",
+      "lat": 5.5209,
+      "lon": 100.4391
+    },
+    {
+      "id": "sungai-petani-selatan",
+      "name": "Sungai Petani Selatan",
+      "lat": 5.6113,
+      "lon": 100.4931
+    },
+    {
+      "id": "sungai-petani-utara",
+      "name": "Sungai Petani Utara",
+      "lat": 5.6718,
+      "lon": 100.5147
+    },
+    {
+      "id": "gurun",
+      "name": "Gurun",
+      "lat": 5.809,
+      "lon": 100.492
+    },
+    {
+      "id": "pendang",
+      "name": "Pendang",
+      "lat": 5.9764,
+      "lon": 100.4414
+    },
+    {
+      "id": "alor-setar-selatan",
+      "name": "Alor Setar Selatan",
+      "lat": 6.0794,
+      "lon": 100.3821
+    },
+    {
+      "id": "alor-setar-utara",
+      "name": "Alor Setar Utara",
+      "lat": 6.1328,
+      "lon": 100.3977
+    },
+    {
+      "id": "hutan-kampung",
+      "name": "Hutan Kampung",
+      "lat": 6.1601,
+      "lon": 100.4058
+    },
+    {
+      "id": "jitra",
+      "name": "Jitra",
+      "lat": 6.2874,
+      "lon": 100.4245
+    },
+    {
+      "id": "kota-damansara",
+      "name": "Kota Damansara",
+      "lat": 3.1547,
+      "lon": 101.5982
+    },
+    {
+      "id": "damansara",
+      "name": "Damansara",
+      "lat": 3.1379,
+      "lon": 101.5967
+    },
+    {
+      "id": "subang",
+      "name": "Subang",
+      "lat": 3.1045,
+      "lon": 101.5876
+    },
+    {
+      "id": "shah-alam-ic",
+      "name": "Shah Alam interchange",
+      "lat": 3.09,
+      "lon": 101.5492
+    },
+    {
+      "id": "bukit-raja",
+      "name": "Bukit Raja",
+      "lat": 3.0733,
+      "lon": 101.4751
+    },
+    {
+      "id": "usj",
+      "name": "USJ",
+      "lat": 3.0242,
+      "lon": 101.5765
+    },
+    {
+      "id": "putra-heights",
+      "name": "Putra Heights",
+      "lat": 2.9885,
+      "lon": 101.5737
+    },
+    {
+      "id": "saujana-putra",
+      "name": "Bandar Saujana Putra (E6)",
+      "lat": 2.9575,
+      "lon": 101.5837
+    },
+    {
+      "id": "putrajaya-ic",
+      "name": "Putrajaya interchange (E6)",
+      "lat": 2.9244,
+      "lon": 101.6034
+    },
+    {
+      "id": "klia-ic",
+      "name": "KLIA interchange (E6)",
+      "lat": 2.8503,
+      "lon": 101.6555
+    },
+    {
+      "id": "bandar-serenia",
+      "name": "Bandar Serenia",
+      "lat": 2.8421,
+      "lon": 101.6916
+    },
+    {
+      "id": "nilai-utara",
+      "name": "Nilai Utara (E2/E6)",
+      "lat": 2.8469,
+      "lon": 101.7873
+    },
+    {
+      "id": "sungai-besi",
+      "name": "Sungai Besi",
+      "lat": 3.0393,
+      "lon": 101.7056
+    },
+    {
+      "id": "upm",
+      "name": "UPM",
+      "lat": 2.997,
+      "lon": 101.7338
+    },
+    {
+      "id": "kajang-ic",
+      "name": "Kajang interchange (E2)",
+      "lat": 2.986,
+      "lon": 101.7404
+    },
+    {
+      "id": "bangi",
+      "name": "Bangi",
+      "lat": 2.9283,
+      "lon": 101.7572
+    },
+    {
+      "id": "putra-mahkota",
+      "name": "Putra Mahkota",
+      "lat": 2.8792,
+      "lon": 101.7811
+    },
+    {
+      "id": "nilai",
+      "name": "Bandar Baru Nilai",
+      "lat": 2.8339,
+      "lon": 101.791
+    },
+    {
+      "id": "seremban-ic",
+      "name": "Seremban interchange",
+      "lat": 2.7182,
+      "lon": 101.9133
+    },
+    {
+      "id": "port-dickson-ic",
+      "name": "Port Dickson interchange",
+      "lat": 2.6868,
+      "lon": 101.9344
+    },
+    {
+      "id": "senawang",
+      "name": "Senawang",
+      "lat": 2.6843,
+      "lon": 101.9564
+    },
+    {
+      "id": "pedas-linggi",
+      "name": "Pedas Linggi",
+      "lat": 2.5694,
+      "lon": 102.0409
+    },
+    {
+      "id": "simpang-ampat",
+      "name": "Simpang Ampat (Alor Gajah)",
+      "lat": 2.4448,
+      "lon": 102.1832
+    },
+    {
+      "id": "ayer-keroh",
+      "name": "Ayer Keroh",
+      "lat": 2.3071,
+      "lon": 102.3077
+    },
+    {
+      "id": "jasin-ic",
+      "name": "Jasin interchange",
+      "lat": 2.268,
+      "lon": 102.4408
+    },
+    {
+      "id": "tangkak",
+      "name": "Tangkak",
+      "lat": 2.2469,
+      "lon": 102.5395
+    },
+    {
+      "id": "bukit-gambir",
+      "name": "Bukit Gambir",
+      "lat": 2.1965,
+      "lon": 102.6267
+    },
+    {
+      "id": "pagoh",
+      "name": "Pagoh",
+      "lat": 2.1322,
+      "lon": 102.7339
+    },
+    {
+      "id": "yong-peng-utara",
+      "name": "Yong Peng Utara",
+      "lat": 2.0055,
+      "lon": 103.0402
+    },
+    {
+      "id": "ayer-hitam",
+      "name": "Ayer Hitam",
+      "lat": 1.9242,
+      "lon": 103.1923
+    },
+    {
+      "id": "machap",
+      "name": "Machap",
+      "lat": 1.8853,
+      "lon": 103.247
+    },
+    {
+      "id": "simpang-renggam",
+      "name": "Simpang Renggam",
+      "lat": 1.7897,
+      "lon": 103.3267
+    },
+    {
+      "id": "sedenak",
+      "name": "Sedenak",
+      "lat": 1.708,
+      "lon": 103.4474
+    },
+    {
+      "id": "kulai",
+      "name": "Kulai",
+      "lat": 1.6451,
+      "lon": 103.5565
+    },
+    {
+      "id": "senai-utara",
+      "name": "Senai Utara (E2/E3)",
+      "lat": 1.6092,
+      "lon": 103.6107
+    },
+    {
+      "id": "skudai",
+      "name": "Skudai",
+      "lat": 1.582,
+      "lon": 103.6456
+    },
+    {
+      "id": "tanjung-kupang",
+      "name": "Tanjung Kupang (Second Link)",
+      "lat": 1.3821,
+      "lon": 103.5937
+    },
+    {
+      "id": "mambau",
+      "name": "Mambau",
+      "lat": 2.6633,
+      "lon": 101.9227
+    },
+    {
+      "id": "lukut",
+      "name": "Lukut",
+      "lat": 2.5854,
+      "lon": 101.8506
+    },
+    {
+      "id": "gombak",
+      "name": "Gombak",
+      "lat": 3.2422,
+      "lon": 101.7271
+    },
+    {
+      "id": "genting-sempah",
+      "name": "Genting Sempah",
+      "lat": 3.3522,
+      "lon": 101.7908
+    },
+    {
+      "id": "bukit-tinggi",
+      "name": "Bukit Tinggi",
+      "lat": 3.3687,
+      "lon": 101.8525
+    },
+    {
+      "id": "bentong-barat",
+      "name": "Bentong Barat",
+      "lat": 3.4739,
+      "lon": 101.9086
+    },
+    {
+      "id": "bentong-timur",
+      "name": "Bentong Timur",
+      "lat": 3.4828,
+      "lon": 101.9413
+    },
+    {
+      "id": "karak",
+      "name": "Karak",
+      "lat": 3.4438,
+      "lon": 102.0274
+    },
+    {
+      "id": "lanchang",
+      "name": "Lanchang",
+      "lat": 3.5253,
+      "lon": 102.1712
+    },
+    {
+      "id": "temerloh-ic",
+      "name": "Temerloh interchange",
+      "lat": 3.5081,
+      "lon": 102.4024
+    },
+    {
+      "id": "chenor",
+      "name": "Chenor",
+      "lat": 3.5476,
+      "lon": 102.5216
+    },
+    {
+      "id": "maran",
+      "name": "Maran",
+      "lat": 3.611,
+      "lon": 102.7824
+    },
+    {
+      "id": "sri-jaya",
+      "name": "Sri Jaya",
+      "lat": 3.6911,
+      "lon": 102.8825
+    },
+    {
+      "id": "gambang",
+      "name": "Gambang",
+      "lat": 3.7437,
+      "lon": 103.1162
+    },
+    {
+      "id": "kuantan-ic",
+      "name": "Kuantan interchange",
+      "lat": 3.87,
+      "lon": 103.237
+    },
+    {
+      "id": "jabor",
+      "name": "Jabor",
+      "lat": 3.9398,
+      "lon": 103.2998
+    },
+    {
+      "id": "cheneh",
+      "name": "Cheneh",
+      "lat": 4.1301,
+      "lon": 103.2819
+    },
+    {
+      "id": "cukai",
+      "name": "Cukai",
+      "lat": 4.2495,
+      "lon": 103.3121
+    },
+    {
+      "id": "kijal",
+      "name": "Kijal",
+      "lat": 4.3823,
+      "lon": 103.3526
+    },
+    {
+      "id": "kerteh",
+      "name": "Kerteh",
+      "lat": 4.4941,
+      "lon": 103.3963
+    },
+    {
+      "id": "paka",
+      "name": "Paka",
+      "lat": 4.5851,
+      "lon": 103.3583
+    },
+    {
+      "id": "dungun-ic",
+      "name": "Kuala Dungun interchange",
+      "lat": 4.7315,
+      "lon": 103.3159
+    },
+    {
+      "id": "bukit-besi",
+      "name": "Bukit Besi",
+      "lat": 4.8101,
+      "lon": 103.1938
+    },
+    {
+      "id": "ajil",
+      "name": "Ajil",
+      "lat": 5.0841,
+      "lon": 103.0635
+    },
+    {
+      "id": "telemung",
+      "name": "Telemung",
+      "lat": 5.2396,
+      "lon": 103.0082
+    },
+    {
+      "id": "kuala-terengganu-ic",
+      "name": "Kuala Terengganu interchange",
+      "lat": 5.3376,
+      "lon": 103.0118
+    },
+    {
+      "id": "kubang-semang",
+      "name": "Kubang Semang",
+      "lat": 5.3986,
+      "lon": 100.425
+    },
+    {
+      "id": "lunas",
+      "name": "Lunas",
+      "lat": 5.4218,
+      "lon": 100.5404
+    },
+    {
+      "id": "kajang-selatan",
+      "name": "Kajang Selatan (LEKAS)",
+      "lat": 2.9691,
+      "lon": 101.8332
+    },
+    {
+      "id": "setul",
+      "name": "Setul",
+      "lat": 2.7618,
+      "lon": 101.9221
+    },
+    {
+      "id": "ampangan",
+      "name": "Ampangan",
+      "lat": 2.7394,
+      "lon": 101.9914
+    },
+    {
+      "id": "sde-senai",
+      "name": "Senai (E22)",
+      "lat": 1.6034,
+      "lon": 103.6747
+    },
+    {
+      "id": "sde-ulu-tiram",
+      "name": "Ulu Tiram (E22)",
+      "lat": 1.5887,
+      "lon": 103.8126
+    },
+    {
+      "id": "sde-cahaya-baru",
+      "name": "Cahaya Baru (E22)",
+      "lat": 1.526,
+      "lon": 103.9682
+    },
+    {
+      "id": "sde-penawar",
+      "name": "Penawar (E22)",
+      "lat": 1.5806,
+      "lon": 104.2003
+    },
+    {
+      "id": "wce-lekir",
+      "name": "Lekir (WCE)",
+      "lat": 4.1311,
+      "lon": 100.7821
+    },
+    {
+      "id": "wce-sitiawan",
+      "name": "Sitiawan (WCE)",
+      "lat": 4.1864,
+      "lon": 100.7439
+    },
+    {
+      "id": "wce-sitiawan-utara",
+      "name": "Sitiawan Utara (WCE)",
+      "lat": 4.243,
+      "lon": 100.7379
+    },
+    {
+      "id": "wce-changkat-cermin",
+      "name": "Changkat Cermin (WCE)",
+      "lat": 4.3345,
+      "lon": 100.8007
+    },
+    {
+      "id": "wce-beruas",
+      "name": "Beruas (WCE)",
+      "lat": 4.4996,
+      "lon": 100.7995
+    },
+    {
+      "id": "wce-trong",
+      "name": "Trong (WCE)",
+      "lat": 4.6946,
+      "lon": 100.7308
+    },
+    {
+      "id": "wce-taiping-selatan",
+      "name": "Taiping Selatan (WCE)",
+      "lat": 4.7667,
+      "lon": 100.7265
+    },
+    {
+      "id": "wce-hutan-melintang",
+      "name": "Hutan Melintang (WCE)",
+      "lat": 3.8155,
+      "lon": 101.0003
+    },
+    {
+      "id": "wce-teluk-intan",
+      "name": "Teluk Intan (WCE)",
+      "lat": 3.9595,
+      "lon": 100.9824
+    },
+    {
+      "id": "wce-bukit-raja-selatan",
+      "name": "Bandar Bukit Raja Selatan (WCE)",
+      "lat": 3.0954,
+      "lon": 101.4345
+    },
+    {
+      "id": "wce-bukit-raja-utara",
+      "name": "Bandar Bukit Raja Utara (WCE)",
+      "lat": 3.1279,
+      "lon": 101.4046
+    },
+    {
+      "id": "wce-assam-jawa",
+      "name": "Assam Jawa (WCE)",
+      "lat": 3.3175,
+      "lon": 101.3753
+    },
+    {
+      "id": "wce-banting",
+      "name": "Banting (WCE)",
+      "lat": 2.8669,
+      "lon": 101.5596
+    },
+    {
+      "id": "wce-sae",
+      "name": "Shah Alam Expressway (WCE)",
+      "lat": 2.9848,
+      "lon": 101.4898
+    },
+    {
+      "id": "skve-tanjung-dua-belas",
+      "name": "Tanjung Dua Belas (E26/E32)",
+      "lat": 2.9123,
+      "lon": 101.5167
+    },
+    {
+      "id": "skve-ayer-hitam",
+      "name": "Ayer Hitam (SKVE)",
+      "lat": 2.9766,
+      "lon": 101.6518
+    },
+    {
+      "id": "skve-saujana-putra",
+      "name": "Saujana Putra (SKVE)",
+      "lat": 2.9425,
+      "lon": 101.5835
+    },
+    {
+      "id": "skve-teluk-panglima-garang",
+      "name": "Teluk Panglima Garang (SKVE)",
+      "lat": 2.8995,
+      "lon": 101.4846
+    },
+    {
+      "id": "skve-pulau-indah",
+      "name": "Pulau Indah (SKVE)",
+      "lat": 2.9116,
+      "lon": 101.3347
+    }
+  ],
+  "edges": [
+    {
+      "from": "jalan-duta",
+      "to": "bukit-lanjan",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.4,
+      "tollSen": 102,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-lanjan",
+      "to": "sungai-buloh",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 3.1,
+      "tollSen": 37,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-buloh",
+      "to": "rawang",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.4,
+      "tollSen": 144,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "rawang",
+      "to": "bukit-beruntung",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 15.2,
+      "tollSen": 168,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-beruntung",
+      "to": "tanjung-malim-ic",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 28.2,
+      "tollSen": 307,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "tanjung-malim-ic",
+      "to": "behrang",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 11.5,
+      "tollSen": 144,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "behrang",
+      "to": "slim-river",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 15.5,
+      "tollSen": 172,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "slim-river",
+      "to": "sungkai",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 18.9,
+      "tollSen": 210,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sungkai",
+      "to": "bidor",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 14.5,
+      "tollSen": 155,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bidor",
+      "to": "tapah-ic",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.2,
+      "tollSen": 148,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "tapah-ic",
+      "to": "gopeng",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 29.3,
+      "tollSen": 336,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "gopeng",
+      "to": "simpang-pulai",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 9.8,
+      "tollSen": 107,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "simpang-pulai",
+      "to": "ipoh-selatan",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.5,
+      "tollSen": 143,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "ipoh-selatan",
+      "to": "ipoh-utara",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "ipoh-utara",
+      "to": "kuala-kangsar-ic",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 25.2,
+      "tollSen": 279,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-kangsar-ic",
+      "to": "changkat-jering",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 21.7,
+      "tollSen": 242,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "changkat-jering",
+      "to": "taiping-utara",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 15.0,
+      "tollSen": 172,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "taiping-utara",
+      "to": "bukit-merah",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 11.6,
+      "tollSen": 127,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-merah",
+      "to": "alor-pongsu",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 12.8,
+      "tollSen": 144,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "alor-pongsu",
+      "to": "bandar-baharu",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 5.1,
+      "tollSen": 53,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bandar-baharu",
+      "to": "jawi",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 12.2,
+      "tollSen": 144,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "jawi",
+      "to": "bandar-cassia-ic",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 8.6,
+      "tollSen": 102,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bandar-cassia-ic",
+      "to": "bukit-tambun",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 3.8,
+      "tollSen": 41,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-tambun",
+      "to": "juru",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 5.6,
+      "tollSen": 74,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bandar-cassia-ic",
+      "to": "bandar-cassia",
+      "highway": "E28",
+      "highwayName": "Penang Second Bridge approach",
+      "km": 2.6,
+      "tollSen": 60,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "juru",
+      "to": "perai",
+      "highway": "E1",
+      "highwayName": "PLUS (Juru-Sungai Dua, toll-free)",
+      "km": 7.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "perai",
+      "to": "seberang-jaya",
+      "highway": "E1",
+      "highwayName": "PLUS (Juru-Sungai Dua, toll-free)",
+      "km": 2.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seberang-jaya",
+      "to": "sungai-dua",
+      "highway": "E1",
+      "highwayName": "PLUS (Juru-Sungai Dua, toll-free)",
+      "km": 7.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-dua",
+      "to": "bertam",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 8.0,
+      "tollSen": 131,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bertam",
+      "to": "sungai-petani-selatan",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.0,
+      "tollSen": 164,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-petani-selatan",
+      "to": "sungai-petani-utara",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 7.7,
+      "tollSen": 74,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-petani-utara",
+      "to": "gurun",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 16.1,
+      "tollSen": 180,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "gurun",
+      "to": "pendang",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 19.7,
+      "tollSen": 221,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "pendang",
+      "to": "alor-setar-selatan",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.4,
+      "tollSen": 164,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar-selatan",
+      "to": "alor-setar-utara",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.3,
+      "tollSen": 66,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar-utara",
+      "to": "hutan-kampung",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 3.2,
+      "tollSen": 66,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "hutan-kampung",
+      "to": "jitra",
+      "highway": "E1",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 14.9,
+      "tollSen": 131,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-besi",
+      "to": "upm",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.2,
+      "tollSen": 62,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "upm",
+      "to": "kajang-ic",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 1.4,
+      "tollSen": 16,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kajang-ic",
+      "to": "bangi",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.8,
+      "tollSen": 74,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bangi",
+      "to": "putra-mahkota",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 6.7,
+      "tollSen": 86,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "putra-mahkota",
+      "to": "nilai-utara",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 4.1,
+      "tollSen": 32,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "nilai-utara",
+      "to": "nilai",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 1.5,
+      "tollSen": 30,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "nilai",
+      "to": "seremban-ic",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 20.2,
+      "tollSen": 225,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "seremban-ic",
+      "to": "port-dickson-ic",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 4.3,
+      "tollSen": 41,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "port-dickson-ic",
+      "to": "senawang",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 2.5,
+      "tollSen": 32,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "senawang",
+      "to": "pedas-linggi",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 16.8,
+      "tollSen": 189,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "pedas-linggi",
+      "to": "simpang-ampat",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 22.6,
+      "tollSen": 255,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "simpang-ampat",
+      "to": "ayer-keroh",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 21.5,
+      "tollSen": 245,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "ayer-keroh",
+      "to": "jasin-ic",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 15.7,
+      "tollSen": 165,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "jasin-ic",
+      "to": "tangkak",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 11.3,
+      "tollSen": 131,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "tangkak",
+      "to": "bukit-gambir",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 11.8,
+      "tollSen": 127,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-gambir",
+      "to": "pagoh",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 14.6,
+      "tollSen": 176,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "pagoh",
+      "to": "yong-peng-utara",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 42.6,
+      "tollSen": 476,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "yong-peng-utara",
+      "to": "ayer-hitam",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 20.0,
+      "tollSen": 221,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "ayer-hitam",
+      "to": "machap",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 7.5,
+      "tollSen": 78,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "machap",
+      "to": "simpang-renggam",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 13.9,
+      "tollSen": 160,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "simpang-renggam",
+      "to": "sedenak",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 16.4,
+      "tollSen": 205,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sedenak",
+      "to": "kulai",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 14.5,
+      "tollSen": 152,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kulai",
+      "to": "senai-utara",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 7.3,
+      "tollSen": 94,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "senai-utara",
+      "to": "skudai",
+      "highway": "E2",
+      "highwayName": "PLUS North-South Expressway",
+      "km": 5.8,
+      "tollSen": 49,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-lanjan",
+      "to": "kota-damansara",
+      "highway": "E1",
+      "highwayName": "NKVE",
+      "km": 2.7,
+      "tollSen": 25,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kota-damansara",
+      "to": "damansara",
+      "highway": "E1",
+      "highwayName": "NKVE",
+      "km": 1.9,
+      "tollSen": 33,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "damansara",
+      "to": "subang",
+      "highway": "E1",
+      "highwayName": "NKVE",
+      "km": 4.0,
+      "tollSen": 36,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "subang",
+      "to": "shah-alam-ic",
+      "highway": "E1",
+      "highwayName": "NKVE",
+      "km": 4.7,
+      "tollSen": 50,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "shah-alam-ic",
+      "to": "usj",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 8.0,
+      "tollSen": 110,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "usj",
+      "to": "putra-heights",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 4.2,
+      "tollSen": 50,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "putra-heights",
+      "to": "saujana-putra",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 3.8,
+      "tollSen": 36,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "saujana-putra",
+      "to": "putrajaya-ic",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 4.3,
+      "tollSen": 62,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya-ic",
+      "to": "klia-ic",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 10.2,
+      "tollSen": 127,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "klia-ic",
+      "to": "bandar-serenia",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 4.3,
+      "tollSen": 45,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bandar-serenia",
+      "to": "nilai-utara",
+      "highway": "E6",
+      "highwayName": "ELITE",
+      "km": 11.6,
+      "tollSen": 136,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "shah-alam-ic",
+      "to": "bukit-raja",
+      "highway": "E1",
+      "highwayName": "NKVE",
+      "km": 10.2,
+      "tollSen": 127,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "senai-utara",
+      "to": "tanjung-kupang",
+      "highway": "E3",
+      "highwayName": "Second Link Expressway (LINKEDUA)",
+      "km": 35.9,
+      "tollSen": 949,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "port-dickson-ic",
+      "to": "mambau",
+      "highway": "E29",
+      "highwayName": "Seremban-Port Dickson Highway",
+      "km": 4.5,
+      "tollSen": 262,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "mambau",
+      "to": "lukut",
+      "highway": "E29",
+      "highwayName": "Seremban-Port Dickson Highway",
+      "km": 14.5,
+      "tollSen": 65,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "gombak",
+      "to": "genting-sempah",
+      "highway": "E8",
+      "highwayName": "KL-Karak Expressway",
+      "km": 18.2,
+      "tollSen": 600,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "genting-sempah",
+      "to": "bukit-tinggi",
+      "highway": "E8",
+      "highwayName": "KL-Karak Expressway",
+      "km": 8.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-tinggi",
+      "to": "bentong-barat",
+      "highway": "E8",
+      "highwayName": "KL-Karak Expressway",
+      "km": 15.4,
+      "tollSen": 350,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bentong-barat",
+      "to": "bentong-timur",
+      "highway": "E8",
+      "highwayName": "KL-Karak Expressway",
+      "km": 3.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bentong-timur",
+      "to": "karak",
+      "highway": "E8",
+      "highwayName": "KL-Karak Expressway",
+      "km": 13.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "karak",
+      "to": "lanchang",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 18.8,
+      "tollSen": 270,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "lanchang",
+      "to": "temerloh-ic",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 26.6,
+      "tollSen": 320,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "temerloh-ic",
+      "to": "chenor",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 14.6,
+      "tollSen": 165,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "chenor",
+      "to": "maran",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 33.0,
+      "tollSen": 405,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "maran",
+      "to": "sri-jaya",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 14.5,
+      "tollSen": 165,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sri-jaya",
+      "to": "gambang",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 29.5,
+      "tollSen": 355,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "gambang",
+      "to": "kuantan-ic",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 21.8,
+      "tollSen": 270,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuantan-ic",
+      "to": "jabor",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT1)",
+      "km": 11.6,
+      "tollSen": 130,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "jabor",
+      "to": "cheneh",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 22.8,
+      "tollSen": 240,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "cheneh",
+      "to": "cukai",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 14.4,
+      "tollSen": 130,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "cukai",
+      "to": "kijal",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 17.8,
+      "tollSen": 192,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kijal",
+      "to": "kerteh",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 14.3,
+      "tollSen": 132,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kerteh",
+      "to": "paka",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 11.3,
+      "tollSen": 124,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "paka",
+      "to": "dungun-ic",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 18.0,
+      "tollSen": 171,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "dungun-ic",
+      "to": "bukit-besi",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 17.2,
+      "tollSen": 167,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-besi",
+      "to": "ajil",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 37.2,
+      "tollSen": 374,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "ajil",
+      "to": "telemung",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 19.8,
+      "tollSen": 196,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "telemung",
+      "to": "kuala-terengganu-ic",
+      "highway": "E8",
+      "highwayName": "East Coast Expressway (LPT2)",
+      "km": 10.8,
+      "tollSen": 118,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "seberang-jaya",
+      "to": "kubang-semang",
+      "highway": "E15",
+      "highwayName": "Butterworth-Kulim Expressway",
+      "km": 2.4,
+      "tollSen": 131,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kubang-semang",
+      "to": "lunas",
+      "highway": "E15",
+      "highwayName": "Butterworth-Kulim Expressway",
+      "km": 13.2,
+      "tollSen": 131,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kajang-selatan",
+      "to": "setul",
+      "highway": "E21",
+      "highwayName": "LEKAS",
+      "km": 28.3,
+      "tollSen": 550,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "setul",
+      "to": "ampangan",
+      "highway": "E21",
+      "highwayName": "LEKAS",
+      "km": 17.8,
+      "tollSen": 230,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sde-senai",
+      "to": "sde-ulu-tiram",
+      "highway": "E22",
+      "highwayName": "Senai-Desaru Expressway",
+      "km": 17.2,
+      "tollSen": 405,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sde-ulu-tiram",
+      "to": "sde-cahaya-baru",
+      "highway": "E22",
+      "highwayName": "Senai-Desaru Expressway",
+      "km": 20.6,
+      "tollSen": 370,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sde-cahaya-baru",
+      "to": "sde-penawar",
+      "highway": "E22",
+      "highwayName": "Senai-Desaru Expressway",
+      "km": 25.9,
+      "tollSen": 575,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "senai-utara",
+      "to": "sde-senai",
+      "highway": "E22",
+      "highwayName": "Senai-Desaru Expressway (Senai link)",
+      "km": 8.2,
+      "tollSen": 16,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-lekir",
+      "to": "wce-sitiawan",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 7.3,
+      "tollSen": 108,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-sitiawan",
+      "to": "wce-sitiawan-utara",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 6.4,
+      "tollSen": 116,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-sitiawan-utara",
+      "to": "wce-changkat-cermin",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 12.5,
+      "tollSen": 202,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-changkat-cermin",
+      "to": "wce-beruas",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 19.2,
+      "tollSen": 322,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-beruas",
+      "to": "wce-trong",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 25.7,
+      "tollSen": 440,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-trong",
+      "to": "wce-taiping-selatan",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 12.9,
+      "tollSen": 124,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-taiping-selatan",
+      "to": "changkat-jering",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 1.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "wce-hutan-melintang",
+      "to": "wce-teluk-intan",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 19.1,
+      "tollSen": 290,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-bukit-raja-selatan",
+      "to": "wce-bukit-raja-utara",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 5.1,
+      "tollSen": 122,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-bukit-raja-utara",
+      "to": "wce-assam-jawa",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 22.8,
+      "tollSen": 383,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "skve-ayer-hitam",
+      "to": "skve-saujana-putra",
+      "highway": "E26",
+      "highwayName": "SKVE",
+      "km": 9.0,
+      "tollSen": 181,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "skve-saujana-putra",
+      "to": "skve-tanjung-dua-belas",
+      "highway": "E26",
+      "highwayName": "SKVE",
+      "km": 8.4,
+      "tollSen": 187,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "skve-tanjung-dua-belas",
+      "to": "skve-teluk-panglima-garang",
+      "highway": "E26",
+      "highwayName": "SKVE",
+      "km": 4.0,
+      "tollSen": 83,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "skve-teluk-panglima-garang",
+      "to": "skve-pulau-indah",
+      "highway": "E26",
+      "highwayName": "SKVE",
+      "km": 19.0,
+      "tollSen": 360,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-banting",
+      "to": "skve-tanjung-dua-belas",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 8.6,
+      "tollSen": 258,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "skve-tanjung-dua-belas",
+      "to": "wce-sae",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 9.4,
+      "tollSen": 183,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "wce-banting",
+      "to": "wce-sae",
+      "highway": "E32",
+      "highwayName": "West Coast Expressway",
+      "km": 17.9,
+      "tollSen": 353,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "perai",
+      "to": "george-town",
+      "highway": "E36",
+      "highwayName": "Penang Bridge",
+      "km": 16.3,
+      "tollSen": 574,
+      "tollFree": false,
+      "oneWay": true
+    },
+    {
+      "from": "george-town",
+      "to": "perai",
+      "highway": "E36",
+      "highwayName": "Penang Bridge",
+      "km": 16.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": true
+    },
+    {
+      "from": "bandar-cassia",
+      "to": "george-town",
+      "highway": "E28",
+      "highwayName": "Penang Second Bridge",
+      "km": 35.4,
+      "tollSen": 574,
+      "tollFree": false,
+      "oneWay": true
+    },
+    {
+      "from": "george-town",
+      "to": "bandar-cassia",
+      "highway": "E28",
+      "highwayName": "Penang Second Bridge",
+      "km": 35.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": true
+    },
+    {
+      "from": "taiping",
+      "to": "taiping-utara",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 12.2,
+      "tollSen": 12,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "taiping",
+      "to": "changkat-jering",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 10.5,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "taiping",
+      "to": "wce-taiping-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 12.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya",
+      "to": "putrajaya-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 15.1,
+      "tollSen": 111,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya",
+      "to": "kajang-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 12.0,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya",
+      "to": "skve-ayer-hitam",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 13.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya",
+      "to": "sungai-besi",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 19.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "muar",
+      "to": "bukit-gambir",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 21.7,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "muar",
+      "to": "tangkak",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 24.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "muar",
+      "to": "pagoh",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 23.7,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kemaman",
+      "to": "cukai",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 17.0,
+      "tollSen": 18,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kajang",
+      "to": "kajang-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 5.9,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kajang",
+      "to": "kajang-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 6.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bentong",
+      "to": "bentong-barat",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 10.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bentong",
+      "to": "bentong-timur",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 6.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-petani",
+      "to": "sungai-petani-utara",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sungai-petani",
+      "to": "sungai-petani-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "batu-pahat",
+      "to": "yong-peng-utara",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 25.4,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "batu-pahat",
+      "to": "ayer-hitam",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 33.8,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "desaru",
+      "to": "sde-penawar",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 6.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "jalan-duta",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 7.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "sungai-besi",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 14.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "gombak",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 14.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kangar",
+      "to": "jitra",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 38.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "simpang-ampat",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 11.5,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "pedas-linggi",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 30.8,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "ipoh",
+      "to": "ipoh-utara",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 12.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "ipoh",
+      "to": "ipoh-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tanjung-malim",
+      "to": "tanjung-malim-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 5.8,
+      "tollSen": 20,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "tanjung-malim",
+      "to": "behrang",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 10.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "klia-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 11.7,
+      "tollSen": 115,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "nilai-utara",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 23.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "bandar-serenia",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 16.0,
+      "tollSen": 20,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sitiawan",
+      "to": "wce-sitiawan",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 8.7,
+      "tollSen": 92,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sitiawan",
+      "to": "wce-sitiawan-utara",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 5.6,
+      "tollSen": 56,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sitiawan",
+      "to": "wce-lekir",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 15.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "banting",
+      "to": "wce-banting",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 12.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "banting",
+      "to": "skve-teluk-panglima-garang",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 13.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jerantut",
+      "to": "temerloh-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 52.7,
+      "tollSen": 10,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "butterworth",
+      "to": "sungai-dua",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 10.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "butterworth",
+      "to": "seberang-jaya",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 7.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "butterworth",
+      "to": "perai",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seremban",
+      "to": "seremban-ic",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 3.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seremban",
+      "to": "setul",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 7.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seremban",
+      "to": "ampangan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 11.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seremban",
+      "to": "port-dickson-ic",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kluang",
+      "to": "ayer-hitam",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 19.9,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "teluk-intan",
+      "to": "bidor",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 42.9,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "teluk-intan",
+      "to": "sungkai",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 48.6,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "teluk-intan",
+      "to": "wce-teluk-intan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-kangsar",
+      "to": "kuala-kangsar-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 5.5,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuantan",
+      "to": "kuantan-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 14.6,
+      "tollSen": 10,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuantan",
+      "to": "jabor",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 25.1,
+      "tollSen": 20,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "alor-gajah",
+      "to": "simpang-ampat",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 8.6,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-pilah",
+      "to": "seremban-ic",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 41.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "dungun",
+      "to": "dungun-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 15.1,
+      "tollSen": 18,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "dungun",
+      "to": "bukit-besi",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 31.0,
+      "tollSen": 16,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar",
+      "to": "alor-setar-utara",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar",
+      "to": "alor-setar-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 5.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar",
+      "to": "hutan-kampung",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 8.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jasin",
+      "to": "jasin-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 12.9,
+      "tollSen": 16,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "lumut",
+      "to": "wce-sitiawan-utara",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 15.8,
+      "tollSen": 56,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "shah-alam",
+      "to": "shah-alam-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 9.0,
+      "tollSen": 25,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "shah-alam",
+      "to": "bukit-raja",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 8.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "shah-alam",
+      "to": "usj",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 10.9,
+      "tollSen": 20,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "genting-highlands",
+      "to": "genting-sempah",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 15.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-mertajam",
+      "to": "juru",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-mertajam",
+      "to": "kubang-semang",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-mertajam",
+      "to": "seberang-jaya",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "port-dickson",
+      "to": "lukut",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 11.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "johor-bahru",
+      "to": "skudai",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 22.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "johor-bahru",
+      "to": "sde-ulu-tiram",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 19.5,
+      "tollSen": 45,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "sabak-bernam",
+      "to": "wce-hutan-melintang",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 6.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "gerik",
+      "to": "kuala-kangsar-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 92.3,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-terengganu",
+      "to": "kuala-terengganu-ic",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 17.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "parit-buntar",
+      "to": "bandar-baharu",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 8.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "parit-buntar",
+      "to": "jawi",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 8.1,
+      "tollSen": 12,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "parit-buntar",
+      "to": "alor-pongsu",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 14.5,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "melaka",
+      "to": "ayer-keroh",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 16.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "pekan",
+      "to": "gambang",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 59.5,
+      "tollSen": 10,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "pekan",
+      "to": "kuantan-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 53.9,
+      "tollSen": 10,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "klang",
+      "to": "bukit-raja",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 6.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klang",
+      "to": "wce-bukit-raja-selatan",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 8.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klang",
+      "to": "wce-sae",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 11.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "temerloh",
+      "to": "temerloh-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 10.2,
+      "tollSen": 10,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kulim",
+      "to": "lunas",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 9.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "tangkak",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 55.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "yong-peng-utara",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 76.0,
+      "tollSen": 8,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kota-tinggi",
+      "to": "sde-ulu-tiram",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 23.2,
+      "tollSen": 45,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-selangor",
+      "to": "wce-assam-jawa",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 17.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-selangor",
+      "to": "sungai-buloh",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 50.3,
+      "tollSen": 17,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-kayu-hitam",
+      "to": "jitra",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 25.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jerteh",
+      "to": "kuala-terengganu-ic",
+      "highway": "local",
+      "highwayName": "Access road",
+      "km": 89.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tapah",
+      "to": "tapah-ic",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 3.4,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "cameron-highlands",
+      "to": "tapah-ic",
+      "highway": "FT59",
+      "highwayName": "Tapah-Cameron Highlands road",
+      "km": 56.6,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "cameron-highlands",
+      "to": "simpang-pulai",
+      "highway": "FT185",
+      "highwayName": "Simpang Pulai-Cameron Highlands road",
+      "km": 80.2,
+      "tollSen": 4,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "johor-bahru",
+      "to": "sde-cahaya-baru",
+      "highway": "local",
+      "highwayName": "Access road (toll plaza ramp)",
+      "km": 41.1,
+      "tollSen": 145,
+      "tollFree": false,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "kuala-selangor",
+      "highway": "FT54",
+      "highwayName": "Federal Route 54",
+      "km": 68.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-selangor",
+      "to": "klang",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 46.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-selangor",
+      "to": "sabak-bernam",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 64.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sabak-bernam",
+      "to": "teluk-intan",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 32.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sabak-bernam",
+      "to": "sitiawan",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 71.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "teluk-intan",
+      "to": "tapah",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 50.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "teluk-intan",
+      "to": "sitiawan",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 58.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "lumut",
+      "to": "sitiawan",
+      "highway": "FT60",
+      "highwayName": "Federal Route 60",
+      "km": 13.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "ipoh",
+      "to": "sitiawan",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 72.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-kangsar",
+      "to": "gerik",
+      "highway": "FT76",
+      "highwayName": "Federal Route 76",
+      "km": 96.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "gerik",
+      "to": "baling",
+      "highway": "FT76",
+      "highwayName": "Federal Route 76",
+      "km": 57.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "gerik",
+      "to": "jeli",
+      "highway": "FT4",
+      "highwayName": "East-West Highway",
+      "km": 123.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "baling",
+      "to": "kulim",
+      "highway": "FT4",
+      "highwayName": "Federal Route 4",
+      "km": 61.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "baling",
+      "to": "sungai-petani",
+      "highway": "FT67",
+      "highwayName": "Federal Route 67",
+      "km": 55.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bukit-mertajam",
+      "to": "kulim",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 14.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "butterworth",
+      "to": "bukit-mertajam",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 14.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "alor-setar",
+      "to": "kangar",
+      "highway": "FT7",
+      "highwayName": "Federal Route 7",
+      "km": 55.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kangar",
+      "to": "bukit-kayu-hitam",
+      "highway": "FT194",
+      "highwayName": "Federal Route 194",
+      "km": 34.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jeli",
+      "to": "machang",
+      "highway": "FT4",
+      "highwayName": "Federal Route 4",
+      "km": 57.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jeli",
+      "to": "pasir-mas",
+      "highway": "FT4",
+      "highwayName": "Federal Route 4",
+      "km": 70.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jeli",
+      "to": "gua-musang",
+      "highway": "FT66",
+      "highwayName": "Federal Route 66",
+      "km": 111.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jeli",
+      "to": "kota-bharu",
+      "highway": "FT4",
+      "highwayName": "Federal Route 4",
+      "km": 88.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "gua-musang",
+      "to": "kuala-krai",
+      "highway": "FT8",
+      "highwayName": "Federal Route 8",
+      "km": 116.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-krai",
+      "to": "machang",
+      "highway": "FT8",
+      "highwayName": "Federal Route 8",
+      "km": 28.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "machang",
+      "to": "kota-bharu",
+      "highway": "FT8",
+      "highwayName": "Federal Route 8",
+      "km": 42.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "machang",
+      "to": "pasir-mas",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 39.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "pasir-mas",
+      "to": "kota-bharu",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 18.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "machang",
+      "to": "jerteh",
+      "highway": "FT4",
+      "highwayName": "Federal Route 4",
+      "km": 36.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jerteh",
+      "to": "kota-bharu",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 59.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "cameron-highlands",
+      "to": "gua-musang",
+      "highway": "FT185",
+      "highwayName": "Federal Route 185",
+      "km": 123.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "cameron-highlands",
+      "to": "kuala-lipis",
+      "highway": "FT102",
+      "highwayName": "Federal Route 102",
+      "km": 132.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "cameron-highlands",
+      "to": "raub",
+      "highway": "FT102",
+      "highwayName": "Federal Route 102",
+      "km": 143.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tanjung-malim",
+      "to": "raub",
+      "highway": "FT55",
+      "highwayName": "Federal Route 55",
+      "km": 87.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bentong",
+      "to": "raub",
+      "highway": "FT8/FT34",
+      "highwayName": "Federal Route 8 / Central Spine Road",
+      "km": 33.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "raub",
+      "to": "kuala-lipis",
+      "highway": "FT8/FT34",
+      "highwayName": "Federal Route 8 / Central Spine Road",
+      "km": 58.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-lipis",
+      "to": "gua-musang",
+      "highway": "FT8/FT34",
+      "highwayName": "Federal Route 8 / Central Spine Road",
+      "km": 99.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-lipis",
+      "to": "jerantut",
+      "highway": "FT64",
+      "highwayName": "Federal Route 64",
+      "km": 59.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "raub",
+      "to": "jerantut",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 93.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jerantut",
+      "to": "kuantan",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 152.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "temerloh",
+      "to": "kuala-pilah",
+      "highway": "FT10",
+      "highwayName": "Federal Route 10",
+      "km": 105.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bentong",
+      "to": "kuala-pilah",
+      "highway": "FT9",
+      "highwayName": "Federal Route 9",
+      "km": 125.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "temerloh",
+      "highway": "FT10",
+      "highwayName": "Federal Route 10",
+      "km": 156.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "kuantan",
+      "highway": "FT12",
+      "highwayName": "Federal Route 12",
+      "km": 178.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "pekan",
+      "highway": "FT12",
+      "highwayName": "Federal Route 12",
+      "km": 166.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "segamat",
+      "to": "rompin",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 149.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-pilah",
+      "to": "segamat",
+      "highway": "FT10",
+      "highwayName": "Federal Route 10",
+      "km": 90.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-pilah",
+      "to": "tampin",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 37.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-pilah",
+      "to": "seremban",
+      "highway": "FT51",
+      "highwayName": "Federal Route 51",
+      "km": 37.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "seremban",
+      "highway": "FT1",
+      "highwayName": "Federal Route 1",
+      "km": 48.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "melaka",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 38.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "segamat",
+      "highway": "FT1",
+      "highwayName": "Federal Route 1",
+      "km": 82.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tampin",
+      "to": "alor-gajah",
+      "highway": "FT61",
+      "highwayName": "Federal Route 61",
+      "km": 14.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "alor-gajah",
+      "to": "melaka",
+      "highway": "FT61",
+      "highwayName": "Federal Route 61",
+      "km": 24.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "melaka",
+      "to": "jasin",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 29.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "melaka",
+      "to": "muar",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 44.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "melaka",
+      "to": "port-dickson",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 79.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jasin",
+      "to": "muar",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 38.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "jasin",
+      "to": "segamat",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 67.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "muar",
+      "to": "batu-pahat",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 51.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "muar",
+      "to": "segamat",
+      "highway": "FT23",
+      "highwayName": "Federal Route 23",
+      "km": 79.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "batu-pahat",
+      "to": "kluang",
+      "highway": "FT50",
+      "highwayName": "Federal Route 50",
+      "km": 53.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kluang",
+      "to": "segamat",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 112.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kluang",
+      "to": "mersing",
+      "highway": "FT50",
+      "highwayName": "Federal Route 50",
+      "km": 87.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kluang",
+      "to": "kota-tinggi",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 89.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-tinggi",
+      "to": "mersing",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 92.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-tinggi",
+      "to": "johor-bahru",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 39.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-tinggi",
+      "to": "desaru",
+      "highway": "FT92",
+      "highwayName": "Federal Route 92",
+      "km": 50.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "mersing",
+      "to": "rompin",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 64.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "rompin",
+      "to": "pekan",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 90.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "pekan",
+      "to": "kuantan",
+      "highway": "FT3",
+      "highwayName": "Federal Route 3",
+      "km": 47.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "seremban",
+      "to": "port-dickson",
+      "highway": "FT53",
+      "highwayName": "Federal Route 53",
+      "km": 31.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klang",
+      "to": "shah-alam",
+      "highway": "FT2",
+      "highwayName": "Federal Highway",
+      "km": 9.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "shah-alam",
+      "highway": "FT2",
+      "highwayName": "Federal Highway",
+      "km": 25.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kl",
+      "to": "kajang",
+      "highway": "FT1",
+      "highwayName": "Federal Route 1",
+      "km": 22.8,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "tanjung-malim",
+      "to": "genting-highlands",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 63.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kuala-selangor",
+      "to": "tanjung-malim",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 74.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "port-dickson",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 50.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "banting",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 30.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klia",
+      "to": "seremban",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 48.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "banting",
+      "to": "port-dickson",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 68.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "klang",
+      "to": "banting",
+      "highway": "FT5",
+      "highwayName": "Federal Route 5",
+      "km": 33.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "putrajaya",
+      "to": "kajang",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 18.2,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-kinabalu",
+      "to": "ranau",
+      "highway": "FT22",
+      "highwayName": "Federal Route 22",
+      "km": 107.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "ranau",
+      "to": "sandakan",
+      "highway": "FT22",
+      "highwayName": "Pan Borneo Highway",
+      "km": 225.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sandakan",
+      "to": "lahad-datu",
+      "highway": "FT13",
+      "highwayName": "Pan Borneo Highway",
+      "km": 174.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "lahad-datu",
+      "to": "tawau",
+      "highway": "FT13",
+      "highwayName": "Pan Borneo Highway",
+      "km": 149.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-kinabalu",
+      "to": "keningau",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 113.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "ranau",
+      "to": "keningau",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 111.9,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "kota-kinabalu",
+      "to": "sipitang",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 154.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "keningau",
+      "to": "sipitang",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 128.7,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "keningau",
+      "to": "tawau",
+      "highway": "state",
+      "highwayName": "State road",
+      "km": 342.0,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sipitang",
+      "to": "lawas",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 44.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "lawas",
+      "to": "limbang",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway corridor via Brunei",
+      "km": 66.6,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "limbang",
+      "to": "miri",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway corridor via Brunei",
+      "km": 169.4,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "miri",
+      "to": "bintulu",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 210.5,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "bintulu",
+      "to": "sibu",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 211.1,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sibu",
+      "to": "sri-aman",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 187.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    },
+    {
+      "from": "sri-aman",
+      "to": "kuching",
+      "highway": "FT1",
+      "highwayName": "Pan Borneo Highway",
+      "km": 189.3,
+      "tollSen": 0,
+      "tollFree": true,
+      "oneWay": false
+    }
+  ],
+  "stops": [
+    {
+      "id": "obr-sungai-buloh-e1-s",
+      "name": "OBR Sungai Buloh",
+      "highway": "E1",
+      "direction": "south",
+      "km": 458.3,
+      "lat": 3.1884,
+      "lon": 101.58659,
+      "type": "obr",
+      "petrol": ["Petron", "BHP"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "obr-sungai-buloh-e1-n",
+      "name": "OBR Sungai Buloh",
+      "highway": "E1",
+      "direction": "north",
+      "km": 458.3,
+      "lat": 3.1884,
+      "lon": 101.58659,
+      "type": "obr",
+      "petrol": ["Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-sungai-buloh-e1-s",
+      "name": "Lay-by Sungai Buloh",
+      "highway": "E1",
+      "direction": "south",
+      "km": 450.8,
+      "lat": 3.22356,
+      "lon": 101.57691,
+      "type": "layby",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-rawang-e1-n",
+      "name": "R&R Rawang",
+      "highway": "E1",
+      "direction": "north",
+      "km": 440.0,
+      "lat": 3.32996,
+      "lon": 101.55831,
+      "type": "rnr",
+      "petrol": ["Petronas", "Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-ulu-bernam-e1-s",
+      "name": "R&R Ulu Bernam",
+      "highway": "E1",
+      "direction": "south",
+      "km": 398.0,
+      "lat": 3.6635,
+      "lon": 101.51927,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-tanjong-malim-e1-n",
+      "name": "Lay-by Tanjong Malim",
+      "highway": "E1",
+      "direction": "north",
+      "km": 396.4,
+      "lat": 3.67691,
+      "lon": 101.50039,
+      "type": "layby",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-behrang-e1-n",
+      "name": "Lay-by Behrang",
+      "highway": "E1",
+      "direction": "north",
+      "km": 383.2,
+      "lat": 3.78197,
+      "lon": 101.44642,
+      "type": "layby",
+      "petrol": ["Petron"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-behrang-e1-s",
+      "name": "Lay-by Behrang",
+      "highway": "E1",
+      "direction": "south",
+      "km": 382.8,
+      "lat": 3.78268,
+      "lon": 101.44638,
+      "type": "layby",
+      "petrol": ["Petron"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-ladang-bikam-e1-n",
+      "name": "Lay-by Ladang Bikam",
+      "highway": "E1",
+      "direction": "north",
+      "km": 346.4,
+      "lat": 4.0443,
+      "lon": 101.31067,
+      "type": "layby",
+      "petrol": ["BHP"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-ladang-bikam-e1-s",
+      "name": "Lay-by Ladang Bikam",
+      "highway": "E1",
+      "direction": "south",
+      "km": 347.4,
+      "lat": 4.04361,
+      "lon": 101.31168,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-tapah-e1-n",
+      "name": "R&R Tapah",
+      "highway": "E1",
+      "direction": "north",
+      "km": 331.8,
+      "lat": 4.17884,
+      "lon": 101.29,
+      "type": "rnr",
+      "petrol": ["Petronas", "Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-tapah-e1-s",
+      "name": "R&R Tapah",
+      "highway": "E1",
+      "direction": "south",
+      "km": 331.6,
+      "lat": 4.18036,
+      "lon": 101.2899,
+      "type": "rnr",
+      "petrol": ["Shell", "BHP"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-gua-tempurung-e1-s",
+      "name": "Lay-by Gua Tempurung",
+      "highway": "E1",
+      "direction": "south",
+      "km": 300.4,
+      "lat": 4.42661,
+      "lon": 101.19931,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-simpang-pulai-e1-n",
+      "name": "Lay-by Simpang Pulai",
+      "highway": "E1",
+      "direction": "north",
+      "km": 290.9,
+      "lat": 4.4996,
+      "lon": 101.15173,
+      "type": "layby",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-simpang-pulai-e1-s",
+      "name": "Lay-by Simpang Pulai",
+      "highway": "E1",
+      "direction": "south",
+      "km": 290.2,
+      "lat": 4.50021,
+      "lon": 101.15186,
+      "type": "layby",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-sungai-perak-e1-n",
+      "name": "R&R Sungai Perak",
+      "highway": "E1",
+      "direction": "north",
+      "km": 249.3,
+      "lat": 4.71373,
+      "lon": 100.94471,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-sungai-perak-e1-s",
+      "name": "R&R Sungai Perak",
+      "highway": "E1",
+      "direction": "south",
+      "km": 249.3,
+      "lat": 4.71489,
+      "lon": 100.94547,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-bukit-gantang-e1-n",
+      "name": "Lay-by Bukit Gantang",
+      "highway": "E1",
+      "direction": "north",
+      "km": 225.4,
+      "lat": 4.77275,
+      "lon": 100.7624,
+      "type": "layby",
+      "petrol": ["Caltex"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-bukit-gantang-e1-s",
+      "name": "Lay-by Bukit Gantang",
+      "highway": "E1",
+      "direction": "south",
+      "km": 225.0,
+      "lat": 4.77402,
+      "lon": 100.75447,
+      "type": "layby",
+      "petrol": ["Petron", "Caltex"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-taiping-e1-n",
+      "name": "Lay-by Taiping",
+      "highway": "E1",
+      "direction": "north",
+      "km": 213.0,
+      "lat": 4.82942,
+      "lon": 100.67488,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-taiping-e1-s",
+      "name": "Lay-by Taiping",
+      "highway": "E1",
+      "direction": "south",
+      "km": 212.6,
+      "lat": 4.83194,
+      "lon": 100.67584,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gunung-semanggol-e1-n",
+      "name": "R&R Gunung Semanggol",
+      "highway": "E1",
+      "direction": "north",
+      "km": 195.6,
+      "lat": 4.98286,
+      "lon": 100.66597,
+      "type": "rnr",
+      "petrol": ["Petron"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gunung-semanggol-e1-s",
+      "name": "R&R Gunung Semanggol",
+      "highway": "E1",
+      "direction": "south",
+      "km": 194.8,
+      "lat": 4.98907,
+      "lon": 100.66432,
+      "type": "rnr",
+      "petrol": ["Petronas", "Petron"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-alor-pongsu-e1-n",
+      "name": "Lay-by Alor Pongsu",
+      "highway": "E1",
+      "direction": "north",
+      "km": 178.9,
+      "lat": 5.07829,
+      "lon": 100.58235,
+      "type": "layby",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-alor-pongsu-e1-s",
+      "name": "Lay-by Alor Pongsu",
+      "highway": "E1",
+      "direction": "south",
+      "km": 179.6,
+      "lat": 5.08061,
+      "lon": 100.58112,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-sungai-bakap-e1-n",
+      "name": "Lay-by Sungai Bakap",
+      "highway": "E1",
+      "direction": "north",
+      "km": 158.2,
+      "lat": 5.22313,
+      "lon": 100.48557,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-sungai-bakap-e1-s",
+      "name": "Lay-by Sungai Bakap",
+      "highway": "E1",
+      "direction": "south",
+      "km": 158.0,
+      "lat": 5.22582,
+      "lon": 100.48619,
+      "type": "layby",
+      "petrol": ["Petron", "Petronas", "Shell"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-juru-e1-n",
+      "name": "R&R Juru",
+      "highway": "E1",
+      "direction": "north",
+      "km": 141.6,
+      "lat": 5.35398,
+      "lon": 100.41766,
+      "type": "rnr",
+      "petrol": ["Petronas", "Caltex"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-juru-e1-s",
+      "name": "R&R Juru",
+      "highway": "E1",
+      "direction": "south",
+      "km": 141.8,
+      "lat": 5.3528,
+      "lon": 100.42114,
+      "type": "rnr",
+      "petrol": ["Caltex", "Petron", "Shell"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-sungai-muda-e1-n",
+      "name": "Lay-by Sungai Muda",
+      "highway": "E1",
+      "direction": "north",
+      "km": 116.0,
+      "lat": 5.55836,
+      "lon": 100.43902,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-tikam-batu-e1-s",
+      "name": "Lay-by Tikam Batu",
+      "highway": "E1",
+      "direction": "south",
+      "km": 112.5,
+      "lat": 5.5739,
+      "lon": 100.45341,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-gurun-e1-n",
+      "name": "R&R Gurun",
+      "highway": "E1",
+      "direction": "north",
+      "km": 80.7,
+      "lat": 5.8329,
+      "lon": 100.48713,
+      "type": "rnr",
+      "petrol": ["Shell", "Caltex"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gurun-e1-s",
+      "name": "R&R Gurun",
+      "highway": "E1",
+      "direction": "south",
+      "km": 81.0,
+      "lat": 5.83065,
+      "lon": 100.48896,
+      "type": "rnr",
+      "petrol": ["Shell", "Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-bukit-kobah-e1-s",
+      "name": "Lay-by Bukit Kobah",
+      "highway": "E1",
+      "direction": "south",
+      "km": 64.9,
+      "lat": 5.96615,
+      "lon": 100.44592,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-kepala-batas-e1-n",
+      "name": "Lay-by Kepala Batas",
+      "highway": "E1",
+      "direction": "north",
+      "km": 30.5,
+      "lat": 6.2488,
+      "lon": 100.43526,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-kepala-batas-e1-s",
+      "name": "Lay-by Kepala Batas",
+      "highway": "E1",
+      "direction": "south",
+      "km": 38.8,
+      "lat": 6.18099,
+      "lon": 100.41034,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-serdang-e2-n",
+      "name": "Lay-by Serdang",
+      "highway": "E2",
+      "direction": "north",
+      "km": 305.2,
+      "lat": 3.00858,
+      "lon": 101.72269,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-serdang-e2-s",
+      "name": "Lay-by Serdang",
+      "highway": "E2",
+      "direction": "south",
+      "km": 308.2,
+      "lat": 3.02399,
+      "lon": 101.7132,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-nilai-e2-n",
+      "name": "Lay-by Nilai",
+      "highway": "E2",
+      "direction": "north",
+      "km": 287.0,
+      "lat": 2.86356,
+      "lon": 101.7892,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-nilai-e2-s",
+      "name": "Lay-by Nilai",
+      "highway": "E2",
+      "direction": "south",
+      "km": 286.5,
+      "lat": 2.85791,
+      "lon": 101.78785,
+      "type": "layby",
+      "petrol": ["BHP"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-seremban-e2-n",
+      "name": "R&R Seremban",
+      "highway": "E2",
+      "direction": "north",
+      "km": 272.2,
+      "lat": 2.75692,
+      "lon": 101.84602,
+      "type": "rnr",
+      "petrol": ["Shell", "Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-seremban-e2-s",
+      "name": "R&R Seremban",
+      "highway": "E2",
+      "direction": "south",
+      "km": 274.4,
+      "lat": 2.76431,
+      "lon": 101.83014,
+      "type": "rnr",
+      "petrol": ["Petronas", "Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-senawang-e2-n",
+      "name": "Lay-by Senawang",
+      "highway": "E2",
+      "direction": "north",
+      "km": 248.4,
+      "lat": 2.63115,
+      "lon": 101.9985,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-senawang-e2-s",
+      "name": "Lay-by Senawang",
+      "highway": "E2",
+      "direction": "south",
+      "km": 249.9,
+      "lat": 2.64095,
+      "lon": 101.99524,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-pedas-linggi-e2-n",
+      "name": "Lay-by Pedas Linggi",
+      "highway": "E2",
+      "direction": "north",
+      "km": 225.2,
+      "lat": 2.46719,
+      "lon": 102.12099,
+      "type": "layby",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-pedas-linggi-e2-s",
+      "name": "Lay-by Pedas Linggi",
+      "highway": "E2",
+      "direction": "south",
+      "km": 230.3,
+      "lat": 2.501,
+      "lon": 102.09321,
+      "type": "layby",
+      "petrol": ["Shell", "Petron"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "obr-ayer-keroh-e2-both",
+      "name": "OBR Ayer Keroh",
+      "highway": "E2",
+      "direction": "both",
+      "km": 210.0,
+      "lat": 2.39643,
+      "lon": 102.22175,
+      "type": "obr",
+      "petrol": ["Caltex", "Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-ayer-keroh-e2-n",
+      "name": "R&R Ayer Keroh",
+      "highway": "E2",
+      "direction": "north",
+      "km": 205.1,
+      "lat": 2.36398,
+      "lon": 102.24678,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-kampung-bemban-e2-n",
+      "name": "Lay-by Kampung Bemban",
+      "highway": "E2",
+      "direction": "north",
+      "km": 185.2,
+      "lat": 2.28403,
+      "lon": 102.39759,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-kampung-bemban-e2-s",
+      "name": "Lay-by Kampung Bemban",
+      "highway": "E2",
+      "direction": "south",
+      "km": 184.3,
+      "lat": 2.28455,
+      "lon": 102.41045,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-tangkak-e2-n",
+      "name": "Lay-by Tangkak",
+      "highway": "E2",
+      "direction": "north",
+      "km": 161.5,
+      "lat": 2.22648,
+      "lon": 102.59974,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-tangkak-e2-s",
+      "name": "Lay-by Tangkak",
+      "highway": "E2",
+      "direction": "south",
+      "km": 165.4,
+      "lat": 2.23573,
+      "lon": 102.57005,
+      "type": "layby",
+      "petrol": ["Shell"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-pagoh-e2-n",
+      "name": "R&R Pagoh",
+      "highway": "E2",
+      "direction": "north",
+      "km": 146.6,
+      "lat": 2.14844,
+      "lon": 102.69973,
+      "type": "rnr",
+      "petrol": ["Shell", "BHP"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-pagoh-e2-s",
+      "name": "R&R Pagoh",
+      "highway": "E2",
+      "direction": "south",
+      "km": 135.2,
+      "lat": 2.12204,
+      "lon": 102.79263,
+      "type": "rnr",
+      "petrol": ["BHP", "Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-yong-peng-e2-n",
+      "name": "Lay-by Yong Peng",
+      "highway": "E2",
+      "direction": "north",
+      "km": 108.9,
+      "lat": 2.06543,
+      "lon": 102.98161,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-yong-peng-e2-s",
+      "name": "Lay-by Yong Peng",
+      "highway": "E2",
+      "direction": "south",
+      "km": 105.4,
+      "lat": 2.04364,
+      "lon": 103.00361,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-machap-e2-n",
+      "name": "R&R Machap",
+      "highway": "E2",
+      "direction": "north",
+      "km": 75.1,
+      "lat": 1.8965,
+      "lon": 103.22451,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-machap-e2-s",
+      "name": "R&R Machap",
+      "highway": "E2",
+      "direction": "south",
+      "km": 74.7,
+      "lat": 1.89565,
+      "lon": 103.22841,
+      "type": "rnr",
+      "petrol": ["Petronas", "Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-simpang-renggam-e2-n",
+      "name": "Lay-by Simpang Renggam",
+      "highway": "E2",
+      "direction": "north",
+      "km": 54.0,
+      "lat": 1.76536,
+      "lon": 103.3522,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-simpang-renggam-e2-s",
+      "name": "Lay-by Simpang Renggam",
+      "highway": "E2",
+      "direction": "south",
+      "km": 54.3,
+      "lat": 1.76593,
+      "lon": 103.35215,
+      "type": "layby",
+      "petrol": ["Petron"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-kulai-e2-n",
+      "name": "Lay-by Kulai",
+      "highway": "E2",
+      "direction": "north",
+      "km": 33.0,
+      "lat": 1.65745,
+      "lon": 103.50696,
+      "type": "layby",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-kulai-e2-s",
+      "name": "Lay-by Kulai",
+      "highway": "E2",
+      "direction": "south",
+      "km": 33.2,
+      "lat": 1.65864,
+      "lon": 103.50565,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "obr-usj-e6-s",
+      "name": "OBR USJ",
+      "highway": "E6",
+      "direction": "south",
+      "km": 9.0,
+      "lat": 3.026029,
+      "lon": 101.5761488,
+      "type": "obr",
+      "petrol": ["Caltex", "Shell"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-dengkil-e6-n",
+      "name": "R&R Dengkil",
+      "highway": "E6",
+      "direction": "north",
+      "km": 22.9,
+      "lat": 2.90903,
+      "lon": 101.6102,
+      "type": "rnr",
+      "petrol": ["Caltex", "Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-dengkil-e6-s",
+      "name": "R&R Dengkil",
+      "highway": "E6",
+      "direction": "south",
+      "km": 23.5,
+      "lat": 2.9034,
+      "lon": 101.61528,
+      "type": "rnr",
+      "petrol": ["Petron", "Shell"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gelang-patah-e3-n",
+      "name": "R&R Gelang Patah",
+      "highway": "E3",
+      "direction": "north",
+      "km": 5.7,
+      "lat": 1.39882,
+      "lon": 103.58674,
+      "type": "rnr",
+      "petrol": ["Petron", "Petronas"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gelang-patah-e3-s",
+      "name": "R&R Gelang Patah",
+      "highway": "E3",
+      "direction": "south",
+      "km": 4.9,
+      "lat": 1.38784,
+      "lon": 103.5931,
+      "type": "rnr",
+      "petrol": ["Petronas", "Shell", "Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-penanti-e15-e",
+      "name": "R&R Penanti",
+      "highway": "E15",
+      "direction": "east",
+      "km": 17.0,
+      "lat": 5.41557,
+      "lon": 100.51665,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-penanti-e15-w",
+      "name": "R&R Penanti",
+      "highway": "E15",
+      "direction": "west",
+      "km": 17.0,
+      "lat": 5.41557,
+      "lon": 100.51665,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-mambau-e29-e",
+      "name": "Lay-by Mambau",
+      "highway": "E29",
+      "direction": "east",
+      "km": 12.5,
+      "lat": 2.62729,
+      "lon": 101.88908,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-mambau-e29-w",
+      "name": "Lay-by Mambau",
+      "highway": "E29",
+      "direction": "west",
+      "km": 12.5,
+      "lat": 2.62814,
+      "lon": 101.88867,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-perasing-e8-n",
+      "name": "R&R Perasing",
+      "highway": "E8",
+      "direction": "north",
+      "km": 261.0,
+      "lat": 4.01946,
+      "lon": 103.31488,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-perasing-e8-s",
+      "name": "R&R Perasing",
+      "highway": "E8",
+      "direction": "south",
+      "km": 261.0,
+      "lat": 4.01946,
+      "lon": 103.31488,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-kijal-e8-n",
+      "name": "R&R Kijal",
+      "highway": "E8",
+      "direction": "north",
+      "km": 297.0,
+      "lat": 4.33202,
+      "lon": 103.30257,
+      "type": "rnr",
+      "petrol": ["Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-kijal-e8-s",
+      "name": "R&R Kijal",
+      "highway": "E8",
+      "direction": "south",
+      "km": 297.0,
+      "lat": 4.3319,
+      "lon": 103.30318,
+      "type": "rnr",
+      "petrol": ["Petron"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "rnr-paka-e8-n",
+      "name": "R&R Paka",
+      "highway": "E8",
+      "direction": "north",
+      "km": 338.0,
+      "lat": 4.64579,
+      "lon": 103.34289,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-paka-e8-s",
+      "name": "R&R Paka",
+      "highway": "E8",
+      "direction": "south",
+      "km": 338.0,
+      "lat": 4.64654,
+      "lon": 103.34393,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-ajil-e8-n",
+      "name": "R&R Ajil",
+      "highway": "E8",
+      "direction": "north",
+      "km": 410.8,
+      "lat": 5.14123,
+      "lon": 103.04101,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-ajil-e8-s",
+      "name": "R&R Ajil",
+      "highway": "E8",
+      "direction": "south",
+      "km": 410.8,
+      "lat": 5.14319,
+      "lon": 103.0415,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-bukit-besi-e8-n",
+      "name": "Lay-by Bukit Besi",
+      "highway": "E8",
+      "direction": "north",
+      "km": 370.0,
+      "lat": 4.84601,
+      "lon": 103.18567,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-bukit-besi-e8-s",
+      "name": "Lay-by Bukit Besi",
+      "highway": "E8",
+      "direction": "south",
+      "km": 370.0,
+      "lat": 4.84601,
+      "lon": 103.18567,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-gombak-e8-e",
+      "name": "Lay-by Gombak",
+      "highway": "E8",
+      "direction": "east",
+      "km": 19.7,
+      "lat": 3.24272,
+      "lon": 101.72883,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-gombak-e8-w",
+      "name": "Lay-by Gombak",
+      "highway": "E8",
+      "direction": "west",
+      "km": 21.4,
+      "lat": 3.25441,
+      "lon": 101.72799,
+      "type": "layby",
+      "petrol": ["BHPetrol"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-genting-sempah-e8-both",
+      "name": "R&R Genting Sempah",
+      "highway": "E8",
+      "direction": "both",
+      "km": 38.3,
+      "lat": 3.35161,
+      "lon": 101.7915,
+      "type": "rnr",
+      "petrol": ["Petronas", "Petron"],
+      "ev": false,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-lentang-e8-e",
+      "name": "Lay-by Lentang",
+      "highway": "E8",
+      "direction": "east",
+      "km": 50.3,
+      "lat": 3.38675,
+      "lon": 101.88623,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-bentong-e8-w",
+      "name": "Lay-by Bentong",
+      "highway": "E8",
+      "direction": "west",
+      "km": 60.8,
+      "lat": 3.47038,
+      "lon": 101.90582,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-lanchang-e8-e",
+      "name": "Lay-by Lanchang",
+      "highway": "E8",
+      "direction": "east",
+      "km": 88.6,
+      "lat": 3.49489,
+      "lon": 102.10168,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-lanchang-e8-w",
+      "name": "Lay-by Lanchang",
+      "highway": "E8",
+      "direction": "west",
+      "km": 88.4,
+      "lat": 3.49361,
+      "lon": 102.10033,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "rnr-temerloh-e8-e",
+      "name": "R&R Temerloh",
+      "highway": "E8",
+      "direction": "east",
+      "km": 128.0,
+      "lat": 3.51292,
+      "lon": 102.44012,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-temerloh-e8-w",
+      "name": "R&R Temerloh",
+      "highway": "E8",
+      "direction": "west",
+      "km": 128.0,
+      "lat": 3.51191,
+      "lon": 102.44051,
+      "type": "rnr",
+      "petrol": ["Shell"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-maran-e8-e",
+      "name": "Lay-by Maran",
+      "highway": "E8",
+      "direction": "east",
+      "km": 160.6,
+      "lat": 3.58165,
+      "lon": 102.70805,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-maran-e8-w",
+      "name": "Lay-by Maran",
+      "highway": "E8",
+      "direction": "west",
+      "km": 161.2,
+      "lat": 3.57902,
+      "lon": 102.71352,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "rnr-gambang-e8-e",
+      "name": "R&R Gambang",
+      "highway": "E8",
+      "direction": "east",
+      "km": 192.1,
+      "lat": 3.72467,
+      "lon": 102.92298,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-gambang-e8-w",
+      "name": "R&R Gambang",
+      "highway": "E8",
+      "direction": "west",
+      "km": 192.0,
+      "lat": 3.72361,
+      "lon": 102.92144,
+      "type": "rnr",
+      "petrol": ["Petronas"],
+      "ev": true,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-kuantan-e8-e",
+      "name": "Lay-by Kuantan",
+      "highway": "E8",
+      "direction": "east",
+      "km": 232.5,
+      "lat": 3.84327,
+      "lon": 103.21032,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-kuantan-e8-w",
+      "name": "Lay-by Kuantan",
+      "highway": "E8",
+      "direction": "west",
+      "km": 232.5,
+      "lat": 3.84276,
+      "lon": 103.21064,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "rnr-sungai-nyior-e32-n",
+      "name": "R&R Sungai Nyior",
+      "highway": "E32",
+      "direction": "north",
+      "km": 254.2,
+      "lat": 4.58071,
+      "lon": 100.74317,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-sungai-nyior-e32-s",
+      "name": "R&R Sungai Nyior",
+      "highway": "E32",
+      "direction": "south",
+      "km": 257.4,
+      "lat": 4.60784,
+      "lon": 100.73537,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-bukit-kapar-e32-both",
+      "name": "R&R Bukit Kapar",
+      "highway": "E32",
+      "direction": "both",
+      "km": 44.6,
+      "lat": 3.17138,
+      "lon": 101.40293,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-johan-setia-e32-n",
+      "name": "R&R Johan Setia",
+      "highway": "E32",
+      "direction": "north",
+      "km": 19.0,
+      "lat": 2.95976,
+      "lon": 101.50062,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-sijangkang-e32-s",
+      "name": "R&R Sijangkang",
+      "highway": "E32",
+      "direction": "south",
+      "km": 17.3,
+      "lat": 2.94619,
+      "lon": 101.50774,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-taiping-selatan-toll-plaza-e32-both",
+      "name": "Lay-by Taiping Selatan toll plaza",
+      "highway": "E32",
+      "direction": "both",
+      "km": 280.4,
+      "lat": 4.7667,
+      "lon": 100.7265,
+      "type": "layby",
+      "petrol": [],
+      "ev": true,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-trong-toll-plaza-e32-both",
+      "name": "Lay-by Trong toll plaza",
+      "highway": "E32",
+      "direction": "both",
+      "km": 267.5,
+      "lat": 4.6946,
+      "lon": 100.7308,
+      "type": "layby",
+      "petrol": [],
+      "ev": true,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-assam-jawa-toll-plaza-e32-both",
+      "name": "Lay-by Assam Jawa toll plaza",
+      "highway": "E32",
+      "direction": "both",
+      "km": 62.4,
+      "lat": 3.3175,
+      "lon": 101.3753,
+      "type": "layby",
+      "petrol": [],
+      "ev": true,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-sae-toll-plaza-e32-both",
+      "name": "Lay-by SAE toll plaza",
+      "highway": "E32",
+      "direction": "both",
+      "km": 24.4,
+      "lat": 2.9848,
+      "lon": 101.4898,
+      "type": "layby",
+      "petrol": [],
+      "ev": true,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "layby-rawang-e1-s",
+      "name": "Lay-by Rawang",
+      "highway": "E1",
+      "direction": "south",
+      "km": 436.3,
+      "lat": 3.35786,
+      "lon": 101.55428,
+      "type": "layby",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": null,
+      "food": null
+    },
+    {
+      "id": "rnr-rtc-perak-gopeng-e1-n",
+      "name": "R&R RTC Perak (Gopeng)",
+      "highway": "E1",
+      "direction": "north",
+      "km": 291.0,
+      "lat": 4.4948,
+      "lon": 101.15387,
+      "type": "rnr",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "layby-ipoh-selatan-toll-plaza-e1-n",
+      "name": "Lay-by Ipoh Selatan toll plaza",
+      "highway": "E1",
+      "direction": "north",
+      "km": 280.0,
+      "lat": 4.58389,
+      "lon": 101.14317,
+      "type": "layby",
+      "petrol": [],
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": null
+    },
+    {
+      "id": "layby-sungai-besi-e2-s",
+      "name": "Lay-by Sungai Besi",
+      "highway": "E2",
+      "direction": "south",
+      "km": 309.4,
+      "lat": 3.03597,
+      "lon": 101.70638,
+      "type": "layby",
+      "petrol": ["Shell", "BHP"],
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-skudai-e2-s",
+      "name": "R&R Skudai",
+      "highway": "E2",
+      "direction": "south",
+      "km": 16.3,
+      "lat": 1.59008,
+      "lon": 103.63515,
+      "type": "rnr",
+      "petrol": ["Shell", "BHP", "Caltex"],
+      "ev": true,
+      "surau": null,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-layang-e22-w",
+      "name": "R&R Layang",
+      "highway": "E22",
+      "direction": "west",
+      "km": 31.0,
+      "lat": 1.57264,
+      "lon": 103.88949,
+      "type": "rnr",
+      "petrol": null,
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-layang-e22-e",
+      "name": "R&R Layang",
+      "highway": "E22",
+      "direction": "east",
+      "km": 32.0,
+      "lat": 1.57545,
+      "lon": 103.89899,
+      "type": "rnr",
+      "petrol": null,
+      "ev": null,
+      "surau": true,
+      "toilet": true,
+      "food": true
+    },
+    {
+      "id": "rnr-tanjung-dua-belas-e26-both",
+      "name": "R&R Tanjung Dua Belas",
+      "highway": "E26",
+      "direction": "both",
+      "km": 27.0,
+      "lat": 2.91247,
+      "lon": 101.52732,
+      "type": "rnr",
+      "petrol": null,
+      "ev": null,
+      "surau": null,
+      "toilet": true,
+      "food": null
+    }
+  ],
+  "cityTolls": [
+    {
+      "id": "ldp-penchala",
+      "name": "LDP, Penchala",
+      "highway": "E11",
+      "fareSen": 210,
+      "lat": 3.17763,
+      "lon": 101.61955
+    },
+    {
+      "id": "ldp-petaling-jaya",
+      "name": "LDP, Petaling Jaya (PJS)",
+      "highway": "E11",
+      "fareSen": 210,
+      "lat": 3.06054,
+      "lon": 101.61378
+    },
+    {
+      "id": "ldp-puchong-barat",
+      "name": "LDP, Puchong Barat (Puchong Jaya)",
+      "highway": "E11",
+      "fareSen": 210,
+      "lat": 3.02062,
+      "lon": 101.60224
+    },
+    {
+      "id": "ldp-puchong-selatan",
+      "name": "LDP, Puchong Selatan",
+      "highway": "E11",
+      "fareSen": 210,
+      "lat": 2.98156,
+      "lon": 101.63645
+    },
+    {
+      "id": "sprint-damansara",
+      "name": "SPRINT, Damansara",
+      "highway": "E23",
+      "fareSen": 200,
+      "lat": 3.12926,
+      "lon": 101.64181
+    },
+    {
+      "id": "sprint-pantai",
+      "name": "SPRINT, Pantai (Kerinchi Link)",
+      "highway": "E23",
+      "fareSen": 250,
+      "lat": 3.12911,
+      "lon": 101.6619
+    },
+    {
+      "id": "sprint-bukit-kiara",
+      "name": "SPRINT, Bukit Kiara (Penchala Link)",
+      "highway": "E23",
+      "fareSen": 300,
+      "lat": 3.16445,
+      "lon": 101.64289
+    },
+    {
+      "id": "npe-pantai-dalam",
+      "name": "NPE, Pantai Dalam",
+      "highway": "E10",
+      "fareSen": 230,
+      "lat": 3.09068,
+      "lon": 101.6708
+    },
+    {
+      "id": "npe-pjs-5",
+      "name": "NPE, PJS 5",
+      "highway": "E10",
+      "fareSen": 230,
+      "lat": 3.07917,
+      "lon": 101.62338
+    },
+    {
+      "id": "npe-pjs-2",
+      "name": "NPE, PJS 2",
+      "highway": "E10",
+      "fareSen": 100,
+      "lat": 3.08396,
+      "lon": 101.63145
+    },
+    {
+      "id": "kesas-kemuning",
+      "name": "KESAS, Kemuning",
+      "highway": "E5",
+      "fareSen": 200,
+      "lat": 2.99748,
+      "lon": 101.52194
+    },
+    {
+      "id": "kesas-sunway",
+      "name": "KESAS, Sunway",
+      "highway": "E5",
+      "fareSen": 200,
+      "lat": 3.05903,
+      "lon": 101.60841
+    },
+    {
+      "id": "kesas-awan-besar-east",
+      "name": "KESAS, Awan Besar (eastbound)",
+      "highway": "E5",
+      "fareSen": 200,
+      "lat": 3.0664,
+      "lon": 101.6649
+    },
+    {
+      "id": "kesas-awan-besar-west",
+      "name": "KESAS, Awan Besar (westbound)",
+      "highway": "E5",
+      "fareSen": 200,
+      "lat": 3.06359,
+      "lon": 101.67929
+    },
+    {
+      "id": "akleh-datuk-keramat",
+      "name": "AKLEH, Datuk Keramat",
+      "highway": "E12",
+      "fareSen": 213,
+      "lat": 3.16563,
+      "lon": 101.72151
+    },
+    {
+      "id": "smart",
+      "name": "SMART Tunnel",
+      "highway": "E38",
+      "fareSen": 300,
+      "lat": 3.10776,
+      "lon": 101.70203
+    },
+    {
+      "id": "mex-salak-selatan",
+      "name": "MEX, Salak Selatan",
+      "highway": "E20",
+      "fareSen": 200,
+      "lat": 3.11072,
+      "lon": 101.71174
+    },
+    {
+      "id": "mex-seri-kembangan",
+      "name": "MEX, Seri Kembangan",
+      "highway": "E20",
+      "fareSen": 220,
+      "lat": 3.01709,
+      "lon": 101.68386
+    },
+    {
+      "id": "mex-putrajaya",
+      "name": "MEX, Putrajaya",
+      "highway": "E20",
+      "fareSen": 350,
+      "lat": 2.9462,
+      "lon": 101.6518
+    },
+    {
+      "id": "duke-batu",
+      "name": "DUKE, Batu",
+      "highway": "E33",
+      "fareSen": 250,
+      "lat": 3.19215,
+      "lon": 101.67519
+    },
+    {
+      "id": "duke-sentul-pasar",
+      "name": "DUKE, Sentul Pasar",
+      "highway": "E33",
+      "fareSen": 250,
+      "lat": 3.19648,
+      "lon": 101.69952
+    },
+    {
+      "id": "duke-ayer-panas",
+      "name": "DUKE, Ayer Panas",
+      "highway": "E33",
+      "fareSen": 250,
+      "lat": 3.18584,
+      "lon": 101.71333
+    },
+    {
+      "id": "duke-segambut",
+      "name": "DUKE 2, Segambut",
+      "highway": "E33",
+      "fareSen": 250,
+      "lat": 3.19085,
+      "lon": 101.65591
+    },
+    {
+      "id": "spe-setiawangsa",
+      "name": "SPE (DUKE 3), Setiawangsa",
+      "highway": "E39",
+      "fareSen": 350,
+      "lat": 3.18126,
+      "lon": 101.73837
+    },
+    {
+      "id": "spe-wangsa-maju",
+      "name": "SPE (DUKE 3), Wangsa Maju",
+      "highway": "E39",
+      "fareSen": 350,
+      "lat": 3.20246,
+      "lon": 101.73559
+    },
+    {
+      "id": "spe-chan-sow-lin",
+      "name": "SPE (DUKE 3), Chan Sow Lin",
+      "highway": "E39",
+      "fareSen": 350,
+      "lat": 3.12845,
+      "lon": 101.71702
+    },
+    {
+      "id": "spe-ampang",
+      "name": "SPE (DUKE 3), Ampang",
+      "highway": "E39",
+      "fareSen": 350,
+      "lat": 3.1618,
+      "lon": 101.7354
+    },
+    {
+      "id": "gce-bukit-jelutong",
+      "name": "GCE, Bukit Jelutong",
+      "highway": "E35",
+      "fareSen": 175,
+      "lat": 3.12367,
+      "lon": 101.52808
+    },
+    {
+      "id": "gce-elmina",
+      "name": "GCE, Elmina",
+      "highway": "E35",
+      "fareSen": 175,
+      "lat": 3.20365,
+      "lon": 101.50726
+    },
+    {
+      "id": "gce-lagong",
+      "name": "GCE, Lagong",
+      "highway": "E35",
+      "fareSen": 175,
+      "lat": 3.26232,
+      "lon": 101.539
+    },
+    {
+      "id": "suke-ampang",
+      "name": "SUKE, Ampang",
+      "highway": "E19",
+      "fareSen": 230,
+      "lat": 3.14739,
+      "lon": 101.76596
+    },
+    {
+      "id": "suke-bukit-teratai",
+      "name": "SUKE, Bukit Teratai",
+      "highway": "E19",
+      "fareSen": 230,
+      "lat": 3.10061,
+      "lon": 101.76052
+    },
+    {
+      "id": "suke-alam-damai",
+      "name": "SUKE, Alam Damai",
+      "highway": "E19",
+      "fareSen": 230,
+      "lat": 3.07491,
+      "lon": 101.73818
+    },
+    {
+      "id": "dash-denai-alam",
+      "name": "DASH, Denai Alam",
+      "highway": "E31",
+      "fareSen": 230,
+      "lat": 3.14857,
+      "lon": 101.50147
+    },
+    {
+      "id": "dash-rrim",
+      "name": "DASH, RRIM (Kwasa Damansara)",
+      "highway": "E31",
+      "fareSen": 230,
+      "lat": 3.15025,
+      "lon": 101.56453
+    },
+    {
+      "id": "dash-kota-damansara",
+      "name": "DASH, Kota Damansara",
+      "highway": "E31",
+      "fareSen": 230,
+      "lat": 3.15762,
+      "lon": 101.59655
+    },
+    {
+      "id": "latar-ijok",
+      "name": "LATAR, Ijok",
+      "highway": "E25",
+      "fareSen": 250,
+      "lat": 3.29067,
+      "lon": 101.39296
+    },
+    {
+      "id": "latar-kuang-barat",
+      "name": "LATAR, Kuang Barat",
+      "highway": "E25",
+      "fareSen": 250,
+      "lat": 3.27158,
+      "lon": 101.47619
+    },
+    {
+      "id": "latar-kuang-timur",
+      "name": "LATAR, Kuang Timur",
+      "highway": "E25",
+      "fareSen": 250,
+      "lat": 3.27064,
+      "lon": 101.53043
+    },
+    {
+      "id": "latar-kundang-barat",
+      "name": "LATAR, Kundang Barat",
+      "highway": "E25",
+      "fareSen": 130,
+      "lat": 3.26964,
+      "lon": 101.51838
+    },
+    {
+      "id": "latar-kundang-timur",
+      "name": "LATAR, Kundang Timur",
+      "highway": "E25",
+      "fareSen": 130,
+      "lat": 3.27159,
+      "lon": 101.50829
+    },
+    {
+      "id": "latar-templer",
+      "name": "LATAR, Taman Rimba Templer",
+      "highway": "E25",
+      "fareSen": 250,
+      "lat": 3.2883,
+      "lon": 101.58206
+    },
+    {
+      "id": "latar-eco-grandeur",
+      "name": "LATAR, Eco Grandeur",
+      "highway": "E25",
+      "fareSen": 115,
+      "lat": 3.28174,
+      "lon": 101.42461
+    },
+    {
+      "id": "besraya-mines-utara",
+      "name": "BESRAYA, Mines Utara",
+      "highway": "E9",
+      "fareSen": 185,
+      "lat": 3.05508,
+      "lon": 101.70729
+    },
+    {
+      "id": "besraya-mines-selatan",
+      "name": "BESRAYA, Mines Selatan",
+      "highway": "E9",
+      "fareSen": 185,
+      "lat": 3.04405,
+      "lon": 101.70842
+    },
+    {
+      "id": "besraya-loke-yew",
+      "name": "BESRAYA, Loke Yew",
+      "highway": "E9",
+      "fareSen": 185,
+      "lat": 3.12059,
+      "lon": 101.72481
+    },
+    {
+      "id": "grand-saga-batu-9",
+      "name": "Grand Saga, Batu 9",
+      "highway": "E7",
+      "fareSen": 130,
+      "lat": 3.07467,
+      "lon": 101.76059
+    },
+    {
+      "id": "grand-saga-batu-11",
+      "name": "Grand Saga, Batu 11",
+      "highway": "E7",
+      "fareSen": 130,
+      "lat": 3.04819,
+      "lon": 101.77598
+    },
+    {
+      "id": "silk-sungai-balak",
+      "name": "SILK, Sungai Balak",
+      "highway": "E18",
+      "fareSen": 166,
+      "lat": 3.00768,
+      "lon": 101.76995
+    },
+    {
+      "id": "silk-sungai-ramal",
+      "name": "SILK, Sungai Ramal",
+      "highway": "E18",
+      "fareSen": 166,
+      "lat": 2.97946,
+      "lon": 101.77539
+    },
+    {
+      "id": "silk-bukit-kajang",
+      "name": "SILK, Bukit Kajang",
+      "highway": "E18",
+      "fareSen": 166,
+      "lat": 2.97588,
+      "lon": 101.81474
+    },
+    {
+      "id": "silk-sungai-long",
+      "name": "SILK, Sungai Long",
+      "highway": "E18",
+      "fareSen": 166,
+      "lat": 3.02806,
+      "lon": 101.81035
+    },
+    {
+      "id": "lksa-seri-muda",
+      "name": "LKSA, Seri Muda",
+      "highway": "E13",
+      "fareSen": 156,
+      "lat": 3.02528,
+      "lon": 101.53054
+    },
+    {
+      "id": "lksa-alam-impian",
+      "name": "LKSA, Alam Impian",
+      "highway": "E13",
+      "fareSen": 83,
+      "lat": 3.02863,
+      "lon": 101.52258
+    },
+    {
+      "id": "ekve-long-ampang",
+      "name": "EKVE, Sungai Long to Ampang",
+      "highway": "E27",
+      "fareSen": 608,
+      "lat": 3.15069,
+      "lon": 101.78857
+    },
+    {
+      "id": "ekve-long-hulu-langat",
+      "name": "EKVE, Sungai Long to Hulu Langat",
+      "highway": "E27",
+      "fareSen": 345,
+      "lat": 3.09356,
+      "lon": 101.80482
+    },
+    {
+      "id": "ekve-long-mahkota",
+      "name": "EKVE, Sungai Long to Bandar Mahkota Cheras",
+      "highway": "E27",
+      "fareSen": 268,
+      "lat": 3.07095,
+      "lon": 101.80594
+    },
+    {
+      "id": "ekve-long-ukay",
+      "name": "EKVE, Sungai Long to Ukay Perdana",
+      "highway": "E27",
+      "fareSen": 509,
+      "lat": 3.1984,
+      "lon": 101.7895
+    },
+    {
+      "id": "ekve-ampang-ukay",
+      "name": "EKVE, Ampang to Ukay Perdana",
+      "highway": "E27",
+      "fareSen": 116,
+      "lat": 3.1984,
+      "lon": 101.7895
+    },
+    {
+      "id": "nnksb-bukit-raja",
+      "name": "NNKSB, Bukit Raja",
+      "highway": "E30",
+      "fareSen": 60,
+      "lat": 3.07514,
+      "lon": 101.42208
+    },
+    {
+      "id": "nnksb-kapar",
+      "name": "NNKSB, Kapar (mainline)",
+      "highway": "E30",
+      "fareSen": 270,
+      "lat": 3.07032,
+      "lon": 101.41634
+    },
+    {
+      "id": "karak-gombak",
+      "name": "KL-Karak, Gombak",
+      "highway": "E8",
+      "fareSen": 600,
+      "lat": 3.24221,
+      "lon": 101.7271
+    },
+    {
+      "id": "karak-bentong",
+      "name": "KL-Karak, Bentong",
+      "highway": "E8",
+      "fareSen": 350,
+      "lat": 3.46966,
+      "lon": 101.90473
+    },
+    {
+      "id": "lekas-ampangan",
+      "name": "LEKAS, Ampangan",
+      "highway": "E21",
+      "fareSen": 230,
+      "lat": 2.75971,
+      "lon": 101.96761
+    },
+    {
+      "id": "penang-bridge",
+      "name": "Penang Bridge (to the island only)",
+      "highway": "E36",
+      "fareSen": 574,
+      "lat": 5.35905,
+      "lon": 100.39419
+    },
+    {
+      "id": "penang-second-bridge",
+      "name": "Penang Second Bridge (to the island only)",
+      "highway": "E28",
+      "fareSen": 574,
+      "lat": 5.22937,
+      "lon": 100.43652
+    },
+    {
+      "id": "borr-perai",
+      "name": "Butterworth Outer Ring Road, Perai",
+      "highway": "E17",
+      "fareSen": 150,
+      "lat": 5.38569,
+      "lon": 100.38565
+    },
+    {
+      "id": "borr-bagan-ajam",
+      "name": "Butterworth Outer Ring Road, Bagan Ajam",
+      "highway": "E17",
+      "fareSen": 150,
+      "lat": 5.43152,
+      "lon": 100.37702
+    },
+    {
+      "id": "borr-sungai-nyior",
+      "name": "Butterworth Outer Ring Road, Sungai Nyior",
+      "highway": "E17",
+      "fareSen": 120,
+      "lat": 5.40564,
+      "lon": 100.38128
+    },
+    {
+      "id": "bke-kubang-semang",
+      "name": "BKE, Kubang Semang",
+      "highway": "E15",
+      "fareSen": 131,
+      "lat": 5.39864,
+      "lon": 100.425
+    },
+    {
+      "id": "bke-lunas",
+      "name": "BKE, Lunas",
+      "highway": "E15",
+      "fareSen": 131,
+      "lat": 5.41707,
+      "lon": 100.53078
+    },
+    {
+      "id": "plus-jitra",
+      "name": "PLUS, Jitra",
+      "highway": "E1",
+      "fareSen": 131,
+      "lat": 6.25216,
+      "lon": 100.43529
+    },
+    {
+      "id": "plus-kempas",
+      "name": "PLUS, Kempas",
+      "highway": "E2",
+      "fareSen": 172,
+      "lat": 1.5541,
+      "lon": 103.70112
+    },
+    {
+      "id": "johor-causeway",
+      "name": "Johor Causeway (Bangunan Sultan Iskandar)",
+      "highway": "E2",
+      "fareSen": 237,
+      "lat": 1.46513,
+      "lon": 103.76725
+    },
+    {
+      "id": "second-link",
+      "name": "Second Link, Tanjung Kupang",
+      "highway": "E3",
+      "fareSen": 614,
+      "lat": 1.38214,
+      "lon": 103.59372
+    },
+    {
+      "id": "linkedua-perling",
+      "name": "LINKEDUA, Perling",
+      "highway": "E3",
+      "fareSen": 188,
+      "lat": 1.48848,
+      "lon": 103.67189
+    },
+    {
+      "id": "linkedua-lima-kedai",
+      "name": "LINKEDUA, Lima Kedai",
+      "highway": "E3",
+      "fareSen": 319,
+      "lat": 1.50588,
+      "lon": 103.60721
+    },
+    {
+      "id": "spdh-mambau",
+      "name": "Seremban-Port Dickson, Mambau",
+      "highway": "E29",
+      "fareSen": 262,
+      "lat": 2.66334,
+      "lon": 101.92265
+    },
+    {
+      "id": "spdh-lukut",
+      "name": "Seremban-Port Dickson, Lukut",
+      "highway": "E29",
+      "fareSen": 65,
+      "lat": 2.58537,
+      "lon": 101.85062
+    }
+  ],
+  "sources": [
+    {
+      "for": "PLUS, E3, E15, E29 and Penang bridge fares: plaza-to-plaza calculator API",
+      "url": "https://plusapp-api-prod1.azurewebsites.net/api/tolls/GetTollFare/JLD/JRU/1",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "PLUS toll fare calculator page",
+      "url": "https://www.plus.com.my/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "PLUS and LPT2 rest stops, KM markers, petrol and EV",
+      "url": "https://www.plus.com.my/our-facilities/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "LPT1 and LPT2 fares",
+      "url": "https://www.afaprime.com/?page_id=328",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "LPT2 fare cross-check",
+      "url": "https://www.lpt2.com.my/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "WCE fares",
+      "url": "https://wce.com.my/toll-rates/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "WCE open sections",
+      "url": "https://wce.com.my/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "WCE rest stops in service, EV chargers",
+      "url": "https://paultan.org/2026/12/21/west-coast-expressway-wce-preparing-for-162000-vehicles-a-day-over-christmas-year-end-holidays/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "SKVE fares",
+      "url": "https://www.skve.com.my/toll-rates",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Senai-Desaru fares (third party copy of the operator chart)",
+      "url": "https://www.klia2.info/trips/highways/sde-senai-desaru-expressway/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "LEKAS fares (third party)",
+      "url": "https://www.klia2.info/trips/highways/lekas-kajang-seremban-highway/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Open-toll plaza fares, KL-Karak, Johor and Penang (third party, checked against LLM on 8 Dec 2026)",
+      "url": "https://lapan-nav.com/ms/toll-fares",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Second check of open-toll fares per highway",
+      "url": "https://en.wikipedia.org/wiki/List_of_expressways_and_highways_in_Malaysia",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Butterworth Outer Ring Road fares",
+      "url": "https://llb.com.my/tambang-tol/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "EKVE fares and Section 2 waiver",
+      "url": "https://en.wikipedia.org/wiki/East_Klang_Valley_Expressway",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "EKVE Section 2 opening",
+      "url": "https://paultan.org/2026/12/24/ekve-section-2-opens-today-with-1-month-free-toll-heres-why-you-still-have-to-pay-at-least-rm1-16-toll/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "NNKSB fares",
+      "url": "https://en.wikipedia.org/wiki/New_North_Klang_Straits_Bypass",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Rest stop, toll plaza and interchange coordinates (ODbL)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Driving distances (OSRM, OpenStreetMap data)",
+      "url": "https://router.project-osrm.org/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "East Coast EV chargers",
+      "url": "https://thereporter.my/balik-kampung-naik-ev-pengecas-pantai-timur/",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Central Spine Road opening, Nov 2026",
+      "url": "https://www.nst.com.my/news/regional/2026/11/1576282/new-117km-central-spine-road-stretch-opens-easing-pahang-kelantan",
+      "checked": "2026-12-28"
+    },
+    {
+      "for": "Christmas toll discount dates",
+      "url": "https://www.thestar.com.my/news/nation/2026/12/16/50-toll-discount-for-christmas-and-chinese-new-year-says-works-minister",
+      "checked": "2026-12-28"
+    }
+  ]
+}

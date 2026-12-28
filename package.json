@@ -1,0 +1,42 @@
+{
+  "name": "kete",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "check": "turbo typecheck test && biome check . && pnpm test:repo && pnpm fingerprint:check",
+    "test:repo": "node --test scripts/*.test.mjs",
+    "fingerprint:check": "node apps/mobile/scripts/check-fingerprint.mjs",
+    "start": "pnpm --filter @kete/mobile exec expo start --dev-client",
+    "api:dev": "pnpm --filter @kete/api-worker dev",
+    "data:build": "node packages/data/scripts/build.mjs",
+    "sim:build": "apps/mobile/scripts/sim-build.sh",
+    "sim:run": "apps/mobile/scripts/sim-run.sh"
+  },
+  "pnpm": {
+    "overrides": {
+      "expo-updates": "-"
+    },
+    "onlyBuiltDependencies": [
+      "dtrace-provider",
+      "esbuild",
+      "sharp",
+      "unrs-resolver",
+      "workerd"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "turbo": "^2.11.17",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

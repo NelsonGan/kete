@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  marketCost,
+  quotaLitres,
+  quotaState,
+  quoteForAmount,
+  quoteForLitres,
+} from '../src/index.ts'
+import { at, DEC, fill, P } from './helpers.ts'
+
+const steps = [
+  { from: '2025-09-30', litres: 300 },
+  { from: '2026-04-01', litres: 200 },
+  { from: '2026-10-01', litres: 300 },
+]
+const aina = { id: P, quota_ml: null, balance_ml: null, balance_at: null }
+const december = [
+  fill('2026-11-29', 57_000, 30),
+  fill('2026-12-02', 57_300, 30.15),
+  fill('2026-12-09', 57_630, 27.64),
+  fill('2026-12-17', 57_804, 29.15),
+  fill('2026-12-23', 58_162, 31.16),
+  fill('2026-12-28', 58_630, 30.15),
+]
+
+test('December: five fills, 148 of 300 L, 152 left until Friday', () => {
+  const state = quotaState(aina, december, steps, at('2026-12-28', 10))
+  assert.equal(state.quotaMl, 300_000)
+  assert.equal(Math.round(state.usedMl / 1000), 148)
+  assert.equal(Math.round(state.leftMl / 1000), 152)
+  assert.equal(state.resetsOn, '2027-01-01')
+  assert.equal(state.daysLeft, 4)
+  assert.equal(state.fills.length, 5)
+  assert.equal(Math.round(state.paceMl / 1000), 164)
+})
+
+test('the limit is dated, not a constant', () => {
+  assert.equal(quotaLitres(steps, '2025-12'), 300)
+  assert.equal(quotaLitres(steps, '2026-04'), 200)
+  assert.equal(quotaLitres(steps, '2026-12'), 300)
+})
+
+test('an official balance becomes the starting point, and shows what is missing', () => {
+  const checked = { ...aina, balance_ml: 124_000, balance_at: at('2026-12-28', 9, 50) }
+  const state = quotaState(checked, december, steps, at('2026-12-28', 10))
+  assert.equal(state.leftMl, 124_000)
+  assert.equal(Math.round(state.unexplainedMl / 1000), 28)
+  // A fill after the check comes off the official figure.
+  const later = quotaState(
+    checked,
+    [...december, fill('2026-12-30', 58_900, 20)],
+    steps,
+    at('2026-12-30', 12),
+  )
+  assert.equal(later.leftMl, 104_000)
+})
+
+test('last month’s balance says nothing about this month', () => {
+  const stale = { ...aina, balance_ml: 10_000, balance_at: at('2026-11-20') }
+  assert.equal(quotaState(stale, [], steps, at('2026-12-01')).leftMl, 300_000)
+})
+
+test('an e-hailing driver keeps their own quota', () => {
+  const driver = { ...aina, quota_ml: 800_000 }
+  assert.equal(quotaState(driver, [], steps, at('2026-12-01')).quotaMl, 800_000)
+})
+
+test('RM60 is 30.15 L within the quota', () => {
+  const quote = quoteForAmount(6_000, { week: DEC, grade: '95', budiLeftMl: 182_000 })
+  assert.deepEqual(quote, {
+    amount_sen: 6_000,
+    litres_ml: 30_150,
+    budi_ml: 30_150,
+    price_sen: 199,
+    market_sen: 337,
+  })
+  assert.equal(marketCost(30_150, 337), 10_161)
+})
+
+test('30.15 L with 12 L of quota left costs RM85.05', () => {
+  const quote = quoteForLitres(30_150, { week: DEC, grade: '95', budiLeftMl: 12_000 })
+  assert.equal(quote.budi_ml, 12_000)
+  assert.equal(quote.amount_sen, 2_388 + 6_117)
+})
+
+test('an amount past the quota buys the rest at the market price', () => {
+  const quote = quoteForAmount(8_505, { week: DEC, grade: '95', budiLeftMl: 12_000 })
+  assert.equal(quote.budi_ml, 12_000)
+  assert.ok(Math.abs(quote.litres_ml - 30_150) <= 10)
+})
+
+test('RON97 never draws on a quota', () => {
+  const quote = quoteForAmount(6_000, { week: DEC, grade: '97', budiLeftMl: 200_000 })
+  assert.equal(quote.budi_ml, 0)
+  assert.equal(quote.price_sen, 370)
+})

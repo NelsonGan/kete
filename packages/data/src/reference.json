@@ -1,0 +1,1012 @@
+{
+  "version": "2026-12-28",
+  "budi95": {
+    "quota": [
+      {
+        "from": "2025-09-30",
+        "litres": 300
+      },
+      {
+        "from": "2026-04-01",
+        "litres": 200
+      },
+      {
+        "from": "2026-07-01",
+        "litres": 200
+      },
+      {
+        "from": "2026-09-01",
+        "litres": 300
+      }
+    ],
+    "eHailing": [
+      300,
+      600,
+      800
+    ],
+    "dieselPickup": 400,
+    "maxFillSen": 25000
+  },
+  "ncd": {
+    "car": [
+      0,
+      25,
+      30,
+      38.33,
+      45,
+      55
+    ],
+    "motorcycle": [
+      0,
+      15,
+      20,
+      25
+    ]
+  },
+  "roadTax": {
+    "car": {
+      "peninsular": {
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 5500,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 7000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 9000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 20000,
+            "perUnitSen": 40,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 28000,
+            "perUnitSen": 50,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 38000,
+            "perUnitSen": 100,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 88000,
+            "perUnitSen": 250,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 213000,
+            "perUnitSen": 450,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 8500,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 10000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 12000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 30000,
+            "perUnitSen": 30,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 36000,
+            "perUnitSen": 40,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 44000,
+            "perUnitSen": 80,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 84000,
+            "perUnitSen": 160,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 164000,
+            "perUnitSen": 160,
+            "over": 3000
+          }
+        ]
+      },
+      "eastMalaysia": {
+        "saloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4400,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5600,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 7200,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16000,
+            "perUnitSen": 32,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 22400,
+            "perUnitSen": 25,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 27400,
+            "perUnitSen": 50,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 52400,
+            "perUnitSen": 100,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 102400,
+            "perUnitSen": 135,
+            "over": 3000
+          }
+        ],
+        "nonSaloon": [
+          {
+            "upTo": 1000,
+            "baseSen": 2000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1200,
+            "baseSen": 4250,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1400,
+            "baseSen": 5000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1600,
+            "baseSen": 6000,
+            "perUnitSen": 0,
+            "over": 0
+          },
+          {
+            "upTo": 1800,
+            "baseSen": 16500,
+            "perUnitSen": 17,
+            "over": 1600
+          },
+          {
+            "upTo": 2000,
+            "baseSen": 19900,
+            "perUnitSen": 22,
+            "over": 1800
+          },
+          {
+            "upTo": 2500,
+            "baseSen": 24300,
+            "perUnitSen": 44,
+            "over": 2000
+          },
+          {
+            "upTo": 3000,
+            "baseSen": 46300,
+            "perUnitSen": 88,
+            "over": 2500
+          },
+          {
+            "upTo": null,
+            "baseSen": 90300,
+            "perUnitSen": 120,
+            "over": 3000
+          }
+        ]
+      }
+    },
+    "motorcycle": {
+      "peninsular": [
+        {
+          "upTo": 150,
+          "baseSen": 200,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 200,
+          "baseSen": 3000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 250,
+          "baseSen": 5000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 500,
+          "baseSen": 18000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 800,
+          "baseSen": 25000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": null,
+          "baseSen": 35000,
+          "perUnitSen": 0,
+          "over": 0
+        }
+      ],
+      "eastMalaysia": [
+        {
+          "upTo": 150,
+          "baseSen": 200,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 200,
+          "baseSen": 900,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 250,
+          "baseSen": 1200,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 500,
+          "baseSen": 3000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 800,
+          "baseSen": 4000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": null,
+          "baseSen": 4200,
+          "perUnitSen": 0,
+          "over": 0
+        }
+      ]
+    },
+    "ev": {
+      "car": [
+        {
+          "upTo": 50,
+          "baseSen": 2000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 60,
+          "baseSen": 3000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 70,
+          "baseSen": 4000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 80,
+          "baseSen": 5000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 90,
+          "baseSen": 6000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 100,
+          "baseSen": 7000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 110,
+          "baseSen": 8000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 120,
+          "baseSen": 10000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 130,
+          "baseSen": 12000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 140,
+          "baseSen": 14000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 150,
+          "baseSen": 16000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 160,
+          "baseSen": 18000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 170,
+          "baseSen": 20000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 180,
+          "baseSen": 22000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 190,
+          "baseSen": 24000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 200,
+          "baseSen": 26000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 210,
+          "baseSen": 28000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 220,
+          "baseSen": 30500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 230,
+          "baseSen": 33500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 240,
+          "baseSen": 36500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 250,
+          "baseSen": 39500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 260,
+          "baseSen": 42500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 270,
+          "baseSen": 45500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 280,
+          "baseSen": 48500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 290,
+          "baseSen": 51500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 300,
+          "baseSen": 54500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 310,
+          "baseSen": 57500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 320,
+          "baseSen": 61500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 330,
+          "baseSen": 66500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 340,
+          "baseSen": 71500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 350,
+          "baseSen": 76500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 360,
+          "baseSen": 81500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 370,
+          "baseSen": 86500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 380,
+          "baseSen": 91500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 390,
+          "baseSen": 96500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 400,
+          "baseSen": 101500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 410,
+          "baseSen": 106500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 420,
+          "baseSen": 114000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 430,
+          "baseSen": 124000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 440,
+          "baseSen": 134000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 450,
+          "baseSen": 144000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 460,
+          "baseSen": 154000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 470,
+          "baseSen": 164000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 480,
+          "baseSen": 174000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 490,
+          "baseSen": 184000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 500,
+          "baseSen": 194000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 510,
+          "baseSen": 204000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 520,
+          "baseSen": 216500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 530,
+          "baseSen": 231500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 540,
+          "baseSen": 246500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 550,
+          "baseSen": 261500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 560,
+          "baseSen": 276500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 570,
+          "baseSen": 291500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 580,
+          "baseSen": 306500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 590,
+          "baseSen": 321500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 600,
+          "baseSen": 336500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 610,
+          "baseSen": 351500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 620,
+          "baseSen": 369000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 630,
+          "baseSen": 389000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 640,
+          "baseSen": 409000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 650,
+          "baseSen": 429000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 660,
+          "baseSen": 449000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 670,
+          "baseSen": 469000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 680,
+          "baseSen": 489000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 690,
+          "baseSen": 509000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 700,
+          "baseSen": 529000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 710,
+          "baseSen": 549000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 720,
+          "baseSen": 571500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 730,
+          "baseSen": 596500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 740,
+          "baseSen": 621500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 750,
+          "baseSen": 646500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 760,
+          "baseSen": 671500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 770,
+          "baseSen": 696500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 780,
+          "baseSen": 721500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 790,
+          "baseSen": 746500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 800,
+          "baseSen": 771500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 810,
+          "baseSen": 796500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 820,
+          "baseSen": 824000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 830,
+          "baseSen": 854000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 840,
+          "baseSen": 884000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 850,
+          "baseSen": 914000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 860,
+          "baseSen": 944000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 870,
+          "baseSen": 974000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 880,
+          "baseSen": 1004000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 890,
+          "baseSen": 1034000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 900,
+          "baseSen": 1064000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 910,
+          "baseSen": 1094000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 920,
+          "baseSen": 1126500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 930,
+          "baseSen": 1161500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 940,
+          "baseSen": 1196500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 950,
+          "baseSen": 1231500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 960,
+          "baseSen": 1266500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 970,
+          "baseSen": 1301500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 980,
+          "baseSen": 1336500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 990,
+          "baseSen": 1371500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 1000,
+          "baseSen": 1406500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 1010,
+          "baseSen": 1441500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": null,
+          "baseSen": 2000000,
+          "perUnitSen": 0,
+          "over": 0
+        }
+      ],
+      "motorcycle": [
+        {
+          "upTo": 7.5,
+          "baseSen": 200,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 10,
+          "baseSen": 450,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 12.5,
+          "baseSen": 600,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 25,
+          "baseSen": 1500,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": 40,
+          "baseSen": 2000,
+          "perUnitSen": 0,
+          "over": 0
+        },
+        {
+          "upTo": null,
+          "baseSen": 2100,
+          "perUnitSen": 0,
+          "over": 0
+        }
+      ]
+    }
+  },
+  "renewEarlyMonths": 2,
+  "home": {
+    "peakSen": 45.92,
+    "offPeakSen": 41.83,
+    "peakFrom": 14,
+    "peakTo": 22,
+    "flatSen": 44.43
+  },
+  "publicCharge": {
+    "acSen": 100,
+    "dcSen": 150
+  },
+  "loan": {
+    "maxYears": 9,
+    "minDepositPercent": 10,
+    "flatEndsOn": "2027-03-31",
+    "typicalNew": 4.3,
+    "typicalUsed": 5.6
+  },
+  "links": {
+    "roadTax": "https://public.jpj.gov.my/",
+    "myJpjIos": "https://apps.apple.com/my/app/myjpj/id6443821311",
+    "myJpjAndroid": "https://play.google.com/store/apps/details?id=com.jpj.jpj_info",
+    "budi": "https://www.budimadani.gov.my/",
+    "ncd": "https://www.mycarinfo.com.my/"
+  }
+}

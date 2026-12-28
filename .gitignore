@@ -1,0 +1,53 @@
+node_modules
+.env
+.env.local*
+.expo
+dist
+.turbo
+
+# Signing material and private keys. `.secrets/` is ignored wholesale, so a key
+# with an unexpected name cannot slip through; the extensions below are a second
+# line of defence. This repository is public.
+.secrets/
+.env.hotupdater*
+keys/*
+!keys/public-key.pem
+.hot-updater/
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.cer
+*.certSigningRequest
+
+# Continuous Native Generation: ios/ and android/ are build output from
+# `expo prebuild`, never edited by hand.
+/apps/*/ios
+/apps/*/android
+
+# A local Expo module keeps its source under `modules/`; Gradle writes beside it.
+/apps/*/modules/*/android/build
+/apps/*/modules/*/android/.gradle
+/apps/*/modules/*/android/.cxx
+/apps/*/modules/*/ios/build
+
+*.tsbuildinfo
+coverage
+*.log
+
+# Wrangler's local state, and the secrets `wrangler dev` reads.
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Raw downloads behind packages/data (OpenStreetMap extracts, map tiles).
+/packages/data/.cache/
+*.pmtiles
+
+# PR screenshots go up as GitHub attachments and are never committed.
+.github/pr-assets/
+
+.DS_Store
+.idea/
+.vscode/

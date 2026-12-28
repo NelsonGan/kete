@@ -1,0 +1,12 @@
+packages:
+  - "apps/mobile"
+  # Every Worker is its own package: each has its own wrangler config and its
+  # own deploy. `apps/cloudflare/d1/*` holds schema rather than code.
+  - "apps/cloudflare/workers/*"
+  - "packages/*"
+
+# babel-preset-expo names plugins that Babel resolves by walking up node_modules
+# from apps/mobile. Under pnpm's isolated layout they are not reachable from
+# there, so Babel's packages are hoisted to the root, where every consumer looks.
+publicHoistPattern:
+  - "*babel*"
