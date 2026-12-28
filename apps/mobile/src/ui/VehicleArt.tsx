@@ -50,7 +50,7 @@ function Shadow({ width, dark }: { width: number; dark?: boolean }) {
 }
 
 /** What it takes to draw somebody's vehicle. */
-type Drawn = Pick<Vehicle, 'body' | 'paint'> & Partial<Pick<Vehicle, 'look'>>
+type Drawn = Pick<Vehicle, 'body' | 'paint'> & Partial<Pick<Vehicle, 'look' | 'plate' | 'ev_plate'>>
 
 /**
  * The driver's own vehicle, side on and facing right: the drawing of its own
@@ -116,6 +116,7 @@ export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }
         key={car.version}
         model={model}
         paint={vehicle.paint}
+        plate={vehicle.plate ? { text: vehicle.plate, ev: vehicle.ev_plate } : null}
         onReady={show}
         style={{ width, height }}
       />

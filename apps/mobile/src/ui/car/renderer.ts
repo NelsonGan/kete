@@ -1,4 +1,5 @@
-import type { Geometry } from './format'
+import type { Geometry } from './format.ts'
+import { type Plate, plateMesh } from './plate.ts'
 
 export type Model = Geometry & { texture: TexImageSource | { localUri: string } }
 /** Angles in radians. Positive yaw reveals the nose. Baseline in pixels from the top. */
@@ -11,21 +12,36 @@ type Pose = {
   shadow: boolean
   baseline?: number
 }
-const vertex = `
-attribute vec3 position, normal;
-attribute float material;
-attribute vec2 uv, blend;
+const TURN = `
 uniform vec4 camera;
 uniform vec3 frame;
 uniform vec3 size;
-uniform bool ground;
-varying vec3 n,p;
-varying vec2 st,weights;
-varying float kind;
 vec3 rotate(vec3 a) {
  float z=a.x*camera.y+a.z*camera.x;
  return vec3(a.x*camera.x-a.z*camera.y,a.y*camera.z-z*camera.w,z*camera.z+a.y*camera.w);
 }
+vec4 place(vec3 v){return vec4(v.x*frame.x,v.y*frame.y+frame.z,-v.z/size.x,1.);}`
+const plateVertex = `
+attribute vec3 position, color;
+varying vec3 ink;
+${TURN}
+void main(){
+ ink=color*(.8+.2*abs(camera.y));
+ gl_Position=place(rotate(position));
+}`
+const plateFragment = `
+precision mediump float;
+varying vec3 ink;
+void main(){gl_FragColor=vec4(ink,1.);}`
+const vertex = `
+attribute vec3 position, normal;
+attribute float material;
+attribute vec2 uv, blend;
+${TURN}
+uniform bool ground;
+varying vec3 n,p;
+varying vec2 st,weights;
+varying float kind;
 void main(){
  st=uv;
  weights=blend;
@@ -39,7 +55,7 @@ void main(){
       position.y*(size.x*.052+abs(camera.w)*(abs(camera.x)*size.z+abs(camera.y)*size.x)*.65),0.);
     p.xy=v.xy/size.x;
  }
- gl_Position=vec4(v.x*frame.x,v.y*frame.y+frame.z,-v.z/size.x,1.);
+ gl_Position=place(v);
 }`
 const fragment = `
 precision highp float;
@@ -114,10 +130,13 @@ void main(){
  gl_FragColor=vec4(mix(coat,trim,fixedPart),1.);
 }`
 
-export function create(gl: WebGLRenderingContext, model: Model) {
+function link(gl: WebGLRenderingContext, vertexSource: string, fragmentSource: string) {
   const program = gl.createProgram()
   if (!program) throw new Error('GL program unavailable')
-  function attach(type: number, source: string) {
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertexSource],
+    [gl.FRAGMENT_SHADER, fragmentSource],
+  ] as const) {
     const shader = gl.createShader(type)
     if (!shader) throw new Error('GL shader unavailable')
     gl.shaderSource(shader, source)
@@ -127,11 +146,14 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
-  attach(gl.VERTEX_SHADER, vertex)
-  attach(gl.FRAGMENT_SHADER, fragment)
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(program) ?? 'Link failed')
+  return program
+}
+
+export function create(gl: WebGLRenderingContext, model: Model) {
+  const program = link(gl, vertex, fragment)
   // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
   gl.useProgram(program)
   const uniform = (name: string) => gl.getUniformLocation(program, name)
@@ -187,6 +209,43 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     gl.enableVertexAttribArray(id)
     gl.vertexAttribPointer(id, count, type, normalized, stride, offset)
   }
+  let worn: { program: WebGLProgram; buffer: WebGLBuffer; count: number } | null = null
+  /** Puts a number plate on both ends, or takes it off. */
+  function wear(plate: Plate | null) {
+    const mesh = plate ? plateMesh(plate, model.plates) : null
+    if (!mesh?.length) {
+      if (worn) worn.count = 0
+      return
+    }
+    worn ??= {
+      program: link(gl, plateVertex, plateFragment),
+      buffer: gl.createBuffer() as WebGLBuffer,
+      count: 0,
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, worn.buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW)
+    worn.count = mesh.length / 6
+  }
+  function drawPlates(view: [number, number, number, number], fit: [number, number, number]) {
+    if (!worn?.count) return
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
+    gl.useProgram(worn.program)
+    const { program: own } = worn
+    gl.uniform4f(gl.getUniformLocation(own, 'camera'), ...view)
+    gl.uniform3f(gl.getUniformLocation(own, 'frame'), ...fit)
+    gl.uniform3f(gl.getUniformLocation(own, 'size'), L, H, W)
+    for (const id of attributes) if (id >= 0) gl.disableVertexAttribArray(id)
+    gl.bindBuffer(gl.ARRAY_BUFFER, worn.buffer)
+    const used = ['position', 'color'].map((name) => gl.getAttribLocation(own, name))
+    used.forEach((id, i) => {
+      gl.enableVertexAttribArray(id)
+      gl.vertexAttribPointer(id, 3, gl.FLOAT, false, 24, i * 12)
+    })
+    gl.drawArrays(gl.TRIANGLES, 0, worn.count)
+    for (const id of used) gl.disableVertexAttribArray(id)
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
+    gl.useProgram(program)
+  }
   function draw(pose: Pose) {
     const { width, height, shadow, pitch, baseline = height * 0.94 } = pose
     if (width <= 0 || height <= 0) return
@@ -213,12 +272,12 @@ export function create(gl: WebGLRenderingContext, model: Model) {
       (color & 255) / 255,
     )
     gl.uniform4f(camera, c, s, d, u)
-    gl.uniform3f(
-      frame,
+    const fit: [number, number, number] = [
       (2 * scale) / width,
       (2 * scale) / height,
       1 - (2 * baseline) / height + (depth * scale) / height,
-    )
+    ]
+    gl.uniform3f(frame, ...fit)
     if (shadow) {
       gl.disable(gl.DEPTH_TEST)
       gl.uniform1i(ground, 1)
@@ -236,11 +295,16 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     attribute(3, 2, gl.UNSIGNED_SHORT, true, 10)
     attribute(4, 2, gl.UNSIGNED_BYTE, true, 14)
     gl.drawElements(gl.TRIANGLES, model.indices.length, gl.UNSIGNED_SHORT, 0)
+    drawPlates([c, s, d, u], fit)
   }
   function dispose() {
     for (const b of [vertices, indices, quad]) gl.deleteBuffer(b)
     gl.deleteTexture(texture)
     gl.deleteProgram(program)
+    if (worn) {
+      gl.deleteBuffer(worn.buffer)
+      gl.deleteProgram(worn.program)
+    }
   }
-  return { draw, dispose }
+  return { draw, wear, dispose }
 }

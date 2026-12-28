@@ -106,6 +106,17 @@ def mirror_anchor(rgb):
     return (i + 559) / 1000, (j + 65) / 400 + 0.012
 
 
+def without_mirror(rgb, anchor, L, H):
+    """The mirror is modelled, so its picture on the window behind it goes."""
+    h, w = rgb.shape[:2]
+    yy, xx = np.mgrid[:h, :w]
+    u, v = anchor
+    near = np.hypot((xx / w - u) * L / 165, (yy / h - v) * H / 150) < 1
+    spot = near & (rgb.mean(2) > 95)
+    spot = nd.binary_dilation(spot, iterations=4) & near
+    return cv2.inpaint(rgb, spot.astype("uint8"), 5, cv2.INPAINT_TELEA)
+
+
 def crop(path):
     im = np.asarray(Image.open(path).convert("RGBA"))
     r, g, b, a = im.astype(float).transpose(2, 0, 1)
@@ -157,6 +168,10 @@ def trim(view, mirrors=False):
     ]
 
 
+def gray_of(atlas):
+    return atlas[:, :, :3].mean(2)
+
+
 def material(rgb):
     v = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(float)
     # Preserve high-frequency creases, remove broad lighting gradients.
@@ -196,7 +211,7 @@ class Mesh:
                 k = start + j * w + i
                 self.indices.extend([k - w - 1, k - w, k, k, k - 1, k - w - 1])
 
-    def write(self, path, dims, wheels, atlas):
+    def write(self, path, dims, wheels, atlas, plates=()):
         header = struct.pack(
             "<4sBB5H8H",
             b"KCAR",
@@ -211,6 +226,7 @@ class Mesh:
             header
             + b"".join(self.vertices)
             + np.asarray(self.indices, dtype="<u2").tobytes()
+            + np.rint(np.asarray(plates, dtype=float)).astype("<i2").tobytes()
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.with_suffix(".kcar").write_bytes(blob)
@@ -321,6 +337,7 @@ def screens(rgb, mask, levels):
     dark = nd.uniform_filter(rgb.mean(2), 5) < 118
     edges = bounds(mask)
     out = np.zeros((len(levels), 2))
+    paint = np.full((len(levels), 2), 0.016)
     for i, level in enumerate(levels):
         if not 0.6 < level < 0.96:
             continue
@@ -337,9 +354,78 @@ def screens(rgb, mask, levels):
             # A black pillar runs on into the side windows. That is not a screen.
             if first + length < w * 0.11:
                 out[i, face] = (first + length + 3) / w
+                # And how far on the pillar goes before the side window.
+                light = rest[length + 3 : length + 3 + int(w * 0.016)]
+                if light.any():
+                    paint[i, face] = max(np.argmax(light), 4) / w
     # One level more at either end: the foot of a screen is its longest reach.
     out = nd.maximum_filter(nd.median_filter(out, size=(3, 1)), size=(3, 1))
-    return nd.gaussian_filter1d(out, 0.8, axis=0)
+    return nd.gaussian_filter1d(out, 0.8, axis=0), nd.gaussian_filter1d(
+        nd.minimum_filter1d(paint, 3, axis=0), 0.8, axis=0
+    )
+
+
+def pillars(view, levels):
+    """How much of each half, out from the glass, is pillar in an end view."""
+    rgb, mask = view
+    h, w = mask.shape
+    dark = nd.uniform_filter(rgb.mean(2), 3) < 112
+    edges = bounds(mask)
+    out = np.full(len(levels), np.nan)
+    for i, level in enumerate(levels):
+        if not 0.6 < level < 0.95:
+            continue
+        y = int(np.clip((1 - level) * h, 0, h - 1))
+        found = []
+        for face in (0, 1):
+            line = dark[y] if not face else dark[y, ::-1]
+            edge = edges[y, 0] if not face else w - 1 - edges[y, 1]
+            half = w / 2 - edge
+            # Glass goes on. The line of a door seal does not.
+            solid = nd.minimum_filter1d(line[edge : w // 2].astype(int), 25, origin=-12)
+            if solid.any():
+                found.append(np.argmax(solid) / half)
+        if found and 0.02 < np.mean(found) < 0.3:
+            out[i] = np.mean(found)
+    return out
+
+
+def across_screen(levels, sliver, pillar, floor=0.6):
+    """Where glass meets pillar at every height: how far back, how far out, and
+    whether the two ends agree there is a screen at all."""
+    good = (sliver > 0.004) & ~np.isnan(pillar)
+    if good.sum() < 4:
+        return np.zeros(len(levels)), np.ones(len(levels)), np.zeros(len(levels))
+    at = levels[good]
+    back = np.interp(levels, at, nd.gaussian_filter1d(sliver[good], 1))
+    out = 1 - np.interp(levels, at, nd.gaussian_filter1d(pillar[good], 1.5))
+    # The strip over the glass goes on as the glass left off.
+    return back, out, ((levels >= at[0] - 1e-6) & (levels > floor)).astype(float)
+
+
+def plate_place(view, limits, levels, L, H, W, front):
+    """Where a number plate goes: the plainest 470 by 120 mm in the middle of an
+    end, near where most cars have it, and how the car slopes there."""
+    rgb, _ = view
+    h, w = rgb.shape[:2]
+    gray = cv2.GaussianBlur(rgb.mean(2).astype("float32"), (3, 3), 0)
+    busy = abs(cv2.Sobel(gray, -1, 1, 0)) + abs(cv2.Sobel(gray, -1, 0, 1))
+    half = int(235 / W * w)
+    low, high, usual = (0.17, 0.36, 0.25) if front else (0.22, 0.6, 0.45)
+    best = None
+    for y in np.arange(low, high, 0.006):
+        rows = slice(int((1 - y - 60 / H) * h), int((1 - y + 60 / H) * h))
+        cost = busy[rows, w // 2 - half : w // 2 + half].mean() + 60 * abs(y - usual)
+        if best is None or cost < best[0]:
+            best = cost, y
+    y = best[1]
+    ys = y + np.array([-55, -28, 0, 28, 55]) / H
+    x = (np.interp(ys, levels, limits[:, int(front)]) - 0.5) * L
+    lean = np.clip(x[-1] - x[0], -90, 90)
+    # Clear of whatever bulges between its top and its foot.
+    way = 1 if front else -1
+    out = max(way * (x - lean * np.array([-0.5, -0.25, 0, 0.25, 0.5])))
+    return way * (out + 9), y * H, lean
 
 
 def smoothstep(a, b, x):
@@ -355,14 +441,15 @@ def build(row, sheet, path):
     t, tm = t
     rgb, mask = trim(s)
     rgb = rgb.copy()
-    f, fm = trim(f, True)
-    b, bm = trim(b, True)
+    f, fm = f_ = trim(f, True)
+    b, bm = b_ = trim(b, True)
     front, rear = glass(f), glass(b)
     h, w = mask.shape
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
     anchor = mirror_anchor(rgb)
+    rgb = without_mirror(rgb, anchor, L, H)
     mesh = Mesh()
     wheels = []
     for x, r in axles:
@@ -422,7 +509,11 @@ def build(row, sheet, path):
     low = rail + 0.01 if pickup else 0.55
     share = smoothstep(low, low + (0.03 if pickup else 0.2), levels)
     shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
-    slivers = screens(rgb, mask, levels)
+    slivers, posts = screens(rgb, mask, levels)
+    joins = [
+        across_screen(levels, slivers[:, i], pillars(view, levels))
+        for i, view in enumerate((b_, f_))
+    ]
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
         mirror(mesh, anchor, L, H, W, sign, surface)
@@ -442,14 +533,22 @@ def build(row, sheet, path):
             radius = np.clip(abs(outline[-1] - outline[0]), 0.055, 0.105)
             rad = np.minimum(
                 span * 0.8,
-                np.maximum(
-                    radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None])),
-                    slivers[:, face, None] / 0.5,
-                ),
+                radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None])),
             )
-            x = edge + direction * rad * qx
+            back, out, screen = (v[:, None] for v in joins[face])
+            # Round the glass to where it ends, then across the pillar, which takes its
+            # colour from the middle of itself in the side drawing.
+            turn = np.array([0, 0.36, 0.62, 0.79, 0.9, 0.97, 1])
+            bow = np.array([0, 0.03, 0.12, 0.27, 0.48, 0.77, 1])
+            side = np.array([0.02, 0.93, 1])
+            post = posts[:, face, None]
+            spread = np.c_[turn * out, out + side * (1 - out)]
+            depth = np.c_[bow * back, back + np.array([0.02, 0.75, 1]) * post]
+            q = q + (spread - q) * screen
+            x = edge + direction * (rad * qx + (depth - rad * qx) * screen)
+            rad = x[:, -1:] * direction - edge * direction
             x = np.c_[x, x[:, -1:] + (midx - x[:, -1:]) * np.linspace(0.18, 1, 5)]
-            z = np.tile(np.r_[q, np.ones(5)], (len(levels), 1))
+            z = np.c_[q, np.ones((len(levels), 5))]
             y = np.broadcast_to(levels[:, None], x.shape).copy()
             # Blend end outlines into a common cabin width at the B pillar.
             blend = np.clip(abs(x - edge) / np.maximum(span, 0.001), 0, 1)
@@ -460,22 +559,25 @@ def build(row, sheet, path):
             end = np.tile(
                 np.r_[np.ones(6), 0.98, 0.7, 0.09, 0, np.zeros(5)], (len(y), 1)
             )
-            # Above the belt the end view reaches round to the back of the pillar, or
-            # the side windows show past it.
-            pillar = np.tile(np.r_[np.ones(9), 0.3, np.zeros(5)], (len(y), 1))
-            end = np.where(y > 0.61, np.maximum(end, pillar), end)
+            glass_end = np.r_[np.ones(7), np.zeros(8)]
+            end = end + (glass_end - end) * screen
             _lower, upper = front if face else rear
             top = smoothstep(upper, 0.996, y)
             end = np.maximum(end, smoothstep(0.965, 0.998, y))
             # A crisp pillar boundary avoids a dissolve between two panes.
             end = np.where(y > 0.625, smoothstep(0.22, 0.65, end), end)
+            # Overhead, the pillars are a thin line beside dark glass.
+            pillar = np.r_[np.zeros(6), 0.5, np.ones(8)] * screen * (y < 0.975)
             if pickup and not face:
                 bed = (x <= cab + 0.005) & (y > rail - 0.022) & (y <= rail + 0.006)
                 end = np.where(bed & (z < 0.82), 1, end)
                 top = np.where(bed & (z < 0.82), 1, top)
             p = np.stack([(x - 0.5) * L, y * H, z * W / 2 * sign], axis=2)
-            uv = np.stack([x, 1 - y], axis=2)
-            part = np.dstack([p, uv, end, top])
+            across = x.copy()
+            middle = edge + direction * (back + 0.45 * post)
+            across[:, 7:9] += (middle - across[:, 7:9]) * screen
+            uv = np.stack([across, 1 - y], axis=2)
+            part = np.dstack([p, uv, end, top, pillar])
             parts.append(part if not face else part[:, -2::-1])
         ring = np.concatenate(parts, axis=1)
         p = ring[:, :, :3]
@@ -483,7 +585,8 @@ def build(row, sheet, path):
         roof = ring[-1:].copy()
         roof[:, :, 2] = 0
         roof[:, :, 1] = H
-        roof[:, :, 5:] = 1
+        roof[:, :, 5:7] = 1
+        roof[:, :, 7] = 0
         under = ring[:1].copy()
         under[:, :, 2] = 0
         ring = np.concatenate([under, ring, roof])
@@ -506,14 +609,16 @@ def build(row, sheet, path):
             lid *= 1 - smoothstep(0.2, 0.27, along) * smoothstep(0.7, 0.8, across)
             above = np.where(along < 0.5, np.maximum(above, lid), above)
         flat = smoothstep(0.55, 0.8, normal[:, :, 1]) * above
+        # Past the edge of the roof, overhead shows the side windows.
+        rim = np.interp(0.955, levels, cabin[:, 0])
+        flat *= 1 - smoothstep(rim - 0.07, rim - 0.01, across) * (
+            (p[:, :, 1] / H > 0.8) & (p[:, :, 1] / H < 0.975)
+        )
         if not pickup:
+            flat *= 1 - ring[:, :, 7]
             ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
             ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
-        # Overhead, the corners of the windscreen are dark where the pillars are not.
-        edge = np.interp(0.955, levels, cabin[:, 0])
-        corner = smoothstep(edge - 0.12, edge - 0.04, across)
-        corner *= smoothstep(0.88, 0.92, p[:, :, 1] / H) * ((p[:, :, 0] > 0) | pickup)
-        ring[:, :, 6] *= 1 - corner
+        ring[:, :, 6] *= 1 - ring[:, :, 7]
         mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
 
     def resize(im, width):
@@ -528,6 +633,15 @@ def build(row, sheet, path):
             ]
         )
     )
+    # A sill in its own shade is still paint, however grey it was drawn.
+    side = 1 - (atlas[:448, :, 3].astype(float) - 64) / 191
+    shaded = (gray_of(atlas[:448]) > 105) & (cv2.blur(side, (75, 75)) > 0.62)
+    shaded &= np.ptp(atlas[:448, :, :3].astype(float), axis=2) < 14
+    shaded[: int(448 * 0.45)] = False
+    for x, radius, _, _ in wheels:
+        yy, xx = np.mgrid[:448, :1152]
+        shaded &= np.hypot((xx / 1152 - x / L) * L, (1 - yy / 448) * H - radius) > radius * 1.12
+    atlas[:448, :, 3] = np.where(shaded, 64, atlas[:448, :, 3])
     # White speculars within lamp clusters and chrome stay neutral.
     gray = atlas[:, :, :3].mean(2).astype("uint8")
     # A bright lens can be almost indistinguishable from white paint.
@@ -574,7 +688,11 @@ def build(row, sheet, path):
     sizes = np.bincount(lit.ravel())
     sizes[0] = 0
     atlas[:, :, 3] = np.where(sizes[lit] > 330, 255, atlas[:, :, 3])
-    mesh.write(path, (L, H, W), wheels, atlas)
+    plates = [
+        plate_place(f_, limits, levels, L, H, W, True),
+        plate_place(b_, limits, levels, L, H, W, False),
+    ]
+    mesh.write(path, (L, H, W), wheels, atlas, plates)
     return mask
 
 

@@ -12,18 +12,21 @@ import {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { reportError } from '@/lib/errors'
+import type { Plate } from './plate'
 import { create, type Model } from './renderer'
 
 type Props = {
   model: Model
   paint: string
+  /** Worn front and back. */
+  plate?: Plate | null
   style?: StyleProp<ViewStyle>
   shadow?: boolean
   pitch?: number
   /** The first frame is on screen, so whatever stood in for it can go. */
   onReady?: () => void
 }
-export function CarView({ model, paint, style, shadow = true, pitch = 0, onReady }: Props) {
+export function CarView({ model, paint, plate, style, shadow = true, pitch = 0, onReady }: Props) {
   const [gl, setGL] = useState<ExpoWebGLRenderingContext>()
   const renderer = useRef<ReturnType<typeof create> | null>(null)
   const yaw = useSharedValue(0)
@@ -69,6 +72,13 @@ export function CarView({ model, paint, style, shadow = true, pitch = 0, onReady
       car.dispose()
     }
   }, [gl, model])
+  const text = plate?.text ?? ''
+  const ev = plate?.ev ?? false
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new car is undressed.
+  useEffect(() => {
+    renderer.current?.wear(text ? { text, ev } : null)
+    if (renderer.current) render(yaw.value)
+  }, [text, ev, gl, model])
   useEffect(() => {
     if (!gl || !renderer.current) return
     render(yaw.value)
