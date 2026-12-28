@@ -34,7 +34,7 @@ SHAPE   at       corners, joined by straight edges with rounded corners. A third
         bulbs    [x, y, radius] and drl [point...] in a lens
 wheel   at, r    hub and outside radius.   tyre  height of the rubber, 3
         style    straight, y, twin (pairs), swirl, blade, solid or wire.   spokes  how many
-        lean     degrees a spoke leans.   look  of the rim: black, metal, gold, paint
+        lean     degrees a spoke leans.   look  of the rim: black, metal, gold, paint or a #colour
         disc     its radius.   slots  true for a disc with long slots
         drum     radius of a drum brake.   block  true for a chunky tread
 engine  at, r    middle and radius of its round cover.   look  metal or dark
@@ -374,7 +374,7 @@ def wheel(g, spec):
     lip = bead * (0.92 if wire else 0.86)
 
     hub = spec.get("hub", 1.7 if not wire else 1.5) * S
-    pale = look in ("metal", "chrome", "silver", "gold", "white", "paint")
+    pale = look in ("metal", "chrome", "silver", "gold", "white", "paint") or look.startswith("#")
     base, light, dark = (look_of(look)[0][1], look_of(look)[1], look_of(look)[2]) if pale else ("#1f2123", "#8a8f94", "#08090a")
     paint = 'class="p" ' if look == "paint" else ""
     if wire:

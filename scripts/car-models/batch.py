@@ -104,23 +104,29 @@ def main():
     shares = [todo[i::jobs] for i in range(jobs)] if todo else []
 
     def work(item):
-        n, share = item
-        part = root / "parts" / f"{n}.json"
+        """What came of a share. One bad description stops its worker, so the share is
+        halved until that one is alone."""
+        name, share = item
+        part = root / "parts" / f"{name}.json"
         part.unlink(missing_ok=True)
         subprocess.run([sys.executable, __file__, *share, "--part", str(part)])
-        return share, load(part, None)
+        result = load(part, None)
+        if result is not None:
+            return result
+        if len(share) == 1:
+            return {"made": {}, "failures": {share[0]: "its worker stopped"}}
+        half = len(share) // 2
+        one, two = work((f"{name}a", share[:half])), work((f"{name}b", share[half:]))
+        return {key: {**one[key], **two[key]} for key in one}
 
     with ThreadPoolExecutor(max(jobs, 1)) as pool:
-        for share, result in pool.map(work, enumerate(shares)):
+        for share, result in zip(shares, pool.map(work, enumerate(shares))):
             for look in share:
                 index.pop(look, None)
                 failures.pop(look, None)
-                if result is None:
-                    failures[look] = "its worker stopped"
-                elif look in result["failures"]:
-                    failures[look] = result["failures"][look]
-                else:
-                    index[look] = {**result["made"][look], "from": origin[look]}
+            failures |= result["failures"]
+            for look, entry in result["made"].items():
+                index[look] = {**entry, "from": origin[look]}
     # A vehicle whose description is gone is gone.
     index = {look: entry for look, entry in index.items() if look in described}
     failures = {look: why for look, why in failures.items() if look in described}
