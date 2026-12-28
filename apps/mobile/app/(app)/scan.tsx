@@ -5,12 +5,13 @@ import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { draftFromScan, FORM, leaveDraft } from '@/features/log/draft'
+import { takeShared } from '@/features/share-in/useSharedIn'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
@@ -51,6 +52,7 @@ export default function Scan() {
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
   const close = () => router.back()
+  const [shared] = useState(takeShared)
 
   const readPhoto = async (uri: string) => {
     setPhoto(uri)
@@ -76,6 +78,11 @@ export default function Scan() {
       }
     }
   }
+  // Sent here by another app: read at once, with no camera in between.
+  const first = useRef(readPhoto)
+  useEffect(() => {
+    if (shared) void first.current(shared.uri)
+  }, [shared])
   const take = async () => {
     haptic.firm()
     const shot = await camera.current

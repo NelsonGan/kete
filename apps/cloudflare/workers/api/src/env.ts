@@ -1,8 +1,7 @@
 export interface Env {
   /** Accounts and everything drivers log. Schema: apps/cloudflare/d1/app. */
   DB: D1Database
-  /** Petrol stations, chargers, washes and workshops. Schema: apps/cloudflare/d1/places. */
-  /** The same for everybody: places, prices, the forecast. */
+  /** The same for everybody: places, prices, the forecast. Schema: apps/cloudflare/d1/common. */
   COMMON: D1Database
   /** Receipts and papers, under `g/<garage>/<id>`. Private. */
   MEDIA: R2Bucket
@@ -17,7 +16,7 @@ export interface Env {
   SCAN_LIMITER?: RateLimit
   API_LIMITER?: RateLimit
 
-  /** This Worker's public origin, which invite links are built on. */
+  /** This Worker's public origin, which invite links are built on. Empty: whatever it was asked at. */
   PUBLIC_URL: string
   BETTER_AUTH_SECRET: string
   APPLE_APP_BUNDLE_IDENTIFIER: string

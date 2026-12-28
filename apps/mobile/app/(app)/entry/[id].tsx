@@ -10,6 +10,7 @@ import {
   formatRm,
   formatSen,
   marketCost,
+  tripClaim,
   type Vehicle,
 } from '@kete/shared'
 import { Image } from 'expo-image'
@@ -19,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, View } from 'react-native'
 import { useEntry, useMediaUri, usePeople, useQuota, useSummary, useVehicle } from '@/data'
 import { FORM } from '@/features/log/draft'
+import { ReminderOffer } from '@/features/reminders/Offer'
 import { useWords } from '@/features/words'
 import { longDate, sayClock } from '@/lib/dates'
 import { shareView, type ViewRef } from '@/lib/share'
@@ -158,6 +160,7 @@ function Printed({
           {hint}
         </Text>
       ) : null}
+      {fresh ? <ReminderOffer /> : null}
       <Photos entry={entry} />
     </Screen>
   )
@@ -356,6 +359,7 @@ function Record({ entry, vehicle }: { entry: Entry; vehicle: Vehicle }) {
                 <PaperLine key={extra} title={t(`extras.${extra as 'wax'}`)} value="" />
               ))
             : null}
+          {entry.kind === 'work' ? <Claimed trip={entry} /> : null}
           {entry.amount_sen > 0 ? (
             <>
               <Dashes />
@@ -394,6 +398,36 @@ function Record({ entry, vehicle }: { entry: Entry; vehicle: Vehicle }) {
       ) : null}
       <Photos entry={entry} />
     </Screen>
+  )
+}
+
+/** What a work trip comes to, line by line, since none of it was paid to anybody. */
+function Claimed({ trip }: { trip: EntryOf<'work'> }) {
+  const { t } = useTranslation()
+  const { mileageSen, totalSen } = tripClaim(trip)
+  const { km, rate_sen, extras_sen, purpose } = trip.detail
+  return (
+    <>
+      <Dashes />
+      {purpose ? <PaperLine title={purpose} value="" /> : null}
+      <PaperLine
+        title={
+          rate_sen === null
+            ? `${formatKm(km)} km`
+            : `${formatKm(km)} km, ${t('claims.rate', { rate: formatRm(rate_sen) })}`
+        }
+        value={rate_sen === null ? '' : formatAmount(mileageSen)}
+      />
+      {extras_sen ? (
+        <PaperLine title={t('claims.extras')} value={formatAmount(extras_sen)} />
+      ) : null}
+      {totalSen > 0 ? (
+        <>
+          <Dashes />
+          <PaperLine strong title={t('receipt.total')} value={formatRm(totalSen)} />
+        </>
+      ) : null}
+    </>
   )
 }
 

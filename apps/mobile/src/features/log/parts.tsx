@@ -55,7 +55,7 @@ import {
  * filled in with the best guess, and a guess always says it is one.
  */
 
-const Dot = ({ icon }: { icon: IconName }) => (
+export const Dot = ({ icon }: { icon: IconName }) => (
   <View className="h-10 w-10 items-center justify-center rounded-full bg-inset">
     <Icon name={icon} size={21} />
   </View>

@@ -59,6 +59,11 @@ export function RangeTicks({
       move(event.x)
     })
 
+  // Two numbers side by side need room. Closer than that, they are said as one.
+  const close = ((to - from) / 100) * width < 46
+  const marks = close
+    ? [{ at: (from + to) / 2, text: `${from}% – ${to}%`, wide: 110 }]
+    : [from, to].map((at) => ({ at, text: `${at}%`, wide: 60 }))
   const tick = (percent: number) => Math.round((percent / 100) * TICKS)
   const handle = (percent: number, label: string, side: 'from' | 'to') => (
     <View
@@ -112,18 +117,20 @@ export function RangeTicks({
         </View>
       </GestureDetector>
       <View style={{ height: 26 }}>
-        {[from, to].map((percent, i) => (
+        {marks.map(({ at, text, wide }, i) => (
           <View
             // biome-ignore lint/suspicious/noArrayIndexKey: the two ends of one range
             key={i}
             style={{
               position: 'absolute',
               top: 5,
-              width: 60,
-              left: Math.max(-12, Math.min(width - 48, (percent / 100) * width - 30)),
+              width: wide,
+              left: Math.max(-12, Math.min(width + 12 - wide, (at / 100) * width - wide / 2)),
             }}
           >
-            <Text variant="small" center>{`${percent}%`}</Text>
+            <Text variant="small" center>
+              {text}
+            </Text>
           </View>
         ))}
       </View>

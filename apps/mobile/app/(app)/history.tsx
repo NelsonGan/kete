@@ -1,12 +1,13 @@
 import { dateOf, type EntryOf, entryOdometer, formatKm, type Vehicle } from '@kete/shared'
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useEntries, useSummary } from '@/data'
+import { historyHtml } from '@/features/history/html'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { longDate, today } from '@/lib/dates'
-import { shareView, type ViewRef } from '@/lib/share'
+import { sharePdf } from '@/lib/share'
 import { Button, Dashes, Empty, Logo, Paper, PaperLine, Plate, Screen, Text, TopBar } from '@/ui'
 
 export default function HistoryRoute() {
@@ -18,7 +19,6 @@ export default function HistoryRoute() {
 function History({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const words = useWords()
-  const paper = useRef<ViewRef>(null)
   const { readings, odo } = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
   const services = useMemo(
@@ -26,23 +26,45 @@ function History({ vehicle }: { vehicle: Vehicle }) {
     [entries],
   )
   const km = entryOdometer(vehicle, readings)
+  const distance = (e: EntryOf<'care'>) =>
+    `${e.odo_km === null || e.odo_source === 'guess' ? `${t('logbook.guess')} ` : ''}${formatKm(km(e))} km`
+  const share = () => {
+    const html = historyHtml({
+      plate: vehicle.plate,
+      vehicle: [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' '),
+      facts: [
+        [t('log.odometer'), `${formatKm(odo.km)} km`],
+        [longDate(today()), t('cost.records', { count: services.length })],
+      ],
+      services: services.map((e) => ({
+        date: longDate(dateOf(e.at)),
+        km: distance(e),
+        what: e.detail.items.map((i) => i.name ?? words.job(i.id)).join(', '),
+        where: e.place_name ?? (e.detail.by === 'me' ? t('log.me') : null),
+      })),
+      heads: {
+        date: t('log.when'),
+        km: t('log.odometer'),
+        what: t('cost.done'),
+        where: t('log.place'),
+      },
+      foot: t('cost.recorded'),
+    })
+    void sharePdf(`${vehicle.plate.replace(/\s+/g, '-')}.pdf`, html)
+  }
   return (
     <Screen
       bar={<TopBar title={t('cost.selling')} />}
       footer={
         services.length ? (
-          <Button
-            title={t('receipt.shareRecord')}
-            icon="export-bold"
-            onPress={() => void shareView(paper, vehicle.plate)}
-          />
+          <Button title={t('cost.sharePdf')} icon="export-bold" onPress={share} />
         ) : undefined
       }
     >
       {services.length === 0 ? (
         <Empty icon="wrench-fill" title={t('logbook.empty')} detail={t('cost.sellingDetail')} />
       ) : (
-        <View ref={paper} collapsable={false}>
+        <View>
           <Paper>
             <View className="flex-row items-center justify-between">
               <Plate plate={vehicle.plate} ev={vehicle.ev_plate} />
@@ -55,14 +77,10 @@ function History({ vehicle }: { vehicle: Vehicle }) {
               {`${formatKm(odo.km)} km, ${longDate(today())}`}
             </Text>
             {services.map((e) => {
-              const guessed = e.odo_km === null || e.odo_source === 'guess'
               return (
                 <View key={e.id}>
                   <Dashes />
-                  <PaperLine
-                    title={longDate(dateOf(e.at))}
-                    value={`${guessed ? `${t('logbook.guess')} ` : ''}${formatKm(km(e))} km`}
-                  />
+                  <PaperLine title={longDate(dateOf(e.at))} value={distance(e)} />
                   <Text variant="scale" tone="paper-ink2" style={{ fontSize: 15, lineHeight: 21 }}>
                     {[
                       ...e.detail.items.map((i) => i.name ?? words.job(i.id)),

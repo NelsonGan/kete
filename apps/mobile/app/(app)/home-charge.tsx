@@ -139,7 +139,7 @@ function HomeCharge({ vehicle, battery }: { vehicle: Vehicle; battery: number })
             <Text variant="label">{t('home.fromTo', { from: soc.from, to: soc.to })}</Text>
             <Money sen={plan.costSen} variant="hero" />
           </View>
-          <View className="items-center" style={{ marginTop: -10 }}>
+          <View className="items-center" style={{ marginTop: 4 }}>
             <Dial value={soc.to / 100} width={width} spoken={`${soc.to}%`}>
               <VehicleArt vehicle={vehicle} width={width * 0.8} dark={scheme === 'dark'} />
             </Dial>

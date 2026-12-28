@@ -51,7 +51,7 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - name: Apply D1 migrations and the places schema
+      - name: Apply D1 migrations and the common schema
         env: &credentials
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

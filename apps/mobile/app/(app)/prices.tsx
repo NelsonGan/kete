@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useCurrentVehicle, usePriceWeek, useReference } from '@/data'
+import { FillAdviceNotice } from '@/features/insights/Insights'
 import { setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
 import { monthName, shortDate, today } from '@/lib/dates'
@@ -88,6 +89,7 @@ export default function Prices() {
         />
       }
     >
+      {vehicle ? <FillAdviceNotice vehicle={vehicle} /> : null}
       <Card className="py-1">
         <Rows>
           {GRADES.map((g) => {

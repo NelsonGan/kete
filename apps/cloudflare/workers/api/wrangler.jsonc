@@ -7,8 +7,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // On workers.dev until Kete has a domain. Moving to api.kete.my is a route
-  // here, PUBLIC_URL below, and API_URL in apps/mobile/src/lib/env.ts.
+  // On workers.dev until Kete has a domain. Moving is a route here and
+  // EXPO_PUBLIC_API_URL in the EAS environments. That address names the account,
+  // so it is not written down in this repository.
   "workers_dev": true,
   "preview_urls": false,
 
@@ -18,7 +19,7 @@
   "cache": { "enabled": true },
 
   "vars": {
-    "PUBLIC_URL": "https://kete-api.REPLACE_WITH_SUBDOMAIN.workers.dev",
+    "PUBLIC_URL": "",
     "APPLE_APP_BUNDLE_IDENTIFIER": "com.nelsongan.kete",
     "APPLE_CLIENT_IDS": "com.nelsongan.kete",
     // OAuth client ids whose ID tokens are accepted: iOS, then web (which

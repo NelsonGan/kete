@@ -87,7 +87,7 @@ function OtherForm({
           />
         ))}
       </TileGrid>
-      <PaidCard value={amount} onChange={setAmount} max={3_000} major={100} />
+      <PaidCard value={amount} onChange={setAmount} max={5_000} major={100} step={10} />
       <Field
         label={t('log.otherPlaceholder')}
         value={label}

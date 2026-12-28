@@ -1,13 +1,14 @@
 import { DOCUMENT_TYPES, type Document, type DocumentType, type Vehicle } from '@kete/shared'
 import * as DocumentPicker from 'expo-document-picker'
 import { useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepMedia, useActions, useDriver, usePeople, useTable, useVehicle } from '@/data'
 import { DateRow } from '@/features/log/DateSheet'
 import { PersonRow } from '@/features/log/PersonRow'
 import { PhotoRow } from '@/features/log/parts'
 import { blankDocument } from '@/features/papers/papers'
+import { takeShared } from '@/features/share-in/useSharedIn'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { reportError } from '@/lib/errors'
 import {
@@ -54,6 +55,14 @@ function PaperForm({
   )
   const set = (change: Partial<Document>) => setPaper((p) => ({ ...p, ...change }))
   const person = people.find((p) => p.id === paper.person_id) ?? null
+
+  const [shared] = useState(takeShared)
+  useEffect(() => {
+    if (!shared) return
+    keepMedia(vehicle.garage_id, shared.uri, shared.pdf)
+      .then((id) => setPaper((p) => ({ ...p, media: [...p.media, id] })))
+      .catch((error) => reportError(error, { where: 'keep shared paper' }))
+  }, [shared, vehicle.garage_id])
 
   const pickPdf = async () => {
     try {

@@ -77,7 +77,9 @@ export const EntryRow = memo(function EntryRow({
             ? 'lightning-fill'
             : entry.kind === 'odometer'
               ? 'gauge-fill'
-              : undefined
+              : entry.kind === 'work'
+                ? 'briefcase-fill'
+                : undefined
         }
       />
       <View className="min-w-0 flex-1 px-3">
@@ -94,7 +96,7 @@ export const EntryRow = memo(function EntryRow({
         </View>
       </View>
       <RowAmount
-        amount={entry.kind === 'odometer' ? '' : formatAmount(entry.amount_sen)}
+        amount={groupOf(entry.kind) === null ? '' : formatAmount(entry.amount_sen)}
         detail={listDate(dateOf(entry.at))}
       />
     </Press>

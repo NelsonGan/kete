@@ -57,6 +57,7 @@ export const ENTRY_KINDS = [
   'cover',
   'other',
   'odometer',
+  'work',
 ] as const
 export const ODO_SOURCES = ['typed', 'scan', 'guess'] as const
 export const WASH_TYPES = ['hand', 'snow', 'machine', 'jet', 'mobile', 'detailing', 'home'] as const
@@ -146,6 +147,8 @@ export interface Vehicle {
   insurance_until: string | null
   insurer: string | null
   ncd_percent: number | null
+  /** What work pays for a kilometre in it, in sen. */
+  claim_sen: number | null
   /** Who usually drives it, so a fill lands on the right MyKad. */
   person_id: string | null
   sort: number
@@ -223,6 +226,18 @@ export interface OtherDetail {
 
 export type OdometerDetail = Record<string, never>
 
+/** A drive somebody else pays for. Not a cost: the petrol was already logged. */
+export interface WorkDetail {
+  from?: string
+  to?: string
+  km: number
+  /** Sen a kilometre at the time, or null while nobody has said. */
+  rate_sen: number | null
+  /** Tolls and parking on the way, claimed at cost. */
+  extras_sen?: number
+  purpose?: string
+}
+
 export interface EntryDetails {
   fuel: FuelDetail
   charge: ChargeDetail
@@ -233,6 +248,7 @@ export interface EntryDetails {
   cover: CoverDetail
   other: OtherDetail
   odometer: OdometerDetail
+  work: WorkDetail
 }
 
 interface EntryBase {
@@ -455,6 +471,14 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       break
     case 'odometer':
       break
+    case 'work':
+      need(isInt(d.km, 0, 20_000), 'km')
+      optional('rate_sen', (v) => isNum(v, 0, 10_000))
+      optional('extras_sen', (v) => isInt(v, 0, MAX_SEN))
+      optional('from', (v) => isText(v, 80))
+      optional('to', (v) => isText(v, 80))
+      optional('purpose', (v) => isText(v, 120))
+      break
     default:
       throw new Error('kind')
   }
@@ -520,6 +544,7 @@ export const SPECS: Specs = {
     insurance_until: dateOpt,
     insurer: textOpt(80),
     ncd_percent: { t: 'real', min: 0, max: 100, opt: true },
+    claim_sen: { t: 'real', min: 0, max: 10_000, opt: true },
     person_id: idOpt,
     sort: int(0, 1_000_000),
     archived_at: atOpt,

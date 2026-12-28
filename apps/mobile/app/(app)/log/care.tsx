@@ -263,7 +263,7 @@ function CareForm({
           { value: 'me', title: t('log.me') },
         ]}
       />
-      <PaidCard value={paid} onChange={setTotal} max={2_000} major={50} />
+      <PaidCard value={paid} onChange={setTotal} max={3_000} major={50} step={5} />
       {items.length ? (
         <Card className="py-1">
           <Row

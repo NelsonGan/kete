@@ -16,6 +16,8 @@ import { forgetGarage } from '@/data/garage'
 import { forgetMedia } from '@/data/media'
 import { persister, queryClient } from '@/data/queries'
 import { SessionProvider, useSession } from '@/data/session'
+import { forgetFillContexts } from '@/features/insights/fill'
+import { saveSpot } from '@/features/park/spot'
 import { reportError } from '@/lib/errors'
 import { forgetPosition } from '@/lib/location'
 import { cancelAll } from '@/lib/notify'
@@ -41,6 +43,8 @@ export default function RootLayout() {
     forgetCurrent()
     forgetMedia()
     forgetPosition()
+    forgetFillContexts()
+    saveSpot(null)
     void cancelAll()
   }, [])
   return (

@@ -40,6 +40,7 @@ export const myvi: Vehicle = {
   insurance_until: '2027-03-08',
   insurer: null,
   ncd_percent: 38.33,
+  claim_sen: null,
   person_id: P,
   sort: 0,
   archived_at: null,

@@ -41,10 +41,14 @@ const work = mkdtempSync(join(tmpdir(), 'kete-cars-'))
 const put = (list) => {
   const manifest = join(work, 'files.json')
   writeFileSync(manifest, JSON.stringify(list))
-  execFileSync('npx', ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--filename', manifest, where], {
-    cwd: join(root, 'apps/cloudflare/workers/api'),
-    stdio: 'inherit',
-  })
+  execFileSync(
+    'npx',
+    ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--filename', manifest, where],
+    {
+      cwd: join(root, 'apps/cloudflare/workers/api'),
+      stdio: 'inherit',
+    },
+  )
 }
 if (upload.length) put(upload)
 const list = join(work, 'index.json')

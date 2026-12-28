@@ -65,6 +65,7 @@ export const core = {
     cover: 'Renewal',
     other: 'Other',
     odometer: 'Odometer',
+    work: 'Work trip',
   },
   grades: { '95': 'RON95', '97': 'RON97', diesel: 'Diesel' },
   places: { home: 'Home', ac: 'Slow', dc: 'Fast' },

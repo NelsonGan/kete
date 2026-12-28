@@ -122,7 +122,7 @@ export default function Pro() {
       bar={<TopBar close />}
       hero={
         <View className="items-center gap-2 px-6 pb-8">
-          <Dial value={1} width={250}>
+          <Dial needle={false} value={1} width={250}>
             <VehicleArt vehicle={{ body: 'hatch', paint: '#FFC21A' }} width={200} dark />
           </Dial>
           <Text variant="title" center accessibilityRole="header" style={{ paddingTop: 12 }}>

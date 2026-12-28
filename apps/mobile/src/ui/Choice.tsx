@@ -235,10 +235,12 @@ export function TileGrid({ columns = 3, children }: { columns?: number; children
       {rows.map((row, r) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity of their own
         <View key={r} className="flex-row gap-2.5">
-          {row}
-          {Array.from({ length: columns - row.length }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: an empty cell
-            <View key={`empty-${i}`} className="flex-1" />
+          {/* Every cell is the same box, filled or not, so a last row lines up. */}
+          {Array.from({ length: columns }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a cell is its position
+            <View key={i} className="flex-1">
+              {row[i]}
+            </View>
           ))}
         </View>
       ))}

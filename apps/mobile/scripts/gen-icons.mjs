@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const FILL =
-  `apple-logo arrow-bend-up-right arrow-fat-up backspace bank battery-charging bell bell-ringing
+  `apple-logo briefcase arrow-bend-up-right arrow-fat-up backspace bank battery-charging bell bell-ringing
 calculator calendar-blank calendar-dots camera car car-battery car-profile certificate chart-bar charging-station
 check-circle clock clock-countdown clock-counter-clockwise cloud-check cloud-rain cloud-slash cloud-snow cloud-sun
 coffee coins crown-simple disc drop drop-half-bottom engine envelope-simple fan file-text flag-checkered funnel

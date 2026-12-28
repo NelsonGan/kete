@@ -118,6 +118,7 @@ function CoverForm({
         onChange={setAmount}
         max={type === 'insurance' ? 5_000 : 1_500}
         major={type === 'insurance' ? 100 : 50}
+        step={type === 'insurance' ? 10 : 5}
       />
       <Card className="py-1">
         <Rows>

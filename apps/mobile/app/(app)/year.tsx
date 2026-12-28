@@ -70,7 +70,7 @@ function Year({ vehicle }: { vehicle: Vehicle }) {
         />
         <Text variant="heading">{times >= 2 ? t('year.km', { times }) : t('year.kmShort')}</Text>
         <View className="flex-1 items-center justify-end">
-          <Dial value={1} width={width * 1.1} animate={false}>
+          <Dial needle={false} value={1} width={width * 1.1} animate={false}>
             <VehicleArt vehicle={vehicle} width={width * 0.92} />
           </Dial>
         </View>

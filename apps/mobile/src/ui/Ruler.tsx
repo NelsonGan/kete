@@ -17,6 +17,8 @@ import { Text } from './Text'
 
 const STEP = 10
 const HEIGHT = 64
+/** Ticks drawn at a time on each side of the marker. */
+const CHUNK = 60
 
 /**
  * What you enter, by sliding it. One tick is one unit: a light tap in the hand for
@@ -101,24 +103,23 @@ export function Ruler({
   )
 
   const sliding = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
-  const { minor, long } = useMemo(() => {
+  // Only the stretch around the value is drawn, and the next one before it is
+  // needed: a ruler for a car's price would otherwise be a picture a mile wide.
+  const from = Math.max(min, Math.floor((value - min) / CHUNK) * CHUNK + min - CHUNK)
+  const to = Math.min(max, from + CHUNK * 3)
+  const { minor, long, labels } = useMemo(() => {
     let small = ''
     let tall = ''
-    for (let v = min; v <= max; v += 1) {
-      const at = (v - min) * STEP + 2
-      if (v % major === 0) tall += `M${at} 2V32`
-      else small += `M${at} 6V24`
+    const marks: number[] = []
+    for (let v = from; v <= to; v += 1) {
+      const at = (v - from) * STEP + 2
+      if (v % major === 0) {
+        tall += `M${at} 2V32`
+        marks.push(v)
+      } else small += `M${at} 6V24`
     }
-    return { minor: small, long: tall }
-  }, [min, max, major])
-  const labels = useMemo(
-    () =>
-      Array.from(
-        { length: Math.floor(max / major) - Math.ceil(min / major) + 1 },
-        (_, i) => (Math.ceil(min / major) + i) * major,
-      ),
-    [min, max, major],
-  )
+    return { minor: small, long: tall, labels: marks }
+  }, [from, to, major])
 
   return (
     <GestureDetector gesture={pan}>
@@ -136,7 +137,11 @@ export function Ruler({
         }}
       >
         <Animated.View style={[{ position: 'absolute', left: width / 2 - 2, top: 14 }, sliding]}>
-          <Svg width={(max - min) * STEP + 4} height={36}>
+          <Svg
+            width={(to - from) * STEP + 4}
+            height={36}
+            style={{ position: 'absolute', left: (from - min) * STEP }}
+          >
             <Path d={minor} stroke={color.ink4} strokeWidth={2.4} strokeLinecap="round" />
             <Path d={long} stroke={color.ink} strokeWidth={3} strokeLinecap="round" />
           </Svg>

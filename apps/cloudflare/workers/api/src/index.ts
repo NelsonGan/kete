@@ -247,6 +247,9 @@ export async function handle(request: Request, env: Env, ctx: ExecutionContext):
 
 export default {
   async fetch(request, env, ctx) {
+    // Cloudflare only routes this Worker's own addresses to it, so the first one
+    // asked for is its own. Set, not copied: the auth instance is kept per `env`.
+    env.PUBLIC_URL ||= new URL(request.url).origin
     try {
       return await handle(request, env, ctx)
     } catch (error) {

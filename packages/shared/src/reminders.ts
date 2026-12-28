@@ -1,7 +1,17 @@
 import type { CareStatus } from './care.ts'
 import { coverState } from './road-tax.ts'
 import type { Vehicle } from './schema.ts'
-import { addDays, clockOf, type DateString, dateOf, daysBetween, startOfDate } from './time.ts'
+import {
+  addDays,
+  clockOf,
+  type DateString,
+  dateOf,
+  daysBetween,
+  type MonthString,
+  monthOf,
+  shiftMonth,
+  startOfDate,
+} from './time.ts'
 
 /**
  * What the phone will say, and when, worked out in advance so it needs no server.
@@ -15,6 +25,8 @@ export type Nudge =
   | { kind: 'cover_renew'; vehicleId: string; what: 'insurance' | 'road_tax'; until: DateString }
   | { kind: 'cover_soon'; vehicleId: string; what: 'insurance' | 'road_tax'; dueIn: number }
   | { kind: 'quota'; personId: string; quotaMl: number }
+  /** What the month came to, on the first of the next. Carries the new quota with it. */
+  | { kind: 'recap'; month: MonthString; quotaMl: number | null }
   | { kind: 'odometer'; vehicleId: string }
 
 export type Planned = Nudge & { at: number; date: DateString }
@@ -36,6 +48,8 @@ export interface ReminderInput {
   }[]
   /** People whose quota ran low, for whom the first of the month is news. */
   quotas: { personId: string; quotaMl: number; resetsOn: DateString; low: boolean }[]
+  /** Whether anything was logged this month, so there is a month to sum up. */
+  spent: boolean
   choices: ReminderChoices
 }
 
@@ -47,7 +61,7 @@ const HORIZON_DAYS = 400
 
 type Wanted = { date: DateString; rank: number; nudge: (dueIn: number) => Nudge; due: DateString }
 
-export function planReminders({ now, vehicles, quotas, choices }: ReminderInput): Planned[] {
+export function planReminders({ now, vehicles, quotas, spent, choices }: ReminderInput): Planned[] {
   const today = dateOf(now)
   const first = clockOf(now).hour < HOUR ? today : addDays(today, 1)
   const wanted: Wanted[] = []
@@ -106,9 +120,20 @@ export function planReminders({ now, vehicles, quotas, choices }: ReminderInput)
       })
     }
   }
-  if (choices.quota) {
-    for (const { personId, quotaMl, resetsOn, low } of quotas) {
-      if (!low) continue
+  const low = quotas.find((q) => q.low)
+  if (choices.quota && spent) {
+    const month = monthOf(now)
+    const date = `${shiftMonth(month, 1)}-01`
+    // One morning, one message: the quota coming back is a line in the recap.
+    wanted.push({
+      date,
+      rank: 1,
+      due: date,
+      nudge: () => ({ kind: 'recap', month, quotaMl: low?.quotaMl ?? null }),
+    })
+  } else if (choices.quota) {
+    for (const { personId, quotaMl, resetsOn, low: ran } of quotas) {
+      if (!ran) continue
       wanted.push({
         date: resetsOn,
         rank: 3,

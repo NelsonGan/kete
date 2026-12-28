@@ -1,4 +1,4 @@
-import { clockOf, dateOf, type Entry, type Vehicle } from '@kete/shared'
+import { clockOf, dateOf, type Entry, tripClaim, type Vehicle } from '@kete/shared'
 
 const cell = (value: string | number | null | undefined): string => {
   let text = String(value ?? '')
@@ -20,6 +20,8 @@ const HEAD = [
   'Odometer guessed',
   'Place',
   'Note',
+  'Work km',
+  'Work claim RM',
 ]
 
 /** Every entry as rows a spreadsheet can add up, oldest first. */
@@ -45,6 +47,8 @@ export function entriesCsv(
         e.odo_source === 'guess' ? 'yes' : '',
         e.place_name,
         e.note,
+        e.kind === 'work' ? e.detail.km : '',
+        e.kind === 'work' ? (tripClaim(e).totalSen / 100).toFixed(2) : '',
       ]
         .map(cell)
         .join(',')

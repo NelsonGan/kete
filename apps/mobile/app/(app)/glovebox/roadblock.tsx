@@ -39,20 +39,16 @@ function Roadblock({ vehicle }: { vehicle: Vehicle }) {
               <Text variant="label" color={look.ink}>
                 {t(`glovebox.types.${paper.type}`)}
               </Text>
-              <Num
-                variant="heading"
-                color={look.ink}
-                value={paper.until ? longDate(paper.until) : '–'}
-              />
+              {paper.until ? (
+                <Num variant="heading" color={look.ink} value={longDate(paper.until)} />
+              ) : null}
               {paper.type === 'licence' && driver ? (
                 <Text color={look.ink}>{driver.name}</Text>
               ) : null}
               {paper.until ? (
                 <Tag
                   light={good ? 'green' : 'red'}
-                  title={t(good ? 'glovebox.until' : 'glovebox.expired', {
-                    date: longDate(paper.until),
-                  })}
+                  title={t(good ? 'glovebox.valid' : 'glovebox.ran')}
                 />
               ) : null}
             </View>

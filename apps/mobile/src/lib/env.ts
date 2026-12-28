@@ -6,9 +6,8 @@
 const read = (value: string | undefined): string | null => value?.trim() || null
 
 export const env = {
-  apiUrl: (
-    read(process.env.EXPO_PUBLIC_API_URL) ?? 'https://kete-api.REPLACE_WITH_SUBDOMAIN.workers.dev'
-  ).replace(/\/$/, ''),
+  /** Set in `.env.local` and the EAS environments. A store build without it is refused. */
+  apiUrl: (read(process.env.EXPO_PUBLIC_API_URL) ?? 'https://api.kete.invalid').replace(/\/$/, ''),
   googleIosClientId: read(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
   googleWebClientId: read(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
   revenueCatIosKey: read(process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY),

@@ -159,6 +159,7 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
     insurance_until: null,
     insurer: null,
     ncd_percent: null,
+    claim_sen: null,
     person_id: person?.id ?? null,
     sort: count,
     archived_at: null,

@@ -7,7 +7,9 @@ import { useCurrentVehicle, useEntries, useSummary, useSyncStatus, useVehicles }
 import { CareCard } from '@/features/care/CareCard'
 import { CoverCard, LastFillCard, LastWashCard, MonthCard, PriceCard } from '@/features/dash/cards'
 import { DialPanel } from '@/features/dash/DialPanel'
+import { FillAdviceNotice, ThirstNotice } from '@/features/insights/Insights'
 import { VehicleSheet } from '@/features/log/parts'
+import { ParkedCard } from '@/features/park/ParkedCard'
 import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
 import { useOnline } from '@/lib/online'
@@ -45,7 +47,7 @@ function NoVehicle({ waiting }: { waiting: boolean }) {
       bar={<TopBar onBack={null} />}
       hero={
         <View className="items-center px-5 pb-8">
-          <Dial value={0} width={330}>
+          <Dial needle={false} value={0} width={330}>
             <VehicleArt vehicle={{ body: 'hatch', paint: '#F4F4F2' }} width={264} />
           </Dial>
         </View>
@@ -120,6 +122,9 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       {!online && waiting > 0 ? (
         <Notice icon="cloud-slash-fill" title={t('waiting', { count: waiting })} />
       ) : null}
+      <ParkedCard vehicleId={vehicle.id} />
+      <FillAdviceNotice vehicle={vehicle} />
+      <ThirstNotice vehicle={vehicle} />
       {next ? (
         <CareCard status={next} vehicle={vehicle} onPress={() => router.push('/care')} />
       ) : null}

@@ -32,6 +32,11 @@ if grep -q '^HOT_UPDATER_CHANNEL=' "$file"; then
   echo "::error::HOT_UPDATER_CHANNEL is set in the production environment."
   exit 1
 fi
+# Without it the app would be talking to nobody.
+if ! grep -Eq '^EXPO_PUBLIC_API_URL="?https://' "$file"; then
+  echo "::error::EXPO_PUBLIC_API_URL is not in the production environment."
+  exit 1
+fi
 raw=$(sed -n 's/^EXPO_PUBLIC_HOT_UPDATER_API_KEY=//p' "$file" | tail -n 1)
 if [ -z "$raw" ]; then
   echo "::error::EXPO_PUBLIC_HOT_UPDATER_API_KEY is not in the production environment."

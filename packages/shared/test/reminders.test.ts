@@ -39,7 +39,7 @@ const care = (
   )
 const all = { care: true, cover: true, quota: true, odometer: true }
 const plan = (input: Partial<ReminderInput>): Planned[] =>
-  planReminders({ now: at(TODAY), vehicles: [], quotas: [], choices: all, ...input })
+  planReminders({ now: at(TODAY), vehicles: [], quotas: [], spent: false, choices: all, ...input })
 const vehicle = (extra: object = {}) => ({
   vehicle: { id: V, insurance_until: null, road_tax_until: null, ...extra },
   care: [] as CareStatus[],
@@ -105,5 +105,22 @@ test('snoozed, switched off and a quota nobody ran low on say nothing', () => {
       choices: { care: false, cover: false, quota: false, odometer: false },
     }),
     [],
+  )
+})
+
+test('the first of the month sums up the last one, and carries the new quota', () => {
+  const quotas = [{ personId: P, quotaMl: 300_000, resetsOn: '2027-01-01', low: true }]
+  const only = { care: false, cover: false, quota: true, odometer: false }
+  assert.deepEqual(
+    plan({ quotas, spent: true, choices: only }).map((p) => [
+      p.date,
+      p.kind,
+      'quotaMl' in p && p.quotaMl,
+    ]),
+    [['2027-01-01', 'recap', 300_000]],
+  )
+  assert.deepEqual(
+    plan({ quotas, choices: only }).map((p) => p.kind),
+    ['quota'],
   )
 })

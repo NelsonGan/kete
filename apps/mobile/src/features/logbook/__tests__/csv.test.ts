@@ -24,8 +24,17 @@ test('one line for each entry, oldest first, in Malaysian time', () => {
   const [, first, second] = lines([entry({}), entry({ at: Date.UTC(2026, 0, 1) })])
   expect(first?.startsWith('2026-01-01,08:00')).toBe(true)
   expect(second).toBe(
-    '2026-12-28,09:41,VJY 4827,fuel,Fill,60.00,30.15,,58630,,"Petronas, Jalan Maarof",',
+    '2026-12-28,09:41,VJY 4827,fuel,Fill,60.00,30.15,,58630,,"Petronas, Jalan Maarof",,,',
   )
+})
+
+test('a work trip has its distance and claim in columns of their own', () => {
+  const work = entry({
+    kind: 'work',
+    amount_sen: 0,
+    detail: { km: 42, rate_sen: 80, extras_sen: 460 },
+  } as Partial<Entry>)
+  expect(lines([work])[1]?.endsWith(',42,38.20')).toBe(true)
 })
 
 test('a note cannot run as a formula when somebody opens the file', () => {

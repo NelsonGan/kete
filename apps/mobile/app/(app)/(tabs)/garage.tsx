@@ -70,6 +70,12 @@ export default function Garage() {
             detail: t('garage.dayCostDetail'),
             to: '/day',
           },
+          {
+            icon: 'briefcase-fill' as const,
+            title: t('claims.title'),
+            detail: t('garage.claimsDetail'),
+            to: '/claims',
+          },
         ]
       : []),
     {

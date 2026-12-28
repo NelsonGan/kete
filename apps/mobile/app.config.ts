@@ -55,6 +55,9 @@ function withUpdateChannel(plugins: Plugin[]): Plugin[] {
     if (!/^[A-Za-z0-9_-]{16,}$/.test(process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY ?? '')) {
       throw new Error('EXPO_PUBLIC_HOT_UPDATER_API_KEY is not set for this store build.')
     }
+    if (!/^https:\/\/\S+$/.test(process.env.EXPO_PUBLIC_API_URL ?? '')) {
+      throw new Error('EXPO_PUBLIC_API_URL is not set for this store build.')
+    }
     const { otaOrigin } = require('./version.json') as { otaOrigin: string }
     if (process.env.EXPO_PUBLIC_HOT_UPDATER_URL?.trim() || otaOrigin.includes('REPLACE_WITH')) {
       throw new Error(

@@ -29,6 +29,30 @@ export async function shareView(ref: RefObject<ViewRef | null>, title: string): 
   }
 }
 
+/** A page of HTML as a PDF, made on the phone. */
+export async function sharePdf(name: string, html: string): Promise<void> {
+  try {
+    const { printToFileAsync } = await import('expo-print')
+    const { uri } = await printToFileAsync({
+      html,
+      // A4. iOS takes its margins from here and Android from the page's own CSS.
+      width: 595,
+      height: 842,
+      margins: { top: 48, bottom: 48, left: 45, right: 45 },
+    })
+    const file = new File(Paths.cache, name)
+    if (file.exists) file.delete()
+    new File(uri).move(file)
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/pdf',
+      dialogTitle: name,
+      UTI: 'com.adobe.pdf',
+    })
+  } catch (error) {
+    reportError(error, { where: 'share pdf' })
+  }
+}
+
 export async function shareText(name: string, text: string, mimeType: string): Promise<void> {
   try {
     const file = new File(Paths.cache, name)

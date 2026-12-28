@@ -66,6 +66,7 @@ export const FORM: Record<EntryKind, `/log/${string}`> = {
   cover: '/log/cover',
   other: '/log/other',
   odometer: '/log/odometer',
+  work: '/log/work',
 }
 
 const DAY = 86_400_000

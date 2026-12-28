@@ -1,6 +1,7 @@
 export * from './care.ts'
 export * from './catalogue.ts'
 export * from './checks.ts'
+export * from './claims.ts'
 export * from './costs.ts'
 export * from './day.ts'
 export * from './electricity.ts'

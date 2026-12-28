@@ -8,6 +8,7 @@ import {
 } from '@kete/shared'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { tripName } from '@/features/claims/trips'
 import { en } from '@/i18n/en'
 import { shortDate } from '@/lib/dates'
 
@@ -105,6 +106,11 @@ export function useWords() {
           return {
             title: e.detail.label || t(`log.otherTypes.${e.detail.type}`),
             detail: t('kinds.other'),
+          }
+        case 'work':
+          return {
+            title: tripName(e) ?? t('kinds.work'),
+            detail: t('claims.line', { km: formatKm(e.detail.km) }),
           }
         default:
           return { title: t('kinds.odometer'), detail: null }

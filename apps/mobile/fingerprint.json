@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "4c61a16713b4f9e0f5dda2877af38efb2384a89a0fa239681fa8bcdd9e785f6e",
+    "hash": "45b3a1217164bc0c6c0c0496a0229026e1bf881bd3f4c0a2ed3ea5b00a224e44",
     "sources": [
       {
         "type": "contents",
@@ -347,6 +347,15 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-print",
+        "contents": "expo-print@58.0.9",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "2a1a1f71ef27241302ba3966f1a834534629be2a6a439dfd7d428269343eaf0c"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-router",
         "contents": "expo-router@58.1.2",
         "reasons": [
@@ -597,14 +606,6 @@
       },
       {
         "type": "file",
-        "filePath": "../../patches/expo-gl@58.0.4.patch",
-        "reasons": [
-          "native-dependency-patch"
-        ],
-        "hash": "15a756da24ae380035f8b62f9ae22dcf858abf42cc8094fe3ceb01d2d3dd936d"
-      },
-      {
-        "type": "file",
         "filePath": "../../patches/react-native-gesture-handler@3.3.0.patch",
         "reasons": [
           "native-dependency-patch"
@@ -625,7 +626,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2c6942b1fc936da899df5cf6907db9d47af1b533f49c5bb551c192e62236314b"
+        "hash": "eb303dfe324d943f047277fe2bb54f668fa41b9f19ca4bb7b755b3e68fbceef6"
       },
       {
         "type": "file",
@@ -633,7 +634,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "8d5a9d07fcc4652693929e51f590a7c11ea9abdb02aabd2c1d1aef6869a0b9db"
+        "hash": "b9afa49b1c845559c5a35c2b2702421d51cb1afd13db16a388f2e16269ecb1aa"
       },
       {
         "type": "file",
@@ -761,7 +762,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2e1b9b02a46ce730bfed941024a61ce17271895d8253ef00742163fd023ed312"
+        "hash": "8112c4d55d14828af3045c1d3c3bd3eca22ca5b69ec7b54c685ff9facf173e1f"
       },
       {
         "type": "file",
@@ -807,7 +808,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "09b542b0a1be3043fb738ea36fd0926fa70264b5ac42f3d905cf04dcfccfb77a",
+    "hash": "c4d01d620fdc411a25262f3ba84f7ab83f75217399cf9ccab2851afcaac68707",
     "sources": [
       {
         "type": "contents",
@@ -1135,6 +1136,15 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-print",
+        "contents": "expo-print@58.0.9",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "2a1a1f71ef27241302ba3966f1a834534629be2a6a439dfd7d428269343eaf0c"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-router",
         "contents": "expo-router@58.1.2",
         "reasons": [
@@ -1376,14 +1386,6 @@
       },
       {
         "type": "file",
-        "filePath": "../../patches/expo-gl@58.0.4.patch",
-        "reasons": [
-          "native-dependency-patch"
-        ],
-        "hash": "15a756da24ae380035f8b62f9ae22dcf858abf42cc8094fe3ceb01d2d3dd936d"
-      },
-      {
-        "type": "file",
         "filePath": "../../patches/react-native-gesture-handler@3.3.0.patch",
         "reasons": [
           "native-dependency-patch"
@@ -1404,7 +1406,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2c6942b1fc936da899df5cf6907db9d47af1b533f49c5bb551c192e62236314b"
+        "hash": "eb303dfe324d943f047277fe2bb54f668fa41b9f19ca4bb7b755b3e68fbceef6"
       },
       {
         "type": "file",
@@ -1412,7 +1414,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "8d5a9d07fcc4652693929e51f590a7c11ea9abdb02aabd2c1d1aef6869a0b9db"
+        "hash": "b9afa49b1c845559c5a35c2b2702421d51cb1afd13db16a388f2e16269ecb1aa"
       },
       {
         "type": "file",
@@ -1540,7 +1542,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2e1b9b02a46ce730bfed941024a61ce17271895d8253ef00742163fd023ed312"
+        "hash": "8112c4d55d14828af3045c1d3c3bd3eca22ca5b69ec7b54c685ff9facf173e1f"
       },
       {
         "type": "file",

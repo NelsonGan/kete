@@ -97,6 +97,23 @@
         }
       ],
       [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "activationRule": {
+              "supportsImageWithMaxCount": 1,
+              "supportsFileWithMaxCount": 1
+            }
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": ["image/*", "application/pdf"],
+            "multipleShareMimeTypes": []
+          }
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Kete uses your location while it is open to find petrol, chargers and workshops near you.",

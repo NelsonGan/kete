@@ -85,14 +85,16 @@ export default function Loan() {
         value={price}
         onChange={setPrice}
         max={300_000}
-        major={1_000}
+        major={10_000}
+        step={500}
       />
       <PaidCard
         title={`${t('loan.deposit')}, ${t('loan.depositPercent', { percent: price ? Math.round((down / price) * 100) : 0 })}`}
         value={down}
         onChange={setDeposit}
         max={Math.max(1_000, Math.round(price / 100))}
-        major={1_000}
+        major={2_000}
+        step={100}
         usual={[10, 20, 30].map((p) => Math.round((price * p) / 100 / 100) * 100)}
       />
       <Card className="gap-3 pb-4">

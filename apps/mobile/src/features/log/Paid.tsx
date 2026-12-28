@@ -1,4 +1,4 @@
-import { formatRm, formatRmShort } from '@kete/shared'
+import { formatRm, formatRmShort, group } from '@kete/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -24,6 +24,7 @@ export function PaidCard({
   onChange,
   max = 100,
   major = 10,
+  step = 1,
   usual = [],
   title,
 }: {
@@ -31,6 +32,8 @@ export function PaidCard({
   onChange: (sen: number) => void
   max?: number
   major?: number
+  /** Ringgit to a tick, for amounts nobody counts one by one. */
+  step?: number
   usual?: readonly number[]
   title?: string
 }) {
@@ -41,20 +44,23 @@ export function PaidCard({
       <Press
         onPress={() => setOpen(true)}
         accessibilityLabel={`${title ?? t('log.paid')}, ${formatRm(value)}`}
-        className="flex-row items-center justify-between"
+        className="flex-row items-center justify-between gap-3"
       >
-        <View className="flex-row items-center gap-1.5">
-          <Text variant="label">{title ?? t('log.paid')}</Text>
+        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+          <Text variant="label" numberOfLines={2} style={{ flexShrink: 1 }}>
+            {title ?? t('log.paid')}
+          </Text>
           <Icon name="keyboard-bold" size={17} tone="ink3" />
         </View>
         <Money sen={value} variant="title" />
       </Press>
       <Ruler
         label={title ?? t('log.paid')}
-        value={Math.min(max, Math.round(value / 100))}
-        max={max}
-        major={major}
-        onChange={(rm) => onChange(rm * 100)}
+        value={Math.round(Math.min(max, value / 100) / step)}
+        max={Math.ceil(max / step)}
+        major={major / step}
+        onChange={(ticks) => onChange(ticks * step * 100)}
+        format={(ticks) => group(ticks * step)}
       />
       {usual.length ? (
         <ChipWrap>

@@ -3,6 +3,7 @@ import {
   daysBetween,
   formatKm,
   formatLitres,
+  monthOf,
   planReminders,
   quotaState,
   summarise,
@@ -14,7 +15,9 @@ import { claimed, useNow } from '@/data/summary'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
 import { type Message, replacePlan } from '@/lib/notify'
+import { fillContextOf, saveFillContexts } from '../insights/fill'
 import { useChoices } from './choices'
+import { useRecap } from './useRecap'
 
 const LOW_SHARE = 0.15
 
@@ -33,6 +36,8 @@ export function useReminderPlan(): void {
   const choices = useChoices()
   const now = useNow()
 
+  const recap = useRecap()
+
   useEffect(() => {
     const timer = setTimeout(() => {
       const every = Object.values(entries)
@@ -48,6 +53,7 @@ export function useReminderPlan(): void {
         const last = summary.readings.at(-1)?.at ?? vehicle.start_at
         return {
           vehicle,
+          summary,
           care: summary.care,
           readingAge: daysBetween(dateOf(last), dateOf(now)),
           odo: summary.odo.km,
@@ -64,9 +70,29 @@ export function useReminderPlan(): void {
             low: state.leftMl < state.quotaMl * LOW_SHARE,
           }
         })
-      const plan = planReminders({ now, vehicles: byVehicle, quotas, choices })
+      saveFillContexts(
+        byVehicle.flatMap(({ vehicle, summary }) => {
+          const driver =
+            people[vehicle.person_id ?? ''] ?? Object.values(people).find((p) => p.budi) ?? null
+          const quota = driver?.budi ? quotaState(driver, every, reference.budi95.quota, now) : null
+          return fillContextOf(vehicle, summary, quota) ?? []
+        }),
+      )
+      const month = monthOf(now)
+      const spent =
+        vehicles.length > 0 && every.some((e) => e.amount_sen > 0 && monthOf(e.at) === month)
+      const plan = planReminders({ now, vehicles: byVehicle, quotas, spent, choices })
       const messages = plan.flatMap((p): Message[] => {
         const base = { id: `${p.date}:${p.kind}`, at: p.at }
+        if (p.kind === 'recap') {
+          return [
+            {
+              ...base,
+              ...recap(byVehicle, every, p.month, p.quotaMl),
+              url: `/month?month=${p.month}`,
+            },
+          ]
+        }
         if (p.kind === 'quota') {
           return [
             {
@@ -131,5 +157,5 @@ export function useReminderPlan(): void {
       void replacePlan(messages)
     }, 4_000)
     return () => clearTimeout(timer)
-  }, [vehicles, entries, reminders, people, reference, choices, now, t, words])
+  }, [vehicles, entries, reminders, people, reference, choices, now, t, words, recap])
 }

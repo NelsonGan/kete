@@ -1,7 +1,7 @@
 import type { Face } from '@kete/shared'
 import { vars } from 'nativewind'
-import { createContext, type ReactNode, use, useMemo, useState } from 'react'
-import { useColorScheme, View } from 'react-native'
+import { createContext, type ReactNode, use, useLayoutEffect, useMemo, useState } from 'react'
+import { Appearance, useColorScheme, View } from 'react-native'
 import { createMMKV } from 'react-native-mmkv'
 import { colors, type FacePalette, facePalette, type Role, type Scheme } from './tokens'
 
@@ -39,6 +39,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme()
   const [choice, setChoice] = useState(storedChoice)
   const scheme: Scheme = choice === 'system' ? (system === 'dark' ? 'dark' : 'light') : choice
+
+  // What the phone draws itself follows too: glass, alerts, the share sheet.
+  useLayoutEffect(() => {
+    Appearance.setColorScheme(choice === 'system' ? 'unspecified' : choice)
+  }, [choice])
 
   const theme = useMemo<Theme>(
     () => ({

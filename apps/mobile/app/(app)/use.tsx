@@ -21,6 +21,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { claimedFor, useActions, useEntries, usePriceWeek, useSummary, useVehicles } from '@/data'
+import { ThirstNotice } from '@/features/insights/Insights'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { monthLetter, monthName, shortDate } from '@/lib/dates'
@@ -162,6 +163,7 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
         ]}
         empty={t('use.needMore')}
       />
+      <ThirstNotice vehicle={vehicle} />
       {average && brochure ? <Brochure value={average} brochure={brochure} /> : null}
       {recent.length ? (
         <Section title={t('use.everyTank')}>

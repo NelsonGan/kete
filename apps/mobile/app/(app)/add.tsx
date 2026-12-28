@@ -52,6 +52,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
       | '/log/other'
       | '/log/odometer'
       | '/log/cover'
+      | '/log/work'
       | '/scan',
   ) => router.replace({ pathname: path, params: { vehicle: vehicle.id } })
   const detail = last
@@ -156,6 +157,11 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 />
               ) : null}
               <Chip
+                title={t('park.here')}
+                icon="map-pin-fill"
+                onPress={() => router.replace('/park')}
+              />
+              <Chip
                 title={t('log.odometerTitle')}
                 icon="gauge-fill"
                 onPress={() => go('/log/odometer')}
@@ -165,6 +171,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 icon="shield-check-fill"
                 onPress={() => go('/log/cover')}
               />
+              <Chip title={t('kinds.work')} icon="briefcase-fill" onPress={() => go('/log/work')} />
               <Chip title={t('groups.other')} icon="tag-fill" onPress={() => go('/log/other')} />
             </ChipWrap>
             <SayIt onScan={() => go('/scan')} vehicle={vehicle} />

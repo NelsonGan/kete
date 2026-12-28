@@ -6,6 +6,7 @@ import { i18next } from '@/i18n'
 import { reportError } from '@/lib/errors'
 import { notifyAt, notifyState } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
+import { bestAdvice } from '../insights/fill'
 import { getChoices } from './choices'
 
 /**
@@ -27,6 +28,7 @@ export async function lookForPrices(): Promise<void> {
   const news = priceNews(prices, dateOf(Date.now()))
   if (!news || store.get(TOLD) === news.date) return
   const by = Math.abs(news.to - news.from)
+  const mine = bestAdvice(prices, dateOf(Date.now()))
   const told = await notifyAt({
     id: 'prices',
     at: 0,
@@ -34,7 +36,12 @@ export async function lookForPrices(): Promise<void> {
       grade: i18next.t(`grades.${news.grade}`),
       sen: by,
     }),
-    body: i18next.t('push.priceBody', { from: formatRm(news.from), to: formatRm(news.to) }),
+    body: mine
+      ? i18next.t(
+          mine.advice.when === 'tonight' ? 'insights.tonightDetail' : 'insights.waitDetail',
+          { amount: formatRm(mine.advice.savesSen) },
+        )
+      : i18next.t('push.priceBody', { from: formatRm(news.from), to: formatRm(news.to) }),
     url: '/prices',
   })
   if (told) store.set(TOLD, news.date)

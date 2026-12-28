@@ -15,6 +15,8 @@ const GROUP: Record<EntryKind, CostGroup | null> = {
   cover: 'cover',
   other: 'other',
   odometer: null,
+  // Its petrol and tolls are entries of their own. Counting it would pay twice.
+  work: null,
 }
 
 export const groupOf = (kind: EntryKind): CostGroup | null => GROUP[kind]

@@ -78,6 +78,7 @@ export function Dial({
   long = [0, 0.5, 1],
   labels = [],
   animate = true,
+  needle: pointed = true,
   children,
   spoken,
 }: {
@@ -89,6 +90,8 @@ export function Dial({
   long?: readonly number[]
   labels?: readonly DialLabel[]
   animate?: boolean
+  /** Off where the dial is decoration and points at nothing. */
+  needle?: boolean
   /** The vehicle, parked on the baseline. */
   children?: ReactNode
   spoken?: string
@@ -148,28 +151,30 @@ export function Dial({
           </View>
         )
       })}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            left: cx - reach,
-            top: cy - reach,
-            width: reach * 2,
-            height: reach * 2,
-          },
-          needle,
-        ]}
-      >
-        <Svg width={reach * 2} height={reach * 2}>
-          {/* Points at zero, along the baseline to the left. It stops behind the vehicle,
+      {pointed ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              left: cx - reach,
+              top: cy - reach,
+              width: reach * 2,
+              height: reach * 2,
+            },
+            needle,
+          ]}
+        >
+          <Svg width={reach * 2} height={reach * 2}>
+            {/* Points at zero, along the baseline to the left. It stops behind the vehicle,
               or it would show again in the gap between the wheels. */}
-          <Path
-            d={`M${reach * 0.52} ${reach - 2.4}L1.4 ${reach - 1.3}a1.3 1.3 0 0 0 0 2.6L${reach * 0.52} ${reach + 2.4}Z`}
-            fill={palette.needle}
-          />
-        </Svg>
-      </Animated.View>
+            <Path
+              d={`M${reach * 0.52} ${reach - 2.4}L1.4 ${reach - 1.3}a1.3 1.3 0 0 0 0 2.6L${reach * 0.52} ${reach + 2.4}Z`}
+              fill={palette.needle}
+            />
+          </Svg>
+        </Animated.View>
+      ) : null}
       <View
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}
         pointerEvents="box-none"

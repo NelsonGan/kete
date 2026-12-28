@@ -76,8 +76,12 @@ function ChargeForm({
     existing?.detail.place ?? draft.charge_place ?? vehicle.charges_at ?? 'home',
   )
   const [soc, setSoc] = useState(() => {
-    const to = existing?.detail.soc_to ?? draft.soc_to ?? 80
-    const guess = form.summary.battery?.percent ?? 30
+    // Where this driver usually unplugs, at this sort of place.
+    const usual = past.find((e) => e.detail.place === place && e.detail.soc_to !== null)?.detail
+    const to = existing?.detail.soc_to ?? draft.soc_to ?? usual?.soc_to ?? 80
+    const now = form.summary.battery?.percent ?? 30
+    // Nobody plugs in a car that is already full, so that guess was wrong.
+    const guess = now > to - 10 ? (usual?.soc_from ?? now) : now
     const from = existing?.detail.soc_from ?? draft.soc_from ?? Math.min(guess, to - 5)
     return { from: Math.max(0, from), to }
   })
