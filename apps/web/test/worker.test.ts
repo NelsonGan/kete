@@ -96,3 +96,19 @@ test('only the documents and the drawings are passed on', async () => {
   const post = new Request('https://kete.my/privacy', { method: 'POST' })
   assert.equal((await worker.fetch(post, it)).status, 405)
 })
+
+test('a missing file is a 404 that nobody keeps', async () => {
+  const kept = { 'cache-control': 'public, max-age=31536000, immutable', etag: '"a"' }
+  const { it } = env(() => new Response())
+  it.ASSETS = {
+    fetch: async (request) =>
+      new URL(request.url).pathname === '/404/'
+        ? new Response('There is no page here', { headers: kept })
+        : new Response(null, { status: 404, headers: kept }),
+  }
+  const reply = await worker.fetch(get('/_a/main.00000000.js'), it)
+  assert.equal(reply.status, 404)
+  assert.equal(reply.headers.get('cache-control'), 'no-store')
+  assert.equal(reply.headers.get('etag'), null)
+  assert.match(await reply.text(), /no page here/)
+})
