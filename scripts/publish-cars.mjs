@@ -72,40 +72,62 @@ async function missing(all) {
   return lacking
 }
 
-const put = (list) => {
+const api = { cwd: join(root, 'apps/cloudflare/workers/api') }
+/** What is on this machine goes through Wrangler in one go. */
+const lay = (list) => {
   const manifest = join(work, 'files.json')
   writeFileSync(manifest, JSON.stringify(list))
-  execFileSync(
-    'npx',
-    ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--force', '--filename', manifest, where],
-    { cwd: join(root, 'apps/cloudflare/workers/api'), stdio: 'inherit' },
-  )
+  const args = ['wrangler', 'r2', 'bulk', 'put', 'kete-map', '--force', '--local']
+  execFileSync('npx', [...args, '--filename', manifest], { ...api, stdio: 'inherit' })
 }
+const TYPES = { json: 'application/json', webp: 'image/webp' }
+/**
+ * Sends to R2 one file at a time. Wrangler drops all it has left at the first refusal,
+ * and R2 refuses one now and then. Cloudflare takes 1,200 calls in five minutes from
+ * the whole account, so this keeps to three a second.
+ */
+async function send(list) {
+  const ask = (...args) => execFileSync('npx', ['wrangler', ...args], { ...api, encoding: 'utf8' })
+  const { accounts } = JSON.parse(ask('whoami', '--json'))
+  const account = accounts[0].id
+  const token = () => JSON.parse(ask('auth', 'token', '--json')).token
+  let key = token()
+  const from = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/kete-map/objects`
+  const queue = [...list]
+  let next = Date.now()
+  let sent = 0
+  const worker = async () => {
+    for (let one = queue.shift(); one; one = queue.shift()) {
+      for (let tries = 1; ; tries++) {
+        next = Math.max(next + 334, Date.now())
+        await new Promise((go) => setTimeout(go, next - Date.now()))
+        const reply = await fetch(`${from}/${one.key}`, {
+          method: 'PUT',
+          headers: {
+            authorization: `Bearer ${key}`,
+            'content-type': TYPES[one.key.split('.').pop()] ?? 'application/octet-stream',
+          },
+          body: readFileSync(one.file),
+        }).catch((error) => ({ status: error.message }))
+        if (reply.status === 200) break
+        if (tries === 8) throw new Error(`${one.key}: ${reply.status}`)
+        // It lasts an hour, and sending everything can take half of that.
+        if (reply.status === 401) key = token()
+        await new Promise((go) => setTimeout(go, reply.status === 429 ? 60_000 : 2000 * tries))
+      }
+      if (++sent % 100 === 0) console.log(`${sent} of ${list.length}`)
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker))
+}
+const put = where === '--local' ? lay : send
 // Each file is named after what is in it, so one that is there needs no sending.
 const waiting = where === '--local' ? files : await missing(files)
 console.log(`${waiting.length} files to send`)
-// Cloudflare takes 1,200 calls in five minutes, and stalls whoever sends more.
-const PART = 900
-const rest = () => new Promise((go) => setTimeout(go, 300_000))
-for (let left = waiting, tries = 1; left.length; ) {
-  const part = left.slice(0, PART)
-  try {
-    put(part)
-    left = left.slice(PART)
-    tries = 1
-  } catch (error) {
-    // One refusal ends a whole part, so ask what did arrive and send the rest.
-    if (where === '--local' || tries === 4) throw error
-    tries += 1
-    await rest()
-    left = [...(await missing(part)), ...left.slice(PART)]
-    continue
-  }
-  if (left.length && where === '--remote') await rest()
-}
+if (waiting.length) await put(waiting)
 const list = join(work, 'index.json')
 writeFileSync(list, JSON.stringify(index))
-put([{ key: 'cars/index.json', file: list }])
+await put([{ key: 'cars/index.json', file: list }])
 writeFileSync(done, JSON.stringify(index))
 rmSync(work, { recursive: true })
 console.log(`${Object.keys(index).length} drawings`)

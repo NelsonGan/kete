@@ -144,7 +144,7 @@ class Solid:
         )
 
 
-def outline(mask, detail):
+def outline(mask, detail, apart=42):
     """The corners of a part, its holes included, and enough points between them."""
     grown = cv2.dilate(mask.astype("uint8"), np.ones((3, 3), "uint8"))
     lines, _ = cv2.findContours(grown, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
@@ -155,7 +155,7 @@ def outline(mask, detail):
         points = cv2.approxPolyDP(line, detail, True)[:, 0].astype(float)
         dense = []
         for a, b in zip(points, np.roll(points, -1, axis=0)):
-            n = max(1, int(np.hypot(*(b - a)) // 42))
+            n = max(1, int(np.hypot(*(b - a)) // apart))
             dense += [a + (b - a) * i / n for i in range(n)]
         if len(dense) > 2:
             out.append(np.array(dense))
@@ -242,7 +242,9 @@ def build(bike, page, row, mesh):
                 side.reach[inside] = np.maximum(side.reach[inside], half[name])
             continue
         deep = nd.distance_transform_edt(mask)
-        lines, grown = outline(mask, 1.6)
+        # A round lamp needs its curve kept, or it is a hexagon from the front.
+        circle = spec.get("face") == "round"
+        lines, grown = outline(mask, *((0.6, 7) if circle else (1.6, 42)))
         if not lines:
             continue
         for side in sides:
@@ -462,7 +464,7 @@ def solidify(s, side, name, kind, spec, mask, deep, lines, grown, box, place, or
     need = np.where(here, under + lift, 0)
     need = nd.maximum_filter(need, 3)
     push = np.maximum(face, need)
-    for _ in range(3):
+    for _ in range(0 if spec.get("face") == "round" else 3):
         push = np.maximum(nd.gaussian_filter(push, 2.2, mode="nearest"), need)
     if hollow is not None:
         hollow = np.broadcast_to(np.asarray(hollow, float), xs.shape) + (push - face)
