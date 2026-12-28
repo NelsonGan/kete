@@ -89,6 +89,14 @@ node scripts/publish-cars.mjs --remote
 Each file is published under a hash of its contents, and the index goes last. A
 look with no model yet falls back to a drawing of its body type.
 
+### Widgets
+
+The dial, what is next, and the month so far, on both home screens and on the iOS
+lock screen. A widget cannot work anything out or translate, so the app leaves it a
+finished week ahead (`packages/shared/src/widget.ts`) a few seconds after anything
+changes. The native half is `apps/mobile/modules/kete-widgets` and
+`apps/mobile/widgets`. A new Swift file needs `expo prebuild --clean`.
+
 ### Free and Pro
 
 Logging by hand, reminders and every calculator are free. Pro adds photo reading

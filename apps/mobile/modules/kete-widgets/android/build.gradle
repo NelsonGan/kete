@@ -1,0 +1,27 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.ketewidgets'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.ketewidgets'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// The app's own fonts, under names Android accepts, so there is no second copy to forget.
+def widgetRes = layout.buildDirectory.dir('generated/widgetRes')
+def copyWidgetFonts = tasks.register('copyWidgetFonts', Copy) {
+  from("${projectDir}/../../../assets/fonts") {
+    include 'KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf'
+    rename { it.toLowerCase().replace('-', '_') }
+  }
+  into widgetRes.map { it.dir('font') }
+}
+android.sourceSets.main.res.srcDirs += widgetRes
+tasks.named('preBuild').configure { dependsOn(copyWidgetFonts) }

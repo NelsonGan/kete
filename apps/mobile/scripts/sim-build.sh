@@ -25,9 +25,11 @@ if [[ $platform == ios ]]; then
   derived="$HOME/MobileBuilds/derived/${top:t}-$(print -rn -- "$top" | shasum | cut -c1-8)"
   mkdir -p "$derived" && print -r -- "$top" > "$derived/.source"
   log "xcodebuild (log: $derived.log)"
+  # Signed to run on this Mac only, which needs no identity. Unsigned, the App Group is
+  # left out and the widgets cannot read what the app writes.
   if ! build-slot xcodebuild -workspace "$mobile/ios/Kete.xcworkspace" -scheme Kete -configuration Debug \
     -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
-    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > "$derived.log" 2>&1; then
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- build > "$derived.log" 2>&1; then
     grep -E "error:|\*\* BUILD FAILED" "$derived.log" | head -20
     exit 1
   fi

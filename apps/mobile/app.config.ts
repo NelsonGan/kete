@@ -73,6 +73,17 @@ function withUpdateChannel(plugins: Plugin[]): Plugin[] {
   )
 }
 
+/** Tells EAS about the widget extension, which needs a profile of its own. */
+function easExtra(config: Partial<ExpoConfig>) {
+  const { easExtension } = require('./plugins/withWidgets') as {
+    easExtension: (bundleId: string) => object
+  }
+  const bundleId = config.ios?.bundleIdentifier
+  if (!bundleId) return config.extra?.eas
+  const appExtensions = [easExtension(bundleId)]
+  return { ...config.extra?.eas, build: { experimental: { ios: { appExtensions } } } }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const simulator = variant === 'simulator'
   const base = (config.plugins ?? []) as Plugin[]
@@ -92,6 +103,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     version: appVersion(),
     ios: { ...config.ios, usesAppleSignIn: !simulator },
     plugins,
-    extra: { ...config.extra, appVariant: variant },
+    extra: { ...config.extra, eas: easExtra(config), appVariant: variant },
   }
 }

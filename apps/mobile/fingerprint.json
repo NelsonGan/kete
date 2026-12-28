@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "45b3a1217164bc0c6c0c0496a0229026e1bf881bd3f4c0a2ed3ea5b00a224e44",
+    "hash": "465ffca4ab3e650a3638c42ba4a0a2b9a25b1df57fc106374baf5cecfa8c8a38",
     "sources": [
       {
         "type": "contents",
@@ -419,6 +419,15 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-system-ui",
+        "contents": "expo-system-ui@58.0.7",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ab78374b14bcc88afe7ed80a037958e3513b5b4a10d5949e6a37c5857b2f80b6"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-task-manager",
         "contents": "expo-task-manager@58.0.17",
         "reasons": [
@@ -563,6 +572,15 @@
       },
       {
         "type": "contents",
+        "id": "expo-module-config:kete-widgets",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[\"KeteWidgetsModule\"]}}",
+        "reasons": [
+          "local-dependency-expo-module"
+        ],
+        "hash": "c20efdad109793b2e052543fdc8feb3a7c79c467d9237459a90b4e26780a23a3"
+      },
+      {
+        "type": "contents",
         "id": "nativeVersion",
         "contents": "1",
         "reasons": [
@@ -626,7 +644,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "eb303dfe324d943f047277fe2bb54f668fa41b9f19ca4bb7b755b3e68fbceef6"
+        "hash": "59175bdd96e888a8a20d95caf15ceec6bfd917dfa41331d7e91205190d5d038a"
       },
       {
         "type": "file",
@@ -634,7 +652,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "b9afa49b1c845559c5a35c2b2702421d51cb1afd13db16a388f2e16269ecb1aa"
+        "hash": "364531ab23e955c18c19ae9b8fdd3462549e06eeee32e069c31ee83628d5fdaa"
       },
       {
         "type": "file",
@@ -790,6 +808,38 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/ios/KeteWidgetBridge.podspec",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "16cd9e1958d06cd3a0ea46fa2a39066d7a5371b25c32af1f1912b59a651a59bd"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/KeteWidgetStore.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "972a67836e7a9f9470e37fc00af2343d58e47bdf4db1edefe00e23fc9980d814"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/KeteWidgetsModule.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "88b1100732551e25386fa42f05bb9cf5319d5aac6426de88ada46bee384271a3"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/withWidgets.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "f0e712709521dd383aee0bfbfc64fc2640941ef34440b21e69843f08d735fb9d"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withXcode27Compat.js",
         "reasons": [
           "extra-source"
@@ -803,12 +853,124 @@
           "extra-source"
         ],
         "hash": "4976a11a1c868a8dd44b3711d74aeff841992111bc342aaddb0b88af791d9e77"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/DialWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "93ee61bb83181193ead1728c277e4ff78cdc0f0c595a28102ec43df1a4e97e00"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "67328f1f20917d61b0904d1eeadd3a9af5ebdfeb20bdd8c6f585f97f7192d873"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/care.imageset/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "a70522e465b62bff1e58434aee122441ecf313dda0a2fd5d49fb6b954aac4e7f"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/care.imageset/care.svg",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "c78611c3157df54dabfa33bbb388452b2aa9dd492c29cc7f8ee73f33e2cc8559"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "915edc59d20b7f2222341474e4bcd773707315441f36a8501baef430a2419401"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/cover.svg",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "f9dd7c64147d4656887d9982482f0955b750ee9e4b903bdb23181ba0921c4db9"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/KeteWidgetBundle.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "b024f41e5462a47ea8f8b1786c744358f3092912a19ba8059587b8061c511e2f"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/MonthWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "9e909b49f1ecb2ddb70e7aa0ad98a8f84af33fb24a6724ac1b65deb70f3ecf77"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/NextWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "7328a5dc289646a41774acd83ebbaf9ef8f6265396fddf759294174993b71e8d"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Pieces.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d0035716d78bcd28fa05304ac8e9b949879d463ed493d0fe3fbd3d7d1262c07a"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Provider.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "75649e92e330d4b910b06f9cd284d02b466fa06c09bec3718417d55dfedcfec3"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Snapshot.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "58cc2b5e6ff22a79cdb91a99ef2da9aac65a7370239bd4c9c51c80b8718d9340"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/en.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e4338f68aa31b6288438b121054a56a4ffc2c92a72c7963dcd432bab0c288e01"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/ms.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
       }
     ]
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "c4d01d620fdc411a25262f3ba84f7ab83f75217399cf9ccab2851afcaac68707",
+    "hash": "fad30e2dc76aa6c6fe6c07fc87a64de34f5141d54d244fe41e7201db7d0c81ef",
     "sources": [
       {
         "type": "contents",
@@ -1208,6 +1370,15 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-system-ui",
+        "contents": "expo-system-ui@58.0.7",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "ab78374b14bcc88afe7ed80a037958e3513b5b4a10d5949e6a37c5857b2f80b6"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-task-manager",
         "contents": "expo-task-manager@58.0.17",
         "reasons": [
@@ -1343,6 +1514,15 @@
       },
       {
         "type": "contents",
+        "id": "expo-module-config:kete-widgets",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[\"expo.modules.ketewidgets.KeteWidgetsModule\"]}}",
+        "reasons": [
+          "local-dependency-expo-module"
+        ],
+        "hash": "8a8233dcf3f58cebe7a017041e6f44f715a77f8be825dee8d4c4559a9ffcb538"
+      },
+      {
+        "type": "contents",
         "id": "nativeVersion",
         "contents": "1",
         "reasons": [
@@ -1406,7 +1586,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "eb303dfe324d943f047277fe2bb54f668fa41b9f19ca4bb7b755b3e68fbceef6"
+        "hash": "59175bdd96e888a8a20d95caf15ceec6bfd917dfa41331d7e91205190d5d038a"
       },
       {
         "type": "file",
@@ -1414,7 +1594,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "b9afa49b1c845559c5a35c2b2702421d51cb1afd13db16a388f2e16269ecb1aa"
+        "hash": "364531ab23e955c18c19ae9b8fdd3462549e06eeee32e069c31ee83628d5fdaa"
       },
       {
         "type": "file",
@@ -1554,6 +1734,62 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/android/build.gradle",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "92c0bf04d7d04cbd651ed349f3aea6d6e4b19334d02c1bc62dff2718dabef2bf"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/java/expo/modules/ketewidgets/ChooseVehicleActivity.kt",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "27666a9390b93eb24aaedc18af7dda7baf5d6d38b4687ba2a813c364441be630"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/java/expo/modules/ketewidgets/KeteWidgetsModule.kt",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "e3be68b8086e5e72c45aa5e5de8a586682691c6b52e7449d40d35b66d02965cd"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/java/expo/modules/ketewidgets/WidgetDrawing.kt",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "0f97ac0eadee667f90972c09b917e40a4732fd494161e0abc2607f3935c4aff5"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/java/expo/modules/ketewidgets/WidgetStore.kt",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "37783660b4a3f40c18343c333b768445ba52150d1662899a4be032afdc8f1d00"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/java/expo/modules/ketewidgets/Widgets.kt",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "c0effc4d4f0fb42cc8c5300b45ff6bf41e3d84410cce1ac5933d902aa86658d6"
+      },
+      {
+        "type": "file",
+        "filePath": "plugins/withWidgets.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "f0e712709521dd383aee0bfbfc64fc2640941ef34440b21e69843f08d735fb9d"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withXcode27Compat.js",
         "reasons": [
           "extra-source"
@@ -1567,6 +1803,118 @@
           "extra-source"
         ],
         "hash": "4976a11a1c868a8dd44b3711d74aeff841992111bc342aaddb0b88af791d9e77"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/DialWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "93ee61bb83181193ead1728c277e4ff78cdc0f0c595a28102ec43df1a4e97e00"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "67328f1f20917d61b0904d1eeadd3a9af5ebdfeb20bdd8c6f585f97f7192d873"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/care.imageset/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "a70522e465b62bff1e58434aee122441ecf313dda0a2fd5d49fb6b954aac4e7f"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/care.imageset/care.svg",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "c78611c3157df54dabfa33bbb388452b2aa9dd492c29cc7f8ee73f33e2cc8559"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/Contents.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "915edc59d20b7f2222341474e4bcd773707315441f36a8501baef430a2419401"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/cover.svg",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "f9dd7c64147d4656887d9982482f0955b750ee9e4b903bdb23181ba0921c4db9"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/KeteWidgetBundle.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "b024f41e5462a47ea8f8b1786c744358f3092912a19ba8059587b8061c511e2f"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/MonthWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "9e909b49f1ecb2ddb70e7aa0ad98a8f84af33fb24a6724ac1b65deb70f3ecf77"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/NextWidget.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "7328a5dc289646a41774acd83ebbaf9ef8f6265396fddf759294174993b71e8d"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Pieces.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d0035716d78bcd28fa05304ac8e9b949879d463ed493d0fe3fbd3d7d1262c07a"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Provider.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "75649e92e330d4b910b06f9cd284d02b466fa06c09bec3718417d55dfedcfec3"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/Snapshot.swift",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "58cc2b5e6ff22a79cdb91a99ef2da9aac65a7370239bd4c9c51c80b8718d9340"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/en.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e4338f68aa31b6288438b121054a56a4ffc2c92a72c7963dcd432bab0c288e01"
+      },
+      {
+        "type": "file",
+        "filePath": "widgets/ios/ms.lproj/Localizable.strings",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
       }
     ]
   },
@@ -1578,6 +1926,7 @@
       "app.config.ts",
       "eas.json",
       "plugins/**",
+      "widgets/**",
       "keys/public-key.pem",
       "assets/icons/**",
       "assets/fonts/**",

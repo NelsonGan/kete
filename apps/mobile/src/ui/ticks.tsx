@@ -1,3 +1,4 @@
+import { progressTicks } from '@kete/shared'
 import { useState } from 'react'
 import { type DimensionValue, useWindowDimensions, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
@@ -119,14 +120,7 @@ export function Progress({
 }) {
   const { color } = useTheme()
   const face = useFace()
-  const clamped = Math.max(0, Math.min(1, value))
-  // Something started always shows one tick, and only something finished shows all.
-  const count =
-    clamped <= 0
-      ? 0
-      : clamped >= 1
-        ? total
-        : Math.min(total - 1, Math.max(1, Math.round(clamped * total)))
+  const count = progressTicks(value, total)
   return (
     <Ticks
       total={total}

@@ -110,6 +110,16 @@ export function shareTicks(amounts: readonly number[], ticks: number): number[] 
   return out
 }
 
+/**
+ * How many ticks are lit along the way from one job to the next. Something started
+ * always shows one, and only something finished shows them all.
+ */
+export function progressTicks(value: number, total: number): number {
+  if (value <= 0) return 0
+  if (value >= 1) return total
+  return Math.min(total - 1, Math.max(1, Math.round(value * total)))
+}
+
 export const monthRange = (month: MonthString): [number, number] => {
   const start = startOfDate(`${month}-01`)
   return [start, start + daysInMonth(month) * 86_400_000]

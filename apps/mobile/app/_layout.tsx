@@ -23,6 +23,7 @@ import { forgetPosition } from '@/lib/location'
 import { cancelAll } from '@/lib/notify'
 import { watchConnection } from '@/lib/online'
 import '@/features/reminders/prices'
+import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
 import { ThemeProvider, useTheme } from '@/theme'
 import { Button, Empty, ToastProvider } from '@/ui'
@@ -45,6 +46,7 @@ export default function RootLayout() {
     forgetPosition()
     forgetFillContexts()
     saveSpot(null)
+    clearWidgets()
     void cancelAll()
   }, [])
   return (

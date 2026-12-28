@@ -832,4 +832,30 @@ export const more = {
     chargeStart: 'Electricity is cheaper now',
     chargeStartBody: 'Plug in {{plate}} tonight.',
   },
+
+  /** On the home screen and the lock screen, where there is no room for a sentence. */
+  widgets: {
+    quota: 'BUDI95 left, about',
+    diesel: 'BUDI diesel, about',
+    battery: 'Battery, about',
+    range: 'In the tank, about',
+    line: {
+      quota: 'BUDI95 about {{value}} L',
+      diesel: 'BUDI diesel about {{value}} L',
+      battery: 'Battery about {{value}}%',
+      range: 'About {{value}} km in the tank',
+    },
+    resetsIn: 'resets in {{days}}',
+    aboutKm: 'about {{km}} km',
+    expired: 'Expired',
+    groups: {
+      fuel: 'Fuel',
+      charge: 'Charging',
+      toll: 'Toll',
+      care: 'Care',
+      cover: 'Cover',
+      wash: 'Wash',
+      other: 'Other',
+    },
+  },
 }

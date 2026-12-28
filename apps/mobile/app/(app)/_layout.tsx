@@ -7,6 +7,7 @@ import { sendUploads } from '@/data/media'
 import type { Refusal } from '@/data/replica'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
+import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
 import { takeJoin } from '@/lib/pending-join'
@@ -49,6 +50,7 @@ function Behind() {
   const online = useOnline()
   useReminderPlan()
   useSharedIn()
+  useWidgetSnapshot()
   useEffect(() => {
     if (online) void sendUploads()
   }, [online])
