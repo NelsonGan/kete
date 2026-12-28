@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { newId } from '@kete/shared'
+import { emptyState, Replica } from '../../../../mobile/src/data/replica.ts'
 import { cleanup } from '../../jobs/src/cleanup.ts'
 import { del, fill, put, vehicle, world } from './fixture.ts'
 
@@ -344,4 +345,74 @@ test('a lost answer retried after 91 days cannot overwrite a correction or undo'
   const { body } = await a.sync()
   assert.equal(body.rows.vehicle[0].name, 'B')
   assert.equal(body.rows.entry.length, 1)
+})
+
+test('a phone can make room for a refused car and sync its whole history', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  await a.mutate(put('vehicle', v))
+  const phone = () =>
+    new Replica(
+      {
+        push: (ops) => a.mutate(...ops),
+        pull: async (cursor) => (await a.sync(cursor ?? undefined)).body,
+        saveState() {},
+        saveQueue() {},
+      },
+      emptyState(),
+      [],
+    )
+  const left = phone(),
+    right = phone()
+  await Promise.all([left.sync(), right.sync()])
+  const winner = vehicle(a.garage),
+    late = vehicle(a.garage)
+  const e = fill(late)
+  left.write([{ table: 'vehicle', put: winner }])
+  right.write([
+    { table: 'vehicle', put: late },
+    { table: 'entry', put: e },
+  ])
+  await left.sync()
+  await right.sync()
+  assert.deepEqual(
+    right.queue.map((q) => q.refused),
+    ['vehicle_limit', 'missing_parent'],
+  )
+  assert.deepEqual(right.state.tables.entry[e.id], e)
+  right.write([{ table: 'vehicle', put: { ...v, archived_at: Date.now() } }])
+  await right.sync()
+  assert.deepEqual(right.queue, [])
+  await left.sync()
+  assert.deepEqual(left.state.tables.entry[e.id], e)
+
+  left.write([{ table: 'entry', put: { ...e, note: 'left' } }])
+  right.write([{ table: 'entry', put: { ...e, amount_sen: 6500 } }])
+  await left.sync()
+  await right.sync()
+  assert.equal(right.state.tables.entry[e.id]?.note, 'left')
+  assert.equal(right.state.tables.entry[e.id]?.amount_sen, 6500)
+  left.write([{ table: 'entry', del: { id: e.id, garage_id: a.garage } }])
+  await left.sync()
+  right.write([{ table: 'entry', put: { ...e, amount_sen: 8000 } }])
+  await right.sync()
+  assert(!right.state.tables.entry[e.id])
+  assert.equal(right.queue[0]?.refused, 'conflict')
+  left.write([{ table: 'entry', put: e, undo: true }])
+  await left.sync()
+  assert(left.state.tables.entry[e.id])
+})
+
+test('clearing a driver link cannot count as accepting a refused edit in the same batch', async (t) => {
+  const a = await world(t).signIn()
+  const driver = { ...a.person, id: newId(), user_id: null }
+  const v = vehicle(a.garage)
+  const e = fill(v, { person_id: driver.id })
+  await a.mutate(put('person', driver), put('vehicle', v), put('entry', e))
+  const edit = put('entry', { ...e, vehicle_id: newId() })
+  assert.deepEqual(codes(await a.mutate(del('person', driver.id, a.garage), edit)), [
+    'ok',
+    'missing_parent',
+  ])
+  assert.deepEqual(codes(await a.mutate(edit)), ['missing_parent'])
 })

@@ -41,6 +41,8 @@ export const core = {
   somethingWrong: '没有成功，请再试一次。',
 
   sync: {
+    gone: '这项记录已在另一部手机上删除。',
+    left: '你已无法使用这个车库。',
     failed: '无法载入车库',
     local: '只保存在这部手机',
     full: '车库已满。要同步 {{plate}}，请把另一辆车归档或升级到 Pro。',

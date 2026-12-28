@@ -235,16 +235,16 @@ export async function mutate(
   }
 
   if (prepared.length) {
-    const touched = [...new Set(prepared.map((p) => p.garage))]
-    const batch = [
-      ...touched.map((id) =>
-        env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(id),
-      ),
-      ...prepared.flatMap((p) => p.statements),
-    ]
+    // A delete may also stamp another row when it clears a reference. Give
+    // each operation its own revision so that cannot pass for the next put.
+    const batch = prepared.flatMap(({ garage, statements }) => [
+      env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(garage),
+      ...statements,
+    ])
     const outcome = await env.DB.batch(batch)
-    let at = touched.length
+    let at = 0
     for (const { op, garage, limit, statements, put } of prepared) {
+      at += 1
       if (put && !outcome[at]?.meta.changes) {
         // Another request with this id may have committed since appliedBefore.
         const reason = await env.DB.prepare(`SELECT

@@ -123,7 +123,15 @@ function Unsent() {
         look="warn"
         icon="warning-circle-fill"
         title={t('sync.local')}
-        detail={car ? t('sync.full', { plate: car.plate }) : t('sync.refused')}
+        detail={
+          car
+            ? t('sync.full', { plate: car.plate })
+            : pending.refused === 'not_member'
+              ? t('sync.left')
+              : pending.refused === 'conflict'
+                ? t('sync.gone')
+                : t('sync.refused')
+        }
       />
       {car ? (
         <>

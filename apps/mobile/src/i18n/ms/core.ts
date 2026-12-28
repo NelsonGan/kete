@@ -39,6 +39,8 @@ export const core: Core = {
   somethingWrong: 'Tidak berjaya. Cuba lagi.',
 
   sync: {
+    gone: 'Rekod ini telah dipadam pada telefon lain.',
+    left: 'Anda tiada lagi akses ke garaj ini.',
     failed: 'Garaj tidak dapat dimuatkan',
     local: 'Disimpan di telefon ini sahaja',
     full: 'Garaj penuh. Untuk menyegerakkan {{plate}}, arkibkan kenderaan lain atau dapatkan Pro.',

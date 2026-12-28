@@ -36,6 +36,8 @@ export const core = {
   somethingWrong: 'That did not work. Try again.',
 
   sync: {
+    gone: 'This record was deleted on another phone.',
+    left: 'You no longer have access to this garage.',
     failed: 'Could not load your garage',
     local: 'Saved only on this phone',
     full: 'The garage is full. To sync {{plate}}, archive another vehicle or get Pro.',

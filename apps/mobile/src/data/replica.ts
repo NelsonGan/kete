@@ -49,7 +49,7 @@ export type Change =
 interface ReplicaIo {
   push(ops: Mutation[]): Promise<MutationResult[]>
   pull(cursor: string | null): Promise<SyncResponse>
-  saveState(state: ReplicaState, now?: boolean): void
+  saveState(state: ReplicaState): void
   saveQueue(queue: Pending[]): void
 }
 
@@ -164,6 +164,15 @@ export class Replica {
         !this.#confirmed.tables[op.table][op.put.id]
       )
         continue
+      // While the edit waits, show unrelated corrections from the latest pull.
+      if ('put' in op && op.fields && op.baseRev && !op.undo) {
+        const row = this.#confirmed.tables[op.table][op.put.id]
+        if (row) {
+          const edits = Object.entries(op.put).filter(([key]) => op.fields?.includes(key))
+          this.#show({ ...op, put: { ...row, ...Object.fromEntries(edits) } })
+          continue
+        }
+      }
       this.#show(op)
     }
   }
@@ -190,7 +199,7 @@ export class Replica {
       }
     }
     if (table !== 'vehicle') return
-    // The server deletes a vehicle's history with it, and lists only the vehicle.
+    // The vehicle and its history disappear together, even before the next pull.
     for (const child of ['entry', 'reminder', 'document', 'trip'] as const) {
       const rows = this.state.tables[child] as Record<string, { vehicle_id: string | null }>
       const kept = Object.fromEntries(Object.entries(rows).filter(([, r]) => r.vehicle_id !== id))
@@ -399,8 +408,8 @@ export class Replica {
       syncedAt: Date.now(),
     }
     this.#confirmed = this.state
-    this.#io.saveState(this.state)
     this.#overlay()
+    this.#io.saveState(this.#confirmed)
     this.#tell()
   }
 }

@@ -35,8 +35,6 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
   const sent: Mutation[][] = []
   const saved: Mutation[][] = []
   const cursors: (string | null)[] = []
-  /** What was on the disk for certain, in order. */
-  const kept: (string | null)[] = []
   let next = answer()
   let gate: Promise<void> | null = null
   const replica = new Replica(
@@ -56,9 +54,7 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
         return next
       },
       saveQueue: (queue) => saved.push(queue),
-      saveState: (state, now) => {
-        if (now) kept.push(state.cursor)
-      },
+      saveState: () => {},
     },
     emptyState(),
     options.queue ?? [],
@@ -68,7 +64,6 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
     sent,
     saved,
     cursors,
-    kept,
     say: (value: SyncResponse) => {
       next = value
     },
@@ -355,4 +350,16 @@ test('discarding a refused vehicle removes only its own unsent history', async (
   expect(replica.queue).toHaveLength(1)
   expect(Object.values(replica.state.tables.entry).map((e) => e.vehicle_id)).toEqual(['other'])
   expect(sent).toHaveLength(1)
+})
+
+test('a pull updates untouched fields under a pending edit and respects deletion', () => {
+  const { replica } = world()
+  const v = car(newId())
+  replica.apply(answer({ rows: { vehicle: [{ ...v, rev: 2, updated_at: 1 }] } }))
+  replica.write([{ table: 'vehicle', put: { ...v, name: 'Biru' } }])
+  replica.apply(answer({ rows: { vehicle: [{ ...v, sort: 5, rev: 3, updated_at: 2 }] } }))
+  expect(replica.state.tables.vehicle[v.id]).toMatchObject({ name: 'Biru', sort: 5 })
+  replica.apply(answer({ gone: [{ table: 'vehicle', id: v.id, garage_id: G }] }))
+  expect(replica.state.tables.vehicle[v.id]).toBeUndefined()
+  expect(replica.queue).toHaveLength(1)
 })

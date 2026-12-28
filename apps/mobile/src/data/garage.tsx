@@ -1,7 +1,6 @@
 import type {
   Entry,
   GarageSummary,
-  Mutation,
   MutationResult,
   Person,
   Rows,
@@ -32,6 +31,7 @@ import {
   emptyState,
   emptyTables,
   groupEntries,
+  type Pending,
   type Refusal,
   Replica,
   type ReplicaState,
@@ -41,7 +41,7 @@ const storage = createMMKV({ id: 'kete-garage' })
 /** Bump when a stored shape changes, to fetch everything again instead of misreading it. */
 const SHAPE = 2
 
-function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
+function load(userId: string): { state: ReplicaState; queue: Pending[] } {
   const read = <T,>(key: string): T | null => {
     try {
       const raw = storage.getString(`${userId}:${key}`)
@@ -55,7 +55,7 @@ function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
     saved?.shape === SHAPE
       ? { ...emptyState(), ...saved, tables: { ...emptyTables(), ...saved.tables } }
       : emptyState()
-  return { state, queue: read<Mutation[]>('queue') ?? [] }
+  return { state, queue: read<Pending[]>('queue') ?? [] }
 }
 
 /** Ends the writing of a garage that is open, so nothing late puts it back on the disk. */
@@ -79,11 +79,9 @@ export function forgetGarage(userId: string): void {
 
 function open(userId: string): Replica {
   const { state, queue } = load(userId)
-  let timer: ReturnType<typeof setTimeout> | null = null
   let closed = false
   closers.add(() => {
     closed = true
-    if (timer) clearTimeout(timer)
   })
   const write = (state: ReplicaState) =>
     storage.set(`${userId}:state`, JSON.stringify({ ...state, shape: SHAPE }))
@@ -111,22 +109,9 @@ function open(userId: string): Replica {
       saveQueue: (next) => {
         if (!closed) storage.set(`${userId}:queue`, JSON.stringify(next))
       },
-      // The whole copy is written again each time, so a burst of changes is one
-      // write. The queue above is already safe on the disk.
-      saveState: (next, now = false) => {
-        if (timer) clearTimeout(timer)
-        if (closed) return
-        if (now) {
-          write(next)
-          return
-        }
-        timer = setTimeout(() => {
-          try {
-            write(next)
-          } catch (error) {
-            reportError(error, { where: 'garage save' })
-          }
-        }, 250)
+      // Only a completed pull writes the snapshot. Local edits live in the queue.
+      saveState: (next) => {
+        if (!closed) write(next)
       },
     },
     state,
