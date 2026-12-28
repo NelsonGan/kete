@@ -160,7 +160,9 @@ function FuelForm({
   ])
 
   const pick = (sen: number) => {
+    // A shortcut asks for a fresh quote. Only keypad edits keep both figures.
     setAmount(sen)
+    setLitres(null)
     setFullEstimate(null)
     setText(null)
   }

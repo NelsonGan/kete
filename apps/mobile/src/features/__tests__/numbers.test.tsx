@@ -92,3 +92,19 @@ test('a shared allowance leaves buy and restore available', async () => {
   expect(get('Button').title).toBe('pro.buy')
   expect(get('Restore').children).toBe('pro.restore')
 })
+
+test('switching a low rate and dragging the ruler keep its origin fixed', async () => {
+  const get = await screen(<Loan />)
+  const min = get('Ruler').min
+  const drag = async (tick: number) =>
+    act(async () => (get('Ruler').onChange as (v: number) => void)(tick))
+  await drag(5)
+  await act(async () => (get('Segmented').onChange as (k: string) => void)('flat'))
+  expect(get('Ruler').min).toBe(min)
+  expect(get('Ruler').value).toBeGreaterThanOrEqual(min as number)
+  for (const tick of [3, 4, 5, 6]) {
+    await drag(tick)
+    expect(get('Ruler').min).toBe(min)
+    expect(get('Ruler').value).toBe(tick)
+  }
+})

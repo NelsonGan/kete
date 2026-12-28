@@ -116,7 +116,7 @@ export default function Loan() {
         <Ruler
           label={t('loan.rate')}
           value={Math.round(rate * 10)}
-          min={Math.min(5, Math.round(rate * 10))}
+          min={0}
           max={Math.max(150, Math.round(rate * 10))}
           onChange={(v) => setRate(v / 10)}
           format={(v) => `${v / 10}%`}

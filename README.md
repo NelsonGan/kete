@@ -66,10 +66,14 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   migration in `d1/app`, a line there, and nothing else. The add vehicle form
   checks the same limits before queuing a vehicle.
 
-A fuel receipt can give ringgit, litres or both. The pump figures take priority.
+A fuel receipt can give ringgit, litres or both. Typing both keeps both.
+Picking an amount with the ruler, a shortcut or a suggested correction works
+out the litres again.
+
 The quota estimate uses only fills and balance checks up to that moment, across
 the driver's vehicles. Advice about waiting for a new price uses the new month's
-allowance if the quota resets first. Bundled pump prices fill gaps in older
+allowance if the quota resets first. The evening alert and Insights give the
+same reason for the saving. Bundled pump prices fill gaps in older
 imports, including the start of the nationwide diesel quota on 1 July 2026.
 
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
@@ -82,7 +86,8 @@ same curve. At home, the bill includes energy lost in charging, and the fast
 charger comparison uses what reached the battery.
 
 Switching between flat and reducing loan rates keeps the full rate for the
-calculation. Only the displayed percentage is rounded.
+calculation. Only the displayed percentage is rounded. The rate ruler starts
+at zero so switching rates never moves its origin.
 
 ### Design
 

@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, type ReactElement } from 'react'
 import { createRoot } from 'test-renderer'
 import FuelRoute from '../../../../app/(app)/log/fuel'
 
@@ -24,8 +24,9 @@ jest.mock('../parts', () => ({
   WhenRow: 'WhenRow',
 }))
 jest.mock('../useFinish', () => ({ useFinish: () => jest.fn() }))
+const mockTarget = jest.fn()
 jest.mock('../useLogForm', () => ({
-  useLogTarget: () => ({ vehicle: { id: 'car', kind: 'car', grade: '95' }, draft: {} }),
+  useLogTarget: () => mockTarget(),
   useLogForm: () => {
     const driver = {
       id: 'driver',
@@ -57,7 +58,17 @@ jest.mock('@/ui', () => ({
   ),
 }))
 
-async function pump() {
+async function pump(existing?: { amount_sen: number; litres_ml: number }, kind = 'car') {
+  mockTarget.mockReturnValue({
+    vehicle: { id: 'v', kind, grade: '95', tank_ml: 36000 },
+    existing: existing && {
+      id: 'fill',
+      kind: 'fuel',
+      amount_sen: existing.amount_sen,
+      detail: { grade: '95', litres_ml: existing.litres_ml },
+    },
+    draft: {},
+  })
   const root = createRoot()
   await act(async () => root.render(<FuelRoute />))
   const row = (type: string, index = 0) => {
@@ -70,7 +81,7 @@ async function pump() {
     for (const key of digits)
       await act(async () => (row('Keypad').onKey as (k: string) => void)(key))
   }
-  return { row, type }
+  return { row, type, root }
 }
 
 test.each([true, false])('both receipt figures survive, amount first = %s', async (amountFirst) => {
@@ -104,4 +115,36 @@ test('litres alone replace the suggested amount, and clearing a correction resto
   await act(async () => (row('Keypad').onKey as (k: string) => void)('back'))
   await act(async () => (row('PumpRow').onPress as () => void)())
   expect(row('PumpRow', 0).value).toBe('55.72')
+})
+
+const receipt = { amount_sen: 5000, litres_ml: 25130 }
+
+test.each(['Chip', 'Ruler'])(
+  'choosing RM60 with the %s recalculates an edited fill',
+  async (control) => {
+    const { row } = await pump(receipt)
+    await act(async () => {
+      if (control === 'Chip') (row('Chip', 2).onPress as () => void)()
+      else (row('Ruler').onChange as (rm: number) => void)(60)
+    })
+    expect(row('PumpRow', 1).value).toBe('30.15')
+    expect(row('PumpRow', 2).value).toBe('1.99')
+    expect(row('Chip', 2).on).toBe(true)
+  },
+)
+
+test('a motorcycle amount tile recalculates litres and stays selected', async () => {
+  const { row } = await pump({ amount_sen: 500, litres_ml: 2510 }, 'motorcycle')
+  await act(async () => (row('Press', 1).onPress as () => void)())
+  expect(row('PumpRow', 1).value).toBe('4.02')
+  expect(row('Press', 1).accessibilityState).toEqual({ selected: true })
+})
+
+test('accepting the RM50 correction clears the extra tankfuls', async () => {
+  const { row, root } = await pump({ amount_sen: 50000, litres_ml: 251260 })
+  const correction = row('Notice').end as ReactElement<{ onPress: () => void }>
+  await act(async () => correction.props.onPress())
+  expect(row('PumpRow', 1).value).toBe('25.13')
+  expect(row('PumpRow', 2).value).toBe('1.99')
+  expect(root.container.queryAll((n) => n.props.title === 'log.tanks')).toHaveLength(0)
 })

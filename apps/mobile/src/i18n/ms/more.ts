@@ -765,10 +765,11 @@ export const more: Words<typeof English> = {
   },
 
   insights: {
-    reset: 'Kuota bermula semula pada {{day}}',
+    onDay: 'pada {{day}}',
+    reset: 'Kuota bermula semula {{day}}',
     tonight: '{{grade}} naik {{sen}} sen tengah malam ini',
     tonightDetail: 'Isi malam ini jimat lebih kurang {{amount}}',
-    wait: '{{grade}} turun {{sen}} sen pada {{day}}',
+    wait: '{{grade}} turun {{sen}} sen {{day}}',
     waitDetail: 'Tunggu jimat lebih kurang {{amount}} untuk tangki penuh',
     thirsty: 'Guna {{percent}}% lebih minyak daripada biasa',
     thirstyDetail: 'Untuk dua tangki terakhir. Periksa tekanan tayar dahulu',
