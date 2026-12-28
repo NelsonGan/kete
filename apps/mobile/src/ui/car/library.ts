@@ -81,6 +81,12 @@ function useDrawn(
   }, [wanted, index, body])
 }
 
+/** Where the small picture of a model is, or null for one that is not drawn yet. */
+export function useCarThumb(wanted: string, body: Body): string | null {
+  const drawn = useDrawn(wanted, body)
+  return drawn && `${env.apiUrl}/cars/${drawn.look}-thumb.${drawn.version}.webp`
+}
+
 /** The 3D drawing of a model, or null while there is none to show. */
 export function useCar(
   wanted: string | null | undefined,

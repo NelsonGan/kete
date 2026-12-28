@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg'
 import { CarView } from './car/CarView'
-import { useCar, useCarPicture } from './car/library'
+import { useCar, useCarPicture, useCarThumb } from './car/library'
 import { foamArt, vehicleArt, vehicleSizes } from './vehicles.generated'
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
@@ -121,6 +121,40 @@ export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }
         style={{ width, height }}
       />
     </View>
+  )
+}
+
+/**
+ * A model somebody may pick from a list. The picture is a few KB and comes in the
+ * model's commonest colour, so every row can show its own.
+ */
+export function ModelArt({
+  look,
+  body,
+  paint,
+  width,
+}: {
+  look: string
+  body: Body
+  paint: Paint
+  width: number
+}) {
+  const uri = useCarThumb(look, body)
+  const [missing, setMissing] = useState<string | null>(null)
+  const shape = vehicleArt[SHAPES[body]][paint]
+  return (
+    <Image
+      source={uri && uri !== missing ? { uri } : shape}
+      placeholder={shape}
+      placeholderContentFit="contain"
+      recyclingKey={look}
+      onError={() => setMissing(uri)}
+      style={{ width, height: width / aspectOf(body) }}
+      contentFit="contain"
+      contentPosition="bottom"
+      transition={0}
+      accessible={false}
+    />
   )
 }
 

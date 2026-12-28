@@ -1,9 +1,9 @@
-import { type CatalogueModel, genIn, PAINTS, searchModels, type VehicleKind } from '@kete/shared'
+import { type CatalogueModel, genIn, searchModels, type VehicleKind } from '@kete/shared'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { loadCatalogue } from '@/data'
-import { Card, Chip, ChipScroll, Field, Icon, Row, Rows, Sheet, Text, VehicleArt } from '@/ui'
+import { Card, Chip, ChipScroll, Field, Icon, ModelArt, Row, Rows, Sheet, Text } from '@/ui'
 
 /** Every model there is, commonest first, found by typing any part of its name. */
 export function ModelSheet({
@@ -59,22 +59,18 @@ export function ModelSheet({
       </ChipScroll>
       <Card className="py-1">
         <Rows>
-          {found.map((model, i) => {
+          {found.map((model) => {
             const latest = genIn(model, 2100)
             return (
               <Row
                 key={model.id}
                 start={
-                  // Only the first few are drawn in full. Each is a download the first time.
                   <View className="w-[84px] items-center">
-                    <VehicleArt
-                      vehicle={{
-                        body: latest.body,
-                        paint: PAINTS[model.paint],
-                        look: i < 8 ? latest.look : null,
-                      }}
+                    <ModelArt
+                      look={latest.look}
+                      body={latest.body}
+                      paint={model.paint}
                       width={82}
-                      shadow={false}
                     />
                   </View>
                 }

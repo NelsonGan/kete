@@ -88,11 +88,14 @@ drawings are small 3D models made by `scripts/car-models` into the gitignored
 
 ```sh
 uv run scripts/car-models/batch.py --start 1 --count 40
+uv run scripts/car-models/thumbs.py
 node scripts/publish-cars.mjs --remote
 ```
 
-Each file is published under a hash of its contents, and the index goes last. A
-look with no model yet falls back to a drawing of its body type.
+`thumbs.py` makes the small picture of each one that lists show. Each file is
+published under a hash of its contents, and the index goes last. A look with no
+model yet falls back to the nearest version of the same model, then to a drawing of
+its body type.
 
 The other drawings are made by scripts too, and only need running after a change to
 one: `scripts/vehicle-art/build.py` for the body types, `scripts/app-icons/build.mjs`

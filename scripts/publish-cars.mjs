@@ -24,6 +24,7 @@ const before = existsSync(done) ? JSON.parse(readFileSync(done, 'utf8')) : {}
 
 const index = {}
 const upload = []
+let fresh = 0
 for (const { look } of JSON.parse(readFileSync(join(models, 'index.json'), 'utf8'))) {
   const files = ['kcar', 'webp'].map((ext) => join(models, 'out', `${look}.${ext}`))
   if (!files.every(existsSync)) continue
@@ -32,9 +33,13 @@ for (const { look } of JSON.parse(readFileSync(join(models, 'index.json'), 'utf8
   const version = hash.digest('hex').slice(0, 8)
   index[look] = version
   if (before[look] === version) continue
+  fresh++
   for (const file of files) {
     upload.push({ key: `cars/${look}.${version}.${file.split('.').pop()}`, file })
   }
+  // The small picture for lists goes by its drawing's version.
+  const thumb = join(models, 'out', `${look}-thumb.webp`)
+  if (existsSync(thumb)) upload.push({ key: `cars/${look}-thumb.${version}.webp`, file: thumb })
 }
 
 const work = mkdtempSync(join(tmpdir(), 'kete-cars-'))
@@ -55,4 +60,4 @@ const list = join(work, 'index.json')
 writeFileSync(list, JSON.stringify(index))
 put([{ key: 'cars/index.json', file: list }])
 writeFileSync(done, JSON.stringify(index))
-console.log(`${Object.keys(index).length} drawings, ${upload.length / 2} new`)
+console.log(`${Object.keys(index).length} drawings, ${fresh} new`)
