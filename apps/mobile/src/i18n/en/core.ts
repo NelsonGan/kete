@@ -109,6 +109,8 @@ export const core = {
     termsLink: 'terms',
     privacyLink: 'privacy policy',
     ended: 'You were signed out. Sign in to carry on.',
+    kept_one: '{{count}} change is still on this phone. Sign in as {{email}} to send it.',
+    kept_other: '{{count}} changes are still on this phone. Sign in as {{email}} to send them.',
     failed: 'That did not work. Try again, or use another way.',
     offline: 'You need a signal to sign in.',
     codeTitle: 'Check your email',

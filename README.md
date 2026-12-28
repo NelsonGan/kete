@@ -33,9 +33,9 @@ pnpm check          # types, tests, Biome, repo rules, native fingerprint
 | `pnpm data:build` | Rebuilds the bundled rates, highways and services from `packages/data/research` |
 | `pnpm --filter @kete/mobile icons` | Rebuilds the icon set after adding a name to `scripts/gen-icons.mjs` |
 
-`pnpm sim:run` applies the local migrations and prints sign-in codes in the API
-log, so no email is needed. It uses its own local API. Anything else takes the
-API's address from `EXPO_PUBLIC_API_URL`, in the gitignored
+`pnpm sim:run` and `pnpm api:dev` set up the local databases, and sign-in codes are
+printed in the API's log, so no email is needed. `sim:run` uses its own local API.
+Anything else takes the API's address from `EXPO_PUBLIC_API_URL`, in the gitignored
 `apps/mobile/.env.local`. The live address is on `workers.dev`, which names the
 Cloudflare account, so it is not written down in this repository.
 
@@ -156,7 +156,7 @@ each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
 | --- | --- |
 | `kete-api` | `BETTER_AUTH_SECRET`, `REVENUECAT_WEBHOOK_TOKEN`, `REVENUECAT_SECRET_KEY` |
 | `kete-api`, optional | `OPENROUTER_API_KEY` (photos are read by Workers AI without it), `PRO_ACCOUNTS`, `REVIEW_ACCOUNTS`, `REVIEW_CODE`, `APPLE_*` |
-| `kete-jobs` | `JOBS_TOKEN` |
+| `kete-jobs` | `JOBS_TOKEN`, and `OPEN_CHARGE_MAP_KEY` (optional: more chargers than OpenStreetMap has) |
 | `kete-ota` | `FILE_URL_SECRET` |
 | GitHub, repository | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OTA_D1_READ_TOKEN`, `EXPO_TOKEN`, `ASC_APP_ID` |
 | GitHub, `ota` environment | `HOT_UPDATER_CLOUDFLARE_API_TOKEN`, `HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID`, `HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `HOT_UPDATER_BUNDLE_SIGNING_KEY`, `STORE_BUILD_HANDOFF_KEY` |
@@ -229,14 +229,14 @@ Run by hand, it only shows what it would delete.
 
 ## Error tracking
 
-Errors go through `src/lib/errors.ts`. Until Kete has a PostHog project nothing is
-sent anywhere, and source maps are not uploaded.
+Errors go through `reportError` in `src/lib/errors.ts`, which hands them to whatever
+`setErrorReporter` was given. Nothing is until Kete has a PostHog project, so nothing
+is sent. The builds already upload source maps once `POSTHOG_CLI_API_KEY` is set.
 
 ## Analytics
 
-Nothing is measured yet. When `EXPO_PUBLIC_POSTHOG_KEY` exists, every event is
-listed here in a table whose first column is `Event`, and
-`scripts/repo-rules.test.mjs` checks that the table and the code agree. No event
+Nothing is measured yet. When something is, every event is listed here in a table
+whose first column is `Event`, and `scripts/repo-rules.test.mjs` checks that the table and the code agree. No event
 carries a plate, a place, an amount or a name.
 
 ## Where the numbers come from

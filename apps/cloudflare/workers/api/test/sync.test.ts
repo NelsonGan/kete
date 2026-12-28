@@ -49,6 +49,54 @@ test('sending the same change twice is harmless', async (t) => {
   assert.equal((app.prepare('SELECT COUNT(*) AS n FROM vehicle').get() as { n: number }).n, 1)
 })
 
+test('a change sent again does not undo what came after it', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  const myvi = vehicle(aina.garage)
+  const tank = fill(myvi, { amount_sen: 5_000 })
+  const first = put('entry', tank)
+  await aina.mutate(put('vehicle', myvi), first)
+  await aina.mutate(put('entry', { ...tank, amount_sen: 6_000 }))
+  assert.deepEqual(codes(await aina.mutate(first)), ['ok'])
+  assert.equal((await aina.sync()).body.rows.entry[0].amount_sen, 6_000)
+
+  const gone = del('entry', tank.id, aina.garage)
+  await aina.mutate(gone)
+  await aina.mutate(put('entry', tank))
+  await aina.mutate(gone)
+  assert.equal((await aina.sync()).body.rows.entry.length, 1)
+})
+
+test('a deleted driver is taken off everything, and other phones hear of it', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  const faiz = { ...aina.person, id: newId(), user_id: null, name: 'Faiz' }
+  const { rev: _r, updated_at: _u, ...driver } = faiz as typeof faiz & { rev?: 1; updated_at?: 1 }
+  const myvi = vehicle(aina.garage, { person_id: faiz.id })
+  const tank = fill(myvi, { person_id: faiz.id })
+  assert.deepEqual(
+    codes(await aina.mutate(put('person', driver), put('vehicle', myvi), put('entry', tank))),
+    ['ok', 'ok', 'ok'],
+  )
+  const behind = (await aina.sync()).body.cursor
+  await aina.mutate(del('person', faiz.id, aina.garage))
+  const { body } = await aina.sync(behind)
+  assert.deepEqual(body.gone, [{ table: 'person', id: faiz.id, garage_id: aina.garage }])
+  assert.equal(body.rows.vehicle[0].person_id, null)
+  assert.equal(body.rows.entry[0].person_id, null)
+})
+
+test('two vehicles sent at once cannot both take the last free place', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  await aina.mutate(put('vehicle', vehicle(aina.garage)))
+  const [a, b] = await Promise.all([
+    aina.mutate(put('vehicle', vehicle(aina.garage))),
+    aina.mutate(put('vehicle', vehicle(aina.garage))),
+  ])
+  assert.deepEqual(codes([...a, ...b]).sort(), ['ok', 'vehicle_limit'])
+})
+
 test('a refused change never holds back the ones behind it', async (t) => {
   const { signIn } = world(t)
   const aina = await signIn()

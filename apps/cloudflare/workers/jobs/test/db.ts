@@ -1,11 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
 export function database(file = ':memory:') {
   const sql = new DatabaseSync(file)
-  for (const schema of ['app/migrations/0001_init.sql', 'common/schema.sql']) {
-    sql.exec(readFileSync(new URL(`../../../d1/${schema}`, import.meta.url), 'utf8'))
+  const d1 = new URL('../../../d1/', import.meta.url)
+  const migrations = readdirSync(new URL('app/migrations/', d1)).sort()
+  for (const schema of [...migrations.map((m) => `app/migrations/${m}`), 'common/schema.sql']) {
+    sql.exec(readFileSync(new URL(schema, d1), 'utf8'))
   }
+  const erased: string[] = []
   function prepare(query: string) {
     const statement = sql.prepare(query)
     function bind(...values: (string | number | null)[]) {
@@ -22,5 +25,8 @@ export function database(file = ':memory:') {
     prepare,
     batch: (statements: ReturnType<typeof prepare>[]) => statements.map((s) => s.run()),
   } as unknown as D1Database
-  return { sql, DB: db, COMMON: db }
+  const MEDIA = {
+    delete: async (keys: string[]) => void erased.push(...keys),
+  } as unknown as R2Bucket
+  return { sql, DB: db, COMMON: db, MEDIA, erased }
 }

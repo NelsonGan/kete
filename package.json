@@ -13,7 +13,7 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "check": "turbo typecheck test && pnpm lint && pnpm test:repo && pnpm fingerprint:check",
-    "test:repo": "node --test scripts/*.test.mjs",
+    "test:repo": "node --test scripts/*.test.mjs .github/scripts/*.test.mjs",
     "fingerprint:check": "node apps/mobile/scripts/check-fingerprint.mjs",
     "start": "pnpm --filter @kete/mobile exec expo start --dev-client",
     "api:dev": "pnpm --filter @kete/api-worker dev",

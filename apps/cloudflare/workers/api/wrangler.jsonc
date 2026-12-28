@@ -51,6 +51,9 @@
     { "binding": "TILES", "bucket_name": "kete-map" }
   ],
   "ai": { "binding": "AI" },
+  // Cloudflare Email Service. Nothing is sent until EMAIL_FROM names an address on a
+  // domain it knows.
+  "send_email": [{ "name": "EMAIL" }],
   "ratelimits": [
     // Sign-in attempts per address on the network, per minute.
     { "name": "AUTH_LIMITER", "namespace_id": "3101", "simple": { "limit": 30, "period": 60 } },

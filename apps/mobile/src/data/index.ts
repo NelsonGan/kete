@@ -13,7 +13,14 @@ export {
   useVehicle,
   useVehicles,
 } from './garage'
-export { keepMedia, photoForReading, useMediaUri } from './media'
+export {
+  keepMedia,
+  MediaTooLarge,
+  photoForReading,
+  retryUploads,
+  useMediaUri,
+  useUnsentMedia,
+} from './media'
 export {
   useAccount,
   useNearby,

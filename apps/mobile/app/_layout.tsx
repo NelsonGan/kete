@@ -12,18 +12,18 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { forgetCurrent } from '@/data/current'
-import { forgetGarage } from '@/data/garage'
-import { forgetMedia } from '@/data/media'
 import { forgetAnswers, persister, queryClient } from '@/data/queries'
 import { SessionProvider, useSession } from '@/data/session'
 import { setCharging } from '@/features/charging/session'
 import { forgetFillContexts } from '@/features/insights/fill'
+import { takeDraft } from '@/features/log/draft'
 import { saveSpot } from '@/features/park/spot'
 import { reportError } from '@/lib/errors'
 import { forgetPosition } from '@/lib/location'
 import { cancelAll } from '@/lib/notify'
 import { watchConnection } from '@/lib/online'
 import '@/features/reminders/prices'
+import { forgetShared } from '@/features/share-in/useSharedIn'
 import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
 import { forgetBuyer } from '@/lib/purchases'
@@ -42,9 +42,10 @@ const CACHE = '1'
 export default function RootLayout() {
   useEffect(() => startUpdateChecks(), [])
   const onLeave = useCallback(() => {
-    forgetGarage()
     forgetCurrent()
-    forgetMedia()
+    // A photo or a sentence on its way to a form is the last account's too.
+    forgetShared()
+    takeDraft()
     forgetPosition()
     forgetFillContexts()
     saveSpot(null)

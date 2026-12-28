@@ -44,6 +44,9 @@ interface Options {
 }
 
 export async function request(path: string, options: Options = {}): Promise<Response> {
+  // Whose request this is. An answer that comes back after somebody else has signed in
+  // must not sign them out.
+  const asked = token
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 15_000)
   options.signal?.addEventListener('abort', () => controller.abort())
@@ -67,7 +70,7 @@ export async function request(path: string, options: Options = {}): Promise<Resp
   if (response.ok) return response
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>
   const code = typeof body.error === 'string' ? body.error : String(body.code ?? 'server_error')
-  if (response.status === 401 && token) onSignedOut?.()
+  if (response.status === 401 && asked && asked === token) onSignedOut?.()
   throw new ApiError(response.status, code, body)
 }
 

@@ -94,10 +94,10 @@ export function useLogForm<K extends EntryKind>({
   // The photo a scan came from is worth keeping with what it turned into.
   useEffect(() => {
     if (!draft.photo) return
-    keepMedia(vehicle.garage_id, draft.photo)
+    keepMedia(draft.photo)
       .then((id) => setMedia((before) => [...before, id]))
       .catch((error) => reportError(error, { where: 'keep scan' }))
-  }, [draft.photo, vehicle.garage_id])
+  }, [draft.photo])
 
   const recent = Math.abs(Date.now() - at) < 20 * 60_000
   const shownPlace =

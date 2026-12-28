@@ -20,7 +20,8 @@ import {
  *
  * - A row with a change still waiting is never overwritten by the server's copy.
  * - Two changes to one row become one, unless the first is already on its way.
- * - Something deleted before it was ever sent goes last, after whatever needed it.
+ * - They are sent in an order the server can take: what was deleted, then each row
+ *   after the ones it points at. Whatever pointed at something deleted lets go of it.
  * - A change the server refuses is dropped, said once, and everything is fetched
  *   again, so the phone never goes on showing something that is not there.
  */
@@ -64,6 +65,21 @@ export const emptyState = (): ReplicaState => ({
 })
 
 const BATCH = 50
+/** A row comes after everything it can point at. */
+const ORDER: readonly TableName[] = ['person', 'vehicle', 'entry', 'reminder', 'trip', 'document']
+/** What only points at a row, and stays when it goes. The server clears the same ones. */
+const MENTIONS: Partial<Record<TableName, { tables: TableName[]; field: string }>> = {
+  person: { tables: ['vehicle', 'entry', 'document'], field: 'person_id' },
+  entry: { tables: ['document'], field: 'entry_id' },
+}
+type Loose = Record<string, unknown>
+/** The row without its mention of one that is gone, or the same row. */
+function letGo<R extends object>(row: R, table: TableName, gone: TableName, id: string): R {
+  const mention = MENTIONS[gone]
+  return mention?.tables.includes(table) && (row as Loose)[mention.field] === id
+    ? { ...row, [mention.field]: null }
+    : row
+}
 const targetOf = (op: Mutation) => ('put' in op ? op.put.id : op.del.id)
 const same = (op: Mutation, table: TableName, id: string) =>
   op.table === table && targetOf(op) === id
@@ -112,6 +128,15 @@ export class Replica {
   #hide(table: TableName, id: string): void {
     const { [id]: gone, ...rest } = this.state.tables[table] as Record<string, Rows[TableName]>
     if (gone) this.#set(table, rest as never)
+    for (const other of MENTIONS[table]?.tables ?? []) {
+      const rows = this.state.tables[other] as Record<string, Rows[TableName]>
+      const next = Object.entries(rows).map(
+        ([key, row]) => [key, letGo(row, other, table, id)] as const,
+      )
+      if (next.some(([key, row]) => row !== rows[key])) {
+        this.#set(other, Object.fromEntries(next) as never)
+      }
+    }
     if (table !== 'vehicle') return
     // The server deletes a vehicle's history with it, and lists only the vehicle.
     for (const child of ['entry', 'reminder', 'document', 'trip'] as const) {
@@ -141,22 +166,39 @@ export class Replica {
           (op.table === 'vehicle' &&
             'put' in q &&
             (q.put as { vehicle_id?: string | null }).vehicle_id === id)
-        queue = queue.filter((q) => !(unsent(q) && goes(q)))
+        queue = queue
+          .filter((q) => !(unsent(q) && goes(q)))
+          .map((q) =>
+            unsent(q) && 'put' in q
+              ? ({ ...q, put: letGo(q.put, q.table, op.table, id) } as Mutation)
+              : q,
+          )
         queue.push(op)
       } else {
         const at = queue.findIndex((q) => same(q, op.table, id) && unsent(q))
         if (at === -1) queue.push(op)
-        // Keeps the place of the first change: something queued after it may need it.
         else queue[at] = op
       }
       this.#show(op)
     }
+    queue = this.#inOrder(queue)
     // The queue first: if the phone runs out of room, this throws before anything
     // claims to be saved.
     this.#io.saveQueue(queue)
     this.queue = queue
     this.#io.saveState(this.state)
     this.#tell()
+  }
+
+  #inOrder(queue: Mutation[]): Mutation[] {
+    const going = queue.filter((q) => this.#sending.has(q.op))
+    const rest = queue.filter((q) => !this.#sending.has(q.op))
+    const puts = rest.filter((q) => 'put' in q)
+    return [
+      ...going,
+      ...rest.filter((q) => 'del' in q),
+      ...ORDER.flatMap((table) => puts.filter((q) => q.table === table)),
+    ]
   }
 
   /** Sends what is waiting, then fetches what is new. One at a time; asking again runs it again. */

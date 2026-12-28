@@ -175,7 +175,8 @@ export async function scanUsage(env: Env, user: User): Promise<Usage> {
  * Takes one scan off the month's allowance before a photo is read, in one
  * statement, so a dozen sent at once cannot all see the last one free.
  */
-export async function takeScan(env: Env, user: User): Promise<Usage> {
+export async function takeScan(env: Env, user: User): Promise<Usage & { period: string }> {
+  const period = monthOf(Date.now())
   const { used, limit } = await scanUsage(env, user)
   const row =
     used >= limit
@@ -185,19 +186,24 @@ export async function takeScan(env: Env, user: User): Promise<Usage> {
            ON CONFLICT (user_id, metric, period) DO UPDATE SET used = used + 1 WHERE used < ?3
            RETURNING used`,
         )
-          .bind(user.id, monthOf(Date.now()), limit)
+          .bind(user.id, period, limit)
           .first<{ used: number }>()
   if (!row)
     throw new HttpError(402, 'scan_limit', { scans: { used: Math.max(used, limit), limit } })
-  return { used: row.used, limit }
+  return { used: row.used, limit, period }
 }
 
 /** Photos nobody could read that cost nothing. After this many in a month, they count. */
 export const FREE_MISSES = 20
 
 /** Gives a scan back when nothing could be read. Says whether it did. */
-export async function returnScan(env: Env, user: User, missed: boolean): Promise<boolean> {
-  const period = monthOf(Date.now())
+export async function returnScan(
+  env: Env,
+  user: User,
+  /** The month it was taken from, which may have ended since. */
+  period: string,
+  missed: boolean,
+): Promise<boolean> {
   if (missed) {
     const misses = await env.DB.prepare(
       `INSERT INTO usage_counter (user_id, metric, period, used) VALUES (?1, 'scan_miss', ?2, 1)

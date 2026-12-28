@@ -262,9 +262,28 @@ test('cleanup respects ISO and numeric expiry, MYT months and tombstones', async
  INSERT INTO garage_invite VALUES ('g','a','b',${now});
  INSERT INTO usage_counter VALUES ('u','scan','2025-11',1),('u','scan','2025-12',1);
  INSERT INTO tombstone VALUES ('g','entry','a',1);`)
-  assert.deepEqual(await cleanup(env, now), { deleted: 5 })
+  assert.deepEqual(await cleanup(env, now), { deleted: 5, photos: 0 })
   for (const table of ['verification', 'rateLimit', 'usage_counter', 'tombstone'])
     assert.equal(env.sql.prepare(`select count(*) n from ${table}`).get()?.n, 1)
+})
+
+test('photos nothing refers to go after a month, once a week, and no others', async () => {
+  const env = database()
+  const sunday = Date.parse('2026-12-27T19:45:00Z')
+  const old = sunday - 40 * 86_400_000
+  env.sql.exec(`INSERT INTO user VALUES ('u','a','a',1,null,0,0);
+ INSERT INTO garage VALUES ('g','u','a',0,0);
+ INSERT INTO vehicle (id, garage_id, kind, power, plate, body, paint, face, region, start_km, start_at, rev, updated_at)
+   VALUES ('v','g','car','petrol','A 1','hatch','#fff','kuning','peninsular',0,0,1,0);
+ INSERT INTO entry (id, garage_id, vehicle_id, kind, at, amount_sen, media, rev, updated_at)
+   VALUES ('e','g','v','fuel',0,0,'["kept"]',1,0);
+ INSERT INTO document (id, garage_id, type, media, rev, updated_at) VALUES ('d','g','grant','["paper"]',1,0);
+ INSERT INTO media VALUES ('kept','g','image/jpeg',1,'u',${old}),('paper','g','application/pdf',1,'u',${old}),
+   ('gone','g','image/jpeg',1,'u',${old}),('new','g','image/jpeg',1,'u',${sunday});`)
+  assert.equal((await cleanup(env, sunday - 86_400_000)).photos, 0)
+  assert.equal((await cleanup(env, sunday)).photos, 1)
+  assert.deepEqual(env.erased, ['g/g/gone'])
+  assert.equal(env.sql.prepare('select count(*) n from media').get()?.n, 3)
 })
 
 const met = {

@@ -16,7 +16,7 @@ export default function Welcome() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
-  const { ended } = useSession()
+  const { ended, kept } = useSession()
   const { scheme } = useTheme()
   const width = Math.min(window.width, 520)
   // On a short phone the car gives way, never the words or the button.
@@ -53,7 +53,13 @@ export default function Welcome() {
         </View>
         <OffFace>
           <Column className="gap-3 px-gutter">
-            {ended ? <Notice icon="info-fill" title={t('signIn.ended')} /> : null}
+            {ended || kept ? (
+              <Notice
+                icon="info-fill"
+                title={t('signIn.ended')}
+                detail={kept ? t('signIn.kept', { count: kept.unsent, email: kept.email }) : null}
+              />
+            ) : null}
             <Button title={t('welcome.start')} onPress={() => router.push('/sign-in')} />
           </Column>
         </OffFace>

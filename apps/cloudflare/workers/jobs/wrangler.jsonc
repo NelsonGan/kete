@@ -9,6 +9,7 @@
   "triggers": {
     "crons": ["30 9-15 * * WED", "5 16 * * *", "15 18 * * SAT", "45 19 * * *", "20 0,6,12,18 * * *"]
   },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "kete-media" }],
   "d1_databases": [
     {
       "binding": "DB",

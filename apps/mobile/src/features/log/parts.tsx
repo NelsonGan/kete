@@ -653,7 +653,7 @@ export function PhotoRow({
               selectionLimit: 6,
             })
       if (result.canceled) return
-      const added = await Promise.all(result.assets.map((asset) => keepMedia(garage, asset.uri)))
+      const added = await Promise.all(result.assets.map((asset) => keepMedia(asset.uri)))
       onChange([...media, ...added].slice(0, 12))
     } catch (error) {
       reportError(error, { where: 'add photo' })

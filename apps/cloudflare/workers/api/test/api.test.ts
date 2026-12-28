@@ -34,7 +34,6 @@ test('only the sign-in routes the app uses are open', async (t) => {
       path,
     )
   }
-  assert.equal((await call('GET', '/api/auth/ok')).status, 200)
 })
 
 test('codes are not mailed for anything but signing in, nor when there is no mailer', async (t) => {

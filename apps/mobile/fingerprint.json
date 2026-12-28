@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "9a4d7b2db9d0d86a72bf936143d804457fa30f6ab057fcb80d6fd5c2e2edd44a",
+    "hash": "104756d87ba27e50c030cf35e7cbf033d4e4ee7c1a3fde55cb17e45591459d2c",
     "sources": [
       {
         "type": "contents",
@@ -164,15 +164,6 @@
           "native-dependency"
         ],
         "hash": "15964e71acd646c89af9b9f1703d5c7b7e6ed1f2b94853ba05e25f15dc71bc19"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-device",
-        "contents": "expo-device@58.0.5",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "a4b917359b97f16464179c7a1c3fb15c76695260a63afe4fc63c7e57f425eaf0"
       },
       {
         "type": "contents",
@@ -518,15 +509,6 @@
       },
       {
         "type": "contents",
-        "id": "dependency:react-native-webview",
-        "contents": "react-native-webview@14.0.1",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "b6e313fdebf1d901e6145efa1f59e14fb8eeabfd40593615382222bbb09ebf9d"
-      },
-      {
-        "type": "contents",
         "id": "dependency:react-native-worklets",
         "contents": "react-native-worklets@0.13.0",
         "reasons": [
@@ -634,7 +616,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "891c85885c95586eaf24c9f725ece83b53e0d1be1936677113393619fa27fc6b"
+        "hash": "e9ace8de73966e6cf0b2a9e60d6298faba956489831843e107f8106504673e32"
       },
       {
         "type": "file",
@@ -790,6 +772,14 @@
       },
       {
         "type": "file",
+        "filePath": "locales/ms.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "400a30c996f1f20690f1edc90dcd3048abe291dce0a252847d6261de1ef70f1c"
+      },
+      {
+        "type": "file",
         "filePath": "modules/install-source/ios/InstallSource.podspec",
         "reasons": [
           "local-dependency-native"
@@ -803,6 +793,110 @@
           "local-dependency-native"
         ],
         "hash": "70abbb932ce6682f9d7b2dfb831724f75d71b6abf6e08e565b6217531ba8077a"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/AndroidManifest.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "665aa1c9e79d05449db637cf35509f1a595e2828beb00b3ded96ee7b91ed7c7e"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_care.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "6dbb202c4629d3ffe925d2634a0dd663037792f626317c7f6dd4ae69c1b02487"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_cover.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "9d15b52dba1f04690d01f8a4bad840096485bf4526a1827f9a896d1a35cf9b21"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_dial_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e811187bd421b714b81adb25f5bf9ae409e18e292e784dcf50d0a69adb7285e8"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_month_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e7eff7c576be6945107f96eaa23e5ef4477a8d7ecfc267e383bfd6a5116277df"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_next_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "02cf286c735b61a710385dacf1135ed882e77c75b52640c57f791fa6b1f1c8fd"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/layout-night/kete_widget.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "c9b7bbfeb8c748d14669c33c2c791eadbbff1950922be2b85ed61d08f667f823"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/layout/kete_widget.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "6b22aed4a26d599e9c6129bc77ee85586367f1c9ec30b28583263431c3dd8e7b"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values-ms/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d081ba8adfe4dfb3cb8af44d0115e2024c1a89d76395daa5959035dc21f1f2a4"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "37d664dff89f1976d7480448702bf29a5831709f93895e082c71f3ffb4f2fb1e"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_dial.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "efe77a122608f9817712166b5891eeeaaceb73631f0f53f9b04a6ebf0f92bf59"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_month.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e8f54072ab5c9eb0e3077b793a26d6a99d6b21938b0d597922869fa5577eb19c"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_next.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "ed14e77df8e9a1ba71e47defc3a982f549efb99fe50dbcbf584dfa4f172097ef"
       },
       {
         "type": "file",
@@ -968,7 +1062,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "e17d7f5f79ae785eb9a289c0c9af2f9bd01c8a6bc3a775b22ae4eb0282ef5910",
+    "hash": "42749739365b028dbd0bb86ea745496d0ff2e9370cd8f1d8f09b9295f2753fe8",
     "sources": [
       {
         "type": "contents",
@@ -1122,15 +1216,6 @@
           "native-dependency"
         ],
         "hash": "15964e71acd646c89af9b9f1703d5c7b7e6ed1f2b94853ba05e25f15dc71bc19"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-device",
-        "contents": "expo-device@58.0.5",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "a4b917359b97f16464179c7a1c3fb15c76695260a63afe4fc63c7e57f425eaf0"
       },
       {
         "type": "contents",
@@ -1467,15 +1552,6 @@
       },
       {
         "type": "contents",
-        "id": "dependency:react-native-webview",
-        "contents": "react-native-webview@14.0.1",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "b6e313fdebf1d901e6145efa1f59e14fb8eeabfd40593615382222bbb09ebf9d"
-      },
-      {
-        "type": "contents",
         "id": "dependency:react-native-worklets",
         "contents": "react-native-worklets@0.13.0",
         "reasons": [
@@ -1574,7 +1650,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "891c85885c95586eaf24c9f725ece83b53e0d1be1936677113393619fa27fc6b"
+        "hash": "e9ace8de73966e6cf0b2a9e60d6298faba956489831843e107f8106504673e32"
       },
       {
         "type": "file",
@@ -1730,11 +1806,27 @@
       },
       {
         "type": "file",
+        "filePath": "locales/ms.json",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "400a30c996f1f20690f1edc90dcd3048abe291dce0a252847d6261de1ef70f1c"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/build.gradle",
         "reasons": [
           "local-dependency-native"
         ],
         "hash": "92c0bf04d7d04cbd651ed349f3aea6d6e4b19334d02c1bc62dff2718dabef2bf"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/AndroidManifest.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "665aa1c9e79d05449db637cf35509f1a595e2828beb00b3ded96ee7b91ed7c7e"
       },
       {
         "type": "file",
@@ -1775,6 +1867,102 @@
           "local-dependency-native"
         ],
         "hash": "c0effc4d4f0fb42cc8c5300b45ff6bf41e3d84410cce1ac5933d902aa86658d6"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_care.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "6dbb202c4629d3ffe925d2634a0dd663037792f626317c7f6dd4ae69c1b02487"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_cover.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "9d15b52dba1f04690d01f8a4bad840096485bf4526a1827f9a896d1a35cf9b21"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_dial_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e811187bd421b714b81adb25f5bf9ae409e18e292e784dcf50d0a69adb7285e8"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_month_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e7eff7c576be6945107f96eaa23e5ef4477a8d7ecfc267e383bfd6a5116277df"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_next_preview.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "02cf286c735b61a710385dacf1135ed882e77c75b52640c57f791fa6b1f1c8fd"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/layout-night/kete_widget.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "c9b7bbfeb8c748d14669c33c2c791eadbbff1950922be2b85ed61d08f667f823"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/layout/kete_widget.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "6b22aed4a26d599e9c6129bc77ee85586367f1c9ec30b28583263431c3dd8e7b"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values-ms/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d081ba8adfe4dfb3cb8af44d0115e2024c1a89d76395daa5959035dc21f1f2a4"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/values/strings.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "37d664dff89f1976d7480448702bf29a5831709f93895e082c71f3ffb4f2fb1e"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_dial.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "efe77a122608f9817712166b5891eeeaaceb73631f0f53f9b04a6ebf0f92bf59"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_month.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e8f54072ab5c9eb0e3077b793a26d6a99d6b21938b0d597922869fa5577eb19c"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_next.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "ed14e77df8e9a1ba71e47defc3a982f549efb99fe50dbcbf584dfa4f172097ef"
       },
       {
         "type": "file",
@@ -1923,6 +2111,9 @@
       "eas.json",
       "plugins/**",
       "widgets/**",
+      "modules/*/android/src/main/AndroidManifest.xml",
+      "modules/*/android/src/main/res/**",
+      "locales/**",
       "keys/public-key.pem",
       "assets/icons/**",
       "assets/fonts/**",

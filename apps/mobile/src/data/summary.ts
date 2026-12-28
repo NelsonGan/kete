@@ -73,7 +73,9 @@ export function useSummary(vehicle: Vehicle): VehicleSummary {
   const reminders = useTable('reminder')
   const now = useNow()
   return useMemo(() => {
-    const day = dateOf(now)
+    // `now` only says a new day began. A fill saved a minute ago has to count too.
+    const at = Math.max(now, Date.now())
+    const day = dateOf(at)
     const kept = cache.get(vehicle.id)
     if (
       kept &&
@@ -88,7 +90,7 @@ export function useSummary(vehicle: Vehicle): VehicleSummary {
       vehicle,
       entries,
       reminders: Object.values(reminders),
-      now,
+      now: at,
       claimed: claimed(vehicle),
     })
     cache.set(vehicle.id, { vehicle, entries, reminders, day, summary })
@@ -112,7 +114,14 @@ export function useQuota(person: Person | null): QuotaState | null {
   const now = useNow()
   return useMemo(
     () =>
-      person?.budi ? quotaState(person, Object.values(entries), reference.budi95.quota, now) : null,
+      person?.budi
+        ? quotaState(
+            person,
+            Object.values(entries),
+            reference.budi95.quota,
+            Math.max(now, Date.now()),
+          )
+        : null,
     [person, entries, reference, now],
   )
 }

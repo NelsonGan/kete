@@ -12,6 +12,4 @@ export const env = {
   googleWebClientId: read(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
   revenueCatIosKey: read(process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY),
   revenueCatAndroidKey: read(process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY),
-  /** Set once Kete has its PostHog project. Until then nothing is measured. */
-  postHogKey: read(process.env.EXPO_PUBLIC_POSTHOG_KEY),
 }

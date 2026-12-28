@@ -1,9 +1,17 @@
 import { DOCUMENT_TYPES, type Document, type DocumentType, type Vehicle } from '@kete/shared'
 import * as DocumentPicker from 'expo-document-picker'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keepMedia, useActions, useDriver, usePeople, useTable, useVehicle } from '@/data'
+import {
+  keepMedia,
+  MediaTooLarge,
+  useActions,
+  useDriver,
+  usePeople,
+  useTable,
+  useVehicle,
+} from '@/data'
 import { DateRow } from '@/features/log/DateSheet'
 import { PersonRow } from '@/features/log/PersonRow'
 import { PhotoRow } from '@/features/log/parts'
@@ -70,13 +78,18 @@ function PaperForm({
   const set = (change: Partial<Document>) => setPaper((p) => ({ ...p, ...change }))
   const person = people.find((p) => p.id === paper.person_id) ?? null
 
+  const failed = useRef((error: unknown) => {
+    const large = error instanceof MediaTooLarge
+    if (!large) reportError(error, { where: 'keep paper' })
+    toast({ title: t(large ? 'glovebox.tooLarge' : 'somethingWrong'), icon: 'warning-circle-fill' })
+  })
   const [shared] = useState(() => takeShared('any'))
   useEffect(() => {
     if (!shared) return
-    keepMedia(vehicle.garage_id, shared.uri, shared.pdf)
+    keepMedia(shared.uri, shared.pdf)
       .then((id) => setPaper((p) => ({ ...p, media: [...p.media, id] })))
-      .catch((error) => reportError(error, { where: 'keep shared paper' }))
-  }, [shared, vehicle.garage_id])
+      .catch((error) => failed.current(error))
+  }, [shared])
 
   const pickPdf = async () => {
     try {
@@ -86,14 +99,13 @@ function PaperForm({
       })
       const asset = result.canceled ? null : result.assets[0]
       if (!asset) return
-      const id = await keepMedia(vehicle.garage_id, asset.uri, true)
+      const id = await keepMedia(asset.uri, true)
       set({
         media: [...paper.media, id].slice(0, 12),
         title: paper.title ?? asset.name.replace(/\.pdf$/i, '').slice(0, 80),
       })
     } catch (error) {
-      reportError(error, { where: 'pick pdf' })
-      toast({ title: t('somethingWrong'), icon: 'warning-circle-fill' })
+      failed.current(error)
     }
   }
   const save = () => {

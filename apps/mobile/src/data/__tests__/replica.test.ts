@@ -3,6 +3,7 @@ import {
   type Mutation,
   type MutationResult,
   newId,
+  type Person,
   type SyncResponse,
   type Vehicle,
 } from '@kete/shared'
@@ -226,4 +227,29 @@ test('a refusal is remembered even if the app closes before it can ask again', a
   replica.write([{ table: 'entry', put: fill(newId(), 'v') }])
   await replica.sync()
   expect(kept).toEqual([null])
+})
+
+test('a driver deleted before being sent is taken off the fills that named them', async () => {
+  const { replica, sent } = world()
+  const p = newId()
+  const e = newId()
+  const person = { id: p, garage_id: G, name: 'Faiz' } as unknown as Person
+  replica.write([{ table: 'person', put: person }])
+  replica.write([{ table: 'entry', put: { ...fill(e, 'v'), person_id: p } }])
+  replica.write([{ table: 'person', del: { id: p, garage_id: G } }])
+  expect(replica.state.tables.entry[e]?.person_id).toBeNull()
+  await replica.sync()
+  const put = sent.flat().find((op) => 'put' in op) as { put: Entry }
+  expect(put.put.person_id).toBeNull()
+})
+
+test('a fill that names a driver added later is sent after that driver', async () => {
+  const { replica, sent } = world()
+  const p = newId()
+  const e = newId()
+  replica.write([{ table: 'entry', put: fill(e, 'v') }])
+  replica.write([{ table: 'person', put: { id: p, garage_id: G } as unknown as Person }])
+  replica.write([{ table: 'entry', put: { ...fill(e, 'v'), person_id: p } }])
+  await replica.sync()
+  expect(sent.flat().map((op) => op.table)).toEqual(['person', 'entry'])
 })

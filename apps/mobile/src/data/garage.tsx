@@ -26,6 +26,7 @@ import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
 import { wipe } from '@/lib/store'
 import { ApiError, api } from './api'
+import { sendMedia } from './media'
 import {
   emptyState,
   emptyTables,
@@ -59,9 +60,17 @@ function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
 /** Ends the writing of a garage that is open, so nothing late puts it back on the disk. */
 const closers = new Set<() => void>()
 
-export function forgetGarage(): void {
+/** Stops an open garage from sending or writing, and leaves what it wrote. */
+export function closeGarage(): void {
   for (const close of closers) close()
   closers.clear()
+}
+
+/** How many changes of this account's never reached the server. */
+export const unsentChanges = (userId: string): number => load(userId).queue.length
+
+export function forgetGarage(): void {
+  closeGarage()
   wipe(storage)
 }
 
@@ -77,9 +86,13 @@ function open(userId: string): Replica {
     storage.set(`${userId}:state`, JSON.stringify({ ...state, shape: SHAPE }))
   return new Replica(
     {
-      push: async (ops) =>
-        (await api<{ results: MutationResult[] }>('/v1/mutate', { method: 'POST', json: { ops } }))
-          .results,
+      push: async (ops) => {
+        // Another account may have signed in while the last batch was on its way.
+        if (closed) throw new ApiError(0, 'closed')
+        return (
+          await api<{ results: MutationResult[] }>('/v1/mutate', { method: 'POST', json: { ops } })
+        ).results
+      },
       pull: (cursor) =>
         api<SyncResponse>(`/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
           timeoutMs: 25_000,
@@ -182,6 +195,12 @@ export function useWrite(): (...changes: Change[]) => void {
   return useCallback(
     (...changes) => {
       replica.write(changes)
+      // Only now: a photo nobody saved with anything never leaves the phone.
+      for (const change of changes) {
+        if ('put' in change && 'media' in change.put) {
+          sendMedia(change.put.garage_id, change.put.media)
+        }
+      }
       void sync()
     },
     [replica, sync],

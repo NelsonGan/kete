@@ -172,6 +172,10 @@ export default defineConfig({
       'eas.json',
       'plugins/**',
       'widgets/**',
+      // Autolinking hashes a module's code and not what Android draws it with.
+      'modules/*/android/src/main/AndroidManifest.xml',
+      'modules/*/android/src/main/res/**',
+      'locales/**',
       'keys/public-key.pem',
       'assets/icons/**',
       'assets/fonts/**',

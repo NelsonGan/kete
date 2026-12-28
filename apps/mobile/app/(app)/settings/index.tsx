@@ -3,7 +3,15 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View } from 'react-native'
-import { usePro, useSession, useSyncStatus, useTable, useVehicles } from '@/data'
+import {
+  retryUploads,
+  usePro,
+  useSession,
+  useSyncStatus,
+  useTable,
+  useUnsentMedia,
+  useVehicles,
+} from '@/data'
 import { api } from '@/data/api'
 import { entriesCsv } from '@/features/logbook/csv'
 import { useWords } from '@/features/words'
@@ -39,7 +47,8 @@ export default function Settings() {
   const router = useRouter()
   const words = useWords()
   const { user, signOut } = useSession()
-  const { waiting } = useSyncStatus()
+  const photos = useUnsentMedia()
+  const waiting = useSyncStatus().waiting + photos.waiting
   const { choice, setChoice } = useTheme()
   const language = useLanguage()
   const pro = usePro()
@@ -94,6 +103,14 @@ export default function Settings() {
           icon="arrows-clockwise-bold"
           title={t('settings.update')}
           end={<Button size="sm" title={t('settings.updateNow')} onPress={restartToApplyUpdate} />}
+        />
+      ) : null}
+      {photos.stuck ? (
+        <Notice
+          look="warn"
+          icon="warning-fill"
+          title={t('settings.photosStuck', { count: photos.stuck })}
+          end={<Button size="sm" title={t('retry')} onPress={retryUploads} />}
         />
       ) : null}
       <Card className="py-1.5">

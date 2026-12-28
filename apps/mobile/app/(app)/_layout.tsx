@@ -3,7 +3,7 @@ import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/data'
 import { GarageProvider } from '@/data/garage'
-import { sendUploads } from '@/data/media'
+import { sendUploads, sweepStaged } from '@/data/media'
 import type { Refusal } from '@/data/replica'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
@@ -51,6 +51,7 @@ function Behind() {
   useReminderPlan()
   useSharedIn()
   useWidgetSnapshot()
+  useEffect(() => sweepStaged(), [])
   useEffect(() => {
     if (online) void sendUploads()
   }, [online])

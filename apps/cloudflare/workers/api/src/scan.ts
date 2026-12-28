@@ -169,14 +169,14 @@ export async function scan(
   const bytes = await readBytes(request, MAX_BYTES)
   const mime = sniffMime(bytes)
   if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
-  const scans = await takeScan(env, user)
+  const { period, ...scans } = await takeScan(env, user)
   let result: ScanResult
   try {
     result = await readPhoto(env, bytes, mime)
   } catch (error) {
-    await returnScan(env, user, false)
+    await returnScan(env, user, period, false)
     throw error
   }
-  if (result.kind === 'unclear' && (await returnScan(env, user, true))) scans.used -= 1
+  if (result.kind === 'unclear' && (await returnScan(env, user, period, true))) scans.used -= 1
   return { result, scans }
 }

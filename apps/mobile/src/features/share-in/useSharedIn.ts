@@ -14,6 +14,10 @@ export function takeShared(sort: 'picture' | 'any'): { uri: string; pdf: boolean
   return file
 }
 
+export const forgetShared = () => {
+  waiting = null
+}
+
 /**
  * Asked once as the app starts, because the hook below throws while drawing in a
  * build without the shared folder, such as an unsigned one. It never changes

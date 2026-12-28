@@ -118,8 +118,9 @@ jobs:
         if: inputs.submit
         env:
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
+          PLATFORM: ${{ inputs.platform }}
         run: |
-          if ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
+          if [ "$PLATFORM" != android ] && ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
             echo "::error::Missing ascAppId. Create the App Store Connect app and set ASC_APP_ID before submitting."
             exit 1
           fi
@@ -230,14 +231,17 @@ jobs:
       - name: Submit build
         env:
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
+          PLATFORM: ${{ matrix.platform }}
         if: env.WILL_SUBMIT == 'true'
         working-directory: apps/mobile
         run: |
-          if ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::Missing ascAppId. Set ASC_APP_ID before submitting."
-            exit 1
+          if [ "$PLATFORM" = ios ]; then
+            if ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::Missing ascAppId. Set ASC_APP_ID before submitting."
+              exit 1
+            fi
+            jq '.submit.production.ios.ascAppId = env.ASC_APP_ID' eas.json > eas.tmp && mv eas.tmp eas.json
           fi
-          jq '.submit.production.ios.ascAppId = env.ASC_APP_ID' eas.json > eas.tmp && mv eas.tmp eas.json
           eas submit \
             --platform ${{ matrix.platform }} \
             --profile ${{ matrix.profile }} \

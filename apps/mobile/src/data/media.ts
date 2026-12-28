@@ -11,6 +11,9 @@ import { ApiError, authHeader, request } from './api'
 /**
  * Photos of receipts and papers. Kept on the phone, so they open with no signal,
  * and sent when there is one.
+ *
+ * A photo is only on the phone (`staged`) until something is saved with it. Closing
+ * the form leaves nothing on the server.
  */
 interface Upload {
   garage: string
@@ -22,6 +25,16 @@ const queue = createJsonStore<Upload[]>('kete-uploads', (stored) =>
 )
 const QUEUE = 'queue'
 const MAX_TRIES = 8
+const DAY = 86_400_000
+/** The server takes no more than this. Photos are made far smaller; a PDF is sent as it is. */
+const MAX_BYTES = 12 * 1024 * 1024
+export class MediaTooLarge extends Error {}
+
+/** Photos picked for a form that has not been saved, and when. */
+const staged = createJsonStore<Record<string, number>>('kete-staged', (stored) =>
+  stored && typeof stored === 'object' ? (stored as Record<string, number>) : {},
+)
+const STAGED = 'all'
 
 function folder(): Directory {
   const directory = new Directory(Paths.document, 'media')
@@ -104,15 +117,57 @@ async function shrink(uri: string, edge: number): Promise<File> {
   return new File(saved.uri)
 }
 
-/** Keeps a photo or a PDF with a garage. Answers with its id at once; it is sent behind the scenes. */
-export async function keepMedia(garage: string, uri: string, pdf = false): Promise<string> {
-  const id = newId()
+/** Keeps a photo or a PDF on the phone and answers with its id, for the row it is saved with. */
+export async function keepMedia(uri: string, pdf = false): Promise<string> {
+  const started = era
   const source = pdf ? new File(uri) : await shrink(uri, 1800)
+  if (started !== era) throw new Error('signed out')
+  if ((source.size ?? 0) > MAX_BYTES) throw new MediaTooLarge()
+  const id = newId()
   source.copy(fileOf(id))
   known.set(id, fileOf(id).uri)
-  queue.set(QUEUE, [...queue.get(QUEUE), { garage, id, tries: 0 }])
-  void sendUploads()
+  staged.set(STAGED, { ...staged.get(STAGED), [id]: Date.now() })
   return id
+}
+
+/** Queues the photos of a row that was just saved, if they are new. */
+export function sendMedia(garage: string, ids: readonly string[]): void {
+  const waiting = staged.get(STAGED)
+  const fresh = ids.filter((id) => id in waiting)
+  if (!fresh.length) return
+  queue.set(QUEUE, [...queue.get(QUEUE), ...fresh.map((id) => ({ garage, id, tries: 0 }))])
+  staged.set(
+    STAGED,
+    Object.fromEntries(Object.entries(waiting).filter(([id]) => !fresh.includes(id))),
+  )
+  void sendUploads()
+}
+
+/** Lets go of photos picked for a form that was closed, once nobody can come back to it. */
+export function sweepStaged(): void {
+  const all = Object.entries(staged.get(STAGED))
+  const kept = all.filter(([, at]) => Date.now() - at < DAY)
+  if (kept.length === all.length) return
+  staged.set(STAGED, Object.fromEntries(kept))
+  for (const [id, at] of all) {
+    const file = fileOf(id)
+    if (Date.now() - at >= DAY && file.exists) file.delete()
+  }
+}
+
+/** Photos that have not reached the server, and how many of them it kept refusing. */
+export function useUnsentMedia(): { waiting: number; stuck: number } {
+  const all = queue.useValue(QUEUE)
+  return { waiting: all.length, stuck: all.filter((u) => u.tries >= MAX_TRIES).length }
+}
+export const unsentMedia = (): number => queue.get(QUEUE).length
+
+export function retryUploads(): void {
+  queue.set(
+    QUEUE,
+    queue.get(QUEUE).map((u) => ({ ...u, tries: 0 })),
+  )
+  void sendUploads()
 }
 
 let sending = false
@@ -135,7 +190,7 @@ export async function sendUploads(): Promise<void> {
 }
 
 async function sendWaiting(): Promise<void> {
-  for (const upload of [...queue.get(QUEUE)]) {
+  for (const upload of queue.get(QUEUE).filter((u) => u.tries < MAX_TRIES)) {
     const file = fileOf(upload.id)
     const drop = () =>
       queue.set(
@@ -157,15 +212,12 @@ async function sendWaiting(): Promise<void> {
     } catch (error) {
       if (error instanceof ApiError && (error.offline || error.status === 401)) return
       const tries = upload.tries + 1
-      if (tries >= MAX_TRIES) {
-        reportError(error, { where: 'upload', tries })
-        drop()
-      } else {
-        queue.set(
-          QUEUE,
-          queue.get(QUEUE).map((u) => (u.id === upload.id ? { ...u, tries } : u)),
-        )
-      }
+      // Kept, and said in Settings: this may be the only copy there is.
+      if (tries === MAX_TRIES) reportError(error, { where: 'upload', tries })
+      queue.set(
+        QUEUE,
+        queue.get(QUEUE).map((u) => (u.id === upload.id ? { ...u, tries } : u)),
+      )
     }
   }
 }
@@ -179,6 +231,7 @@ export function forgetMedia(): void {
   era += 1
   known.clear()
   queue.remove(QUEUE)
+  staged.remove(STAGED)
   const directory = new Directory(Paths.document, 'media')
   if (directory.exists) directory.delete()
 }

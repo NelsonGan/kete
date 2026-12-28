@@ -11,7 +11,10 @@ import {
 } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 import { reportError } from '@/lib/errors'
+import { createJsonStore } from '@/lib/store'
 import { api, setToken, whenSignedOut } from './api'
+import { closeGarage, forgetGarage, unsentChanges } from './garage'
+import { forgetMedia, unsentMedia } from './media'
 
 export interface SignedIn {
   id: string
@@ -58,12 +61,25 @@ function writeStored(value: Stored | null): void {
   }
 }
 
+/** An account the server signed out before everything it wrote had been sent. */
+interface Kept {
+  id: string
+  email: string
+  unsent: number
+}
+const keptStore = createJsonStore<Kept | null>('kete-kept', (v) =>
+  v && typeof v === 'object' && 'email' in v ? (v as Kept) : null,
+)
+const KEPT = 'kept'
+
 interface Session {
   user: SignedIn | null
   signIn: (answer: { token: string; user: SignedIn }) => void
   signOut: () => Promise<void>
   /** The server ended it: signed out elsewhere, or the account is gone. */
   ended: boolean
+  /** What is still on this phone for somebody who was signed out, until they are back. */
+  kept: Kept | null
   rename: (name: string) => void
 }
 
@@ -83,15 +99,26 @@ export function SessionProvider({
     return value
   })
   const [ended, setEnded] = useState(false)
+  const kept = keptStore.useValue(KEPT)
   const queries = useQueryClient()
 
   const leave = useCallback(
-    (userId: string | undefined) => {
+    (user: SignedIn | undefined, forced: boolean) => {
       setToken(null)
       writeStored(null)
       setStored(null)
       queries.clear()
-      if (userId) onLeave()
+      if (!user) return
+      const unsent = forced ? unsentChanges(user.id) + unsentMedia() : 0
+      if (unsent > 0) {
+        // Nobody asked to leave. A week of fills logged offline waits for them.
+        closeGarage()
+        keptStore.set(KEPT, { id: user.id, email: user.email, unsent })
+      } else {
+        forgetGarage()
+        forgetMedia()
+      }
+      onLeave()
     },
     [onLeave, queries],
   )
@@ -99,16 +126,23 @@ export function SessionProvider({
   useEffect(() => {
     whenSignedOut(() => {
       setEnded(true)
-      leave(stored?.user.id)
+      leave(stored?.user, true)
     })
     return () => whenSignedOut(null)
-  }, [leave, stored?.user.id])
+  }, [leave, stored?.user])
 
   const session = useMemo<Session>(
     () => ({
       user: stored?.user ?? null,
       ended,
+      kept,
       signIn: ({ token, user }) => {
+        // Somebody else's, and they did not come back for it.
+        if (kept && kept.id !== user.id) {
+          forgetGarage()
+          forgetMedia()
+        }
+        keptStore.remove(KEPT)
         const next = { token, user: { id: user.id, email: user.email, name: user.name } }
         setToken(token)
         writeStored(next)
@@ -120,7 +154,7 @@ export function SessionProvider({
         await api('/api/auth/sign-out', { method: 'POST', json: {}, timeoutMs: 4_000 }).catch(
           () => undefined,
         )
-        leave(stored?.user.id)
+        leave(stored?.user, false)
       },
       rename: (name) => {
         if (!stored) return
@@ -129,7 +163,7 @@ export function SessionProvider({
         setStored(next)
       },
     }),
-    [stored, ended, leave],
+    [stored, ended, kept, leave],
   )
   return <SessionContext value={session}>{children}</SessionContext>
 }

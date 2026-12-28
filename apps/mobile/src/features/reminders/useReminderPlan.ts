@@ -34,12 +34,13 @@ export function useReminderPlan(): void {
   const people = useTable('person')
   const { reference } = useReference()
   const choices = useChoices()
-  const now = useNow()
+  const since = useNow()
 
   const recap = useRecap()
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      const now = Math.max(since, Date.now())
       const every = Object.values(entries)
       const all = Object.values(reminders)
       const byVehicle = vehicles.map((vehicle) => {
@@ -157,5 +158,5 @@ export function useReminderPlan(): void {
       void replacePlan(messages)
     }, 4_000)
     return () => clearTimeout(timer)
-  }, [vehicles, entries, reminders, people, reference, choices, now, t, words, recap])
+  }, [vehicles, entries, reminders, people, reference, choices, since, t, words, recap])
 }

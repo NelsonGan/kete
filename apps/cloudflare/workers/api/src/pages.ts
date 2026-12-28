@@ -90,7 +90,7 @@ export const privacyPage = () =>
 <h2>Your location</h2>
 <p>Used only while the app is open, and only if you allow it. To find stations, chargers and the weather, your phone sends the square it is in, about 5 km across, never the exact spot. If you save a fill at a station, the station is saved with it.</p>
 <h2>Photos you scan</h2>
-<p>When you scan a pump, an odometer or a receipt, the photo is sent to our server and read by an AI model run by Cloudflare, or by Anthropic through OpenRouter. We do not keep the photo unless you attach it to what you save.</p>
+<p>When you scan a pump, an odometer or a receipt, the photo is sent to our server and read by an AI model run by Cloudflare, or by Anthropic through OpenRouter. We do not keep the photo unless you attach it to what you save. A photo you take off or delete is erased within six weeks.</p>
 <h2>Who else sees it</h2>
 <p>People you invite to your garage see everything in it. Our providers handle data for us: Cloudflare (servers and storage), RevenueCat (subscriptions), and PostHog (how the app is used, and crashes) once it is switched on. We do not sell data and there are no advertising trackers.</p>
 <h2>Keeping and deleting</h2>
@@ -103,7 +103,7 @@ export const privacyPage = () =>
 <li><b>Apa yang anda lampirkan:</b> gambar resit dan dokumen seperti cukai jalan atau lesen.</li>
 <li><b>Sama ada anda melanggan Kete Pro.</b> Bayaran dibuat kepada Apple atau Google. Kami tidak melihat kad anda.</li></ul>
 <h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca.</p>
-<h2>Gambar yang diimbas</h2><p>Gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya.</p>
+<h2>Gambar yang diimbas</h2><p>Gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Gambar yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
 <h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare, RevenueCat dan PostHog. Kami tidak menjual data dan tiada penjejak iklan.</p>
 <h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. Memadam akaun di Tetapan akan memadam garaj, fail dan log masuk serta-merta. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p></div>`,
   )

@@ -56,13 +56,14 @@ export function useWidgetSnapshot(): void {
   const people = useTable('person')
   const { reference } = useReference()
   const { ready } = useSyncStatus()
-  const now = useNow()
+  const since = useNow()
   const currentId = current?.id ?? null
 
   useEffect(() => {
     // Before the first sync an empty garage only means it has not arrived yet.
     if (!ready && vehicles.length === 0) return
     const timer = setTimeout(() => {
+      const now = Math.max(since, Date.now())
       const every = Object.values(entries)
       const all = Object.values(reminders)
       const drivers = Object.values(people).sort((a, b) => a.sort - b.sort)
@@ -113,5 +114,5 @@ export function useWidgetSnapshot(): void {
       )
     }, 3_000)
     return () => clearTimeout(timer)
-  }, [vehicles, currentId, entries, reminders, people, reference, ready, now, words])
+  }, [vehicles, currentId, entries, reminders, people, reference, ready, since, words])
 }

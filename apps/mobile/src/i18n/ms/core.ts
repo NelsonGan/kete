@@ -113,6 +113,10 @@ export const core: Core = {
     termsLink: 'terma',
     privacyLink: 'dasar privasi',
     ended: 'Anda telah dilog keluar. Log masuk untuk sambung.',
+    kept_one:
+      '{{count}} perubahan masih di telefon ini. Log masuk sebagai {{email}} untuk menghantarnya.',
+    kept_other:
+      '{{count}} perubahan masih di telefon ini. Log masuk sebagai {{email}} untuk menghantarnya.',
     failed: 'Tidak berjaya. Cuba lagi, atau guna cara lain.',
     offline: 'Perlu ada isyarat untuk log masuk.',
     codeTitle: 'Semak e-mel anda',

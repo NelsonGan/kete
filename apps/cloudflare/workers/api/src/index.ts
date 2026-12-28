@@ -184,7 +184,6 @@ const AUTH_ROUTES: Record<string, 'GET' | 'POST'> = {
   '/api/auth/email-otp/send-verification-otp': 'POST',
   '/api/auth/sign-in/email-otp': 'POST',
   '/api/auth/sign-out': 'POST',
-  '/api/auth/ok': 'GET',
 }
 const SEND_CODE = '/api/auth/email-otp/send-verification-otp'
 

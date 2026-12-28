@@ -6,6 +6,7 @@
     "owner": "nelsong",
     "orientation": "portrait",
     "platforms": ["ios", "android"],
+    "locales": { "ms": "./locales/ms.json" },
     "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {

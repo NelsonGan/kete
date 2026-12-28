@@ -21,7 +21,7 @@ METRO_PORT=8097
 
 if ! curl -s -m 2 "http://127.0.0.1:$API_PORT/v1/methods" > /dev/null; then
   [[ -f $api/.dev.vars ]] || print -r -- "BETTER_AUTH_SECRET=$(openssl rand -hex 32)"$'\n'"LOCAL_DEV=true" > "$api/.dev.vars"
-  (cd "$api" && npx wrangler d1 migrations apply DB --local > "$logs/migrate.log" 2>&1)
+  (cd "$api" && CI=1 pnpm db:local > "$logs/migrate.log" 2>&1)
   (cd "$api" && nohup npx wrangler dev --port $API_PORT --ip 127.0.0.1 --var "PUBLIC_URL:http://127.0.0.1:$API_PORT" \
     < /dev/null > "$logs/api.log" 2>&1 &)
   log "API on $API_PORT (log, with sign-in codes: $logs/api.log)"
