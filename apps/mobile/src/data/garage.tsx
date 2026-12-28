@@ -24,6 +24,7 @@ import { AppState } from 'react-native'
 import { createMMKV } from 'react-native-mmkv'
 import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
+import { wipe } from '@/lib/store'
 import { ApiError, api } from './api'
 import {
   emptyState,
@@ -56,20 +57,19 @@ function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
 }
 
 /** Ends the writing of a garage that is open, so nothing late puts it back on the disk. */
-const closers = new Map<string, () => void>()
+const closers = new Set<() => void>()
 
-export function forgetGarage(userId: string): void {
-  closers.get(userId)?.()
-  closers.delete(userId)
-  storage.remove(`${userId}:state`)
-  storage.remove(`${userId}:queue`)
+export function forgetGarage(): void {
+  for (const close of closers) close()
+  closers.clear()
+  wipe(storage)
 }
 
 function open(userId: string): Replica {
   const { state, queue } = load(userId)
   let timer: ReturnType<typeof setTimeout> | null = null
   let closed = false
-  closers.set(userId, () => {
+  closers.add(() => {
     closed = true
     if (timer) clearTimeout(timer)
   })

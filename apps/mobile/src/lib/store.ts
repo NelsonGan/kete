@@ -2,6 +2,16 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 
 /**
+ * Empties a store for good. MMKV forgets its keys but leaves the first page of the
+ * file as it was, so that page is written over before it is let go.
+ */
+export function wipe(storage: ReturnType<typeof createMMKV>): void {
+  storage.clearAll()
+  storage.set('-', '-'.repeat(20_000))
+  storage.clearAll()
+}
+
+/**
  * A small JSON store on the phone that React can subscribe to, after RiceCal's.
  *
  * What is read back is the object that was written, until it is written again, so

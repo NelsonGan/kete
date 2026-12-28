@@ -34,7 +34,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - &install
-        run: pnpm install --frozen-lockfile --filter './apps/cloudflare/workers/*...' --filter kete
+        run: pnpm install --frozen-lockfile --filter '{./apps/cloudflare/workers/*}...' --filter kete
       - working-directory: apps/cloudflare/workers/${{ matrix.worker }}
         run: |
           pnpm typecheck

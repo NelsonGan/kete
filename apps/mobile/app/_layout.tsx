@@ -14,7 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { forgetCurrent } from '@/data/current'
 import { forgetGarage } from '@/data/garage'
 import { forgetMedia } from '@/data/media'
-import { persister, queryClient } from '@/data/queries'
+import { forgetAnswers, persister, queryClient } from '@/data/queries'
 import { SessionProvider, useSession } from '@/data/session'
 import { setCharging } from '@/features/charging/session'
 import { forgetFillContexts } from '@/features/insights/fill'
@@ -41,15 +41,15 @@ const CACHE = '1'
 
 export default function RootLayout() {
   useEffect(() => startUpdateChecks(), [])
-  const onLeave = useCallback((userId: string) => {
-    forgetGarage(userId)
+  const onLeave = useCallback(() => {
+    forgetGarage()
     forgetCurrent()
     forgetMedia()
     forgetPosition()
     forgetFillContexts()
     saveSpot(null)
     setCharging(null)
-    void persister.removeClient()
+    forgetAnswers()
     void forgetBuyer()
     clearWidgets()
     void cancelAll()

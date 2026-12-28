@@ -75,7 +75,7 @@ export function SessionProvider({
 }: {
   children: ReactNode
   /** Clears what belongs to the account that is leaving. */
-  onLeave: (userId: string) => void
+  onLeave: () => void
 }) {
   const [stored, setStored] = useState<Stored | null>(() => {
     const value = readStored()
@@ -91,7 +91,7 @@ export function SessionProvider({
       writeStored(null)
       setStored(null)
       queries.clear()
-      if (userId) onLeave(userId)
+      if (userId) onLeave()
     },
     [onLeave, queries],
   )

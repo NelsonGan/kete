@@ -19,6 +19,7 @@ import {
 } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { createMMKV } from 'react-native-mmkv'
+import { wipe } from '@/lib/store'
 import { ApiError, api, request } from './api'
 import bundledPrices from './prices.json'
 import { useSession } from './session'
@@ -37,6 +38,8 @@ export const persister = createSyncStoragePersister({
   },
   key: 'queries',
 })
+/** Everything the server ever answered, gone from the file and not only from the list. */
+export const forgetAnswers = () => wipe(storage)
 const DAY = 86_400_000
 
 export const queryClient = new QueryClient({
