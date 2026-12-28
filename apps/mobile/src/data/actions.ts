@@ -91,7 +91,7 @@ export function useActions() {
         icon: 'trash-fill',
         action: {
           title: t('undo'),
-          onPress: () => write({ table: 'entry', put: entry }, ...before.map(put)),
+          onPress: () => write({ table: 'entry', put: entry, undo: true }, ...before.map(put)),
         },
       })
     },

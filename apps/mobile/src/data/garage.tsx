@@ -1,7 +1,6 @@
 import type {
   Entry,
   GarageSummary,
-  Mutation,
   MutationResult,
   Person,
   Rows,
@@ -26,11 +25,14 @@ import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
 import { wipe } from '@/lib/store'
 import { ApiError, api } from './api'
-import { sendMedia } from './media'
+import { keepGarageMedia, sendMedia } from './media'
 import {
+  type Change,
   emptyState,
   emptyTables,
+  garageOf,
   groupEntries,
+  type Pending,
   type Refusal,
   Replica,
   type ReplicaState,
@@ -38,9 +40,9 @@ import {
 
 const storage = createMMKV({ id: 'kete-garage' })
 /** Bump when a stored shape changes, to fetch everything again instead of misreading it. */
-const SHAPE = 1
+const SHAPE = 2
 
-function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
+function load(userId: string): { state: ReplicaState; queue: Pending[] } {
   const read = <T,>(key: string): T | null => {
     try {
       const raw = storage.getString(`${userId}:${key}`)
@@ -54,7 +56,7 @@ function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
     saved?.shape === SHAPE
       ? { ...emptyState(), ...saved, tables: { ...emptyTables(), ...saved.tables } }
       : emptyState()
-  return { state, queue: read<Mutation[]>('queue') ?? [] }
+  return { state, queue: read<Pending[]>('queue') ?? [] }
 }
 
 /** Ends the writing of a garage that is open, so nothing late puts it back on the disk. */
@@ -69,18 +71,18 @@ export function closeGarage(): void {
 /** How many changes of this account's never reached the server. */
 export const unsentChanges = (userId: string): number => load(userId).queue.length
 
-export function forgetGarage(): void {
+export function forgetGarage(userId: string): void {
   closeGarage()
-  wipe(storage)
+  storage.remove(`${userId}:queue`)
+  storage.remove(`${userId}:state`)
+  if (!storage.length) wipe(storage)
 }
 
 function open(userId: string): Replica {
   const { state, queue } = load(userId)
-  let timer: ReturnType<typeof setTimeout> | null = null
   let closed = false
   closers.add(() => {
     closed = true
-    if (timer) clearTimeout(timer)
   })
   const write = (state: ReplicaState) =>
     storage.set(`${userId}:state`, JSON.stringify({ ...state, shape: SHAPE }))
@@ -93,29 +95,24 @@ function open(userId: string): Replica {
           await api<{ results: MutationResult[] }>('/v1/mutate', { method: 'POST', json: { ops } })
         ).results
       },
-      pull: (cursor) =>
-        api<SyncResponse>(`/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
-          timeoutMs: 25_000,
-        }),
+      pull: async (cursor) => {
+        if (closed) throw new ApiError(0, 'closed')
+        const answer = await api<SyncResponse>(
+          `/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+          {
+            timeoutMs: 25_000,
+          },
+        )
+        if (closed) throw new ApiError(0, 'closed')
+        keepGarageMedia(answer.garages.map((g) => g.id))
+        return answer
+      },
       saveQueue: (next) => {
         if (!closed) storage.set(`${userId}:queue`, JSON.stringify(next))
       },
-      // The whole copy is written again each time, so a burst of changes is one
-      // write. The queue above is already safe on the disk.
-      saveState: (next, now = false) => {
-        if (timer) clearTimeout(timer)
-        if (closed) return
-        if (now) {
-          write(next)
-          return
-        }
-        timer = setTimeout(() => {
-          try {
-            write(next)
-          } catch (error) {
-            reportError(error, { where: 'garage save' })
-          }
-        }, 250)
+      // Save the confirmed rows separately from the changes still waiting.
+      saveState: (next) => {
+        if (!closed) write(next)
       },
     },
     state,
@@ -155,6 +152,7 @@ export function GarageProvider({
   }, [replica])
 
   useEffect(() => {
+    const stopRetry = replica.retryWith(sync)
     replica.onRefused = (refusal) => refused.current(refusal)
     void sync()
     const front = AppState.addEventListener('change', (state) => {
@@ -164,6 +162,7 @@ export function GarageProvider({
       if (online) void sync()
     })
     return () => {
+      stopRetry()
       replica.onRefused = null
       front.remove()
       connected()
@@ -185,9 +184,24 @@ function useReplica<T>(select: (replica: Replica) => T): T {
   return useSyncExternalStore(replica.subscribe, () => select(replica))
 }
 
-type Change =
-  | { table: TableName; put: Rows[TableName] }
-  | { table: TableName; del: { id: string; garage_id: string } }
+export function useRefusal() {
+  const { replica, sync } = useContextValue()
+  const queue = useReplica((r) => r.queue)
+  const pending = queue.find((q) => q.refused === 'vehicle_limit') ?? queue.find((q) => q.refused)
+  const busy = useReplica((r) => r.syncing)
+  return {
+    pending,
+    queue,
+    busy,
+    sync: () => {
+      if (pending && isOnline()) replica.retryRefused(garageOf(pending))
+      return sync()
+    },
+    discard: () => {
+      if (pending) replica.discard(pending.op)
+    },
+  }
+}
 
 /** Writes changes: shown at once, queued, and sent when there is a signal. */
 export function useWrite(): (...changes: Change[]) => void {
@@ -218,6 +232,7 @@ export const useSync = () => useContextValue().sync
 interface SyncStatus {
   waiting: number
   syncing: boolean
+  failed: boolean
   /** False until the server has answered once, so nothing says "empty" too early. */
   ready: boolean
 }
@@ -225,7 +240,8 @@ export function useSyncStatus(): SyncStatus {
   const waiting = useReplica((r) => r.queue.length)
   const syncing = useReplica((r) => r.syncing)
   const ready = useReplica((r) => r.state.syncedAt !== null)
-  return { waiting, syncing, ready }
+  const failed = useReplica((r) => r.failed)
+  return { waiting, syncing, ready, failed }
 }
 
 export const useTable = <T extends TableName>(table: T): Record<string, Rows[T]> =>

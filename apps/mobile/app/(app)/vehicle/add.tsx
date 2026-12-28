@@ -34,6 +34,7 @@ import {
   useVehicles,
 } from '@/data'
 import { Refused } from '@/features/log/parts'
+import { GarageLoading } from '@/features/NoVehicle'
 import { BodyPicker, ChargesAt, type Goes, GoesIn, powerFor } from '@/features/vehicle/details'
 import { ModelSheet } from '@/features/vehicle/ModelSheet'
 import { type Styled, StyleEditor } from '@/features/vehicle/StyleEditor'
@@ -85,7 +86,9 @@ export default function AddVehicle() {
   return garage ? (
     <Adding garageId={garage.id} count={mine.length} />
   ) : (
-    <Screen bar={<TopBar close />} />
+    <Screen bar={<TopBar close />}>
+      <GarageLoading />
+    </Screen>
   )
 }
 

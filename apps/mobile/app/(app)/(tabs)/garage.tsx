@@ -2,7 +2,15 @@ import { formatKm, formatLitres, type Person, type Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
-import { useCurrentVehicle, useGauge, usePeople, useQuota, useVehicles } from '@/data'
+import {
+  useCurrentVehicle,
+  useGauge,
+  usePeople,
+  useQuota,
+  useSyncStatus,
+  useVehicles,
+} from '@/data'
+import { GarageLoading } from '@/features/NoVehicle'
 import { useWords } from '@/features/words'
 import { today } from '@/lib/dates'
 import { useTheme } from '@/theme'
@@ -33,6 +41,7 @@ import {
 export default function Garage() {
   const { t } = useTranslation()
   const router = useRouter()
+  const { ready } = useSyncStatus()
   const vehicles = useVehicles()
   const sold = useVehicles({ archived: true })
   const people = usePeople().filter((p) => p.budi)
@@ -103,11 +112,13 @@ export default function Garage() {
                 label={t('settings.title')}
                 onPress={() => router.push('/settings')}
               />
-              <RoundButton
-                icon="plus-bold"
-                label={t('vehicle.addTitle')}
-                onPress={() => router.push('/vehicle/add')}
-              />
+              {ready ? (
+                <RoundButton
+                  icon="plus-bold"
+                  label={t('vehicle.addTitle')}
+                  onPress={() => router.push('/vehicle/add')}
+                />
+              ) : null}
             </>
           }
         >
@@ -115,7 +126,9 @@ export default function Garage() {
         </BigTitle>
       }
     >
-      {vehicles.length === 0 ? (
+      {!ready ? (
+        <GarageLoading />
+      ) : vehicles.length === 0 ? (
         <Empty icon="garage-fill" title={t('garage.empty')} detail={t('garage.emptyDetail')}>
           <Button title={t('garage.addFirst')} onPress={() => router.push('/vehicle/add')} />
         </Empty>

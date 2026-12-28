@@ -1,9 +1,9 @@
+import { erasePage } from '../../erase.ts'
 import { revokeAppleToken } from './apple.ts'
 import { hasProAllowance, scanUsage } from './billing.ts'
 import type { Env } from './env.ts'
 import { displayName } from './garages.ts'
 import { HttpError, readJson } from './http.ts'
-import { deleteGarageMedia } from './media.ts'
 import type { User } from './session.ts'
 
 const LANGUAGES = ['en', 'ms', 'zh']
@@ -84,12 +84,10 @@ export async function updateAccount(request: Request, env: Env, user: User): Pro
  * so their entries stay and their name comes off the account.
  */
 export async function deleteAccount(env: Env, user: User): Promise<void> {
-  const garage = await env.DB.prepare('SELECT id FROM garage WHERE owner_id = ?1')
-    .bind(user.id)
-    .first<{ id: string }>()
   await revokeAppleToken(env, user.id)
-  if (garage) await deleteGarageMedia(env, garage.id)
-  await env.DB.batch([
+  const [queued] = await env.DB.batch<{ garage_id: string }>([
+    env.DB.prepare(`INSERT INTO erase_garage(garage_id,queued_at)
+      SELECT id,?2 FROM garage WHERE owner_id=?1 RETURNING garage_id`).bind(user.id, Date.now()),
     // Other members' phones have to hear about it.
     env.DB.prepare(
       `UPDATE garage SET rev = rev + 1 WHERE id IN
@@ -105,4 +103,8 @@ export async function deleteAccount(env: Env, user: User): Promise<void> {
     // Everything else goes with the user (ON DELETE CASCADE).
     env.DB.prepare('DELETE FROM "user" WHERE "id" = ?1').bind(user.id),
   ])
+  const garage = queued?.results[0]?.garage_id
+  // Access has gone. Try one page now, then let jobs finish and check for late uploads.
+  if (garage)
+    await erasePage(env.MEDIA, garage).catch(() => console.warn('Garage erasure deferred'))
 }

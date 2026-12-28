@@ -3,6 +3,7 @@ import {
   type Gone,
   isId,
   type Mutation,
+  type MutationError,
   type MutationResult,
   PRO,
   type Rows,
@@ -107,19 +108,16 @@ export async function pull(
     }
     at += 1
   }
-  return { cursor: writeCursor(next), garages, rows, gone, full }
+  return { cursor: writeCursor(next), through: next, garages, rows, gone, full }
 }
 
 const MAX_OPS = 100
 
 interface Prepared {
   op: string
-  /** For a vehicle: how many its garage may have. */
-  limit?: number
   garage: string
   statements: D1PreparedStatement[]
-  /** Which of its statements has to have changed a row for the op to have worked. */
-  proof: number | null
+  put?: TableName
 }
 
 /**
@@ -139,11 +137,6 @@ export async function mutate(
   }
   const garages = new Map(memberships.map((m) => [m.garage_id, m]))
   const limitOf = vehicleLimits(env, memberships)
-  const before = await appliedBefore(
-    env,
-    [...garages.keys()],
-    input.map((raw) => String((raw as { op?: unknown } | null)?.op ?? '').slice(0, 64)),
-  )
   const now = Date.now()
   const results = new Map<string, MutationResult>()
   const prepared: Prepared[] = []
@@ -152,15 +145,15 @@ export async function mutate(
   for (const raw of input as Partial<Mutation & { put: unknown; del: unknown }>[]) {
     const op = typeof raw?.op === 'string' ? raw.op.slice(0, 64) : ''
     order.push(op)
-    if (before.has(op)) {
-      results.set(op, { op, ok: true })
-      continue
-    }
     const refuse = (code: 'invalid' | 'not_member', field?: string) =>
       results.set(op, { op, ok: false, code, ...(field ? { field } : {}) })
     const table = raw?.table as TableName
     if (!op || !TABLE_NAMES.includes(table)) {
       refuse('invalid', 'table')
+      continue
+    }
+    if (raw.baseRev !== undefined && (!Number.isSafeInteger(raw.baseRev) || raw.baseRev < 0)) {
+      refuse('invalid', 'baseRev')
       continue
     }
     if (raw.del !== undefined) {
@@ -177,10 +170,9 @@ export async function mutate(
         op,
         garage: target.garage_id,
         statements: [
-          ...remove(env.DB, table, target.id, target.garage_id),
-          remember(env.DB, op, target.garage_id, now, null),
+          ...remove(env.DB, table, target.id, target.garage_id, op),
+          remember(env.DB, op, target.garage_id, now, 'delete'),
         ],
-        proof: null,
       })
       continue
     }
@@ -195,49 +187,105 @@ export async function mutate(
       continue
     }
     const limit = table === 'vehicle' ? await limitOf(row.garage_id) : undefined
-    if (table === 'person') await keepAccountLink(env, row as Rows['person'])
+    // An account link is assigned only by the server, when joining.
+    if (table === 'person') (row as Rows['person']).user_id = null
+    const supplied = Object.keys(raw.put as object)
+    const mask = 'fields' in raw ? raw.fields : undefined
+    if (mask !== undefined && !Array.isArray(mask)) {
+      refuse('invalid', 'fields')
+      continue
+    }
+    const fields = new Set(supplied.filter((key) => !mask || mask.includes(key)))
+    // The kind determines the schema of the detail.
+    if (table === 'entry' && (fields.has('kind') || fields.has('detail'))) {
+      fields.add('kind')
+      fields.add('detail')
+    }
+    const undo = 'undo' in raw && raw.undo === true
+    const cancel = undo && 'cancelDelete' in raw ? raw.cancelDelete : undefined
+    if (cancel !== undefined && (!isId(cancel) || cancel === op)) {
+      refuse('invalid', 'cancelDelete')
+      continue
+    }
     prepared.push({
       op,
       garage: row.garage_id,
-      limit,
       statements: [
-        upsert(env.DB, table, row, now, limit),
-        revive(env.DB, table, row.id, row.garage_id),
-        remember(env.DB, op, row.garage_id, now, { table, id: row.id }),
+        ...upsert(
+          env.DB,
+          table,
+          row,
+          now,
+          {
+            op,
+            baseRev: raw.baseRev,
+            fields,
+            undo,
+            partial: !!mask,
+            restoreNew: !!cancel && raw.baseRev === 0,
+          },
+          limit,
+        ),
+        ...(undo ? [revive(env.DB, table, row.id, row.garage_id)] : []),
+        remember(env.DB, op, row.garage_id, now, { table, id: row.id, undo }),
+        // If the delete never arrived, its late delivery must leave the live row alone.
+        ...(cancel ? [remember(env.DB, cancel, row.garage_id, now, 'cancel')] : []),
       ],
-      proof: 0,
+      put: table,
     })
   }
 
   if (prepared.length) {
-    const touched = [...new Set(prepared.map((p) => p.garage))]
-    const batch = [
-      ...touched.map((id) =>
-        env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(id),
-      ),
-      ...prepared.flatMap((p) => p.statements),
-    ]
-    const outcome = await env.DB.batch(batch)
-    let at = touched.length
-    for (const { op, garage, limit, statements, proof } of prepared) {
-      const worked = proof === null || (outcome[at + proof]?.meta.changes ?? 0) > 0
-      const full = !worked && limit !== undefined && (await inUse(env, garage)) >= limit
-      const code = full ? 'vehicle_limit' : 'missing_parent'
-      results.set(op, worked ? { op, ok: true } : { op, ok: false, code })
+    // A delete may also stamp another row when it clears a reference. Give
+    // each operation its own revision so that cannot pass for the next put.
+    const batch = prepared.flatMap(({ garage, statements, op }) => [
+      env.DB.prepare(`UPDATE garage SET rev = rev + 1 WHERE id = ?1
+        AND NOT EXISTS (SELECT 1 FROM applied WHERE garage_id = ?1 AND op = ?2)`).bind(garage, op),
+      ...statements,
+    ])
+    // One read in the write transaction covers both new operations and retries,
+    // including a second request racing the original one.
+    batch.push(
+      env.DB.prepare(
+        // Between the revision migration and the Worker deploy an older
+        // Worker could still write a zero. Only a pull can confirm those rows.
+        `SELECT a.garage_id, a.op, a.refused, COALESCE(NULLIF(a.rev, 0), g.rev) AS rev,
+          a.changed AND a.rev > 0 AS changed
+         FROM applied a JOIN garage g ON g.id = a.garage_id
+         WHERE a.garage_id IN (SELECT value FROM json_each(?1))
+           AND a.op IN (SELECT value FROM json_each(?2))`,
+      ).bind(JSON.stringify([...garages.keys()]), JSON.stringify(order)),
+    )
+    const outcome = await env.DB.batch<{
+      refused: MutationError | null
+      garage_id: string
+      op: string
+      rev: number
+      changed: number
+    }>(batch)
+    const receipts = new Map(outcome.pop()?.results.map((r) => [`${r.garage_id}:${r.op}`, r]))
+    let at = 0
+    for (const { op, garage, statements, put } of prepared) {
+      at += 1
+      const receipt = receipts.get(`${garage}:${op}`)
+      if (!receipt) throw new Error('Missing operation receipt')
+      if (receipt.refused) results.set(op, { op, ok: false, code: receipt.refused })
+      else {
+        const { rev, changed } = receipt
+        const result: MutationResult = { op, ok: true, rev, changed: !!changed }
+        if (put && changed) {
+          const record = outcome[at + 2]?.results[0]
+          if (record?.rev === rev) {
+            const { rev: _rev, updated_at: _at, ...row } = fromSql(put, record)
+            result.row = row as Rows[TableName]
+          }
+        }
+        results.set(op, result)
+      }
       at += statements.length
     }
   }
   return order.map((op) => results.get(op) ?? { op, ok: false, code: 'invalid' })
-}
-
-/** Which account a driver is belongs to the server. A phone cannot reassign it. */
-async function keepAccountLink(env: Env, person: Rows['person']): Promise<void> {
-  const existing = await env.DB.prepare(
-    'SELECT user_id FROM person WHERE id = ?1 AND garage_id = ?2',
-  )
-    .bind(person.id, person.garage_id)
-    .first<{ user_id: string | null }>()
-  person.user_id = existing?.user_id ?? null
 }
 
 /**
@@ -257,28 +305,4 @@ function vehicleLimits(env: Env, memberships: readonly Membership[]) {
     const owner = memberships.find((m) => m.garage_id === garage)?.owner_id
     return (owner && (await pro).has(owner) ? PRO : FREE).vehicles
   }
-}
-
-async function inUse(env: Env, garage: string): Promise<number> {
-  const row = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM vehicle WHERE garage_id = ?1 AND archived_at IS NULL',
-  )
-    .bind(garage)
-    .first<{ n: number }>()
-  return row?.n ?? 0
-}
-
-/** The changes in a request that were made already, by an earlier try at sending it. */
-async function appliedBefore(
-  env: Env,
-  garages: readonly string[],
-  ops: readonly string[],
-): Promise<Set<string>> {
-  const { results } = await env.DB.prepare(
-    `SELECT op FROM applied WHERE garage_id IN (SELECT value FROM json_each(?1))
-       AND op IN (SELECT value FROM json_each(?2))`,
-  )
-    .bind(JSON.stringify(garages), JSON.stringify(ops))
-    .all<{ op: string }>()
-  return new Set(results.map((r) => r.op))
 }

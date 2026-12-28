@@ -37,3 +37,11 @@ test('never claims to be the government', () => {
   )
   expect(claims).toEqual([])
 })
+
+test('sync uses the same plain words as the retry and discard buttons', () => {
+  expect(ms.sync.loseEdit).toContain('dari telefon ini')
+  expect(ms.sync.refused).toContain('dihantar')
+  expect(zh.sync.refused).toContain(zh.retry)
+  expect(zh.sync.refused).toContain(zh.sync.discard)
+  expect(zh.sync.archiveCar).toContain('把')
+})
