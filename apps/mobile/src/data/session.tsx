@@ -119,7 +119,8 @@ export function SessionProvider({
         keptStore.set(KEPT, { id: user.id, email: user.email, unsent })
       } else {
         forgetGarage(user.id)
-        forgetMedia()
+        forgetMedia(user.id)
+        if (keptStore.get(KEPT)?.id === user.id) keptStore.remove(KEPT)
       }
       selectMediaAccount(null)
       forgetWho()

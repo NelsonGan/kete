@@ -44,7 +44,7 @@ export function selectMediaAccount(id: string | null): void {
   garages = null
 }
 
-const root = () => new Directory(Paths.document, 'media', account)
+const root = (id = account) => new Directory(Paths.document, 'media', id)
 function fileOf(garage: string, id: string): File {
   if (!account) throw new Error('signed out')
   const directory = new Directory(root(), garage)
@@ -250,11 +250,10 @@ export async function photoForReading(uri: string): Promise<Uint8Array> {
   return (await shrink(uri, 1280)).bytes()
 }
 
-export function forgetMedia(): void {
-  era += 1
-  if (!account) return
-  queue.remove(account)
-  staged.remove(account)
-  const directory = root()
+export function forgetMedia(userId: string): void {
+  if (account === userId) era++
+  queue.remove(userId)
+  staged.remove(userId)
+  const directory = root(userId)
   if (directory.exists) directory.delete()
 }

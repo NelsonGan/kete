@@ -416,3 +416,44 @@ test('clearing a driver link cannot count as accepting a refused edit in the sam
   ])
   assert.deepEqual(codes(await a.mutate(edit)), ['missing_parent'])
 })
+
+test('a paper for a deleted vehicle cannot become a garage-wide paper', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  await a.mutate(put('vehicle', v))
+  await a.mutate(del('vehicle', v.id, a.garage))
+  const paper = { id: newId(), garage_id: a.garage, vehicle_id: v.id, type: 'grant', media: [] }
+  assert.deepEqual(codes(await a.mutate(put('document', paper))), ['missing_parent'])
+  assert.deepEqual((await a.sync()).body.rows.document, [])
+})
+
+test('undo can restore a tombstone but leaves a live row alone', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  await a.mutate(put('vehicle', v))
+  const e = fill(v)
+  await a.mutate(put('entry', e))
+  const baseRev = (await a.sync()).body.rows.entry[0].rev
+  await a.mutate(del('entry', e.id, a.garage))
+  await a.mutate({ ...put('entry', e), undo: true, baseRev })
+  await a.mutate(put('entry', { ...e, note: 'corrected' }))
+  const before = (await a.sync()).body.rows.entry[0]
+  const undo = { ...put('entry', e), undo: true, fields: Object.keys(e), baseRev }
+  assert.deepEqual(codes(await a.mutate(undo)), ['ok'])
+  assert.deepEqual((await a.sync()).body.rows.entry[0], before)
+  await a.mutate(del('entry', e.id, a.garage))
+  await a.mutate(undo)
+  assert.deepEqual((await a.sync()).body.rows.entry, [])
+})
+
+test('a full garage still distinguishes a missing driver, a conflict and a genuine limit', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  await a.mutate(put('vehicle', v), put('vehicle', vehicle(a.garage)))
+  const result = await a.mutate(
+    put('vehicle', vehicle(a.garage, { person_id: newId() })),
+    { ...put('vehicle', v), baseRev: 999, fields: ['name'] },
+    put('vehicle', vehicle(a.garage)),
+  )
+  assert.deepEqual(codes(result), ['missing_parent', 'conflict', 'vehicle_limit'])
+})

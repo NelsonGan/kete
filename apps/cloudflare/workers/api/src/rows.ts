@@ -49,9 +49,8 @@ const PARENTS: Partial<Record<TableName, { field: string; table: TableName }[]>>
 }
 
 /**
- * Insert or replace a row, only if it stays inside its garage: its parents have
- * to be in the same one, and an id already used by another garage is left alone.
- * Zero changes means one of those was not so.
+ * Check and write the same candidate, in the same D1 batch. Checking it again
+ * after the batch could blame a full garage for a different refusal.
  */
 export function upsert(
   db: D1Database,
@@ -61,7 +60,7 @@ export function upsert(
   edit: { op: string; baseRev?: number; fields: Set<string>; undo: boolean; partial: boolean },
   /** How many vehicles this garage may have in use. */
   limit?: number,
-): D1PreparedStatement {
+): D1PreparedStatement[] {
   const fields = fieldsOf(table)
   const values = fields.map(([field, spec]) =>
     toSql(spec, (row as unknown as Record<string, unknown>)[field]),
@@ -74,31 +73,36 @@ export function upsert(
   const op = `?${values.length + 3}`
   const columns = fields.map(([field]) => field)
   const parents = PARENTS[table] ?? []
-  const checks = [
-    `NOT EXISTS (SELECT 1 FROM applied WHERE garage_id = ${garage} AND op = ${op})`,
+  const gone = `EXISTS (SELECT 1 FROM tombstone WHERE garage_id = ${garage}
+    AND table_name = '${table}' AND row_id = ${id})`
+  const reasons = [
+    `WHEN EXISTS (SELECT 1 FROM applied WHERE garage_id = ${garage} AND op = ${op}) THEN 'applied'`,
+    `WHEN EXISTS (SELECT 1 FROM ${table} WHERE id = ${id} AND garage_id <> ${garage}) THEN 'missing_parent'`,
+    ...(edit.undo
+      ? ["WHEN c.prior IS NOT NULL THEN 'applied'", `WHEN NOT ${gone} THEN 'conflict'`]
+      : [
+          `WHEN ${gone} THEN 'conflict'`,
+          `WHEN ${base} IS NOT NULL AND COALESCE(c.prior, 0) ${edit.partial ? '<' : '<>'} ${base} THEN 'conflict'`,
+        ]),
     ...parents.map(
       ({ field, table: parent }) =>
-        `(c.${field} IS NULL OR EXISTS (SELECT 1 FROM ${parent} WHERE id = c.${field} AND garage_id = ${garage}))`,
+        `WHEN c.${field} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ${parent}
+        WHERE id = c.${field} AND garage_id = ${garage}) THEN 'missing_parent'`,
     ),
   ]
-  if (!edit.undo) {
-    checks.push(`NOT EXISTS (SELECT 1 FROM tombstone WHERE garage_id = ${garage}
-      AND table_name = '${table}' AND row_id = ${id})`)
-  }
   if (table === 'vehicle' && limit !== undefined) {
-    checks.push(
-      `(c.archived_at IS NOT NULL
-        OR EXISTS (SELECT 1 FROM vehicle WHERE id = ${id} AND garage_id = ${garage} AND archived_at IS NULL)
-        OR (SELECT COUNT(*) FROM vehicle WHERE garage_id = ${garage} AND archived_at IS NULL) < ${Math.trunc(limit)})`,
-    )
+    reasons.push(`WHEN c.archived_at IS NULL
+      AND NOT EXISTS (SELECT 1 FROM vehicle WHERE id = ${id} AND garage_id = ${garage} AND archived_at IS NULL)
+      AND (SELECT COUNT(*) FROM vehicle WHERE garage_id = ${garage} AND archived_at IS NULL) >= ${Math.trunc(limit)}
+      THEN 'vehicle_limit'`)
   }
 
   // Merge inside the transaction. Parent checks and the vehicle count must see
   // the merged values, even if another phone wrote after this request started.
-  const merged = fields.map(([field, spec]) => {
+  const merged = fields.map(([field]) => {
     let value = position(field)
     const parent = parents.find((p) => p.field === field)
-    if (spec.opt && parent) {
+    if (parent && (field === 'person_id' || field === 'entry_id')) {
       value = `CASE WHEN EXISTS (SELECT 1 FROM tombstone WHERE garage_id = ${garage}
         AND table_name = '${parent.table}' AND row_id = ${value}) THEN NULL ELSE ${value} END`
     }
@@ -107,15 +111,17 @@ export function upsert(
     }
     return `${value} AS ${field}`
   })
-  const sql = `
+  const candidate = `
     WITH candidate AS (
-      SELECT ${merged.join(', ')} FROM (SELECT 1)
+      SELECT ${merged.join(', ')}, old.rev AS prior FROM (SELECT 1)
       LEFT JOIN ${table} old ON old.id = ${id} AND old.garage_id = ${garage}
-      WHERE ${base} IS NULL OR old.rev ${edit.partial ? '>=' : '='} ${base} OR (${base} = 0 AND old.id IS NULL)
-    )
+    ), checked AS (
+      SELECT c.*, CASE ${reasons.join(' ')} END AS reason FROM candidate c
+    )`
+  const sql = `${candidate}
     INSERT INTO ${table} (${columns.join(', ')}, rev, updated_at)
-    SELECT c.*, (SELECT rev FROM garage WHERE id = ${garage}), ${stamp}
-    FROM candidate c WHERE ${checks.join(' AND ')}
+    SELECT ${columns.join(', ')}, (SELECT rev FROM garage WHERE id = ${garage}), ${stamp}
+    FROM checked WHERE reason IS NULL
     ON CONFLICT (id) DO UPDATE SET
       ${columns
         .filter((c) => c !== 'id' && c !== 'garage_id' && c !== 'user_id')
@@ -123,7 +129,11 @@ export function upsert(
         .join(', ')},
       rev = excluded.rev, updated_at = excluded.updated_at
     WHERE ${table}.garage_id = excluded.garage_id`
-  return db.prepare(sql).bind(...values, now, edit.undo ? 0 : (edit.baseRev ?? null), edit.op)
+  const args = [...values, now, edit.baseRev ?? null, edit.op]
+  return [
+    db.prepare(`${candidate} SELECT reason FROM checked`).bind(...args),
+    db.prepare(sql).bind(...args),
+  ]
 }
 
 /** What only points at a row, and stays when it goes. */
@@ -202,11 +212,11 @@ export function remember(
   op: string,
   garageId: string,
   now: number,
-  written: { table: TableName; id: string } | null,
+  written: { table: TableName; id: string; undo: boolean } | null,
 ): D1PreparedStatement {
   const made = written
     ? `WHERE EXISTS (SELECT 1 FROM ${written.table} WHERE id = ?4 AND garage_id = ?1
-         AND rev = (SELECT rev FROM garage WHERE id = ?1))`
+         ${written.undo ? '' : 'AND rev = (SELECT rev FROM garage WHERE id = ?1)'})`
     : 'WHERE 1 = 1'
   return db
     .prepare(

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from 'expo-router/testing-library'
 import type { ReactNode } from 'react'
 import { GarageProvider, unsentChanges, useSync, useWrite } from '../garage'
-import { keepMedia, unsentMedia, useMediaUri } from '../media'
+import { keepMedia, sendMedia, unsentMedia, useMediaUri } from '../media'
 import { SessionProvider, useSession } from '../session'
 
 const mockFiles = new Set<string>()
@@ -142,4 +142,19 @@ test('leaving a garage removes only its downloaded papers, even with matching id
   await act(() => sync())
   expect(mockFiles.has(one ?? '')).toBe(true)
   expect(mockFiles.has(two ?? '')).toBe(false)
+})
+
+test('an explicit sign-out still erases private files if a 401 gets there first', async () => {
+  mockOnline = false
+  const account = await session('ali')
+  const id = await keepMedia('private.pdf', true)
+  sendMedia(newId(), [id])
+  const leave = account.current.signOut
+  await act(() => mockExpired())
+  expect(account.current.kept?.unsent).toBe(1)
+  await act(() => leave())
+  expect([...mockFiles].some((path) => path.endsWith(`/${id}`))).toBe(false)
+  expect(account.current.kept).toBeNull()
+  await act(() => account.current.signIn(signedIn('ali')))
+  expect(unsentMedia()).toBe(0)
 })

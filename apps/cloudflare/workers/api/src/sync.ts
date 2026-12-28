@@ -3,6 +3,7 @@ import {
   type Gone,
   isId,
   type Mutation,
+  type MutationError,
   type MutationResult,
   PRO,
   type Rows,
@@ -114,12 +115,9 @@ const MAX_OPS = 100
 
 interface Prepared {
   op: string
-  /** For a vehicle: how many its garage may have. */
-  limit?: number
   garage: string
   statements: D1PreparedStatement[]
-  /** A put can be refused by the first statement. */
-  put?: { table: TableName; id: string; undo: boolean }
+  put?: boolean
 }
 
 /**
@@ -217,9 +215,8 @@ export async function mutate(
     prepared.push({
       op,
       garage: row.garage_id,
-      limit,
       statements: [
-        upsert(
+        ...upsert(
           env.DB,
           table,
           row,
@@ -228,9 +225,9 @@ export async function mutate(
           limit,
         ),
         ...(undo ? [revive(env.DB, table, row.id, row.garage_id)] : []),
-        remember(env.DB, op, row.garage_id, now, { table, id: row.id }),
+        remember(env.DB, op, row.garage_id, now, { table, id: row.id, undo }),
       ],
-      put: { table, id: row.id, undo },
+      put: true,
     })
   }
 
@@ -241,22 +238,12 @@ export async function mutate(
       env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(garage),
       ...statements,
     ])
-    const outcome = await env.DB.batch(batch)
+    const outcome = await env.DB.batch<{ reason: MutationError | 'applied' | null }>(batch)
     let at = 0
-    for (const { op, garage, limit, statements, put } of prepared) {
+    for (const { op, statements, put } of prepared) {
       at += 1
-      if (put && !outcome[at]?.meta.changes) {
-        // Another request with this id may have committed since appliedBefore.
-        const reason = await env.DB.prepare(`SELECT
-          EXISTS(SELECT 1 FROM applied WHERE garage_id=?1 AND op=?2) AS applied,
-          EXISTS(SELECT 1 FROM tombstone WHERE garage_id=?1 AND table_name=?3 AND row_id=?4) AS gone`)
-          .bind(garage, op, put.table, put.id)
-          .first<{ applied: number; gone: number }>()
-        const full = limit !== undefined && (await inUse(env, garage)) >= limit
-        const code =
-          reason?.gone && !put.undo ? 'conflict' : full ? 'vehicle_limit' : 'missing_parent'
-        results.set(op, reason?.applied ? { op, ok: true } : { op, ok: false, code })
-      } else results.set(op, { op, ok: true })
+      const code = put ? outcome[at]?.results[0]?.reason : null
+      results.set(op, code && code !== 'applied' ? { op, ok: false, code } : { op, ok: true })
       at += statements.length
     }
   }
@@ -280,15 +267,6 @@ function vehicleLimits(env: Env, memberships: readonly Membership[]) {
     const owner = memberships.find((m) => m.garage_id === garage)?.owner_id
     return (owner && (await pro).has(owner) ? PRO : FREE).vehicles
   }
-}
-
-async function inUse(env: Env, garage: string): Promise<number> {
-  const row = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM vehicle WHERE garage_id = ?1 AND archived_at IS NULL',
-  )
-    .bind(garage)
-    .first<{ n: number }>()
-  return row?.n ?? 0
 }
 
 /** The changes in a request that were made already, by an earlier try at sending it. */
