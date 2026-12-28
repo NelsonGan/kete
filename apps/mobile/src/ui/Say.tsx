@@ -28,7 +28,11 @@ export function Say({
   variant?: TextVariant
 }) {
   const ink = useToneColor('ink')
-  const parts = children.split(/(<b>.*?<\/b>|<i>.*?<\/i>)/g).filter(Boolean)
+  // Android would break `km/L` after the slash. The joiner has no width.
+  const parts = children
+    .replaceAll('/L', '/\u2060L')
+    .split(/(<b>.*?<\/b>|<i>.*?<\/i>)/g)
+    .filter(Boolean)
   const spoken = children
     .replace(/<i>.*?<\/i>/g, '')
     .replace(/<\/?b>/g, '')
