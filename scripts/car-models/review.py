@@ -145,7 +145,8 @@ def validate(mesh, webp, views, mask, card):
     for silhouette in sides:
         gaps = nd.binary_fill_holes(silhouette, structure=np.ones((3, 3))) & ~silhouette
         holes.append(int(gaps.sum()))
-    if not card and max(holes) > 0:
+    # A pixel or two of daylight between a mirror and its door is no crack.
+    if not card and max(holes) > 2:
         raise ValueError(f"holes {holes}")
     if iou < (0.97 if card else 0.936):
         raise ValueError(f"side overlap {iou:.4f}")

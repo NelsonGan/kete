@@ -651,7 +651,7 @@ export const more = {
     familyDetail: 'Same vehicles and logs on their phones',
     reminders: 'Reminders',
     language: 'Language',
-    languages: { en: 'English', ms: 'Bahasa Malaysia', zh: '中文' },
+    languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Look',
     looks: { system: 'Auto', light: 'Day', dark: 'Night' },
     export: 'Export everything',

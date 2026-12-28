@@ -1,4 +1,4 @@
-// Draws the app icon, splash and notification icon from the design board's dial.
+// Draws the app icon, splash and notification icon.
 //   node scripts/app-icons/build.mjs
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -8,25 +8,20 @@ const INK = '#15181D'
 const YELLOW = '#FFCB05'
 const NIGHT = '#1B1F25'
 
-const OFF =
-  'M41.5 30.4L49.4 40.7M48 26L54.5 37.3M55 22.6L60 34.6M62.5 20L65.8 32.6M70.2 18.5L71.9 31.4M78 18L78 31'
-const ON =
-  'M18 78L31 78M18.5 70.2L31.4 71.9M20 62.5L32.6 65.8M22.6 55L34.6 60M26 48L37.3 54.5M30.4 41.5L40.7 49.4M35.6 35.6L44.8 44.8'
+const NEEDLE = '#F0562B'
 
-/** The dial in its 100-unit square: ticks, needle, hub. */
-const dial = ({ on, off, needle, eye }) => `
-  <g fill="none" stroke-width="5" stroke-linecap="round">
-    <path d="${OFF}" stroke="${off}"/><path d="${ON}" stroke="${on}"/>
-  </g>
-  <g transform="translate(78 78) rotate(-134.4)">
-    <path fill="${needle}" d="M-15.500 -3.2L38 -1.4a1.4 1.4 0 0 1 0 2.8L-15.500 3.2a3.200 3.200 0 0 1 0 -6.400Z"/>
-  </g>
-  <circle cx="78" cy="78" r="10" fill="${needle}"/><circle cx="78" cy="78" r="3.200" fill="${eye}"/>`
+/**
+ * The k of the wordmark with a gauge needle for its arm, in a 100-unit square.
+ * `apps/cloudflare/workers/api/src/brand.ts` has the same paths.
+ */
+const mark = ({ letter, needle, eye }) => `
+  <path fill="${needle}" d="M37.8 48.6 77.3 17.7A2.1 2.1 0 0 1 80.2 20.600L49.8 60Z"/>
+  <path fill="${letter}" d="M22.5 15H34.500A4 4 0 0 1 38.5 19V43.500A13 13 0 0 1 55.2 58.300L69.6 73.700A4 4 0 0 1 69.4 79.400L60.2 88A4 4 0 0 1 54.5 87.800L38.5 70.700V85A4 4 0 0 1 34.5 89H22.500A4 4 0 0 1 18.5 85V19A4 4 0 0 1 22.5 15Z"/>
+  <circle cx="42.5" cy="56" r="4.6" fill="${eye}"/>`
 
-const day = dial({ on: INK, off: 'rgba(21,24,29,.27)', needle: INK, eye: YELLOW })
-const night = dial({ on: YELLOW, off: 'rgba(255,255,255,.22)', needle: YELLOW, eye: NIGHT })
-const mono = (color, eye) =>
-  dial({ on: color, off: color.replace('1)', '.35)'), needle: color, eye })
+const day = mark({ letter: INK, needle: NEEDLE, eye: YELLOW })
+const night = mark({ letter: YELLOW, needle: NEEDLE, eye: NIGHT })
+const mono = (color, eye) => mark({ letter: color, needle: color.replace('1)', '.6)'), eye })
 
 const square = (size, background, inner, scale = 1) => {
   // Scaled about the drawing's own middle, which sits left of the hub.
@@ -46,14 +41,14 @@ const write = (name, svg, size, flat = false) => {
 
 const white = 'rgba(255,255,255,1)'
 await Promise.all([
-  write('icon.png', square(1024, YELLOW, day), 1024, true),
-  write('icon-dark.png', square(1024, null, night), 1024),
-  write('icon-tinted.png', square(1024, null, mono(white, '#000')), 1024),
+  write('icon.png', square(1024, YELLOW, day, 0.9), 1024, true),
+  write('icon-dark.png', square(1024, null, night, 0.9), 1024),
+  write('icon-tinted.png', square(1024, null, mono(white, '#000'), 0.9), 1024),
   // Android crops an adaptive icon to its middle two thirds.
-  write('android-foreground.png', square(1024, null, day, 0.62), 1024),
-  write('android-monochrome.png', square(1024, null, mono(white, 'rgba(0,0,0,0)'), 0.62), 1024),
-  write('splash.png', square(1024, null, day, 0.9), 1024),
-  write('splash-dark.png', square(1024, null, night, 0.9), 1024),
+  write('android-foreground.png', square(1024, null, day, 0.66), 1024),
+  write('android-monochrome.png', square(1024, null, mono(white, 'rgba(0,0,0,0)'), 0.66), 1024),
+  write('splash.png', square(1024, null, day, 0.8), 1024),
+  write('splash-dark.png', square(1024, null, night, 0.8), 1024),
   write('notification.png', square(96, null, mono(white, 'rgba(0,0,0,0)')), 96),
 ])
 console.log('icons written')

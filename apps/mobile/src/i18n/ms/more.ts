@@ -656,7 +656,7 @@ export const more: Words<typeof English> = {
     familyDetail: 'Kenderaan dan log yang sama di telefon mereka',
     reminders: 'Peringatan',
     language: 'Bahasa',
-    languages: { en: 'English', ms: 'Bahasa Malaysia', zh: '中文' },
+    languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Rupa',
     looks: { system: 'Auto', light: 'Siang', dark: 'Malam' },
     export: 'Eksport semuanya',

@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "817e053127510eeb45a0b1dec00db53b77255cdd622702652809e412c7c746f6",
+    "hash": "1eefa42dac8fb29bea8acb36ff518e1ad193169eb15379026923eb2c6043cfb9",
     "sources": [
       {
         "type": "contents",
@@ -38,6 +38,15 @@
           "native-dependency"
         ],
         "hash": "8552fbe57476ab31f76d061d0e4ea7db7b0379bb3bab2667c69bad8262f6becd"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@posthog/react-native-plugin",
+        "contents": "@posthog/react-native-plugin@3.2.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "0fc3b280f036e37bff34e695bef87b1b35d9453f9f5995ba95cc87b782a5d29a"
       },
       {
         "type": "contents",
@@ -624,7 +633,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "eaa93fddb1d381e818fd7f29de35df5cf959ca2b4803ede7b155decf8c049a0a"
+        "hash": "11b08ecfb22b99a0b1deb5c159bdc74e94691990cd8784511612d603739854a2"
       },
       {
         "type": "file",
@@ -632,7 +641,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "90a84d6db1f1d50e7784ae20177563f20dc6e821963a58e2a1b65ac133adca31"
+        "hash": "4ddb39c5f11d805f70dd02ec2034b0b2845c11302183326c1690d887fea73ee2"
       },
       {
         "type": "file",
@@ -672,7 +681,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "ca76be16a6fbb6b5e08ce991d49713c4848322ef87cab7642e4992102ba91a67"
+        "hash": "4b0d2ab0d28c76e9351b3cbfe187b62205c588a87704e70dbafee007081d38ab"
       },
       {
         "type": "file",
@@ -680,7 +689,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "98098cf9647aacf2098d9c4be838a44ba11b8f112165b1955299df12c0637c0e"
+        "hash": "f4edbe6071eaac436f30cdb41f1511692fc515f207c0f8e0317e28dc1677d9f9"
       },
       {
         "type": "file",
@@ -696,7 +705,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "508dac8c02165feb3bdf2af2572ccc90b414bc52d6fea94c2568b9f86dcd900a"
+        "hash": "08ded2ccd9098026dab3fa6054b3cad167c9bc389ea9135dd97af3ae2f7c23a3"
       },
       {
         "type": "file",
@@ -704,7 +713,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "cca0b05fe388242036c017a0ab4844b63d2ddf03ee56d14e4cafeac86cb3e3ee"
+        "hash": "fab08cd1b684e81444120c58c28f0bee42ce90608a13735459ebbf68f012dae1"
       },
       {
         "type": "file",
@@ -712,7 +721,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e7708b39e772d663d0e66b242fccf0103ac78942b17340379750fd156fc11e9f"
+        "hash": "9b4410605a74f20a8e4bd1947208cc085567be56a40ec32e24dc8c1cd3f01220"
       },
       {
         "type": "file",
@@ -720,7 +729,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "f12b4e6f46c65b4f4c5febb7858299a142073cafd64a3efdfb7fc460a26488f6"
+        "hash": "7a45dba7f2b4cb3f57f5e7ff706308dca3cce7cf72d3b0e390d1338e10b25952"
       },
       {
         "type": "file",
@@ -728,7 +737,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6ab882127d7c5ab358f2010a67a9a9582ff94f00dab51f3b326130c57cfa7c48"
+        "hash": "c8ad0a904132956d77872e8d88d20c2f99c9f234e88406b666fccb1f4d4dc212"
       },
       {
         "type": "file",
@@ -736,7 +745,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "c87d0a42637e87ab08f2d03b0dd6827bb8544d44ef4f85072ff1716b3ae807fb"
+        "hash": "be7eccc463fda4c0cc642401c52bcffd725f9b42bd9a4097f10be586f056fad2"
       },
       {
         "type": "file",
@@ -744,7 +753,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6e44642e47bbea7f47aac3301408e1472f22d00fe94e5fe093977f34aa7b78e9"
+        "hash": "00f7f6cb935fab9b7ecb7556fae90c70e2ca2b05da19a5e8524526b2d11eaf55"
       },
       {
         "type": "file",
@@ -752,7 +761,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e4e398f432e2b5188ad032281c17d2f381d8fa65f54e82f003c28f38e9d2c7d5"
+        "hash": "e9e36426d773c61a48442a0e922061711dabc2e6982e811f53e55e0528665e8e"
       },
       {
         "type": "file",
@@ -1086,7 +1095,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "22ff744cb14979551fa4c2173b6585118e67c72968b8af042869c22dc2952b34",
+    "hash": "01cd0ddf02cd7ca73ab8c48fd4f3dc4d2dc2204a77a970adc300a9e61150d2a6",
     "sources": [
       {
         "type": "contents",
@@ -1123,6 +1132,15 @@
           "native-dependency"
         ],
         "hash": "8552fbe57476ab31f76d061d0e4ea7db7b0379bb3bab2667c69bad8262f6becd"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:@posthog/react-native-plugin",
+        "contents": "@posthog/react-native-plugin@3.2.0",
+        "reasons": [
+          "native-dependency"
+        ],
+        "hash": "0fc3b280f036e37bff34e695bef87b1b35d9453f9f5995ba95cc87b782a5d29a"
       },
       {
         "type": "contents",
@@ -1682,7 +1700,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "eaa93fddb1d381e818fd7f29de35df5cf959ca2b4803ede7b155decf8c049a0a"
+        "hash": "11b08ecfb22b99a0b1deb5c159bdc74e94691990cd8784511612d603739854a2"
       },
       {
         "type": "file",
@@ -1690,7 +1708,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "90a84d6db1f1d50e7784ae20177563f20dc6e821963a58e2a1b65ac133adca31"
+        "hash": "4ddb39c5f11d805f70dd02ec2034b0b2845c11302183326c1690d887fea73ee2"
       },
       {
         "type": "file",
@@ -1730,7 +1748,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "ca76be16a6fbb6b5e08ce991d49713c4848322ef87cab7642e4992102ba91a67"
+        "hash": "4b0d2ab0d28c76e9351b3cbfe187b62205c588a87704e70dbafee007081d38ab"
       },
       {
         "type": "file",
@@ -1738,7 +1756,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "98098cf9647aacf2098d9c4be838a44ba11b8f112165b1955299df12c0637c0e"
+        "hash": "f4edbe6071eaac436f30cdb41f1511692fc515f207c0f8e0317e28dc1677d9f9"
       },
       {
         "type": "file",
@@ -1754,7 +1772,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "508dac8c02165feb3bdf2af2572ccc90b414bc52d6fea94c2568b9f86dcd900a"
+        "hash": "08ded2ccd9098026dab3fa6054b3cad167c9bc389ea9135dd97af3ae2f7c23a3"
       },
       {
         "type": "file",
@@ -1762,7 +1780,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "cca0b05fe388242036c017a0ab4844b63d2ddf03ee56d14e4cafeac86cb3e3ee"
+        "hash": "fab08cd1b684e81444120c58c28f0bee42ce90608a13735459ebbf68f012dae1"
       },
       {
         "type": "file",
@@ -1770,7 +1788,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e7708b39e772d663d0e66b242fccf0103ac78942b17340379750fd156fc11e9f"
+        "hash": "9b4410605a74f20a8e4bd1947208cc085567be56a40ec32e24dc8c1cd3f01220"
       },
       {
         "type": "file",
@@ -1778,7 +1796,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "f12b4e6f46c65b4f4c5febb7858299a142073cafd64a3efdfb7fc460a26488f6"
+        "hash": "7a45dba7f2b4cb3f57f5e7ff706308dca3cce7cf72d3b0e390d1338e10b25952"
       },
       {
         "type": "file",
@@ -1786,7 +1804,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6ab882127d7c5ab358f2010a67a9a9582ff94f00dab51f3b326130c57cfa7c48"
+        "hash": "c8ad0a904132956d77872e8d88d20c2f99c9f234e88406b666fccb1f4d4dc212"
       },
       {
         "type": "file",
@@ -1794,7 +1812,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "c87d0a42637e87ab08f2d03b0dd6827bb8544d44ef4f85072ff1716b3ae807fb"
+        "hash": "be7eccc463fda4c0cc642401c52bcffd725f9b42bd9a4097f10be586f056fad2"
       },
       {
         "type": "file",
@@ -1802,7 +1820,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6e44642e47bbea7f47aac3301408e1472f22d00fe94e5fe093977f34aa7b78e9"
+        "hash": "00f7f6cb935fab9b7ecb7556fae90c70e2ca2b05da19a5e8524526b2d11eaf55"
       },
       {
         "type": "file",
@@ -1810,7 +1828,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e4e398f432e2b5188ad032281c17d2f381d8fa65f54e82f003c28f38e9d2c7d5"
+        "hash": "e9e36426d773c61a48442a0e922061711dabc2e6982e811f53e55e0528665e8e"
       },
       {
         "type": "file",
