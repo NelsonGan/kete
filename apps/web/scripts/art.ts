@@ -3,7 +3,7 @@
 //
 //   pnpm --filter @kete/web art [folder of app screenshots]
 //
-// Needs Google Chrome, and the 3D drawings in `.car-models/` (see scripts/car-models).
+// Needs Google Chrome, and the 3D drawings in `.car-models/code/out` (see scripts/car-models).
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import {
@@ -29,7 +29,7 @@ import { rides } from '../src/rides.ts'
 import { LANGUAGES, NAMES } from '../src/site.ts'
 
 const root = join(import.meta.dirname, '..')
-const models = process.env.CAR_MODELS ?? join(root, '../../.car-models/out')
+const models = process.env.CAR_MODELS ?? join(root, '../../.car-models/code/out')
 const browser = [
   process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
