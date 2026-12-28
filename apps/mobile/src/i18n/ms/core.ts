@@ -38,6 +38,18 @@ export const core: Core = {
   waiting_other: '{{count}} perubahan menunggu isyarat',
   somethingWrong: 'Tidak berjaya. Cuba lagi.',
 
+  sync: {
+    failed: 'Garaj tidak dapat dimuatkan',
+    local: 'Disimpan di telefon ini sahaja',
+    full: 'Garaj penuh. Untuk menyegerakkan {{plate}}, arkibkan kenderaan lain atau dapatkan Pro.',
+    refused: 'Perubahan ini gagal disegerakkan. Cuba lagi atau buang.',
+    archive: 'Arkibkan kenderaan lain',
+    archiveCar: 'Arkibkan {{plate}}?',
+    discard: 'Buang',
+    loseCar: 'Buang {{plate}} dan rekod yang belum dihantar daripada telefon ini?',
+    loseEdit: 'Buang perubahan yang belum dihantar daripada telefon ini?',
+  },
+
   tabs: {
     dash: 'Utama',
     logbook: 'Log',

@@ -3,8 +3,6 @@ import type { Env } from './env.ts'
 
 /** Long enough for a phone that was away to send the entry a photo belongs to. */
 const ORPHAN_DAYS = 30
-/** Nobody sends the same change again after this. */
-const RECEIPT_DAYS = 90
 
 /**
  * Photos no entry or paper mentions: taken off one, or left when it was deleted.
@@ -42,7 +40,6 @@ export async function cleanup(env: Env, now = Date.now()) {
     ),
     DB.prepare('DELETE FROM rateLimit WHERE lastRequest < ?').bind(now - DAY_MS),
     DB.prepare('DELETE FROM garage_invite WHERE expires_at <= ?').bind(now),
-    DB.prepare('DELETE FROM applied WHERE at < ?').bind(now - RECEIPT_DAYS * DAY_MS),
     DB.prepare('DELETE FROM usage_counter WHERE period < ?').bind(shiftMonth(monthOf(now), -13)),
   ])
   // Reads every entry with a photo, so once a week is enough.

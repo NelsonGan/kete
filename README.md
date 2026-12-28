@@ -48,6 +48,14 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
 - **The server has the truth and the phone never waits for it.** A write goes
   through `src/data`: it shows at once, is queued on the phone, and is sent when
   there is signal. `GET /v1/sync` returns what changed since the last revision.
+  Each edit carries the row revision the phone saw and the fields it changed.
+  D1 merges those fields in arrival order. Only Undo can restore a deleted row.
+  The garage keeps accepted operation ids until it is deleted, so even a very
+  late retry cannot overwrite a correction.
+- **A refused change stays on the phone.** The dash offers retry or discard.
+  When the garage is full, archiving another vehicle or getting Pro makes room.
+  If the first pull fails the dash offers retry and the phone backs off to
+  one attempt a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
 - **Every number is worked out in `packages/shared`** from the entries. Totals and

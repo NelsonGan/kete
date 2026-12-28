@@ -22,13 +22,14 @@ import {
  * - Two changes to one row become one, unless the first is already on its way.
  * - They are sent in an order the server can take: what was deleted, then each row
  *   after the ones it points at. Whatever pointed at something deleted lets go of it.
- * - A change the server refuses is dropped, said once, and everything is fetched
- *   again, so the phone never goes on showing something that is not there.
+ * - Refused changes stay in the queue. The last pull is kept separately so that
+ *   discarding a local edit never sends a delete to the server.
  */
 export type Tables = { [T in TableName]: Record<string, Rows[T]> }
 
 export interface ReplicaState {
   tables: Tables
+  revisions: Record<string, number>
   garages: GarageSummary[]
   cursor: string | null
   /** When the server last answered. Null until it has once. */
@@ -40,12 +41,16 @@ export interface Refusal {
   table: TableName
 }
 
+export type Pending = Mutation & { refused?: MutationError }
+export type Change =
+  | { table: TableName; put: Rows[TableName]; undo?: boolean }
+  | { table: TableName; del: { id: string; garage_id: string } }
+
 interface ReplicaIo {
   push(ops: Mutation[]): Promise<MutationResult[]>
   pull(cursor: string | null): Promise<SyncResponse>
-  /** `now` when it has to be on the disk before the queue is: see `#push`. */
   saveState(state: ReplicaState, now?: boolean): void
-  saveQueue(queue: Mutation[]): void
+  saveQueue(queue: Pending[]): void
 }
 
 export const emptyTables = (): Tables => ({
@@ -59,6 +64,7 @@ export const emptyTables = (): Tables => ({
 
 export const emptyState = (): ReplicaState => ({
   tables: emptyTables(),
+  revisions: {},
   garages: [],
   cursor: null,
   syncedAt: null,
@@ -84,10 +90,38 @@ const targetOf = (op: Mutation) => ('put' in op ? op.put.id : op.del.id)
 const same = (op: Mutation, table: TableName, id: string) =>
   op.table === table && targetOf(op) === id
 
+// A request can fail (or the phone can close) with a newer edit behind it.
+// Combine their field lists too, in case the earlier edit never reached D1.
+function coalesce(queue: Pending[]): Pending[] {
+  const rows = new Map<string, Pending>()
+  for (const op of queue) {
+    const key = `${op.table}:${targetOf(op)}`
+    const before = rows.get(key)
+    if (before && 'put' in before && 'put' in op) {
+      rows.set(key, {
+        ...op,
+        undo: before.undo || op.undo,
+        fields: [
+          ...new Set([
+            ...(before.fields ?? Object.keys(before.put)),
+            ...(op.fields ?? Object.keys(op.put)),
+          ]),
+        ],
+      })
+    } else rows.set(key, op)
+  }
+  return [...rows.values()]
+}
+
 export class Replica {
   state: ReplicaState
-  queue: Mutation[]
+  queue: Pending[]
+  #confirmed: ReplicaState
   syncing = false
+  failed = false
+  #delay = 2000
+  #timer?: ReturnType<typeof setTimeout>
+  #retry?: () => void
   readonly #io: ReplicaIo
   readonly #listeners = new Set<() => void>()
   #sending = new Set<string>()
@@ -95,12 +129,12 @@ export class Replica {
   #again = false
   onRefused: ((refusal: Refusal) => void) | null = null
 
-  constructor(io: ReplicaIo, state: ReplicaState, queue: Mutation[]) {
+  constructor(io: ReplicaIo, state: ReplicaState, queue: Pending[]) {
     this.#io = io
     this.state = state
-    this.queue = queue
-    // Closed between the two writes, the queue has changes the state does not.
-    for (const op of queue) this.#show(op)
+    this.#confirmed = state
+    this.queue = this.#inOrder(queue)
+    this.#overlay()
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -114,6 +148,24 @@ export class Replica {
 
   #set<T extends TableName>(table: T, rows: Record<string, Rows[T]>): void {
     this.state = { ...this.state, tables: { ...this.state.tables, [table]: rows } }
+  }
+
+  #overlay(): void {
+    const mine = new Set(this.state.garages.map((g) => g.id))
+    for (const op of this.queue) {
+      const garage = 'put' in op ? op.put.garage_id : op.del.garage_id
+      if (this.state.syncedAt !== null && !mine.has(garage)) continue
+      if (op.refused === 'not_member' || op.refused === 'conflict') continue
+      if (
+        'put' in op &&
+        op.baseRev &&
+        !op.undo &&
+        this.state.syncedAt !== null &&
+        !this.#confirmed.tables[op.table][op.put.id]
+      )
+        continue
+      this.#show(op)
+    }
   }
 
   #show(op: Mutation): void {
@@ -147,16 +199,13 @@ export class Replica {
   }
 
   /** Saves a change here and queues it for the server. Never waits, never fails for want of signal. */
-  write(
-    changes: readonly (
-      | { table: TableName; put: Rows[TableName] }
-      | { table: TableName; del: { id: string; garage_id: string } }
-    )[],
-  ): void {
+  write(changes: readonly Change[]): void {
+    const before = this.state
     let queue = [...this.queue]
     for (const change of changes) {
       const op = { op: newId(), ...change } as Mutation
       const id = targetOf(op)
+      op.baseRev = this.state.revisions[`${op.table}:${id}`] ?? 0
       const unsent = (q: Mutation) => !this.#sending.has(q.op)
       if ('del' in op) {
         // What was waiting about it is moot, and so is the history of a vehicle that
@@ -175,30 +224,74 @@ export class Replica {
           )
         queue.push(op)
       } else {
-        const at = queue.findIndex((q) => same(q, op.table, id) && unsent(q))
-        if (at === -1) queue.push(op)
-        else queue[at] = op
+        const previous = this.state.tables[op.table][id] as unknown as Loose | undefined
+        op.fields = Object.entries(op.put)
+          .filter(
+            ([key, value]) => !previous || JSON.stringify(value) !== JSON.stringify(previous[key]),
+          )
+          .map(([key]) => key)
+        queue.push(op)
       }
       this.#show(op)
     }
     queue = this.#inOrder(queue)
     // The queue first: if the phone runs out of room, this throws before anything
     // claims to be saved.
-    this.#io.saveQueue(queue)
+    try {
+      this.#io.saveQueue(queue)
+    } catch (error) {
+      this.state = before
+      throw error
+    }
     this.queue = queue
-    this.#io.saveState(this.state)
     this.#tell()
   }
 
-  #inOrder(queue: Mutation[]): Mutation[] {
+  discard(opId: string): void {
+    if (this.syncing) return
+    const target = this.queue.find((q) => q.op === opId && q.refused)
+    if (!target) return
+    const queue = this.queue.filter(
+      (q) =>
+        q !== target &&
+        !(
+          target.table === 'vehicle' &&
+          !target.baseRev &&
+          'put' in q &&
+          'vehicle_id' in q.put &&
+          q.put.vehicle_id === targetOf(target)
+        ),
+    )
+    this.#io.saveQueue(queue)
+    this.queue = queue
+    this.state = this.#confirmed
+    this.#overlay()
+    this.#tell()
+  }
+
+  #inOrder(queue: Pending[]): Pending[] {
     const going = queue.filter((q) => this.#sending.has(q.op))
-    const rest = queue.filter((q) => !this.#sending.has(q.op))
+    const rest = coalesce(queue.filter((q) => !this.#sending.has(q.op)))
     const puts = rest.filter((q) => 'put' in q)
+    // Make room before retrying the vehicle that could not fit.
+    const archived = (q: Pending) =>
+      Number(
+        q.table === 'vehicle' && 'put' in q && 'archived_at' in q.put && q.put.archived_at !== null,
+      )
+    puts.sort((a, b) => archived(b) - archived(a))
     return [
       ...going,
       ...rest.filter((q) => 'del' in q),
       ...ORDER.flatMap((table) => puts.filter((q) => q.table === table)),
     ]
+  }
+
+  retryWith(retry: () => void): () => void {
+    this.#retry = retry
+    return () => {
+      clearTimeout(this.#timer)
+      this.#retry = undefined
+    }
   }
 
   /** Sends what is waiting, then fetches what is new. One at a time; asking again runs it again. */
@@ -207,6 +300,7 @@ export class Replica {
       this.#again = true
       return this.#running
     }
+    clearTimeout(this.#timer)
     this.syncing = true
     this.#tell()
     this.#running = (async () => {
@@ -216,6 +310,13 @@ export class Replica {
           await this.#push()
           await this.#pull()
         } while (this.#again)
+        this.failed = false
+        this.#delay = 2000
+      } catch (error) {
+        this.failed = true
+        if (this.#retry) this.#timer = setTimeout(this.#retry, this.#delay)
+        this.#delay = Math.min(60_000, this.#delay * 2)
+        throw error
       } finally {
         this.#running = null
         this.#sending = new Set()
@@ -227,29 +328,33 @@ export class Replica {
   }
 
   async #push(): Promise<void> {
-    while (this.queue.length) {
-      const batch = this.queue.slice(0, BATCH)
+    const tried = new Set<string>()
+    for (;;) {
+      const batch = this.queue.filter((q) => !tried.has(q.op)).slice(0, BATCH)
+      if (!batch.length) return
       this.#sending = new Set(batch.map((op) => op.op))
-      const results = await this.#io.push(batch)
-      const answered = new Map(results.map((r) => [r.op, r]))
-      let refused = false
-      for (const op of batch) {
-        const result = answered.get(op.op)
-        if (result && !result.ok) {
-          refused = true
-          this.onRefused?.({ code: result.code, table: op.table })
+      try {
+        const results = await this.#io.push(batch.map(({ refused: _, ...op }) => op))
+        const answered = new Map(results.map((r) => [r.op, r]))
+        if (batch.some((q) => !answered.has(q.op))) throw new Error('Incomplete sync response')
+        for (const op of batch) {
+          tried.add(op.op)
+          const result = answered.get(op.op)
+          if (result && !result.ok && !op.refused) {
+            this.onRefused?.({ code: result.code, table: op.table })
+          }
         }
+        this.queue = this.queue.flatMap<Pending>((op) => {
+          const result = answered.get(op.op)
+          if (!result) return [op]
+          return result.ok ? [] : [{ ...op, refused: result.code }]
+        })
+      } finally {
+        this.#sending.clear()
+        this.queue = this.#inOrder(this.queue)
+        this.#io.saveQueue(this.queue)
+        this.#tell()
       }
-      this.queue = this.queue.filter((op) => !this.#sending.has(op.op))
-      this.#sending = new Set()
-      if (refused) {
-        // On the disk first. Closed between the two, the phone would otherwise keep
-        // showing what was refused, with nothing left to say it has to ask again.
-        this.state = { ...this.state, cursor: null }
-        this.#io.saveState(this.state, true)
-      }
-      this.#io.saveQueue(this.queue)
-      this.#tell()
     }
   }
 
@@ -258,36 +363,44 @@ export class Replica {
   }
 
   apply(answer: SyncResponse): void {
-    const waiting = new Set(this.queue.map((op) => `${op.table}:${targetOf(op)}`))
+    this.state = this.#confirmed
+    const revisions = { ...this.state.revisions }
     const mine = new Set(answer.garages.map((g) => g.id))
     const full = new Set(answer.full)
     for (const table of TABLE_NAMES) {
       const before = this.state.tables[table] as Record<string, Rows[TableName]>
       const incoming = (answer.rows[table] ?? []) as (Rows[TableName] & { rev: number })[]
-      const leaves = (row: Rows[TableName]) =>
-        !mine.has(row.garage_id) || (full.has(row.garage_id) && !waiting.has(`${table}:${row.id}`))
+      const leaves = (row: Rows[TableName]) => !mine.has(row.garage_id) || full.has(row.garage_id)
       const stays = Object.values(before).some(leaves)
         ? Object.fromEntries(Object.entries(before).filter(([, row]) => !leaves(row)))
         : before
-      const fresh = incoming.filter((row) => !waiting.has(`${table}:${row.id}`))
-      if (stays === before && fresh.length === 0) continue
+      if (stays === before && incoming.length === 0) continue
+      if (stays !== before)
+        for (const id of Object.keys(before)) {
+          if (!stays[id]) delete revisions[`${table}:${id}`]
+        }
       const next = { ...stays }
-      for (const { rev: _rev, ...row } of fresh) {
+      for (const { rev, ...row } of incoming) {
+        revisions[`${table}:${row.id}`] = rev
         const { updated_at: _at, ...clean } = row as typeof row & { updated_at?: number }
         next[clean.id] = clean as Rows[TableName]
       }
       this.#set(table, next as never)
     }
     for (const { table, id } of answer.gone) {
-      if (!waiting.has(`${table}:${id}`)) this.#hide(table, id)
+      delete revisions[`${table}:${id}`]
+      this.#hide(table, id)
     }
     this.state = {
       ...this.state,
+      revisions,
       garages: answer.garages,
       cursor: answer.cursor,
       syncedAt: Date.now(),
     }
+    this.#confirmed = this.state
     this.#io.saveState(this.state)
+    this.#overlay()
     this.#tell()
   }
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { newId } from '@kete/shared'
+import { cleanup } from '../../jobs/src/cleanup.ts'
 import { del, fill, put, vehicle, world } from './fixture.ts'
 
 const codes = (results: { ok: boolean; code?: string }[]) =>
@@ -62,7 +63,7 @@ test('a change sent again does not undo what came after it', async (t) => {
 
   const gone = del('entry', tank.id, aina.garage)
   await aina.mutate(gone)
-  await aina.mutate(put('entry', tank))
+  await aina.mutate({ ...put('entry', tank), undo: true })
   await aina.mutate(gone)
   assert.equal((await aina.sync()).body.rows.entry.length, 1)
 })
@@ -152,7 +153,7 @@ test('deleting is real, other phones hear of it, and undo brings it back', async
   const after = await aina.sync(before)
   assert.deepEqual(after.body.gone, [{ table: 'entry', id: tank.id, garage_id: aina.garage }])
 
-  await aina.mutate(put('entry', tank))
+  await aina.mutate({ ...put('entry', tank), undo: true })
   const undone = await aina.sync(after.body.cursor)
   assert.equal(undone.body.rows.entry.length, 1)
   assert.deepEqual(undone.body.gone, [])
@@ -175,8 +176,7 @@ test('a phone that puts a deleted vehicle back hears that its history went', asy
   await aina.mutate(put('vehicle', myvi), put('entry', tank))
   const behind = (await aina.sync()).body.cursor
   await aina.mutate(del('vehicle', myvi.id, aina.garage))
-  // The other phone was offline and only renamed it.
-  await aina.mutate(put('vehicle', { ...myvi, name: 'Merah' }))
+  await aina.mutate({ ...put('vehicle', { ...myvi, name: 'Merah' }), undo: true })
   const { body } = await aina.sync(behind)
   assert.equal(body.rows.vehicle[0].name, 'Merah')
   assert.deepEqual(body.gone, [{ table: 'entry', id: tank.id, garage_id: aina.garage }])
@@ -190,7 +190,9 @@ test('a refused change does not take back that the row was deleted', async (t) =
   await aina.mutate(put('vehicle', myvi), put('entry', tank))
   const behind = (await aina.sync()).body.cursor
   await aina.mutate(del('vehicle', myvi.id, aina.garage))
-  assert.deepEqual(codes(await aina.mutate(put('entry', tank))), ['missing_parent'])
+  assert.deepEqual(codes(await aina.mutate({ ...put('entry', tank), undo: true })), [
+    'missing_parent',
+  ])
   const { body } = await aina.sync(behind)
   assert.equal(body.gone.length, 2)
 })
@@ -273,4 +275,73 @@ test('a cursor that makes no sense gets everything', async (t) => {
     assert.equal(body.rows.vehicle.length, 1)
     assert.deepEqual(body.full, [aina.garage])
   }
+})
+
+test('two phones editing one revision keep unrelated fields and the last correction wins', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  const e = fill(v)
+  await a.mutate(put('vehicle', v), put('entry', e))
+  const baseRev = (await a.sync()).body.rows.entry[0].rev
+  const edit = (changes: Partial<typeof e>) => ({
+    ...put('entry', { ...e, ...changes }),
+    baseRev,
+    fields: Object.keys(changes),
+  })
+  await a.mutate(edit({ note: 'work', amount_sen: 5000 }))
+  await a.mutate(edit({ amount_sen: 5500 }))
+  const saved = (await a.sync()).body.rows.entry[0]
+  assert.equal(saved.note, 'work')
+  assert.equal(saved.amount_sen, 5500)
+  await a.mutate(del('entry', e.id, a.garage))
+  await a.mutate(edit({ amount_sen: 6000 }))
+  assert.deepEqual((await a.sync()).body.rows.entry, [])
+  await a.mutate({ ...put('entry', e), undo: true, baseRev })
+  assert.equal((await a.sync()).body.rows.entry.length, 1)
+})
+
+test('a deleted optional driver is cleared when the offline fill arrives', async (t) => {
+  const a = await world(t).signIn()
+  const driver = { ...a.person, id: newId(), user_id: null }
+  const v = vehicle(a.garage)
+  await a.mutate(put('person', driver), put('vehicle', v))
+  await a.mutate(del('person', driver.id, a.garage))
+  const e = fill(v, { person_id: driver.id })
+  assert.deepEqual(codes(await a.mutate(put('entry', e))), ['ok'])
+  assert.equal((await a.sync()).body.rows.entry[0].person_id, null)
+})
+
+test('omitting an optional column keeps it, null clears it', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage, { claim_sen: 55 })
+  await a.mutate(put('vehicle', v))
+  const { claim_sen: _, ...old } = v
+  await a.mutate(put('vehicle', { ...old, name: 'Biru' }))
+  assert.equal((await a.sync()).body.rows.vehicle[0].claim_sen, 55)
+  await a.mutate(put('vehicle', { ...old, claim_sen: null }))
+  assert.equal((await a.sync()).body.rows.vehicle[0].claim_sen, null)
+})
+
+test('a lost answer retried after 91 days cannot overwrite a correction or undo', async (t) => {
+  const { env, signIn } = world(t)
+  const a = await signIn()
+  const v = vehicle(a.garage)
+  await a.mutate(put('vehicle', v))
+  const baseRev = (await a.sync()).body.rows.vehicle[0].rev
+  const first = { ...put('vehicle', { ...v, name: 'A' }), baseRev, fields: ['name'] }
+  await a.mutate(first)
+  await a.mutate({ ...first, op: newId(), put: { ...v, name: 'B' } })
+  const e = fill(v)
+  await a.mutate(put('entry', e))
+  const remove = {
+    ...del('entry', e.id, a.garage),
+    baseRev: (await a.sync()).body.rows.entry[0].rev,
+  }
+  await a.mutate(remove)
+  await a.mutate({ ...put('entry', e), undo: true })
+  await cleanup(env, Date.now() + 91 * 86400000)
+  await a.mutate(first, remove)
+  const { body } = await a.sync()
+  assert.equal(body.rows.vehicle[0].name, 'B')
+  assert.equal(body.rows.entry.length, 1)
 })

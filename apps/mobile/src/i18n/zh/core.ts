@@ -40,6 +40,18 @@ export const core = {
   waiting_other: '{{count}} 项更改等待网络',
   somethingWrong: '没有成功，请再试一次。',
 
+  sync: {
+    failed: '无法载入车库',
+    local: '只保存在这部手机',
+    full: '车库已满。要同步 {{plate}}，请把另一辆车归档或升级到 Pro。',
+    refused: '这项更改无法同步。请重试或舍弃。',
+    archive: '将另一辆车归档',
+    archiveCar: '将 {{plate}} 归档？',
+    discard: '舍弃',
+    loseCar: '要从这部手机移除 {{plate}} 和还没同步的记录吗？',
+    loseEdit: '要从这部手机移除这项还没同步的更改吗？',
+  },
+
   tabs: {
     dash: '首页',
     logbook: '记录',

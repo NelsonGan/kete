@@ -28,6 +28,7 @@ import { wipe } from '@/lib/store'
 import { ApiError, api } from './api'
 import { sendMedia } from './media'
 import {
+  type Change,
   emptyState,
   emptyTables,
   groupEntries,
@@ -38,7 +39,7 @@ import {
 
 const storage = createMMKV({ id: 'kete-garage' })
 /** Bump when a stored shape changes, to fetch everything again instead of misreading it. */
-const SHAPE = 1
+const SHAPE = 2
 
 function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
   const read = <T,>(key: string): T | null => {
@@ -155,6 +156,7 @@ export function GarageProvider({
   }, [replica])
 
   useEffect(() => {
+    const stopRetry = replica.retryWith(sync)
     replica.onRefused = (refusal) => refused.current(refusal)
     void sync()
     const front = AppState.addEventListener('change', (state) => {
@@ -164,6 +166,7 @@ export function GarageProvider({
       if (online) void sync()
     })
     return () => {
+      stopRetry()
       replica.onRefused = null
       front.remove()
       connected()
@@ -185,9 +188,21 @@ function useReplica<T>(select: (replica: Replica) => T): T {
   return useSyncExternalStore(replica.subscribe, () => select(replica))
 }
 
-type Change =
-  | { table: TableName; put: Rows[TableName] }
-  | { table: TableName; del: { id: string; garage_id: string } }
+export function useRefusal() {
+  const { replica, sync } = useContextValue()
+  const pending = useReplica(
+    (r) => r.queue.find((q) => q.refused === 'vehicle_limit') ?? r.queue.find((q) => q.refused),
+  )
+  const busy = useReplica((r) => r.syncing)
+  return {
+    pending,
+    busy,
+    sync,
+    discard: () => {
+      if (pending) replica.discard(pending.op)
+    },
+  }
+}
 
 /** Writes changes: shown at once, queued, and sent when there is a signal. */
 export function useWrite(): (...changes: Change[]) => void {
@@ -218,6 +233,7 @@ export const useSync = () => useContextValue().sync
 interface SyncStatus {
   waiting: number
   syncing: boolean
+  failed: boolean
   /** False until the server has answered once, so nothing says "empty" too early. */
   ready: boolean
 }
@@ -225,7 +241,8 @@ export function useSyncStatus(): SyncStatus {
   const waiting = useReplica((r) => r.queue.length)
   const syncing = useReplica((r) => r.syncing)
   const ready = useReplica((r) => r.state.syncedAt !== null)
-  return { waiting, syncing, ready }
+  const failed = useReplica((r) => r.failed)
+  return { waiting, syncing, ready, failed }
 }
 
 export const useTable = <T extends TableName>(table: T): Record<string, Rows[T]> =>

@@ -31,7 +31,7 @@ export default function AppLayout() {
           action: { title: t('pro.title'), onPress: () => router.push('/settings/pro') },
         })
       } else {
-        toast({ title: t('somethingWrong'), icon: 'warning-circle-fill' })
+        toast({ title: t('sync.local'), icon: 'warning-circle-fill' })
       }
     },
     [toast, t, router],
