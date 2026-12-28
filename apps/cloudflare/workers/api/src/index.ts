@@ -1,7 +1,7 @@
 import { accountInfo, deleteAccount, updateAccount } from './account.ts'
 import { keepAppleToken } from './apple.ts'
 import { canMail, getAuth, isReviewer } from './auth.ts'
-import { refreshIfStale, refreshSubscription, revenueCatWebhook } from './billing.ts'
+import { proUsers, refreshIfStale, refreshSubscription, revenueCatWebhook } from './billing.ts'
 import type { Env } from './env.ts'
 import {
   acceptInvite,
@@ -90,6 +90,15 @@ const PUBLIC: Route<PublicContext>[] = [
   ],
 ]
 
+// Keep the shared allowance for older apps. Buying and restoring depend on
+// the owner's own entitlement, including gifted access and renewal grace.
+async function accountResponse(env: Env, user: User, memberships: Membership[]) {
+  const account = await accountInfo(env, user)
+  const shared = memberships.some((m) => m.owner_id !== user.id)
+  const personalPro = account.pro && (!shared || (await proUsers(env, [user.id])).has(user.id))
+  return json({ ...account, personalPro })
+}
+
 const PRIVATE: Route<PrivateContext>[] = [
   [
     'GET',
@@ -108,9 +117,9 @@ const PRIVATE: Route<PrivateContext>[] = [
   [
     'GET',
     /^\/v1\/account$/,
-    async ({ env, ctx, user }) => {
+    async ({ env, ctx, user, memberships }) => {
       await refreshIfStale(env, user.id, ctx)
-      return json(await accountInfo(env, user))
+      return accountResponse(env, user, memberships)
     },
   ],
   [
@@ -133,9 +142,9 @@ const PRIVATE: Route<PrivateContext>[] = [
   [
     'POST',
     /^\/v1\/account\/purchased$/,
-    async ({ env, user }) => {
+    async ({ env, user, memberships }) => {
       await refreshSubscription(env, user.id)
-      return json(await accountInfo(env, user))
+      return accountResponse(env, user, memberships)
     },
   ],
   [

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
-import { useAccount, useSession, useSync } from '@/data'
+import { useAccount, useOwnGarage, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
 import { track } from '@/lib/analytics'
 import { env } from '@/lib/env'
@@ -54,13 +54,14 @@ export default function Pro() {
     gcTime: 0,
     meta: { persist: false },
   })
-  const pro = account?.pro ?? false
+  const own = useOwnGarage()
+  const pro = account?.personalPro ?? own?.pro ?? false
   const seen = useRef(false)
   useEffect(() => {
     if (!account || seen.current) return
     seen.current = true
-    track('Pro Viewed', { pro: account.pro })
-  }, [account])
+    track('Pro Viewed', { pro })
+  }, [account, pro])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -73,7 +74,7 @@ export default function Pro() {
       reportError(error, { where: 'confirm purchase' }),
     )
     const [answer] = await Promise.all([refetch(), sync()])
-    const on = answer.data?.pro ?? false
+    const on = answer.data?.personalPro ?? Boolean(answer.data?.subscription)
     setUnconfirmed(!on)
     if (!on) haptic.warn()
     return on

@@ -63,7 +63,8 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   A snoozed job keeps its due date and comes back when the snooze ends.
 - **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
   the database are tested against that one description. A new column is a
-  migration in `d1/app`, a line there, and nothing else.
+  migration in `d1/app`, a line there, and nothing else. The add vehicle form
+  checks the same limits before queuing a vehicle.
 
 A fuel receipt can give ringgit, litres or both. The pump figures take priority.
 The quota estimate uses only fills and balance checks up to that moment, across
@@ -73,6 +74,9 @@ allowance if the quota resets first.
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does
 not rewrite a claim already sent.
+
+Switching between flat and reducing loan rates keeps the full rate for the
+calculation. Only the displayed percentage is rounded.
 
 ### Design
 
@@ -132,7 +136,9 @@ Logging by hand, reminders and every calculator are free. Pro adds photo reading
 all month, more vehicles, sharing a garage, and exports. The allowances are `FREE`
 and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
 only explains them. Prices are set in the stores and read from RevenueCat, and
-never written here.
+never written here. Joining a Pro garage shares the allowance (`pro`). Only
+the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
+and confirms a purchase or restore.
 
 ## The website
 

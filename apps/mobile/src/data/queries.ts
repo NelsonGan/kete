@@ -152,6 +152,7 @@ export function useWeather(at: { lat: number; lon: number } | null) {
 interface Account {
   user: { id: string; email: string; name: string }
   pro: boolean
+  personalPro?: boolean
   scans: { used: number; limit: number }
   settings: { language: string | null; prefs: Record<string, unknown> }
   subscription: {

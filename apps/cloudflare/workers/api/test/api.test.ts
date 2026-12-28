@@ -378,3 +378,21 @@ test('rates and prices are public and cached; pages say what they must', async (
   assert.match(join.csp ?? '', /script-src 'nonce-/)
   assert.equal((await text('/join/%3Cscript%3E')).status, 404)
 })
+
+test('joining a Pro garage shares the allowance without buying Pro for my own', async (t) => {
+  const w = world(t)
+  const member = await w.signIn()
+  const owner = await w.signIn('faiz@example.test')
+  makePro(w, owner.userId)
+  const link = (await w.call('POST', `/v1/garages/${owner.garage}/invite`, { token: owner.token }))
+    .body.url
+  await w.call('POST', `/v1/invites/${link.split('/join/')[1]}/accept`, { token: member.token })
+  const account = async () => (await w.call('GET', '/v1/account', { token: member.token })).body
+  const shared = await account()
+  assert.equal(shared.pro, true)
+  assert.equal(shared.personalPro, false)
+  const pending = await w.call('POST', '/v1/account/purchased', { token: member.token, body: {} })
+  assert.equal(pending.body.personalPro, false)
+  makePro(w, member.userId)
+  assert.equal((await account()).personalPro, true)
+})
