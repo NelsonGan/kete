@@ -36,6 +36,8 @@ export const ms: Copy = {
   },
   rig: {
     which: 'Kenderaan',
+    year: 'Tahun',
+    engine: 'Enjin',
     paint: 'Cat',
     any: 'Mana-mana warna',
     paints: {

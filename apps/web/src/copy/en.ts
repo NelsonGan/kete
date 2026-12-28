@@ -39,6 +39,8 @@ export const en = {
   },
   rig: {
     which: 'Vehicle',
+    year: 'Year',
+    engine: 'Engine',
     paint: 'Paint',
     any: 'Any colour',
     paints: {

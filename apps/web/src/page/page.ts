@@ -1,12 +1,29 @@
 import { reference } from '@kete/data'
 import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
+import { pack, unpack } from '../list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
-import { builtRates, jobs, rides } from '../rides.ts'
+import { builtRates, jobs, makes, quick, rides } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import { attribute, barcode, dial, icon, logo, plate } from './parts.ts'
 import { panelColor } from './theme.ts'
+
+/** With only their own brands, or the page would carry the names of all of them. */
+const packed = pack(
+  quick,
+  makes.filter((m) => quick.some(({ model }) => model.make === m.id)),
+)
+const list = unpack(packed)
+
+/** A row of chips. Hidden when there is only one thing to choose. */
+const choice = (name: string, legend: string, all: (string | number)[], on: string | number) =>
+  `<fieldset class="choice" data-choice="${name}"${all.length > 1 ? '' : ' hidden'}><legend>${legend}</legend><div class="chips">${all
+    .map(
+      (value) =>
+        `<label><input type="radio" name="${name}" value="${value}"${value === on ? ' checked' : ''}><span>${value}</span></label>`,
+    )
+    .join('')}</div></fieldset>`
 
 export interface Assets {
   /** The address of a file in `public/`, with its hash in it. */
@@ -26,6 +43,8 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
   const ride = rides[0]
   if (!ride) throw new Error('No vehicles')
   const supply = suppliesFor(ride)[0] ?? 'budi'
+  // The browser puts in the new year when there is one.
+  const thisYear = Number(builtRates.week.date.slice(0, 4))
   const start = { km: KM.start, supply, plate: ride.plate }
   const month = monthOfDriving(ride, start, builtRates, jobs)
   const spoken: Spoken = {
@@ -146,13 +165,15 @@ ${dial(
 </section>
 <form class="rig" autocomplete="off">
 <fieldset><legend>${rig.which}</legend>
-<button class="field" type="button" aria-haspopup="dialog"><span><small>${copy.picker.field}</small><b data-chosen>${ride.make} ${ride.name}</b></span>${icon('caret-down-bold')}</button>
+<button class="field" type="button" aria-haspopup="dialog"><img src="${car(ride.look, '640')}" width="92" height="40" alt=""><span><small>${copy.picker.field}</small><b data-chosen>${ride.make} ${ride.name}</b></span>${icon('caret-down-bold')}</button>
 <div class="garage">${rides
     .map(
       (v, i) =>
         `<label><input type="radio" name="ride" value="${i}"${i ? '' : ' checked'}><img src="${car(v.look, 'thumb')}" width="176" height="96" alt="" loading="lazy" decoding="async"><span><span class="sr">${v.make} </span>${v.name}</span></label>`,
     )
     .join('')}</div></fieldset>
+${choice('year', rig.year, list.years(ride.id, thisYear), thisYear)}
+${choice('engine', rig.engine, list.engines(ride.id, thisYear), ride.engine)}
 <fieldset><legend>${rig.paint}</legend>
 <div class="paints">${(Object.entries(PAINTS) as [Paint, string][])
     .map(
@@ -250,7 +271,10 @@ ${barcode(ride.plate)}
 <nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
 </footer>
 <script type="application/json" id="data">${json({
-    rides: rides.map((v) => ({ ...v, still: [car(v.look, '640'), car(v.look, '1000')] })),
+    quick: packed,
+    stills: Object.fromEntries(
+      rides.map(({ look }) => [look, [car(look, '640'), car(look, '1000')]]),
+    ),
     jobs,
     rates: builtRates,
     spoken,

@@ -7,7 +7,7 @@ import { build, transform } from 'esbuild'
 import sharp from 'sharp'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import { copies } from '../src/copy/index.ts'
-import { type Packed, type Picture, pack } from '../src/list.ts'
+import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { appIcon } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
@@ -55,7 +55,7 @@ const script = Object.entries(metafile.outputs).find(([, o]) => o.entryPoint?.en
 if (!script) throw new Error('No script was built')
 
 // The drawings the app falls back to for a model with no 3D one, from the app's own files.
-const shapes = {} as Packed['shapes']
+const shapes = {} as ListFile['shapes']
 await Promise.all(
   [...new Set(Object.values(SHAPES))].map(async (shape) => {
     const paints: Record<string, Picture> = {}
@@ -81,7 +81,7 @@ const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
   script: script[0].replace(/^dist/, ''),
-  list: url('vehicles.json', JSON.stringify(pack(everyModel(), makes, shapes))),
+  list: url('vehicles.json', JSON.stringify({ ...pack(everyModel, makes), shapes })),
 }
 
 for (const language of LANGUAGES)
