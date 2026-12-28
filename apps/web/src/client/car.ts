@@ -154,13 +154,16 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       due = true
       return
     }
-    if (!model.plates.length || held !== null) return
+    // A motorcycle wears its plate at the back only, so it turns the other way.
+    const [front, rear] = model.plates.map((place) => place.y > 0)
+    if (!(front || rear) || held !== null) return
     // Whatever was turning it stops here, or it would carry the plate out of sight.
     turn += 1
     presenting = true
-    if (Math.abs(Math.sin(yaw)) > 0.5) return
+    const nose = Math.sin(yaw)
+    if ((front && nose > 0.5) || (rear && nose < -0.5)) return
     const from = yaw
-    const to = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI + 0.9
+    const to = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI + (front ? 0.9 : -0.9)
     if (reduced) set(to)
     else run(600, (at) => set(from + (to - from) * ease(at)))
   }

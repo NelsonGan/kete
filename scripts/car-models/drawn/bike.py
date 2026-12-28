@@ -32,6 +32,7 @@ SHAPE   at       corners, joined by straight edges with rounded corners. A third
         vents    dark openings.  slats  [how many, degrees] of ribs across them
         holes    cut right through.   bolts  [x, y] or [x, y, radius]
         bulbs    [x, y, radius] and drl [point...] in a lens
+        face     "round" for a round headlamp and the bowl behind it, as seen from the front
 wheel   at, r    hub and outside radius.   tyre  height of the rubber, 3
         style    straight, y, twin (pairs), swirl, blade, solid or wire.   spokes  how many
         lean     degrees a spoke leans.   look  of the rim: black, metal, gold, paint or a #colour

@@ -30,7 +30,7 @@ const ON_CAR: Record<string, { x: number; y: number; side: 'left' | 'right' }> =
 /** `up` is the height above the ground. Both are shares of the motorcycle's length. */
 const ON_MOTO: Record<string, { x: number; up: number; row: 'top' | 'bottom' }> = {
   chain_lube: { x: 0.37, up: 0.11, row: 'top' },
-  chain_set: { x: 0.37, up: 0.11, row: 'top' },
+  chain_set: { x: 0.44, up: 0.13, row: 'top' },
   engine_oil: { x: 0.51, up: 0.16, row: 'top' },
   gear_oil: { x: 0.27, up: 0.18, row: 'bottom' },
   cvt_belt: { x: 0.36, up: 0.15, row: 'top' },
