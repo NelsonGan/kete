@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { timingSafeEqual } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { weatherAreas } from '@kete/data'
 import { chargers } from '../src/chargers.ts'
 import { cleanup } from '../src/cleanup.ts'
 import { fuelPrices } from '../src/fuel-prices.ts'
 import worker, { schedule } from '../src/index.ts'
 import { places, refresh } from '../src/places.ts'
 import { brandOf, toPoi } from '../src/poi.ts'
+import { forecast, toDay } from '../src/weather.ts'
 import { database } from './db.ts'
 
 // Trimmed level observations from data.gov.my's fuelprice catalogue.
@@ -162,15 +164,15 @@ test('OSM centres, brand spellings, sockets and unknown amenities', () => {
 })
 
 test('prune at 70% distinct ids, only within a kind and source', async () => {
-  const { sql, PLACES } = database()
+  const { sql, COMMON } = database()
   const rows = Array.from({ length: 10 }, (_, id) => toPoi('charge', { ...shell, id }))
   const count = () => sql.prepare('select count(*) as n from place').get()?.n
-  await refresh(PLACES, 'charge', 'osm', rows, 1)
-  await refresh(PLACES, 'charge', 'ocm', [{ ...rows[0], id: 'o1' }], 1)
-  await refresh(PLACES, 'fuel', 'osm', [toPoi('fuel', shell)], 1)
-  await refresh(PLACES, 'charge', 'osm', [...rows.slice(0, 6), rows[0]], 2)
+  await refresh(COMMON, 'charge', 'osm', rows, 1)
+  await refresh(COMMON, 'charge', 'ocm', [{ ...rows[0], id: 'o1' }], 1)
+  await refresh(COMMON, 'fuel', 'osm', [toPoi('fuel', shell)], 1)
+  await refresh(COMMON, 'charge', 'osm', [...rows.slice(0, 6), rows[0]], 2)
   assert.equal(count(), 12)
-  await refresh(PLACES, 'charge', 'osm', rows.slice(0, 7), 3)
+  await refresh(COMMON, 'charge', 'osm', rows.slice(0, 7), 3)
   assert.equal(count(), 9)
 })
 
@@ -191,9 +193,9 @@ test('both mirrors can fail for one kind while the others refresh', async (t) =>
 })
 
 test('OCM skips restricted providers, private sites and nearby matching operators across cells', async (t) => {
-  const { PLACES } = database()
+  const { COMMON } = database()
   await refresh(
-    PLACES,
+    COMMON,
     'charge',
     'osm',
     [
@@ -221,7 +223,7 @@ test('OCM skips restricted providers, private sites and nearby matching operator
       { ...row, ID: 4, UsageTypeID: 2, DataProviderID: 1 },
     ]),
   )
-  const extra = await chargers('test', PLACES)
+  const extra = await chargers('test', COMMON)
   assert.deepEqual(
     extra.map((p) => [p.id, p.tags.ac, p.brand]),
     [['o2', 22, 'gentari']],
@@ -263,4 +265,43 @@ test('cleanup respects ISO and numeric expiry, MYT months and tombstones', async
   assert.deepEqual(await cleanup(env, now), { deleted: 5 })
   for (const table of ['verification', 'rateLimit', 'usage_counter', 'tombstone'])
     assert.equal(env.sql.prepare(`select count(*) n from ${table}`).get()?.n, 1)
+})
+
+const met = {
+  date: '2026-12-28',
+  morning_forecast: 'Tiada Hujan',
+  afternoon_forecast: 'Ribut petir di beberapa tempat',
+  night_forecast: 'Hujan di beberapa tempat',
+  min_temp: 24,
+  max_temp: 32,
+}
+
+test('MET’s Malay becomes something to act on', () => {
+  assert.deepEqual(toDay({ ...met, location: { location_id: 'Ds001' } }), {
+    date: '2026-12-28',
+    rain: 'storm',
+    when: ['afternoon', 'night'],
+    min: 24,
+    max: 32,
+  })
+})
+
+test('the forecast is replaced whole, and an outage leaves the last one alone', async (t) => {
+  const env = database()
+  const rows = (count: number, date: string) =>
+    weatherAreas.slice(0, count).map((a) => ({ ...met, date, location: { location_id: a.id } }))
+  let answer = rows(weatherAreas.length, '2026-12-28')
+  t.mock.method(globalThis, 'fetch', async () => Response.json(answer))
+  assert.equal((await forecast(env)).areas, weatherAreas.length)
+  answer = rows(weatherAreas.length, '2026-12-29')
+  await forecast(env)
+  const dates = () =>
+    env.sql
+      .prepare('SELECT DISTINCT date FROM forecast')
+      .all()
+      .map((r) => r.date)
+  assert.deepEqual(dates(), ['2026-12-29'])
+  answer = rows(3, '2026-12-30')
+  await assert.rejects(forecast(env), /only 3 areas/)
+  assert.deepEqual(dates(), ['2026-12-29'])
 })

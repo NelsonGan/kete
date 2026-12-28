@@ -63,7 +63,7 @@ const PUBLIC: Route<PublicContext>[] = [
     ({ env, url }) =>
       searchPlaces(env, url.searchParams.get('q') ?? '', url.searchParams.get('kind')),
   ],
-  ['GET', /^\/v1\/weather\/([\d:-]+)$/, ({ params }) => weather(params[0] as string)],
+  ['GET', /^\/v1\/weather\/([\d:-]+)$/, ({ env, params }) => weather(env, params[0] as string)],
   [
     'GET',
     /^\/tiles\/(\d+)\/(\d+)\/(\d+)\.mvt$/,

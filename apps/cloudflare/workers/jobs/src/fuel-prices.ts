@@ -28,8 +28,8 @@ function week(row: Level): PriceWeek {
 
 const grades = ['ron95', 'ron95_budi', 'ron97', 'diesel', 'diesel_budi', 'diesel_east'] as const
 
-export async function fuelPrices({ DB }: Env) {
-  const { results } = await DB.prepare(
+export async function fuelPrices({ COMMON }: Env) {
+  const { results } = await COMMON.prepare(
     'SELECT * FROM fuel_price ORDER BY date DESC LIMIT 8',
   ).all<PriceWeek>()
   const limit = results.length ? 10 : 260
@@ -70,7 +70,7 @@ export async function fuelPrices({ DB }: Env) {
     }
     previous = w
     writes.push(
-      DB.prepare(`INSERT INTO fuel_price (date,ron95,ron95_budi,ron97,diesel,diesel_budi,diesel_east)
+      COMMON.prepare(`INSERT INTO fuel_price (date,ron95,ron95_budi,ron97,diesel,diesel_budi,diesel_east)
         VALUES (?,?,?,?,?,?,?) ON CONFLICT(date) DO UPDATE SET
         ron95=excluded.ron95,ron95_budi=excluded.ron95_budi,ron97=excluded.ron97,
         diesel=excluded.diesel,diesel_budi=excluded.diesel_budi,diesel_east=excluded.diesel_east`).bind(
@@ -79,6 +79,6 @@ export async function fuelPrices({ DB }: Env) {
       ),
     )
   }
-  if (writes.length) await DB.batch(writes)
+  if (writes.length) await COMMON.batch(writes)
   return { written: writes.length, skipped: weeks.length - writes.length }
 }

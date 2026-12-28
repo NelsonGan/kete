@@ -283,14 +283,3 @@ CREATE TABLE media (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX media_garage_idx ON media (garage_id);
-
--- Weekly pump prices in sen a litre, from data.gov.my. Written by the jobs Worker.
-CREATE TABLE fuel_price (
-  date TEXT NOT NULL PRIMARY KEY,
-  ron95 INTEGER NOT NULL,
-  ron95_budi INTEGER NOT NULL,
-  ron97 INTEGER NOT NULL,
-  diesel INTEGER NOT NULL,
-  diesel_budi INTEGER NOT NULL,
-  diesel_east INTEGER NOT NULL
-);

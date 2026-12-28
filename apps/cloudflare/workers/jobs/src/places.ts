@@ -58,21 +58,21 @@ export async function refresh(
   return unique.length
 }
 
-export async function places({ PLACES, OPEN_CHARGE_MAP_KEY }: Env) {
+export async function places({ COMMON, OPEN_CHARGE_MAP_KEY }: Env) {
   const seen = Date.now()
   const counts: Partial<Record<PoiKind | 'ocm', number | null>> = {}
   async function update(kind: PoiKind) {
     try {
       const rows = (await overpass(kind)).map((e) => toPoi(kind, e)).filter((p) => p !== null)
-      counts[kind] = await refresh(PLACES, kind, 'osm', rows, seen)
+      counts[kind] = await refresh(COMMON, kind, 'osm', rows, seen)
     } catch (error) {
       console.error(kind, error)
       counts[kind] = null
     }
     if (kind === 'charge' && OPEN_CHARGE_MAP_KEY) {
       try {
-        const extra = await chargers(OPEN_CHARGE_MAP_KEY, PLACES)
-        counts.ocm = await refresh(PLACES, kind, 'ocm', extra, seen)
+        const extra = await chargers(OPEN_CHARGE_MAP_KEY, COMMON)
+        counts.ocm = await refresh(COMMON, kind, 'ocm', extra, seen)
       } catch (error) {
         console.error('ocm', error)
         counts.ocm = null

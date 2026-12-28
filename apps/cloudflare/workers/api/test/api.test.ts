@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { cellOf, FREE, newId } from '@kete/shared'
+import { weatherAreas } from '@kete/data'
+import { addDays, cellOf, dateOf, FREE, newId } from '@kete/shared'
 import { bearerToken } from '../src/session.ts'
-import { toDay } from '../src/weather.ts'
 import { fill, put, REVIEWER, vehicle, world } from './fixture.ts'
 
 const realFetch = globalThis.fetch
@@ -288,7 +288,7 @@ test('deleting an account erases the garage, the files and the sign-in', async (
 test('places are found by square, wider when there are few, and by name', async (t) => {
   const w = world(t)
   const add = (id: string, lat: number, lon: number, name: string, kind = 'fuel') =>
-    w.places
+    w.common
       .prepare(
         'INSERT INTO place (id, kind, name, lat, lon, cell, city, tags, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
       )
@@ -308,27 +308,29 @@ test('places are found by square, wider when there are few, and by name', async 
   assert.equal((await w.call('GET', "/v1/places?q=pet'ronas")).status, 200)
 })
 
-test('MET’s Malay becomes something to act on', () => {
-  const day = toDay({
-    date: '2026-12-28',
-    morning_forecast: 'Tiada Hujan',
-    afternoon_forecast: 'Ribut petir di beberapa tempat',
-    night_forecast: 'Hujan di satu dua tempat',
-    min_temp: 24,
-    max_temp: 32,
-  })
-  assert.deepEqual(day, {
-    date: '2026-12-28',
-    rain: 'storm',
-    when: ['afternoon', 'night'],
-    min: 24,
-    max: 32,
-  })
+test('the week ahead comes from our own copy, for the nearest district', async (t) => {
+  const w = world(t)
+  const area = weatherAreas[0] as (typeof weatherAreas)[number]
+  const today = dateOf(Date.now())
+  const add = w.common.prepare(
+    "INSERT INTO forecast VALUES (?, ?, 'storm', '[\"afternoon\"]', 24, 32)",
+  )
+  for (const date of [addDays(today, -1), today, addDays(today, 1)]) add.run(area.id, date)
+  const { body, headers } = await w.call('GET', `/v1/weather/${cellOf(area.lat, area.lon)}`)
+  assert.equal(body.area, area.name)
+  assert.deepEqual(body.days, [
+    { date: today, rain: 'storm', when: ['afternoon'], min: 24, max: 32 },
+    { date: addDays(today, 1), rain: 'storm', when: ['afternoon'], min: 24, max: 32 },
+  ])
+  assert.match(headers.get('cache-control') ?? '', /max-age=3600/)
+  assert.equal((await w.call('GET', '/v1/weather/0:0')).body.area, null)
 })
 
 test('rates and prices are public and cached; pages say what they must', async (t) => {
   const w = world(t)
-  w.app.prepare('INSERT INTO fuel_price VALUES (?, 337, 199, 370, 422, 210, 422)').run('2026-12-24')
+  w.common
+    .prepare('INSERT INTO fuel_price VALUES (?, 337, 199, 370, 422, 210, 422)')
+    .run('2026-12-24')
   const { body, headers } = await w.call('GET', '/v1/reference')
   assert.equal(body.prices[0].ron95_budi, 199)
   assert.equal(body.reference.budi95.quota.at(-1).litres, 300)

@@ -42,9 +42,9 @@
       "migrations_dir": "../../d1/app/migrations"
     },
     {
-      "binding": "PLACES",
-      "database_name": "kete-d1-places",
-      "database_id": "af070726-4d1f-4204-a0ff-904d1e1be9ac"
+      "binding": "COMMON",
+      "database_name": "kete-d1-common",
+      "database_id": "20e68aae-a08b-47f3-b79f-d937d3ae0531"
     }
   ],
   "r2_buckets": [

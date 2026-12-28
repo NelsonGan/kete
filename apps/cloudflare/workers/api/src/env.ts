@@ -2,7 +2,8 @@ export interface Env {
   /** Accounts and everything drivers log. Schema: apps/cloudflare/d1/app. */
   DB: D1Database
   /** Petrol stations, chargers, washes and workshops. Schema: apps/cloudflare/d1/places. */
-  PLACES: D1Database
+  /** The same for everybody: places, prices, the forecast. */
+  COMMON: D1Database
   /** Receipts and papers, under `g/<garage>/<id>`. Private. */
   MEDIA: R2Bucket
   /** The map of Malaysia, one PMTiles file. */

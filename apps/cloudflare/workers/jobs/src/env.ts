@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database
-  PLACES: D1Database
+  /** The same for everybody: places, prices, the forecast. */
+  COMMON: D1Database
   JOBS_TOKEN?: string
   OPEN_CHARGE_MAP_KEY?: string
 }

@@ -67,24 +67,24 @@ export function openDatabases(t: TestContext) {
     app.exec(readFileSync(new URL(file, migrations), 'utf8'))
   }
   app.exec('PRAGMA foreign_keys = ON')
-  const places = new DatabaseSync(':memory:')
-  places.exec(readFileSync(new URL('places/schema.sql', D1), 'utf8'))
+  const common = new DatabaseSync(':memory:')
+  common.exec(readFileSync(new URL('common/schema.sql', D1), 'utf8'))
   t.after(() => {
     app.close()
-    places.close()
+    common.close()
   })
-  return { app, places }
+  return { app, common }
 }
 
 export const REVIEWER = 'aina@example.test'
 
 export function world(t: TestContext, overrides: Partial<Env> = {}) {
-  const { app, places } = openDatabases(t)
+  const { app, common } = openDatabases(t)
   const files = new Map<string, { bytes: Uint8Array; type?: string }>()
   const waiting: Promise<unknown>[] = []
   const env = {
     DB: d1(app),
-    PLACES: d1(places),
+    COMMON: d1(common),
     MEDIA: {
       async put(key: string, bytes: Uint8Array, o?: { httpMetadata?: { contentType?: string } }) {
         files.set(key, { bytes, type: o?.httpMetadata?.contentType })
@@ -180,7 +180,7 @@ export function world(t: TestContext, overrides: Partial<Env> = {}) {
     }
   }
   const settle = () => Promise.all(waiting.splice(0))
-  return { env, app, places, files, call, signIn, settle }
+  return { env, app, common, files, call, signIn, settle }
 }
 
 export const vehicle = (garage: string, extra: Partial<Rows['vehicle']> = {}): Rows['vehicle'] => ({

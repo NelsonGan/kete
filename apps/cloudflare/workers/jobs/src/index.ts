@@ -2,8 +2,9 @@ import { cleanup } from './cleanup.ts'
 import type { Env } from './env.ts'
 import { fuelPrices } from './fuel-prices.ts'
 import { places } from './places.ts'
+import { forecast } from './weather.ts'
 
-const jobs = { 'fuel-prices': fuelPrices, places, cleanup }
+const jobs = { 'fuel-prices': fuelPrices, places, forecast, cleanup }
 type Job = keyof typeof jobs
 // Cloudflare uses UTC. Wednesday's window is 17:30 through 23:30 in Malaysia.
 export const schedule: Record<string, Job> = {
@@ -11,6 +12,7 @@ export const schedule: Record<string, Job> = {
   '5 16 * * *': 'fuel-prices',
   '15 18 * * SAT': 'places',
   '45 19 * * *': 'cleanup',
+  '20 0,6,12,18 * * *': 'forecast',
 }
 
 async function run(job: Job, env: Env) {

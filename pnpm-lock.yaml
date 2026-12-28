@@ -77,6 +77,9 @@ importers:
 
   apps/cloudflare/workers/jobs:
     dependencies:
+      '@kete/data':
+        specifier: workspace:*
+        version: link:../../../../packages/data
       '@kete/shared':
         specifier: workspace:*
         version: link:../../../../packages/shared
