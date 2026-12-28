@@ -35,9 +35,7 @@ pnpm check          # types, tests, Biome, repo rules, native fingerprint
 
 `pnpm sim:run` and `pnpm api:dev` set up the local databases, and sign-in codes are
 printed in the API's log, so no email is needed. `sim:run` uses its own local API.
-Anything else takes the API's address from `EXPO_PUBLIC_API_URL`, in the gitignored
-`apps/mobile/.env.local`. The live address is on `workers.dev`, which names the
-Cloudflare account, so it is not written down in this repository.
+Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise.
 
 ## How the app works
 
@@ -117,9 +115,9 @@ never written here.
 
 | Worker | What it does |
 | --- | --- |
-| `kete-api` | Sign-in, sync, garages, files, photo reading, places, prices, weather, map tiles |
+| `kete-api`, `api.kete.my` | Sign-in, sync, garages, files, photo reading, places, prices, weather, map tiles |
 | `kete-jobs` | On a schedule: pump prices, places, the forecast, clearing out what was deleted |
-| `kete-ota` | Tells an installed app about over-the-air updates, and serves them |
+| `kete-ota`, `ota.kete.my` | Tells an installed app about over-the-air updates, and serves them |
 
 | Store | What is in it |
 | --- | --- |
@@ -143,7 +141,7 @@ Three ways, none with a password: Apple, Google, and a code by email. The app as
 
 | To turn on | Set |
 | --- | --- |
-| Email | A sending domain in Cloudflare Email Service, and `EMAIL_FROM` |
+| Email | Nothing more: codes come from `EMAIL_FROM`, on a domain onboarded to Cloudflare Email Service |
 | Google | `GOOGLE_CLIENT_IDS` on the API, `EXPO_PUBLIC_GOOGLE_*` and `GOOGLE_IOS_URL_SCHEME` in EAS |
 | Apple | The Sign in with Apple capability on the App ID. The `APPLE_*` secrets revoke tokens on deletion |
 
@@ -160,7 +158,7 @@ each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
 | `kete-ota` | `FILE_URL_SECRET` |
 | GitHub, repository | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OTA_D1_READ_TOKEN`, `EXPO_TOKEN`, `ASC_APP_ID` |
 | GitHub, `ota` environment | `HOT_UPDATER_CLOUDFLARE_API_TOKEN`, `HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID`, `HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `HOT_UPDATER_BUNDLE_SIGNING_KEY`, `STORE_BUILD_HANDOFF_KEY` |
-| EAS, `production` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_HOT_UPDATER_API_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` |
+| EAS, `production` | `EXPO_PUBLIC_HOT_UPDATER_API_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` |
 
 The GitHub environment `ota-soak` holds no secrets. Its wait timer is the hour an
 update spends on beta.
@@ -174,14 +172,10 @@ with a default, and never rename, narrow or require one.
 
 ### First store build
 
-1. Put both Workers on a domain. An installed app asks one address for updates for
-   as long as it is installed, so settle it first.
-2. Set `otaOrigin` in `apps/mobile/version.json` and `EXPO_PUBLIC_API_URL` in EAS.
-   A store build with either missing is refused.
-3. Create the client key with `hot-updater`, and set it in EAS.
-4. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
+1. Create the client key with `hot-updater`, and set it in EAS.
+2. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
    public half is `.github/keys/store-build-handoff.pem`.
-5. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
+3. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
    registers it for updates. Google Play receives it as a draft.
 
 ## Over-the-air updates

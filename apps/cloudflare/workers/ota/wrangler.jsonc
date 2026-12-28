@@ -11,7 +11,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  "workers_dev": true,
+  "routes": [{ "pattern": "ota.kete.my", "custom_domain": true }],
+  "workers_dev": false,
   "preview_urls": false,
 
   // Workers Cache: Cloudflare answers from its edge, in two tiers, before this

@@ -16,7 +16,7 @@ export interface Env {
   SCAN_LIMITER?: RateLimit
   API_LIMITER?: RateLimit
 
-  /** This Worker's public origin, which invite links are built on. Empty: whatever it was asked at. */
+  /** This Worker's public origin, which invite links are built on. */
   PUBLIC_URL: string
   BETTER_AUTH_SECRET: string
   APPLE_APP_BUNDLE_IDENTIFIER: string

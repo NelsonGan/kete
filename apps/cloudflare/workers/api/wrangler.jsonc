@@ -7,10 +7,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // On workers.dev until Kete has a domain. Moving is a route here and
-  // EXPO_PUBLIC_API_URL in the EAS environments. That address names the account,
-  // so it is not written down in this repository.
-  "workers_dev": true,
+  "routes": [{ "pattern": "api.kete.my", "custom_domain": true }],
+  "workers_dev": false,
   "preview_urls": false,
 
   // Cloudflare answers from its edge before this Worker runs, for any GET whose
@@ -19,15 +17,14 @@
   "cache": { "enabled": true },
 
   "vars": {
-    "PUBLIC_URL": "",
+    "PUBLIC_URL": "https://api.kete.my",
     "APPLE_APP_BUNDLE_IDENTIFIER": "com.nelsongan.kete",
     "APPLE_CLIENT_IDS": "com.nelsongan.kete",
     // OAuth client ids whose ID tokens are accepted: iOS, then web (which
     // Android's tokens are issued for). Empty: the app hides Google.
     "GOOGLE_CLIENT_IDS": "",
-    // Needs a domain onboarded to Cloudflare Email Service. Empty: codes are not
-    // mailed and the app hides email sign-in.
-    "EMAIL_FROM": "",
+    // Empty: codes are not mailed and the app hides email sign-in.
+    "EMAIL_FROM": "hello@kete.my",
     "REVENUECAT_ENTITLEMENT_ID": "pro",
     "OPENROUTER_MODEL": "anthropic/claude-haiku-5.5",
     "WORKERS_AI_MODEL": "@cf/qwen/qwen3.8-27b"
@@ -51,8 +48,7 @@
     { "binding": "TILES", "bucket_name": "kete-map" }
   ],
   "ai": { "binding": "AI" },
-  // Cloudflare Email Service. Nothing is sent until EMAIL_FROM names an address on a
-  // domain it knows.
+  // Cloudflare Email Service, for sign-in codes.
   "send_email": [{ "name": "EMAIL" }],
   "ratelimits": [
     // Sign-in attempts per address on the network, per minute.

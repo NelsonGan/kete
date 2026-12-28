@@ -260,13 +260,6 @@ export async function handle(request: Request, env: Env, ctx: ExecutionContext):
 
 export default {
   async fetch(request, env, ctx) {
-    // Only while there is no domain, when workers.dev is this Worker's one address.
-    // Set, not copied: the auth instance is kept per `env`. Always https, since
-    // workers.dev answers plain http too and the first to ask would decide.
-    if (!env.PUBLIC_URL) {
-      const { protocol, host } = new URL(request.url)
-      env.PUBLIC_URL = `${env.LOCAL_DEV === 'true' ? protocol : 'https:'}//${host}`
-    }
     try {
       return await handle(request, env, ctx)
     } catch (error) {
