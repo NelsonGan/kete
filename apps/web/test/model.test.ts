@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { formatRm, genIn, regionOfPlate, searchModels } from '@kete/shared'
+import { formatRm, regionOfPlate, searchModels } from '@kete/shared'
 import { pack, unpack, usualYear } from '../src/list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
 import { builtRates, everyModel, jobs, makes, rides } from '../src/rides.ts'
@@ -89,10 +89,9 @@ test('nothing electric is charged for engine oil', () => {
 const list = unpack(JSON.parse(JSON.stringify(pack(everyModel, makes))))
 
 test('the packed list opens to what was put in, and can be searched', () => {
-  // Two shapes in one year, and only the first can be asked for, as in the app.
   for (const { model, rides: shapes } of everyModel)
     for (const [i, gen] of model.gens.entries())
-      for (const r of genIn(model, gen.from) === gen ? (shapes[i] ?? []) : [])
+      for (const r of shapes[i] ?? [])
         assert.deepEqual(list.ride(model.id, gen.from, r.engine), r, `${r.look} ${r.engine}`)
   assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
   assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')

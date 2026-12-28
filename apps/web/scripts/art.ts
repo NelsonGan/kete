@@ -1,4 +1,5 @@
-// Draws the pictures in public/: every vehicle side on, the link previews. Only needed after a change to one of them.
+// Draws the pictures in public/: every vehicle side on, and the link previews. Only
+// needed after a change to one of them.
 //
 //   pnpm --filter @kete/web art [folder of app screenshots]
 //
