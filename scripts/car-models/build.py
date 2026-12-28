@@ -622,6 +622,10 @@ def build(row, sheet, path):
         dy, dx = np.gradient(p, axis=(0, 1))
         normal = np.cross(dx, dy) * sign
         normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
+        # The rows close in on one point on top, too near each other to tell a slope by.
+        crest = smoothstep(0.975, 0.993, p[:, :, 1:2] / H)
+        normal += ([0, 1, 0] - normal) * crest
+        normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
         normal[:, [0, -1], 2] = 0
         normal[-1] = [0, 1, 0]
         # Whatever lies flat above the glass is roof, and only the overhead view has
@@ -642,9 +646,11 @@ def build(row, sheet, path):
         flat *= 1 - smoothstep(rim - 0.07, rim - 0.01, across) * (
             (p[:, :, 1] / H > 0.8) & (p[:, :, 1] / H < 0.975)
         )
-        # Below the top of a side window it is glass, however round the cabin is.
+        # Below the top of a side window it is glass, however round the cabin is. What
+        # lies flat beside it is the roof all the same.
         glazed = np.interp(p[:, :, 0] / L + 0.5, np.linspace(0, 1, 101), told["windows"]) / 100
         clear = smoothstep(glazed - 0.004, glazed + 0.01, p[:, :, 1] / H)
+        clear = np.maximum(clear, smoothstep(0.72, 0.86, normal[:, :, 1]))
         flat *= clear
         flat *= 1 - ring[:, :, 7]
         ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)

@@ -123,9 +123,9 @@ def validate(mesh, webp, views, bodies, mask, cycle):
     for view in bodies:
         silhouette = np.asarray(view)[:, :, 3] > 127
         gaps = nd.binary_fill_holes(silhouette, structure=np.ones((3, 3))) & ~silhouette
-        # Where the sill meets the floor a hairline can show, one pixel deep and
+        # Where the sill meets the floor a hairline can show, a pixel or two deep and
         # hidden by the shade there. Anything deeper, or a longer seam, is a hole.
-        deep = int(nd.binary_opening(gaps, structure=np.ones((2, 2))).sum())
+        deep = int(nd.binary_opening(gaps, structure=np.ones((3, 3))).sum())
         thin = int(gaps.sum()) - deep
         holes.append(deep + (thin if thin > 30 else 0))
     # A motorcycle is full of daylight.

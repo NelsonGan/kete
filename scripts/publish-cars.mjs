@@ -118,7 +118,7 @@ async function send(list) {
       if (++sent % 100 === 0) console.log(`${sent} of ${list.length}`)
     }
   }
-  await Promise.all(Array.from({ length: 6 }, worker))
+  await Promise.all(Array.from({ length: 12 }, worker))
 }
 const put = where === '--local' ? lay : send
 // Each file is named after what is in it, so one that is there needs no sending.
