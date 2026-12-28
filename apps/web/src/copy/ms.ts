@@ -121,7 +121,7 @@ export const ms: Copy = {
     body: 'Kenderaan dan jumlah ialah contoh.',
     from: 'ms',
     list: [
-      ['dash', 'Utama', 'Anggaran baki BUDI95, dan apa yang perlu dibuat'],
+      ['dash', 'Utama', 'Anggaran baki BUDI95 dan servis'],
       ['care', 'Penjagaan', 'Bahagian yang perlu diservis'],
       ['month', 'Sebulan', 'Belanja mengikut hari dan jenis'],
       ['nearby', 'Sekitar', 'Stesen minyak, cuci dan bengkel'],
