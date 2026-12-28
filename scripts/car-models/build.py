@@ -407,7 +407,7 @@ def across_screen(levels, sliver, pillar, floor=0.6):
     return back, out, np.clip(0.5 + step / 0.06, 0, 1) * (step > -0.01)
 
 
-def plate_place(view, limits, levels, L, H, W, front):
+def plate_place(view, limits, levels, floor, L, H, W, front):
     """Where a number plate goes: the plainest 470 by 120 mm in the middle of an
     end, near where most cars have it, and how the car slopes there."""
     rgb, _ = view
@@ -416,6 +416,9 @@ def plate_place(view, limits, levels, L, H, W, front):
     busy = abs(cv2.Sobel(gray, -1, 1, 0)) + abs(cv2.Sobel(gray, -1, 0, 1))
     half = int(235 / W * w)
     low, high, usual = (0.17, 0.36, 0.25) if front else (0.22, 0.6, 0.45)
+    # A tall car's bumper ends higher, and the plate hangs on it, not under it.
+    low = max(low, floor + 95 / H)
+    usual, high = max(usual, low + 0.03), max(high, low + 0.08)
     best = None
     for y in np.arange(low, high, 0.006):
         rows = slice(int((1 - y - 60 / H) * h), int((1 - y + 60 / H) * h))
@@ -432,6 +435,28 @@ def plate_place(view, limits, levels, L, H, W, front):
     return way * (out + 9), y * H, lean
 
 
+# How long a car of each shape usually is, for the ones nobody wrote down.
+LENGTHS = {
+    "hatch": 3950,
+    "sedan": 4650,
+    "coupe": 4400,
+    "wagon": 4600,
+    "suv": 4600,
+    "crossover": 4600,
+    "mpv": 4670,
+    "van": 4700,
+    "pickup": 5270,
+}
+
+
+def size(row, side, end):
+    """Length, height and width in mm. What is not recorded is as the drawing has it:
+    `side` is length over height, and `end` width over height."""
+    length = int(row["lengthMm"] or LENGTHS[row["body"]])
+    height = int(row["heightMm"] or round(length / side))
+    return length, height, int(row["widthMm"] or round(np.clip(height * end, 1400, 2050)))
+
+
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -440,7 +465,6 @@ def smoothstep(a, b, x):
 def build(row, sheet, path):
     if row["body"] in BIKES:
         return card(row, sheet, path)
-    L, H, W = (int(row[k]) for k in ("lengthMm", "heightMm", "widthMm"))
     s, f, b, t = crop(sheet)
     t, tm = t
     rgb, mask = trim(s)
@@ -449,6 +473,7 @@ def build(row, sheet, path):
     b, bm = b_ = trim(b, True)
     front, rear = glass(f), glass(b)
     h, w = mask.shape
+    L, H, W = size(row, w / h, f.shape[1] / f.shape[0])
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
@@ -693,8 +718,8 @@ def build(row, sheet, path):
     sizes[0] = 0
     atlas[:, :, 3] = np.where(sizes[lit] > 330, 255, atlas[:, :, 3])
     plates = [
-        plate_place(f_, limits, levels, L, H, W, True),
-        plate_place(b_, limits, levels, L, H, W, False),
+        plate_place(f_, limits, levels, floor, L, H, W, True),
+        plate_place(b_, limits, levels, floor, L, H, W, False),
     ]
     mesh.write(path, (L, H, W), wheels, atlas, plates)
     return mask

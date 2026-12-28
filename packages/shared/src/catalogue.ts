@@ -96,3 +96,28 @@ export function genIn(model: CatalogueModel, year: number): CatalogueGen {
   const away = (g: CatalogueGen) => (year < g.from ? g.from - year : year - (g.to ?? g.from))
   return byStart.reduce((a, b) => (away(b) < away(a) ? b : a))
 }
+
+const VERSION = /-(\d+)(f(\d*))?$/
+/** 3, 3f and 3f2 in the order they were sold. */
+const versionOf = (look: string): number => {
+  const [, generation, facelift, nth] = VERSION.exec(look) ?? []
+  return Number(generation ?? 0) + (facelift ? 0.1 * Number(nth || 1) : 0)
+}
+
+/**
+ * The look to show for a vehicle: its own when there is a drawing of it, or else the
+ * closest other version of the same model. An older Alphard is still an Alphard.
+ */
+export function drawnLook(look: string, drawn: Record<string, unknown>): string | null {
+  if (look in drawn) return look
+  const model = look.replace(VERSION, '')
+  let best: string | null = null
+  for (const other of Object.keys(drawn)) {
+    if (!other.startsWith(`${model}-`) || other.replace(VERSION, '') !== model) continue
+    const nearer =
+      best === null ||
+      Math.abs(versionOf(other) - versionOf(look)) < Math.abs(versionOf(best) - versionOf(look))
+    if (nearer) best = other
+  }
+  return best
+}

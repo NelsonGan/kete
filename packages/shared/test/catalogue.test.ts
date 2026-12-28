@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   type Catalogue,
   type CatalogueModel,
+  drawnLook,
   findSpec,
   genIn,
   searchModels,
@@ -79,4 +80,14 @@ test('a year picks the shape, and one between two shapes picks the nearer', () =
 test('a saved vehicle finds its figures again, or nothing', () => {
   assert.equal(findSpec(cars, specId(genIn(myvi, 2023), engine('1.5')))?.engine.label, '1.5')
   assert.equal(findSpec(cars, 'perodua-myvi-9/1.5'), null)
+})
+
+test('a version with no drawing borrows the closest one of the same model', () => {
+  const drawn = { 'perodua-myvi-1': 'a', 'perodua-myvi-3f': 'b', 'byd-atto-3-2': 'c' }
+  assert.equal(drawnLook('perodua-myvi-3f', drawn), 'perodua-myvi-3f')
+  assert.equal(drawnLook('perodua-myvi-3f2', drawn), 'perodua-myvi-3f')
+  assert.equal(drawnLook('perodua-myvi-1f', drawn), 'perodua-myvi-1')
+  assert.equal(drawnLook('byd-atto-3-1', drawn), 'byd-atto-3-2')
+  assert.equal(drawnLook('byd-atto-2-1', drawn), null)
+  assert.equal(drawnLook('mazda-mx-5-1', drawn), null)
 })
