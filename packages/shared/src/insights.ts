@@ -13,6 +13,9 @@ export interface FillContext {
   /** What it would take to fill it now. */
   roomMl: number
   budiLeftMl: number
+  // Absent in older contexts kept for the background price check.
+  resetsOn?: DateString
+  nextQuotaMl?: number
 }
 
 export interface FillAdvice {
@@ -23,6 +26,7 @@ export interface FillAdvice {
   /** Sen a litre, always positive. */
   bySen: number
   savesSen: number
+  reset?: DateString
 }
 
 /** Under this nobody changes their evening. */
@@ -44,21 +48,30 @@ export function fillAdvice(
     .filter((w) => w.date > today && w.date <= addDays(today, 7))
     .sort((a, b) => (a.date < b.date ? -1 : 1))[0]
   if (!now || !next || context.roomMl <= 0) return null
-  const cost = (week: PriceWeek) =>
+  const reset =
+    context.resetsOn &&
+    context.nextQuotaMl !== undefined &&
+    today < context.resetsOn &&
+    next.date >= context.resetsOn &&
+    context.grade !== '97'
+  const cost = (week: PriceWeek, left = context.budiLeftMl) =>
     quoteForLitres(context.roomMl, {
       week,
       grade: context.grade,
       region: context.region,
-      budiLeftMl: context.budiLeftMl,
+      budiLeftMl: left,
     })
-  const [before, after] = [cost(now), cost(next)]
+  const [before, after] = [cost(now), cost(next, reset ? context.nextQuotaMl : context.budiLeftMl)]
   const saves = after.amount_sen - before.amount_sen
   if (Math.abs(saves) < WORTH_SEN) return null
-  const by =
-    after.market_sen !== before.market_sen
+  const changedQuota = reset && after.budi_ml !== before.budi_ml
+  const by = changedQuota
+    ? Math.round((saves * 1000) / context.roomMl)
+    : after.market_sen !== before.market_sen
       ? after.market_sen - before.market_sen
       : after.price_sen - before.price_sen
   return {
+    ...(changedQuota ? { reset: context.resetsOn } : {}),
     when: saves > 0 ? 'tonight' : 'wait',
     from: next.date,
     bySen: Math.abs(by),

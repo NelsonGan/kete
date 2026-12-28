@@ -1,11 +1,11 @@
-import { fillAdvice, formatRm, thirstier, type Vehicle } from '@kete/shared'
+import { fillAdvice, thirstier, type Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDriver, useQuota, useReference, useSummary } from '@/data'
-import { sayDate, today } from '@/lib/dates'
+import { today } from '@/lib/dates'
 import { Icon, Notice } from '@/ui'
-import { fillContextOf } from './fill'
+import { fillContextOf, fillMessage } from './fill'
 
 function useFillAdvice(vehicle: Vehicle) {
   const { prices } = useReference()
@@ -22,20 +22,13 @@ export function FillAdviceNotice({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const advice = useFillAdvice(vehicle)
   if (!advice || !vehicle.grade) return null
-  const names = { grade: t(`grades.${vehicle.grade}`), sen: advice.bySen }
-  const amount = formatRm(advice.savesSen)
+  const { title, body } = fillMessage(t, advice, vehicle.grade)
   return (
     <Notice
       look={advice.when === 'tonight' ? 'warn' : 'card'}
       icon="gas-pump-fill"
-      title={
-        advice.when === 'tonight'
-          ? t('insights.tonight', names)
-          : t('insights.wait', { ...names, day: sayDate(advice.from) })
-      }
-      detail={t(advice.when === 'tonight' ? 'insights.tonightDetail' : 'insights.waitDetail', {
-        amount,
-      })}
+      title={title}
+      detail={body}
     />
   )
 }

@@ -8,7 +8,7 @@ import {
   newId,
   type Reminder,
 } from '../src/index.ts'
-import { at, entry, G, myvi, V } from './helpers.ts'
+import { at, entry, fill, G, myvi, V } from './helpers.ts'
 
 const reminder = (extra: Partial<Reminder>): Reminder => ({
   id: newId(),
@@ -142,4 +142,15 @@ test('an electric motorcycle is never reminded of oil it does not have', () => {
   assert.ok(items('petrol', 'kapcai').includes('chain_lube'))
   const oil = firstCare({ kind: 'motorcycle', power: 'petrol', body: 'kapcai' }, null, jobs)[1]
   assert.deepEqual(oil, { item: 'engine_oil', every_km: 3_000, every_months: 6 })
+})
+
+test('a real reading replaces the guessed start for service and other jobs', () => {
+  const car = { ...myvi, start_km: 0, start_at: at('2026-12-18') }
+  const entries = [fill('2026-12-28', 40_200, 30), fill('2026-12-19', 45_000, 30, { guess: true })]
+  const now = context({ kmNow: 40_200 })
+  for (const year of [2023, null]) {
+    const vehicle = { ...car, year }
+    assert.equal(careStatus(reminder({}), vehicle, entries, now).dueKm, 40_000)
+    assert.equal(careStatus(reminder({ item: 'tyres' }), vehicle, entries, now).last.km, 39_700)
+  }
 })

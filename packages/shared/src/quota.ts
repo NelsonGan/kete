@@ -44,6 +44,7 @@ export interface QuotaState {
   usedMl: number
   leftMl: number
   resetsOn: DateString
+  nextQuotaMl: number
   daysLeft: number
   fills: QuotaFill[]
   /** Litres by the end of the month at this pace. */
@@ -70,13 +71,18 @@ export function quotaState(
   const month = monthOf(now)
   let quotaMl = person.quota_ml ?? quotaLitres(steps, month) * 1000
   const fills: QuotaFill[] = entries
-    .filter((e) => e.person_id === person.id && budiMl(e) > 0 && monthOf(e.at) === month)
+    .filter(
+      (e) => e.at <= now && e.person_id === person.id && budiMl(e) > 0 && monthOf(e.at) === month,
+    )
     .sort((a, b) => a.at - b.at)
     .map((e) => ({ entryId: e.id, date: dateOf(e.at), ml: budiMl(e) }))
   const loggedMl = fills.reduce((sum, f) => sum + f.ml, 0)
 
   const checked =
-    person.balance_ml !== null && person.balance_at !== null && monthOf(person.balance_at) === month
+    person.balance_ml !== null &&
+    person.balance_at !== null &&
+    person.balance_at <= now &&
+    monthOf(person.balance_at) === month
       ? { ml: person.balance_ml, at: person.balance_at }
       : null
   let usedMl = loggedMl
@@ -105,6 +111,7 @@ export function quotaState(
     usedMl,
     leftMl: Math.max(0, quotaMl - usedMl),
     resetsOn,
+    nextQuotaMl: person.quota_ml ?? quotaLitres(steps, shiftMonth(month, 1)) * 1000,
     daysLeft: daysBetween(today, resetsOn),
     fills,
     paceMl: Math.max(usedMl, paceMl),

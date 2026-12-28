@@ -17,6 +17,7 @@ import {
   specOf,
   type Vehicle,
   type VehicleKind,
+  validateRow,
   yearsOf,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
@@ -32,6 +33,7 @@ import {
   useReference,
   useVehicles,
 } from '@/data'
+import { Refused } from '@/features/log/parts'
 import { BodyPicker, ChargesAt, type Goes, GoesIn, powerFor } from '@/features/vehicle/details'
 import { ModelSheet } from '@/features/vehicle/ModelSheet'
 import { type Styled, StyleEditor } from '@/features/vehicle/StyleEditor'
@@ -174,6 +176,7 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
     sort: count,
     archived_at: null,
   }
+  const checked = validateRow('vehicle', vehicle)
   const tax = roadTaxSen(vehicle, reference.roadTax)
 
   const next = () => {
@@ -181,10 +184,14 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
       setMissing(true)
       return
     }
-    setStep('style')
+    if (checked.ok) setStep('style')
   }
   const done = () => {
-    addVehicle(vehicle, engine ?? null)
+    if (!checked.ok) {
+      setStep('about')
+      return
+    }
+    addVehicle(checked.row, engine ?? null)
     choose(vehicle.id)
     toast({ title: t('vehicle.ready', { name: vehicle.model ?? vehicle.plate }) })
     router.dismissTo('/')
@@ -219,7 +226,7 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
     <Screen
       keyboard
       bar={bar}
-      footer={<Button title={t('next')} onPress={next} />}
+      footer={<Button title={t('next')} disabled={!!plate && !checked.ok} onPress={next} />}
       className="gap-4"
     >
       <Text variant="title" accessibilityRole="header" style={{ paddingTop: 6 }}>
@@ -327,12 +334,13 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
       <Field
         label={`${t('vehicle.odometer')}, ${t('vehicle.odometerUnsure').toLowerCase()}`}
         value={odometer}
-        onChangeText={(text) => setOdometer(text.replace(/\D/g, '').slice(0, 7))}
+        onChangeText={(text) => setOdometer(text.replace(/\D/g, ''))}
         keyboardType="number-pad"
         // Left alone, this is where the car is taken to be until there is a reading.
         placeholder={formatKm(kmForAge(kind, spec ? year : null, Date.now()))}
         suffix="km"
       />
+      <Refused field={checked.ok || (!plate && checked.field === 'plate') ? null : checked.field} />
       {power === 'ev' && spec?.engine.power === 'ev' ? (
         <Section title={t('vehicle.chargeMost')}>
           <ChargesAt value={chargesAt} onChange={setChargesAt} />

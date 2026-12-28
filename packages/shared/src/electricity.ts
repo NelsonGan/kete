@@ -1,3 +1,4 @@
+import { energyAddedWh } from './energy.ts'
 import { clockOf, dateOf, startOfDate, weekdayOf } from './time.ts'
 
 /** TNB's domestic time-of-use option, in sen per kWh with everything included. */
@@ -32,6 +33,7 @@ export function nextOffPeak(now: number, tariff: HomeTariff): number {
 export interface ChargePlan {
   startAt: number
   endAt: number
+  storedWh: number
   energyWh: number
   costSen: number
 }
@@ -48,8 +50,8 @@ export function planHomeCharge(input: {
   tariff: HomeTariff
   timeOfUse: boolean
 }): ChargePlan {
-  const stored = (Math.max(0, input.toPercent - input.fromPercent) / 100) * input.batteryWh
-  const energyWh = stored * WALL_LOSS
+  const storedWh = energyAddedWh(input.fromPercent, input.toPercent, input.batteryWh)
+  const energyWh = storedWh * WALL_LOSS
   const startAt = input.timeOfUse ? nextOffPeak(input.now, input.tariff) : input.now
   const hours = energyWh / 1000 / input.chargerKw
   const endAt = startAt + hours * 3_600_000
@@ -61,5 +63,5 @@ export function planHomeCharge(input: {
     const slice = Math.min(step, endAt - at) / 3_600_000
     costSen += slice * input.chargerKw * homeRate(at, input.tariff, input.timeOfUse)
   }
-  return { startAt, endAt, energyWh: Math.round(energyWh), costSen: Math.round(costSen) }
+  return { startAt, endAt, storedWh, energyWh: Math.round(energyWh), costSen: Math.round(costSen) }
 }
