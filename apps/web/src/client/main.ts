@@ -221,6 +221,7 @@ async function park(greet = false) {
     if (ride.look !== wanted || shown === wanted) return
     canvas.hidden = true
     picture.style.visibility = ''
+    turns(false)
     void dress()
   }
 }
