@@ -33,7 +33,7 @@ SHAPE   at       corners, joined by straight edges with rounded corners. A third
         holes    cut right through.   bolts  [x, y] or [x, y, radius]
         bulbs    [x, y, radius] and drl [point...] in a lens
 wheel   at, r    hub and outside radius.   tyre  height of the rubber, 3
-        style    straight, y, twin, swirl, blade, solid or wire.   spokes  how many
+        style    straight, y, twin (pairs), swirl, blade, solid or wire.   spokes  how many
         lean     degrees a spoke leans.   look  of the rim: black, metal, gold, paint
         disc     its radius.   slots  true for a disc with long slots
         drum     radius of a drum brake.   block  true for a chunky tread
@@ -59,6 +59,9 @@ chain   from, to, r   [radius at from, radius at to]
 caliper at, size, turn, look
 blinker at, size, turn: a bullet shaped indicator
 
+Slits between panels are filled in dark by themselves. Anything wider that should not be
+see-through needs a `void` shape behind it.
+
 Beside the picture goes `<look>.paint.png`, white where it is painted and black elsewhere.
 """
 
@@ -80,7 +83,7 @@ LOOKS = {
     "gloss": (("#33363a", "#17191b", "#0d0e0f"), "#dfe4e8", "#000000", "#050505", 0.6, 0.7),
     "seat": (("#45474a", "#2f3133", "#1b1c1e"), "#8b8f93", "#060707", "#0b0c0d", 0.5, 0.9),
     "rubber": (("#2f3134", "#222426", "#151617"), "#6d7175", "#040404", "#090a0a", 0.4, 0.8),
-    "metal": (("#eef0f1", "#c4c7ca", "#94989c"), "#ffffff", "#53575b", "#2b2e31", 0.9, 0.7),
+    "metal": (("#dfe1e3", "#b3b7ba", "#83878b"), "#ffffff", "#53575b", "#2b2e31", 0.9, 0.7),
     "dark": (("#5a5d61", "#3b3e41", "#232527"), "#a9adb1", "#0a0b0c", "#0d0e0f", 0.6, 0.8),
     "chrome": (("#f7f9fa", "#aab0b5", "#5f666c"), "#ffffff", "#2e3337", "#202427", 0.9, 0.6),
     "gold": (("#ecd29a", "#c7a261", "#8d6c36"), "#fff1cf", "#4c3815", "#2f240f", 0.8, 0.7),
@@ -89,7 +92,7 @@ LOOKS = {
     "void": (("#17181a", "#121314", "#0c0d0e"), "#3a3d40", "#000000", "#08090a", 0.0, 0.0),
     "mesh": (("#1c1e20", "#17181a", "#101112"), "#4a4e52", "#000000", "#08090a", 0.3, 0.5),
     "lens": (("#f4f7f8", "#c5cbcf", "#8e969b"), "#ffffff", "#3c4347", "#15181a", 0.9, 0.9),
-    "red": (("#f0333a", "#c4141f", "#8a0a14"), "#ff9a96", "#4a0208", "#22060a", 0.7, 0.8),
+    "red": (("#d8202a", "#b00f1a", "#780710"), "#ff7d78", "#4a0208", "#22060a", 0.7, 0.8),
     "amber": (("#ffb861", "#ee8a22", "#b45f10"), "#ffe2b5", "#6a3303", "#2f1a07", 0.7, 0.7),
     "screen": (("#6a7074", "#3b4043", "#1d2022"), "#e8edf0", "#0b0c0d", "#0c0d0e", 0.9, 0.5),
     "clear": (("#e9eeec", "#c6cecb", "#a3adaa"), "#ffffff", "#6d7774", "#4a5250", 0.9, 0.4),
@@ -116,6 +119,12 @@ def look_of(name):
     rgb = [int(name[i : i + 2], 16) for i in (1, 3, 5)]
     mix = lambda to, k: "#" + "".join(f"{round(c + (to - c) * k):02x}" for c in rgb)
     return (mix(255, 0.12), name, mix(0, 0.22)), mix(255, 0.6), mix(0, 0.6), mix(0, 0.8), 0.6, 0.6
+
+
+def tones_of(look):
+    """The five tones across a tube. A look without its own set makes one."""
+    (top, middle, low), light, shade = look_of(look)[:3]
+    return TUBES.get(look) or (top, light, middle, low, shade)
 
 
 def key(name):
@@ -186,7 +195,7 @@ class Drawing:
             nx, ny = -nx, -ny
         x, y = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
         name = self.name()
-        tones = TUBES.get(look) or (*look_of(look)[0][:1], look_of(look)[1], *look_of(look)[0][1:], look_of(look)[2])
+        tones = tones_of(look)
         stops = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, 0.24, 0.46, 0.74, 1), tones))
         self.defs.append(f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{x + nx * half:.1f}" y1="{y + ny * half:.1f}" x2="{x - nx * half:.1f}" y2="{y - ny * half:.1f}">{stops}</linearGradient>')
         return f'{painted(look)}fill="url(#{name})"'
@@ -199,7 +208,7 @@ class Drawing:
         clip = self.clip(d, rule)
         self.add(f'<path d="{d}" {self.fill(look)} fill-rule="{rule}"/><g clip-path="url(#{clip})">')
         self.add(
-            f'<g class="s"><path d="{d}" fill="none" stroke="{shade}" stroke-width="{15 * deep:.1f}" opacity="{down * 0.62:.2f}" filter="url(#b4)" transform="translate(0 {3.5 * deep:.1f})"/>'
+            f'<g class="s"><path d="{d}" fill="none" stroke="{shade}" stroke-width="{15 * deep:.1f}" opacity="{down * 0.62:.2f}" filter="url(#b4)" transform="translate(0 {-6 * deep:.1f})"/>'
             f'<path d="{d}" fill="none" stroke="{light}" stroke-width="{3.4 * deep:.1f}" opacity="{up * 0.62:.2f}" filter="url(#b1)" transform="translate(0 {2.3 * deep:.1f})"/></g>'
         )
         if grain:
@@ -220,7 +229,7 @@ class Drawing:
     def rod(self, points, wide, look, smooth=True):
         """A bent tube, hose or wire: lines of light and shade laid over one another."""
         d = curve(points, False, 0.4) if smooth else "M" + "L".join(f"{p[0]:.1f} {p[1]:.1f}" for p in points)
-        t = TUBES.get(look, TUBES["black"])
+        t = tones_of(look)
         ends = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
         paint = 'class="ps" ' if look == "paint" else ""
         self.add(
@@ -238,10 +247,11 @@ class Drawing:
 
     def bolt(self, c, r=6.5, look="metal"):
         """A socket bolt on its washer."""
-        self.disc(c, r, "void", 0)
-        self.disc(c, r * 0.8, look, 0.6)
-        self.ring((c[0], c[1] - r * 0.06), r * 0.6, "#ffffff", r * 0.13, 0.7)
-        self.disc(c, r * 0.36, "dark", 0.5)
+        self.add(f'<circle class="s" cx="{c[0]:.1f}" cy="{c[1] + r * 0.15:.1f}" r="{r * 1.08:.1f}" fill="#000" opacity=".45"/>')
+        self.disc(c, r * 0.92, "dark" if look == "dark" else "silver", 0.7)
+        self.disc(c, r * 0.64, look, 0.5)
+        six = "L".join(f"{x:.1f} {y:.1f}" for x, y in (polar(c, r * 0.32, 60 * i) for i in range(6)))
+        self.add(f'<path d="M{six}Z" fill="#33373a"/>')
 
 
 def shape(g, spec):
@@ -294,10 +304,10 @@ def shape(g, spec):
     for line in spec.get("drl", []):
         inside.append(f'<path class="s" d="{curve(px(line), False)}" fill="none" stroke="#7c868c" stroke-width="6" opacity=".6" filter="url(#b1)"/><path class="s" d="{curve(px(line), False)}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>')
     if look in ("lens", "red", "amber"):
-        inside.append(f'<g class="s" fill="none"><path d="{d}" stroke="#101314" stroke-width="7" opacity=".85"/><path d="{d}" stroke="{light}" stroke-width="1.2" opacity=".6" transform="translate(0 1) "/></g>')
+        inside.append(f'<g class="s" fill="none"><path d="{d}" stroke="#101314" stroke-width="4.6" opacity=".85"/><path d="{d}" stroke="{light}" stroke-width="1.2" opacity=".6" transform="translate(0 1) "/></g>')
     if holes:
         whole = d + "".join(holes)
-    g.body(whole, look, "".join(inside), {"seat": 0.22, "black": 0.05}.get(look, 0), deep=deep, rule="evenodd")
+    g.body(whole, look, "".join(inside), {"seat": 0.09, "black": 0.025}.get(look, 0), deep=deep, rule="evenodd")
     for b in spec.get("bolts", []):
         g.bolt(px([b])[0][:2], (b[2] if len(b) > 2 else 0.62) * S)
 
@@ -336,7 +346,7 @@ def slats(vent, spec):
 
 def glint(x, y, w, h, look):
     """The reflector and ribs seen through a lens."""
-    dark, light = {"red": ("#6d0510", "#ff7b74"), "amber": ("#a8560c", "#ffe0ae")}.get(look, ("#6f797f", "#ffffff"))
+    dark, light = {"red": ("#5c030c", "#f2414a"), "amber": ("#a8560c", "#ffe0ae")}.get(look, ("#8a959b", "#ffffff"))
     out = []
     for k, wide, ink, o in ((0.02, 0.2, light, 0.75), (0.24, 0.07, dark, 0.7), (0.34, 0.16, light, 0.55), (0.55, 0.12, dark, 0.65), (0.7, 0.05, light, 0.9), (0.8, 0.14, dark, 0.4)):
         a = x + w * k
@@ -348,7 +358,7 @@ def glint(x, y, w, h, look):
 
 
 def bulb(x, y, r):
-    return f'<g class="s"><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 1.2:.1f}" fill="#1a1e21"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="url(#bulb)"/><ellipse cx="{x - r * 0.3:.1f}" cy="{y - r * 0.4:.1f}" rx="{r * 0.3:.1f}" ry="{r * 0.18:.1f}" fill="#fff"/></g>'
+    return f'<g class="s"><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 1.15:.1f}" fill="#8b959b"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="url(#bulb)"/><ellipse cx="{x - r * 0.3:.1f}" cy="{y - r * 0.4:.1f}" rx="{r * 0.3:.1f}" ry="{r * 0.18:.1f}" fill="#fff"/></g>'
 
 
 def wheel(g, spec):
@@ -389,10 +399,10 @@ def wheel(g, spec):
         elif style == "twin":
             for i in range(n):
                 a = i * step + 90
-                rays += [(polar(c, hub * 0.9, a + s * 34), polar(c, lip * 1.02, a + s * step * 0.2 + lean), 0.13, 0.085) for s in (-1, 1)]
+                rays += [(polar(c, hub * 0.9, a + s * 34), polar(c, lip * 1.02, a + s * step * 0.14 + lean), 0.13, 0.085) for s in (-1, 1)]
         else:
             # Leaning spokes leave the hub off its middle, as a wheel's do.
-            wide = {"swirl": (0.12, 0.07), "blade": (0.26, 0.2)}.get(style, (0.14, 0.09))
+            wide = {"swirl": (0.12, 0.07), "blade": (0.26, 0.2)}.get(style, (0.2, 0.13))
             rays = [(polar(c, hub * 0.8, i * step + 90 - lean * 1.5), polar(c, lip * 1.02, i * step + 90 + lean * 0.35), *wide) for i in range(n)]
         for p, q, wa, wb in rays:
             spoke(g, p, q, wa * lip, wb * lip, base, light, dark, paint, style == "swirl")
@@ -457,8 +467,8 @@ def tyre(g, c, R, bead, circle, block):
             p, q, r = polar(c, R - 1.5, a), polar(c, R - (R - wall) * 0.55, a + 4.2), polar(c, wall + (4 if i % 2 else 1.5), a + 6.2)
         part = f"M{p[0]:.1f} {p[1]:.1f}Q{q[0]:.1f} {q[1]:.1f} {r[0]:.1f} {r[1]:.1f}"
         cuts += part
-    lights = f'<path d="{cuts}" stroke="#5d6165" stroke-width="1.2" opacity=".55" transform="translate(1.3 1.3)"/>'
-    g.add(f'<g class="s" fill="none" stroke-linecap="round">{lights}<path d="{cuts}" stroke="#070808" stroke-width="{3.2 if block else 2.2}"/></g>')
+    lights = f'<path d="{cuts}" stroke="#5d6165" stroke-width="1" opacity=".4" transform="translate(1.3 1.3)"/>'
+    g.add(f'<g class="s" fill="none" stroke-linecap="round">{lights}<path d="{cuts}" stroke="#070808" stroke-width="{2.2 if block else 1.7}" opacity=".85"/></g>')
     g.ring(c, R - 0.8, "#0a0b0b", 1.6, 1)
 
 
@@ -511,11 +521,11 @@ def engine(g, spec):
     for i in range(len(case)):
         p, q = toward(case[i], 0.16), toward(case[i], 0.46)
         inside += f'<path d="M{p[0]:.1f} {p[1]:.1f}L{q[0]:.1f} {q[1]:.1f}" stroke="{ink}" stroke-width="3.4" opacity=".35"/><path d="M{p[0]:.1f} {p[1] - 2:.1f}L{q[0]:.1f} {q[1] - 2:.1f}" stroke="{lit}" stroke-width="1.6" opacity=".6"/>'
-    g.body(d, look, inside + "</g>", 0.05)
+    g.body(d, look, inside + "</g>")
     for p in case:
         q = toward(p, 0.045)
-        g.disc(q, 7.6, look)
-        g.bolt(q, 5.2)
+        g.disc(q, 6.2, look)
+        g.bolt(q, 4.6)
     for x, y, r in [*spec.get("covers", []), (c[0] / S, -c[1] / S, spec["r"])]:
         big = r == spec["r"]
         p, r = (x * S, -y * S), r * S
@@ -549,7 +559,7 @@ def cylinder(g, spec, look):
         for i in range(fins):
             y0 = -step * (i + 0.4)
             k = 0.5 if i < fins * 0.65 else 0.46
-            g.add(f'<path d="{rect(-w * k, y0, w * k, y0 - step * 0.5, 1.6)}" {g.fill("metal" if pale else "dark")}/><path class="s" d="M{-w * k + 2:.1f} {y0 - step * 0.42:.1f}H{w * k - 2:.1f}" stroke="{lit}" stroke-width="1.1" opacity=".8"/><path class="s" d="M{-w * k:.1f} {y0 + 0.4:.1f}H{w * k:.1f}" stroke="#08090a" stroke-width="1.4"/>')
+            g.add(f'<path d="{rect(-w * k, y0, w * k, y0 - step * 0.5, 1.6)}" {g.fill("#8f9397" if pale else "dark")}/><path class="s" d="M{-w * k + 2:.1f} {y0 - step * 0.42:.1f}H{w * k - 2:.1f}" stroke="{lit}" stroke-width="1.1" opacity=".8"/><path class="s" d="M{-w * k:.1f} {y0 + 0.4:.1f}H{w * k:.1f}" stroke="#08090a" stroke-width="1.4"/>')
         for k in (-0.2, 0.2):
             g.add(f'<path class="s" d="M{w * k:.1f} 0V{-h * 0.86:.1f}" stroke="{ink}" stroke-width="3" opacity=".6"/>')
     else:
@@ -661,8 +671,8 @@ def shock(g, spec):
     g.tube(at(end - 0.02), at(end + 0.03), w * 1.12, w * 1.12, look, 0.3)
     g.tube(at(0.02), at(k), w * 0.94, w * 1.02, look, 0.16)
     for p in (a, b):
-        g.disc(p, w * 0.42, "black")
-        g.bolt(p, w * 0.34)
+        g.disc(p, w * 0.36, "black")
+        g.bolt(p, w * 0.3)
 
 
 def bar(g, spec):
@@ -736,7 +746,7 @@ def mirror(g, spec):
     g.tube((foot[0], foot[1] + 4), (foot[0], foot[1] - 12), 12, 9, "rubber", 0.2)
     line = [place(p) for p in ridge]
     inside = f'<g class="s" fill="none"><path d="{curve(line)}" stroke="#000" stroke-width="13" opacity=".45" filter="url(#b3)" transform="translate(-4 7)"/><path d="{curve(line)}" stroke="{g.fade(line[0], line[-1], "#b7bcc0", 0.7)}" stroke-width="2"/></g>'
-    g.body(curve([place(p) for p in pts], True, 0.3), spec.get("look", "black"), inside, 0.05)
+    g.body(curve([place(p) for p in pts], True, 0.3), spec.get("look", "black"), inside, 0.025)
 
 
 def peg(g, spec):
@@ -813,12 +823,13 @@ DEFS = """
 <filter id="b3" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
 <filter id="b4" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="4.5"/></filter>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.6 0 0 0 -1.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="close" x="-2%" y="-2%" width="104%" height="104%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feColorMatrix values="0 0 0 0 .06  0 0 0 0 .065  0 0 0 0 .07  0 0 0 20 -11"/></filter>
 <linearGradient id="tyrelight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9095" stop-opacity=".42"/><stop offset=".3" stop-color="#8b9095" stop-opacity=".08"/><stop offset=".55" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
 <linearGradient id="rimlight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
 <linearGradient id="brake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e3e4"/><stop offset=".3" stop-color="#b9bcbe"/><stop offset=".5" stop-color="#dcdedf"/><stop offset=".72" stop-color="#a9acaf"/><stop offset="1" stop-color="#cfd1d3"/></linearGradient>
-<linearGradient id="cast" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#e4e6e7"/><stop offset=".5" stop-color="#bcbfc2"/><stop offset="1" stop-color="#93979a"/></linearGradient>
+<linearGradient id="cast" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#d3d5d7"/><stop offset=".5" stop-color="#a9adb0"/><stop offset="1" stop-color="#7f8387"/></linearGradient>
 <linearGradient id="castdark" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#55585c"/><stop offset=".5" stop-color="#36393c"/><stop offset="1" stop-color="#232527"/></linearGradient>
-<radialGradient id="bulb"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#dfe5e8"/><stop offset=".75" stop-color="#6b757b"/><stop offset="1" stop-color="#262c30"/></radialGradient>
+<radialGradient id="bulb"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#f1f5f6"/><stop offset=".62" stop-color="#a7b1b6"/><stop offset=".8" stop-color="#dfe5e8"/><stop offset="1" stop-color="#59646a"/></radialGradient>
 <pattern id="honey" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M0 4L2.2 0H6.8L9 4L6.8 8H2.2Z" fill="none" stroke="#45494d" stroke-width="1.2"/></pattern>
 """
 # The paint map is the same drawing in two colours, without the shading.
@@ -840,12 +851,18 @@ def ordered(bike):
 
 def draw(bike):
     g = Drawing()
+    body = []
     for name, spec in ordered(bike):
         kind = spec.get("is", name if name in KINDS else "shape")
         try:
+            start = len(g.out)
             KINDS[kind](g, spec)
+            if kind not in ("wheel", "chain"):
+                body += g.out[start:]
         except Exception as error:
             raise ValueError(f"part {name!r} ({kind}): {error!r}") from error
+    # Panels never quite meet. What shows between them is dark, not the sky.
+    g.out.insert(0, f'<g class="s" filter="url(#close)">{"".join(body)}</g>')
     return g
 
 

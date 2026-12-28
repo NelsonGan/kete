@@ -320,7 +320,10 @@ def glazing(car):
     rear: `back` from the outline, `post` the pillar after it, both in percent of the
     length, and `out`, how much of the half width at that height is glass."""
     s = car["side"]
-    found = {"mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100]}
+    found = {
+        "mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100],
+        "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
+    }
     line = along([[p[0], p[1], *p[2:]] for p in s["outline"]])
     for name, x, sign in (("front", s["windscreen"], 1), ("rear", s["rearscreen"], -1)):
         glass, body = car[name]["glass"], [[p[0], p[1]] for p in along(car[name]["outline"])]

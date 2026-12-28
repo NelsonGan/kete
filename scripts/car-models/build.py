@@ -305,7 +305,7 @@ def wheel(mesh, x, r, tyre, L, H, W, sign, floor):
     mesh.grid(backing, np.zeros((2, 2, 2)), 2)
 
 
-def mirror(mesh, anchor, L, H, W, sign, surface):
+def mirror(mesh, anchor, L, H, W, sign, surface, black=False):
     # Anchor the door mirror at the sail panel. Separate the painted
     # cap from the smoked reverse face and dark mounting foot.
     u, v = anchor
@@ -326,7 +326,7 @@ def mirror(mesh, anchor, L, H, W, sign, surface):
         uv,
         4,
         normals=normals,
-        end=np.broadcast_to(np.clip((-y - 0.15) * 3, 0, 1), dx.shape),
+        end=np.broadcast_to(np.clip((-y - 0.15) * 3, float(black), 1), dx.shape),
         top=np.clip((-dx - 0.4) * 7, 0, 1),
     )
 
@@ -539,8 +539,10 @@ def build(row, sheet, path):
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
     known = Path(sheet).with_suffix(".json")
+    black_mirror = False
     if known.exists():
-        anchor = json.loads(known.read_text())["mirror"]
+        note = json.loads(known.read_text())
+        anchor, black_mirror = note["mirror"], note.get("blackMirror", False)
     else:
         anchor = mirror_anchor(rgb)
         rgb = without_mirror(rgb, anchor, L, H)
@@ -614,7 +616,7 @@ def build(row, sheet, path):
         joins, posts = told
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
-        mirror(mesh, anchor, L, H, W, sign, surface)
+        mirror(mesh, anchor, L, H, W, sign, surface, black_mirror)
         parts = []
         for face in (0, 1):
             edge = limits[:, face, None]
@@ -900,6 +902,9 @@ def card(row, sheet, path):
     keep = np.bincount(labels.ravel()) > foreground.size * 0.00035
     keep[0] = False
     foreground = keep[labels]
+    # A picture drawn from a description comes with a map of what is paint.
+    told = Path(sheet).with_suffix(".paint.png")
+    known = np.array(Image.open(told).convert("L")) if told.exists() else None
     ys, xs = np.where(foreground)
     box = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
     rgb = rgba[box][:, :, :3].copy()
@@ -910,11 +915,20 @@ def card(row, sheet, path):
     rgb_float = rgb.astype(float)
     key = np.minimum(rgb_float[:, :, 0], rgb_float[:, :, 2]) - rgb_float[:, :, 1]
     key[old_height:] = 0
-    paint = nd.gaussian_filter(np.clip((key - 12) / 42, 0, 1), 1.15)
+    if known is None:
+        paint = nd.gaussian_filter(np.clip((key - 12) / 42, 0, 1), 1.15)
+    else:
+        paint = np.zeros(mask.shape)
+        paint[:old_height] = known[box] / 255
     if ((paint > 0.6) & mask).mean() < 0.025:
         raise ValueError("missing magenta panels")
     tone = np.clip(80 + 0.59 * rgb_float[:, :, 0] + 0.22 * rgb_float[:, :, 1], 60, 255)
-    rgb = np.where((paint > 0.045)[:, :, None], tone[:, :, None], rgb)
+    if known is None:
+        rgb = np.where((paint > 0.045)[:, :, None], tone[:, :, None], rgb)
+    else:
+        # Where paint meets something else, take the magenta out of that something.
+        rest = np.where((paint > 0) & (key > 12), rgb_float[:, :, 1] + 12, rgb_float.transpose(2, 0, 1)).transpose(1, 2, 0)
+        rgb = tone[:, :, None] * paint[:, :, None] + rest * (1 - paint[:, :, None])
     # Dilate interior colours into the transparent border, avoiding a green fringe.
     inside = nd.binary_erosion(mask)
     rgb = rgb[
