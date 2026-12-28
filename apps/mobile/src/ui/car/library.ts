@@ -34,13 +34,16 @@ function folder(): Directory {
 async function fetchFile(name: string): Promise<File> {
   const file = new File(folder(), name)
   if (file.exists) return file
-  const part = new File(folder(), `${name}.part`)
-  if (part.exists) part.delete()
+  // Its own name for each try, so two at once never take the file from each other.
+  const part = new File(Paths.cache, `${name}.${Math.random().toString(36).slice(2)}`)
   await File.downloadFileAsync(`${env.apiUrl}/cars/${name}`, part)
-  part.move(new File(folder(), name))
+  const kept = new File(folder(), name)
+  if (kept.exists) part.delete()
+  else part.move(kept)
   return new File(folder(), name)
 }
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const loaded = new Map<string, Model>()
 const loading = new Map<string, Promise<Model>>()
 
@@ -48,7 +51,7 @@ function loadCar(look: string, version: string): Promise<Model> {
   const key = `${look}.${version}`
   let work = loading.get(key)
   if (!work) {
-    work = (async () => {
+    const load = async () => {
       const [mesh, picture] = await Promise.all([
         fetchFile(`${key}.kcar`),
         fetchFile(`${key}.webp`),
@@ -56,7 +59,8 @@ function loadCar(look: string, version: string): Promise<Model> {
       const model = await prepare(mesh.uri, picture.uri)
       loaded.set(key, model)
       return model
-    })()
+    }
+    work = load().catch(() => wait(1_500).then(load))
     loading.set(key, work)
     // A failure is tried again next time, and not remembered as the answer.
     work.catch(() => loading.delete(key))
