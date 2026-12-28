@@ -352,28 +352,6 @@ def plate_place(view, limits, levels, floor, L, H, W, front, told=None):
     return way * (out + 9), y * H, lean
 
 
-# How long a car of each shape usually is, for the ones nobody wrote down.
-LENGTHS = {
-    "hatch": 3950,
-    "sedan": 4650,
-    "coupe": 4400,
-    "wagon": 4600,
-    "suv": 4600,
-    "crossover": 4600,
-    "mpv": 4670,
-    "van": 4700,
-    "pickup": 5270,
-}
-
-
-def size(row, side, end):
-    """Length, height and width in mm. What is not recorded is as the drawing has it:
-    `side` is length over height, and `end` width over height."""
-    length = int(row["lengthMm"] or LENGTHS[row["body"]])
-    height = int(row["heightMm"] or round(length / side))
-    return length, height, int(row["widthMm"] or round(np.clip(height * end, 1400, 2050)))
-
-
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -394,7 +372,7 @@ def build(row, sheet, path):
     b, bm = b_ = trim(b, True)
     front, rear = glass(f), glass(b)
     h, w = mask.shape
-    L, H, W = size(row, w / h, f.shape[1] / f.shape[0])
+    L, W, H = told["size"]
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)

@@ -28,7 +28,7 @@
   "signal": {"look":"lens","smooth":true,"at":[[73.9,38.1,"c"],[77.4,36.9],[81,34.4],[81.5,33.5,"c"],[77.6,34.3]]},
   "signalAmber": {"look":"amber","at":[[75.8,36.6],[76.8,36.6],[77,35.4],[76.4,35.3]],"round":0.4},
   "flapFront": {"smooth":true,"at":[[76.2,26,"c"],[72,21],[70.1,17],[69.7,8.8,"c"],[71.2,11.4],[72.4,17.6],[76.4,23.4,"c"]],"creases":[[0.6,[75.4,24.8],[71.6,19],[70.2,11]]]},
-  "front": {"is":"wheel","at":[86.4,13.8],"r":13.6,"tyre":3.2,"style":"straight","spokes":5,"lean":6,"disc":5.4},
+  "front": {"is":"wheel","at":[86.4,13.6],"r":13.6,"tyre":3.2,"style":"straight","spokes":5,"lean":6,"disc":5.4},
   "fork": {"top":[79.2,26],"foot":[86.6,12.8],"width":2.4,"split":0.05,"look":"metal","seal":"metal"},
   "hose": {"is":"bar","along":[[76.2,28],[76,23.6],[78,19.6],[79.6,16.6],[80,14]],"wide":0.6,"look":"rubber"},
   "caliper": {"at":[82,13.6],"size":3.5,"look":"gold"},

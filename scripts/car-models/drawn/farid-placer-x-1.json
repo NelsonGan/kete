@@ -1,0 +1,6 @@
+{
+  "like": "cam-placer-x-1",
+  "side": {
+    "wheel": {"style":"cover","spokes":8}
+  }
+}

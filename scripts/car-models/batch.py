@@ -94,10 +94,17 @@ def main():
         code = shared + kits[bool(spec.get("bike"))]
         return hashlib.sha256(code + json.dumps(spec).encode()).hexdigest()[:16]
 
-    origin = {look: stamp(look) for look in described}
+    origin, broken = {}, {}
+    for look in described:
+        # One that is half written, or `like` one that is not there, waits its turn.
+        try:
+            origin[look] = stamp(look)
+        except (ValueError, OSError) as e:
+            broken[look] = f"cannot be read: {e}"
     todo = [
         look
         for look in (args.looks or [look for look in known if look in described])
+        if look in origin
         if args.all or args.looks or index.get(look, {}).get("from") != origin[look]
     ]
     jobs = max(1, min(args.jobs, len(todo) // 4 + 1))
@@ -129,7 +136,7 @@ def main():
                 index[look] = {**entry, "from": origin[look]}
     # A vehicle whose description is gone is gone.
     index = {look: entry for look, entry in index.items() if look in described}
-    failures = {look: why for look, why in failures.items() if look in described}
+    failures = {look: why for look, why in failures.items() if look in described} | broken
     write(root / "index.json", [index[look] for look in known if look in index])
     write(root / "failures.json", failures)
     print(f"{len(todo)} made, {len(index)} in all, {len(failures)} failed")
