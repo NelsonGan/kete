@@ -119,6 +119,34 @@ test('a deleted vehicle takes its history with it', async (t) => {
   assert.equal((app.prepare('SELECT COUNT(*) AS n FROM entry').get() as { n: number }).n, 0)
 })
 
+test('a phone that puts a deleted vehicle back hears that its history went', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  const myvi = vehicle(aina.garage)
+  const tank = fill(myvi)
+  await aina.mutate(put('vehicle', myvi), put('entry', tank))
+  const behind = (await aina.sync()).body.cursor
+  await aina.mutate(del('vehicle', myvi.id, aina.garage))
+  // The other phone was offline and only renamed it.
+  await aina.mutate(put('vehicle', { ...myvi, name: 'Merah' }))
+  const { body } = await aina.sync(behind)
+  assert.equal(body.rows.vehicle[0].name, 'Merah')
+  assert.deepEqual(body.gone, [{ table: 'entry', id: tank.id, garage_id: aina.garage }])
+})
+
+test('a refused change does not take back that the row was deleted', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  const myvi = vehicle(aina.garage)
+  const tank = fill(myvi)
+  await aina.mutate(put('vehicle', myvi), put('entry', tank))
+  const behind = (await aina.sync()).body.cursor
+  await aina.mutate(del('vehicle', myvi.id, aina.garage))
+  assert.deepEqual(codes(await aina.mutate(put('entry', tank))), ['missing_parent'])
+  const { body } = await aina.sync(behind)
+  assert.equal(body.gone.length, 2)
+})
+
 test('free is two vehicles; selling one, or swapping one offline, makes room', async (t) => {
   const { signIn } = world(t)
   const aina = await signIn()

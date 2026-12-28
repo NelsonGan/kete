@@ -1,6 +1,6 @@
 import { DOCUMENT_TYPES, type Document, type DocumentType, type Vehicle } from '@kete/shared'
 import * as DocumentPicker from 'expo-document-picker'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepMedia, useActions, useDriver, usePeople, useTable, useVehicle } from '@/data'
@@ -16,6 +16,7 @@ import {
   Card,
   Chip,
   ChipWrap,
+  Empty,
   Field,
   Rows,
   Screen,
@@ -31,8 +32,21 @@ export default function NewPaperRoute() {
   const existing = useTable('document')[id ?? ''] ?? null
   const current = useThisVehicle()
   const vehicle = useVehicle(existing?.vehicle_id) ?? current
-  if (!vehicle) return <Screen bar={<TopBar close />} />
+  if (!vehicle) return <NoVehicle />
   return <PaperForm vehicle={vehicle} existing={existing} type={type ?? null} />
+}
+
+/** A paper belongs to a vehicle. One shared in keeps until there is one. */
+function NoVehicle() {
+  const { t } = useTranslation()
+  const router = useRouter()
+  return (
+    <Screen bar={<TopBar close />}>
+      <Empty icon="garage-fill" title={t('garage.empty')} detail={t('garage.emptyDetail')}>
+        <Button title={t('garage.addFirst')} onPress={() => router.replace('/vehicle/add')} />
+      </Empty>
+    </Screen>
+  )
 }
 
 function PaperForm({
@@ -56,7 +70,7 @@ function PaperForm({
   const set = (change: Partial<Document>) => setPaper((p) => ({ ...p, ...change }))
   const person = people.find((p) => p.id === paper.person_id) ?? null
 
-  const [shared] = useState(takeShared)
+  const [shared] = useState(() => takeShared('any'))
   useEffect(() => {
     if (!shared) return
     keepMedia(vehicle.garage_id, shared.uri, shared.pdf)

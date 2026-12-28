@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -83,6 +84,8 @@ export function Ruler({
         .activeOffsetX([-6, 6])
         .failOffsetY([-14, 14])
         .onStart(() => {
+          // Caught in the middle of a slide: end it here, before measuring from here.
+          cancelAnimation(x)
           dragging.value = true
           start.value = x.value
         })
@@ -92,10 +95,15 @@ export function Ruler({
         .onEnd((event) => {
           x.value = withDecay(
             { velocity: event.velocityX, clamp: [lowest, 0], deceleration: 0.994 },
-            () => {
-              x.value = withTiming(Math.round(x.value / STEP) * STEP, { duration: 120 }, () => {
-                dragging.value = false
-              })
+            (finished) => {
+              if (!finished) return
+              x.value = withTiming(
+                Math.round(x.value / STEP) * STEP,
+                { duration: 120 },
+                (settled) => {
+                  if (settled) dragging.value = false
+                },
+              )
             },
           )
         }),

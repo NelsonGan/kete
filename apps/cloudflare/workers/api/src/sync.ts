@@ -190,8 +190,8 @@ export async function mutate(
     prepared.push({
       op,
       garage: row.garage_id,
-      statements: [revive(env.DB, table, row.id, row.garage_id), upsert(env.DB, table, row, now)],
-      proof: 1,
+      statements: [upsert(env.DB, table, row, now), revive(env.DB, table, row.id, row.garage_id)],
+      proof: 0,
     })
   }
 
@@ -216,8 +216,10 @@ export async function mutate(
 
 /** Which account a driver is belongs to the server. A phone cannot reassign it. */
 async function keepAccountLink(env: Env, person: Rows['person']): Promise<void> {
-  const existing = await env.DB.prepare('SELECT user_id FROM person WHERE id = ?1')
-    .bind(person.id)
+  const existing = await env.DB.prepare(
+    'SELECT user_id FROM person WHERE id = ?1 AND garage_id = ?2',
+  )
+    .bind(person.id, person.garage_id)
     .first<{ user_id: string | null }>()
   person.user_id = existing?.user_id ?? null
 }

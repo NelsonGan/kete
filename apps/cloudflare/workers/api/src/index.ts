@@ -55,13 +55,18 @@ const PUBLIC: Route<PublicContext>[] = [
   [
     'GET',
     /^\/v1\/places\/([a-z]+)\/([\d:-]+)$/,
-    ({ env, params }) => nearby(env, params[0] as string, params[1] as string),
+    async ({ env, request, params }) => {
+      await limitReads(env, request)
+      return nearby(env, params[0] as string, params[1] as string)
+    },
   ],
   [
     'GET',
     /^\/v1\/places$/,
-    ({ env, url }) =>
-      searchPlaces(env, url.searchParams.get('q') ?? '', url.searchParams.get('kind')),
+    async ({ env, request, url }) => {
+      await limitReads(env, request)
+      return searchPlaces(env, url.searchParams.get('q') ?? '', url.searchParams.get('kind'))
+    },
   ],
   ['GET', /^\/v1\/weather\/([\d:-]+)$/, ({ env, params }) => weather(env, params[0] as string)],
   [
@@ -69,11 +74,7 @@ const PUBLIC: Route<PublicContext>[] = [
     /^\/tiles\/(\d+)\/(\d+)\/(\d+)\.mvt$/,
     ({ env, params }) => tile(env, Number(params[0]), Number(params[1]), Number(params[2])),
   ],
-  [
-    'GET',
-    /^\/map\/(.+)$/,
-    ({ env, params }) => mapAsset(env, decodeURIComponent(params[0] as string)),
-  ],
+  ['GET', /^\/map\/(.+)$/, ({ env, params }) => mapAsset(env, decoded(params[0] as string))],
   ['GET', /^\/cars\/([^/]+)$/, ({ env, params }) => carFile(env, params[0] as string)],
   [
     'GET',
@@ -196,6 +197,21 @@ function signInMethods(env: Env): Response {
 
 const clientIp = (request: Request) => request.headers.get('cf-connecting-ip') ?? 'unknown'
 
+/** Reads that reach the database. An answer already at the edge never gets here. */
+async function limitReads(env: Env, request: Request): Promise<void> {
+  if (env.API_LIMITER && !(await env.API_LIMITER.limit({ key: clientIp(request) })).success) {
+    throw new HttpError(429, 'slow_down')
+  }
+}
+
+function decoded(path: string): string {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    throw new HttpError(404, 'not_found')
+  }
+}
+
 async function limitIp(env: Env, request: Request): Promise<void> {
   if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: clientIp(request) })).success) {
     throw new HttpError(429, 'slow_down')
@@ -247,9 +263,13 @@ export async function handle(request: Request, env: Env, ctx: ExecutionContext):
 
 export default {
   async fetch(request, env, ctx) {
-    // Cloudflare only routes this Worker's own addresses to it, so the first one
-    // asked for is its own. Set, not copied: the auth instance is kept per `env`.
-    env.PUBLIC_URL ||= new URL(request.url).origin
+    // Only while there is no domain, when workers.dev is this Worker's one address.
+    // Set, not copied: the auth instance is kept per `env`. Always https, since
+    // workers.dev answers plain http too and the first to ask would decide.
+    if (!env.PUBLIC_URL) {
+      const { protocol, host } = new URL(request.url)
+      env.PUBLIC_URL = `${env.LOCAL_DEV === 'true' ? protocol : 'https:'}//${host}`
+    }
     try {
       return await handle(request, env, ctx)
     } catch (error) {

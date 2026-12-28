@@ -32,10 +32,12 @@ export function dayCost(input: {
     if (!reminder.enabled) continue
     // The service visit is its oil: the rest of what it covers is its own job.
     const id = reminder.item === 'service' ? 'engine_oil' : reminder.item
-    const paid = entries.find(
-      (e): e is EntryOf<'care'> =>
-        e.kind === 'care' && e.detail.items.some((i) => i.id === id && i.cost_sen !== undefined),
-    )
+    const paid = entries
+      .filter(
+        (e): e is EntryOf<'care'> =>
+          e.kind === 'care' && e.detail.items.some((i) => i.id === id && i.cost_sen !== undefined),
+      )
+      .reduce<EntryOf<'care'> | null>((a, b) => (!a || b.at > a.at ? b : a), null)
     const own = paid?.detail.items.find((i) => i.id === id)?.cost_sen
     const usual = jobs.find((j) => j.id === id)?.[kind]?.price
     const price = own ?? (usual ? (usual[0] + usual[1]) / 2 : 0)
@@ -45,7 +47,7 @@ export function dayCost(input: {
     aside += Math.max(byKm, byDate)
   }
   const tolls = entries.filter(
-    (e) => (e.kind === 'toll' || e.kind === 'parking') && e.at > now - 30 * DAY_MS,
+    (e) => (e.kind === 'toll' || e.kind === 'parking') && e.at > now - 30 * DAY_MS && e.at <= now,
   )
   const parts = [
     { group: 'fuel' as const, sen: km * input.energySenPerKm },

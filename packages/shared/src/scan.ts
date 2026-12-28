@@ -148,16 +148,19 @@ export function normaliseScan(raw: unknown): ScanResult {
   return result
 }
 
+/** One misread digit makes nonsense of the third figure, and nonsense is left out. */
+const within = (value: number, most: number): number | null => (value <= most ? value : null)
+
 function completePump(result: ScanResult): void {
   const { amount_sen: amount, litres_ml: litres, price_sen: price } = result
   if (amount !== null && litres !== null && price !== null) {
     result.adds_up = pumpAddsUp(amount, litres, price)
   } else if (amount !== null && litres && price === null) {
-    result.price_sen = Math.round(amount / (litres / 1000))
+    result.price_sen = within(Math.round(amount / (litres / 1000)), 10_000)
   } else if (amount !== null && price && litres === null) {
-    result.litres_ml = Math.round((amount / price) * 100) * 10
+    result.litres_ml = within(Math.round((amount / price) * 100) * 10, 1_000_000)
   } else if (litres !== null && price !== null && amount === null) {
-    result.amount_sen = Math.round((litres / 1000) * price)
+    result.amount_sen = within(Math.round((litres / 1000) * price), 100_000_000)
   }
 }
 

@@ -45,9 +45,13 @@ function localUri(id: string): string | null {
   return file.uri
 }
 
+/** Counts the accounts that have left, so a photo still on its way for one is dropped. */
+let era = 0
+
 const fetching = new Map<string, Promise<void>>()
 function fetchOnce(garage: string, id: string): void {
   if (fetching.has(id) || !isOnline()) return
+  const started = era
   const work = (async () => {
     const part = new File(folder(), `${id}.part`)
     try {
@@ -55,6 +59,10 @@ function fetchOnce(garage: string, id: string): void {
       await File.downloadFileAsync(`${env.apiUrl}/v1/media/${garage}/${id}`, part, {
         headers: authHeader(),
       })
+      if (started !== era) {
+        part.delete()
+        return
+      }
       // Renamed only when whole, so half a file is never taken for a photo.
       part.move(fileOf(id))
       known.set(id, fileOf(id).uri)
@@ -108,45 +116,57 @@ export async function keepMedia(garage: string, uri: string, pdf = false): Promi
 }
 
 let sending = false
+let again = false
 export async function sendUploads(): Promise<void> {
-  if (sending || !isOnline()) return
+  if (!isOnline()) return
+  if (sending) {
+    again = true
+    return
+  }
   sending = true
   try {
-    for (const upload of [...queue.get(QUEUE)]) {
-      const file = fileOf(upload.id)
-      const drop = () =>
-        queue.set(
-          QUEUE,
-          queue.get(QUEUE).filter((u) => u.id !== upload.id),
-        )
-      if (!file.exists) {
-        drop()
-        continue
-      }
-      try {
-        await request(`/v1/media/${upload.garage}/${upload.id}`, {
-          method: 'PUT',
-          body: (await file.bytes()) as unknown as BodyInit,
-          headers: { 'content-type': 'application/octet-stream' },
-          timeoutMs: 60_000,
-        })
-        drop()
-      } catch (error) {
-        if (error instanceof ApiError && (error.offline || error.status === 401)) return
-        const tries = upload.tries + 1
-        if (tries >= MAX_TRIES) {
-          reportError(error, { where: 'upload', tries })
-          drop()
-        } else {
-          queue.set(
-            QUEUE,
-            queue.get(QUEUE).map((u) => (u.id === upload.id ? { ...u, tries } : u)),
-          )
-        }
-      }
-    }
+    do {
+      again = false
+      await sendWaiting()
+    } while (again)
   } finally {
     sending = false
+  }
+}
+
+async function sendWaiting(): Promise<void> {
+  for (const upload of [...queue.get(QUEUE)]) {
+    const file = fileOf(upload.id)
+    const drop = () =>
+      queue.set(
+        QUEUE,
+        queue.get(QUEUE).filter((u) => u.id !== upload.id),
+      )
+    if (!file.exists) {
+      drop()
+      continue
+    }
+    try {
+      await request(`/v1/media/${upload.garage}/${upload.id}`, {
+        method: 'PUT',
+        body: (await file.bytes()) as unknown as BodyInit,
+        headers: { 'content-type': 'application/octet-stream' },
+        timeoutMs: 60_000,
+      })
+      drop()
+    } catch (error) {
+      if (error instanceof ApiError && (error.offline || error.status === 401)) return
+      const tries = upload.tries + 1
+      if (tries >= MAX_TRIES) {
+        reportError(error, { where: 'upload', tries })
+        drop()
+      } else {
+        queue.set(
+          QUEUE,
+          queue.get(QUEUE).map((u) => (u.id === upload.id ? { ...u, tries } : u)),
+        )
+      }
+    }
   }
 }
 
@@ -156,6 +176,7 @@ export async function photoForReading(uri: string): Promise<Uint8Array> {
 }
 
 export function forgetMedia(): void {
+  era += 1
   known.clear()
   queue.remove(QUEUE)
   const directory = new Directory(Paths.document, 'media')

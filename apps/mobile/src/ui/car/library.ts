@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Directory, File, Paths } from 'expo-file-system'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/data/api'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
@@ -82,7 +82,8 @@ export function useCar(look: string | null | undefined): { model: Model; version
       live = false
     }
   }, [look, version, model])
-  return model && version ? { model, version } : null
+  // The same object until it changes, or everything that hangs on it runs again.
+  return useMemo(() => (model && version ? { model, version } : null), [model, version])
 }
 
 interface Picture {

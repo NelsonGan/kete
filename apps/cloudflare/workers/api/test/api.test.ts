@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { weatherAreas } from '@kete/data'
 import { addDays, cellOf, dateOf, FREE, newId } from '@kete/shared'
+import { FREE_MISSES } from '../src/billing.ts'
 import { bearerToken } from '../src/session.ts'
 import { fill, put, REVIEWER, vehicle, world } from './fixture.ts'
 
@@ -198,6 +199,32 @@ test('a scan is read, counted, and stops at the free limit; an unclear photo cos
   assert.equal((await scan()).status, 200)
 })
 
+test('photos sent at once cannot share the last scan, and endless blank ones count', async (t) => {
+  let answer = '{"kind":"odometer","odometer_km":58630}'
+  let asked = 0
+  const w = world(t, {
+    AI: {
+      run: async () => {
+        asked += 1
+        return { response: answer }
+      },
+    } as unknown as Ai,
+  })
+  const aina = await w.signIn()
+  const scan = () => w.call('POST', '/v1/scan', { token: aina.token, body: JPEG })
+  for (let i = 1; i < FREE.scansPerMonth; i += 1) await scan()
+  asked = 0
+  const together = await Promise.all([scan(), scan(), scan(), scan()])
+  assert.deepEqual(together.map((r) => r.status).sort(), [200, 402, 402, 402])
+  assert.equal(asked, 1)
+
+  const mei = await w.signIn('mei@example.test')
+  answer = '{"kind":"unclear"}'
+  const blank = () => w.call('POST', '/v1/scan', { token: mei.token, body: JPEG })
+  for (let i = 0; i < FREE_MISSES; i += 1) assert.equal((await blank()).body.scans.used, 0)
+  assert.equal((await blank()).body.scans.used, 1)
+})
+
 test('when the first reader is down the second one answers, and a broken one is not a blank photo', async (t) => {
   const w = world(t, {
     OPENROUTER_API_KEY: 'key',
@@ -303,6 +330,8 @@ test('places are found by square, wider when there are few, and by name', async 
   assert.match(near.headers.get('cache-control') ?? '', /public/)
   assert.equal((await w.call('GET', `/v1/places/fuel/${cellOf(5.1, 102.1)}`)).body.reach, 8)
   assert.equal((await w.call('GET', '/v1/places/bank/1:1')).status, 404)
+  assert.deepEqual((await w.call('GET', '/v1/places/fuel/9000:9000')).body.places, [])
+  assert.equal((await w.call('GET', '/map/%E0%A4%A')).status, 404)
   assert.equal((await w.call('GET', '/v1/places?q=gua')).body.places[0].id, 'far')
   assert.equal((await w.call('GET', '/v1/places?q=%25')).body.places.length, 0)
   assert.equal((await w.call('GET', "/v1/places?q=pet'ronas")).status, 200)

@@ -1,6 +1,6 @@
 import { careJobs } from '@kete/data'
-import { dateOf, EMPTY_SCAN, normaliseScan, type ScanResult } from '@kete/shared'
-import { countScan, scanUsage, type Usage } from './billing.ts'
+import { dateOf, normaliseScan, type ScanResult } from '@kete/shared'
+import { returnScan, takeScan, type Usage } from './billing.ts'
 import type { Env } from './env.ts'
 import { HttpError, readBytes, sniffMime } from './http.ts'
 import type { User } from './session.ts'
@@ -144,21 +144,18 @@ export async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Prom
     ...(env.OPENROUTER_API_KEY ? [askOpenRouter] : []),
     ...(env.AI ? [askWorkersAi] : []),
   ]
-  let answered = false
   for (const ask of readers) {
     try {
       const raw = parseAnswer(await ask(env, image, today))
       if (raw === null) throw new Error('no JSON in the answer')
-      answered = true
-      const result = normaliseScan(raw)
-      if (result.kind !== 'unclear') return result
+      // "I cannot read this" is an answer. Only a reader that fails is asked round.
+      return normaliseScan(raw)
     } catch (error) {
       // Never the answer itself: it can hold somebody's name or plate.
       console.error('[kete-api] photo reader failed', error instanceof Error ? error.message : '?')
     }
   }
-  if (!answered) throw new HttpError(503, 'reader_unavailable')
-  return { ...EMPTY_SCAN }
+  throw new HttpError(503, 'reader_unavailable')
 }
 
 export async function scan(
@@ -169,13 +166,17 @@ export async function scan(
   if (env.SCAN_LIMITER && !(await env.SCAN_LIMITER.limit({ key: user.id })).success) {
     throw new HttpError(429, 'slow_down')
   }
-  const usage = await scanUsage(env, user)
-  if (usage.used >= usage.limit) throw new HttpError(402, 'scan_limit', { scans: usage })
   const bytes = await readBytes(request, MAX_BYTES)
   const mime = sniffMime(bytes)
   if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
-  const result = await readPhoto(env, bytes, mime)
-  if (result.kind === 'unclear') return { result, scans: usage }
-  await countScan(env, user)
-  return { result, scans: { ...usage, used: usage.used + 1 } }
+  const scans = await takeScan(env, user)
+  let result: ScanResult
+  try {
+    result = await readPhoto(env, bytes, mime)
+  } catch (error) {
+    await returnScan(env, user, false)
+    throw error
+  }
+  if (result.kind === 'unclear' && (await returnScan(env, user, true))) scans.used -= 1
+  return { result, scans }
 }

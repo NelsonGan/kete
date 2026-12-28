@@ -86,6 +86,8 @@ export function upsert(
   return db.prepare(sql).bind(...values, now)
 }
 
+const CHILDREN = ['entry', 'reminder', 'document', 'trip'] as const
+
 export function remove(
   db: D1Database,
   table: TableName,
@@ -93,8 +95,18 @@ export function remove(
   garageId: string,
 ): D1PreparedStatement[] {
   return [
-    // Children go with their vehicle (ON DELETE CASCADE), and the phones do the
-    // same when they see it go, so only the row itself needs a tombstone.
+    // Children go with their vehicle (ON DELETE CASCADE). Each is said to be gone
+    // too: a phone that puts the vehicle back never hears that the vehicle went.
+    ...(table === 'vehicle' ? CHILDREN : []).map((child) =>
+      db
+        .prepare(
+          `INSERT INTO tombstone (garage_id, table_name, row_id, rev)
+           SELECT garage_id, '${child}', id, (SELECT rev FROM garage WHERE id = ?1) FROM ${child}
+           WHERE vehicle_id = ?2 AND garage_id = ?1
+           ON CONFLICT (garage_id, table_name, row_id) DO UPDATE SET rev = excluded.rev`,
+        )
+        .bind(garageId, id),
+    ),
     db.prepare(`DELETE FROM ${table} WHERE id = ?1 AND garage_id = ?2`).bind(id, garageId),
     db
       .prepare(
@@ -106,8 +118,14 @@ export function remove(
   ]
 }
 
-/** Undo puts a deleted row back under its old id, so its tombstone has to go. */
+/**
+ * Undo puts a deleted row back under its old id, so its tombstone has to go. Run
+ * after the row is written, and only if it was: a refused one is still gone.
+ */
 export const revive = (db: D1Database, table: TableName, id: string, garageId: string) =>
   db
-    .prepare('DELETE FROM tombstone WHERE garage_id = ?1 AND table_name = ?2 AND row_id = ?3')
+    .prepare(
+      `DELETE FROM tombstone WHERE garage_id = ?1 AND table_name = ?2 AND row_id = ?3
+       AND EXISTS (SELECT 1 FROM ${table} WHERE id = ?3 AND garage_id = ?1)`,
+    )
     .bind(garageId, table, id)

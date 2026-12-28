@@ -47,7 +47,8 @@ async function store(
   await env.DB.prepare(
     `INSERT INTO media (id, garage_id, mime, bytes, created_by, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT (id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes`,
+     ON CONFLICT (id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes
+     WHERE media.garage_id = excluded.garage_id`,
   )
     .bind(id, garageId, mime, bytes.byteLength, user.id, Date.now())
     .run()

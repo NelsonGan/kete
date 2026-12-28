@@ -52,7 +52,7 @@ export default function Scan() {
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
   const close = () => router.back()
-  const [shared] = useState(takeShared)
+  const [shared] = useState(() => takeShared('picture'))
 
   const readPhoto = async (uri: string) => {
     setPhoto(uri)

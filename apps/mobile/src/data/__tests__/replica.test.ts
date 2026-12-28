@@ -34,6 +34,8 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
   const sent: Mutation[][] = []
   const saved: Mutation[][] = []
   const cursors: (string | null)[] = []
+  /** What was on the disk for certain, in order. */
+  const kept: (string | null)[] = []
   let next = answer()
   let gate: Promise<void> | null = null
   const replica = new Replica(
@@ -53,7 +55,9 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
         return next
       },
       saveQueue: (queue) => saved.push(queue),
-      saveState: () => undefined,
+      saveState: (state, now) => {
+        if (now) kept.push(state.cursor)
+      },
     },
     emptyState(),
     options.queue ?? [],
@@ -63,6 +67,7 @@ function world(options: { queue?: Mutation[]; refuse?: (op: Mutation) => boolean
     sent,
     saved,
     cursors,
+    kept,
     say: (value: SyncResponse) => {
       next = value
     },
@@ -201,4 +206,24 @@ test('a fill on one car leaves the other car’s list alone', () => {
   const second = groupEntries({ [a.id]: a, [b.id]: b, [c.id]: c }, first)
   expect(second.get('a')).toBe(first.get('a'))
   expect(second.get('b')?.map((e) => e.id)).toEqual([c.id, b.id])
+})
+
+test('a vehicle deleted before it was sent takes its unsent history with it', async () => {
+  const { replica, sent } = world()
+  const v = newId()
+  replica.write([{ table: 'vehicle', put: car(v) }])
+  replica.write([{ table: 'entry', put: fill(newId(), v) }])
+  replica.write([{ table: 'vehicle', del: { id: v, garage_id: G } }])
+  await replica.sync()
+  expect(sent.flat().map((op) => ('del' in op ? `del ${op.table}` : `put ${op.table}`))).toEqual([
+    'del vehicle',
+  ])
+})
+
+test('a refusal is remembered even if the app closes before it can ask again', async () => {
+  const { replica, kept } = world({ refuse: () => true })
+  replica.apply(answer({ cursor: 'c9' }))
+  replica.write([{ table: 'entry', put: fill(newId(), 'v') }])
+  await replica.sync()
+  expect(kept).toEqual([null])
 })

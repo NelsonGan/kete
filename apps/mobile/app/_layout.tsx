@@ -16,6 +16,7 @@ import { forgetGarage } from '@/data/garage'
 import { forgetMedia } from '@/data/media'
 import { persister, queryClient } from '@/data/queries'
 import { SessionProvider, useSession } from '@/data/session'
+import { setCharging } from '@/features/charging/session'
 import { forgetFillContexts } from '@/features/insights/fill'
 import { saveSpot } from '@/features/park/spot'
 import { reportError } from '@/lib/errors'
@@ -25,6 +26,7 @@ import { watchConnection } from '@/lib/online'
 import '@/features/reminders/prices'
 import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
+import { forgetBuyer } from '@/lib/purchases'
 import { ThemeProvider, useTheme } from '@/theme'
 import { Button, Empty, ToastProvider } from '@/ui'
 
@@ -46,6 +48,9 @@ export default function RootLayout() {
     forgetPosition()
     forgetFillContexts()
     saveSpot(null)
+    setCharging(null)
+    void persister.removeClient()
+    void forgetBuyer()
     clearWidgets()
     void cancelAll()
   }, [])

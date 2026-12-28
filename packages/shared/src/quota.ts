@@ -66,7 +66,7 @@ export function quotaState(
   now: number,
 ): QuotaState {
   const month = monthOf(now)
-  const quotaMl = person.quota_ml ?? quotaLitres(steps, month) * 1000
+  let quotaMl = person.quota_ml ?? quotaLitres(steps, month) * 1000
   const fills: QuotaFill[] = entries
     .filter((e) => e.person_id === person.id && budiMl(e) > 0 && monthOf(e.at) === month)
     .sort((a, b) => a.at - b.at)
@@ -84,6 +84,8 @@ export function quotaState(
       (e) => e.person_id === person.id && monthOf(e.at) === month && e.at <= checked.at,
     )
     const loggedBefore = before.reduce((sum, e) => sum + budiMl(e), 0)
+    // More left than the usual quota means this driver has a bigger one.
+    quotaMl = Math.max(quotaMl, checked.ml + loggedBefore)
     unexplainedMl = quotaMl - checked.ml - loggedBefore
     usedMl = quotaMl - checked.ml + (loggedMl - loggedBefore)
   }

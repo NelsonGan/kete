@@ -53,4 +53,10 @@ test('what somebody really paid beats the usual price', () => {
     by: 'workshop',
   })
   assert.equal(dayCost({ ...base, entries: [paid] }).asideSen, 192)
+  // The newest price counts, whatever order the entries come in.
+  const older = entry('care', at('2026-03-01'), {
+    items: [{ id: 'engine_oil', cost_sen: 2_000 }],
+    by: 'workshop',
+  })
+  assert.equal(dayCost({ ...base, entries: [older, paid] }).asideSen, 192)
 })

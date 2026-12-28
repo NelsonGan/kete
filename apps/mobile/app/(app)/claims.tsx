@@ -20,7 +20,7 @@ import { recentTrips, tripName } from '@/features/claims/trips'
 import { claimHtml } from '@/features/history/html'
 import { MonthSwitch } from '@/features/log/parts'
 import { useThisVehicle } from '@/features/useThisVehicle'
-import { longDate, monthName, shortDate } from '@/lib/dates'
+import { longDate, monthYear, shortDate } from '@/lib/dates'
 import { sharePdf } from '@/lib/share'
 import {
   Button,
@@ -88,7 +88,7 @@ function Claims({ vehicle }: { vehicle: Vehicle }) {
     }
     const html = claimHtml({
       plate: vehicle.plate,
-      title: t('claims.paperTitle', { month: `${monthName(month)} ${month.slice(0, 4)}` }),
+      title: t('claims.paperTitle', { month: monthYear(month) }),
       facts: [
         ...(driver ? ([[t('claims.driver'), driver.name]] as [string, string][]) : []),
         [t('claims.distance'), `${formatKm(claim.km)} km`],

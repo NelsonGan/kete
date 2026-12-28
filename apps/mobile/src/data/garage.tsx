@@ -55,7 +55,12 @@ function load(userId: string): { state: ReplicaState; queue: Mutation[] } {
   return { state, queue: read<Mutation[]>('queue') ?? [] }
 }
 
+/** Ends the writing of a garage that is open, so nothing late puts it back on the disk. */
+const closers = new Map<string, () => void>()
+
 export function forgetGarage(userId: string): void {
+  closers.get(userId)?.()
+  closers.delete(userId)
   storage.remove(`${userId}:state`)
   storage.remove(`${userId}:queue`)
 }
@@ -63,6 +68,13 @@ export function forgetGarage(userId: string): void {
 function open(userId: string): Replica {
   const { state, queue } = load(userId)
   let timer: ReturnType<typeof setTimeout> | null = null
+  let closed = false
+  closers.set(userId, () => {
+    closed = true
+    if (timer) clearTimeout(timer)
+  })
+  const write = (state: ReplicaState) =>
+    storage.set(`${userId}:state`, JSON.stringify({ ...state, shape: SHAPE }))
   return new Replica(
     {
       push: async (ops) =>
@@ -72,14 +84,21 @@ function open(userId: string): Replica {
         api<SyncResponse>(`/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
           timeoutMs: 25_000,
         }),
-      saveQueue: (next) => storage.set(`${userId}:queue`, JSON.stringify(next)),
+      saveQueue: (next) => {
+        if (!closed) storage.set(`${userId}:queue`, JSON.stringify(next))
+      },
       // The whole copy is written again each time, so a burst of changes is one
       // write. The queue above is already safe on the disk.
-      saveState: (next) => {
+      saveState: (next, now = false) => {
         if (timer) clearTimeout(timer)
+        if (closed) return
+        if (now) {
+          write(next)
+          return
+        }
         timer = setTimeout(() => {
           try {
-            storage.set(`${userId}:state`, JSON.stringify({ ...next, shape: SHAPE }))
+            write(next)
           } catch (error) {
             reportError(error, { where: 'garage save' })
           }

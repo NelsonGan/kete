@@ -117,7 +117,11 @@ function ChargeForm({
   const onKey = (key: Key) => {
     if (!typing) return
     const shown = text ?? (typing === 'amount' ? (sen / 100).toFixed(2) : (wh / 1000).toFixed(2))
-    const next = press(shown, key, { decimals: 2, maxDigits: 4, fresh: text === null })
+    const next = press(shown, key, {
+      decimals: 2,
+      maxDigits: typing === 'amount' ? 4 : 3,
+      fresh: text === null,
+    })
     setText(next)
     const value = Number(next || '0')
     if (typing === 'amount') setAmount(Math.round(value * 100))
@@ -148,7 +152,7 @@ function ChargeForm({
         ...existing?.detail,
         energy_wh: wh,
         place,
-        price_sen: Math.round(perKwh * 100) / 100,
+        price_sen: Math.min(100_000, Math.round(perKwh * 100) / 100),
         soc_from: battery || existing?.detail.soc_from != null ? soc.from : null,
         soc_to: battery || existing?.detail.soc_to != null ? soc.to : null,
         minutes: existing?.detail.minutes ?? draft.minutes ?? null,

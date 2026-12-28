@@ -37,6 +37,10 @@ export async function nearby(env: Env, kind: string, cell: string): Promise<Resp
   }
   const lat = (Number(match[1]) + 0.5) / 20
   const lon = (Number(match[2]) + 0.5) / 20
+  // Nothing is kept outside the country, and asking would search three times over.
+  if (lat < 0 || lat > 8.5 || lon < 98.5 || lon > 120.5) {
+    return json({ places: [], reach: REACHES[0] }, 200, CACHE)
+  }
   let rows: PlaceRow[] = []
   let reach = REACHES[0] as number
   for (reach of REACHES) {

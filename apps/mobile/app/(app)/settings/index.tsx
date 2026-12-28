@@ -14,7 +14,6 @@ import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { restartToApplyUpdate } from '@/lib/ota'
 import { useOtaStatus } from '@/lib/ota-status'
-import { forgetBuyer } from '@/lib/purchases'
 import { shareText } from '@/lib/share'
 import { type ThemeChoice, useTheme } from '@/theme'
 import {
@@ -52,7 +51,6 @@ export default function Settings() {
 
   const leave = async () => {
     setBusy(true)
-    await forgetBuyer()
     await signOut()
   }
   const askOut = () =>

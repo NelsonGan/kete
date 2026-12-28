@@ -58,7 +58,9 @@ export default function FuelRoute() {
   const target = useLogTarget(burnsFuel)
   const existing = target.existing?.kind === 'fuel' ? target.existing : null
   if (!target.vehicle) return <Screen bar={<TopBar close />} />
-  return <FuelForm {...target} vehicle={target.vehicle} existing={existing} />
+  return (
+    <FuelForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
+  )
 }
 
 /** Amounts this vehicle is usually filled with, or the ones people ask for. */
@@ -154,7 +156,8 @@ function FuelForm({
         amount_sen: amount,
         litres_ml: litres,
         budi_ml: budiMl > litres * 0.97 ? litres : budiMl < litres * 0.03 ? 0 : budiMl,
-        price_sen: Math.round(paid),
+        // Half typed, the two can make a price no pump has. The typo is pointed out below.
+        price_sen: Math.min(10_000, Math.round(paid)),
         market_sen: market,
       }
     }
@@ -180,7 +183,11 @@ function FuelForm({
     const shown =
       text ??
       (typing === 'amount' ? (quote.amount_sen / 100).toFixed(2) : formatLitres(quote.litres_ml, 2))
-    const next = press(shown, key, { decimals: 2, maxDigits: 4, fresh: text === null })
+    const next = press(shown, key, {
+      decimals: 2,
+      maxDigits: typing === 'amount' ? 4 : 3,
+      fresh: text === null,
+    })
     setText(next)
     const value = next === '' ? 0 : Number(next)
     if (typing === 'amount') {

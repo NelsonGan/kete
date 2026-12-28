@@ -10,7 +10,7 @@ import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
-import { takeJoin } from '@/lib/pending-join'
+import { onJoin, takeJoin } from '@/lib/pending-join'
 import { useTheme } from '@/theme'
 import { useToast } from '@/ui'
 
@@ -56,8 +56,21 @@ function Behind() {
   }, [online])
   useEffect(() => onNoticeTap((url) => router.push(url as '/')), [router])
   useEffect(() => {
-    const code = takeJoin()
-    if (code) router.push({ pathname: '/join/[code]', params: { code } })
+    const open = () => {
+      const code = takeJoin()
+      if (code) router.push({ pathname: '/join/[code]', params: { code } })
+    }
+    open()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // The link itself goes to the dash. This waits for it to land first.
+    const stop = onJoin(() => {
+      clearTimeout(timer)
+      timer = setTimeout(open, 500)
+    })
+    return () => {
+      stop()
+      clearTimeout(timer)
+    }
   }, [router])
   return null
 }

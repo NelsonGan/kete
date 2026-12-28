@@ -20,6 +20,7 @@ import {
  *
  * - A row with a change still waiting is never overwritten by the server's copy.
  * - Two changes to one row become one, unless the first is already on its way.
+ * - Something deleted before it was ever sent goes last, after whatever needed it.
  * - A change the server refuses is dropped, said once, and everything is fetched
  *   again, so the phone never goes on showing something that is not there.
  */
@@ -41,7 +42,8 @@ export interface Refusal {
 export interface ReplicaIo {
   push(ops: Mutation[]): Promise<MutationResult[]>
   pull(cursor: string | null): Promise<SyncResponse>
-  saveState(state: ReplicaState): void
+  /** `now` when it has to be on the disk before the queue is: see `#push`. */
+  saveState(state: ReplicaState, now?: boolean): void
   saveQueue(queue: Mutation[]): void
 }
 
@@ -130,14 +132,27 @@ export class Replica {
       | { table: TableName; del: { id: string; garage_id: string } }
     )[],
   ): void {
-    const queue = [...this.queue]
+    let queue = [...this.queue]
     for (const change of changes) {
       const op = { op: newId(), ...change } as Mutation
       const id = targetOf(op)
-      const at = queue.findIndex((q) => same(q, op.table, id) && !this.#sending.has(q.op))
-      if (at === -1) queue.push(op)
-      // Keeps the place of the first change: something queued after it may need it.
-      else queue[at] = op
+      const unsent = (q: Mutation) => !this.#sending.has(q.op)
+      if ('del' in op) {
+        // What was waiting about it is moot, and so is the history of a vehicle that
+        // goes with it: sent after the vehicle is gone, it would only be refused.
+        const goes = (q: Mutation) =>
+          same(q, op.table, id) ||
+          (op.table === 'vehicle' &&
+            'put' in q &&
+            (q.put as { vehicle_id?: string | null }).vehicle_id === id)
+        queue = queue.filter((q) => !(unsent(q) && goes(q)))
+        queue.push(op)
+      } else {
+        const at = queue.findIndex((q) => same(q, op.table, id) && unsent(q))
+        if (at === -1) queue.push(op)
+        // Keeps the place of the first change: something queued after it may need it.
+        else queue[at] = op
+      }
       this.#show(op)
     }
     // The queue first: if the phone runs out of room, this throws before anything
@@ -189,8 +204,13 @@ export class Replica {
       }
       this.queue = this.queue.filter((op) => !this.#sending.has(op.op))
       this.#sending = new Set()
+      if (refused) {
+        // On the disk first. Closed between the two, the phone would otherwise keep
+        // showing what was refused, with nothing left to say it has to ask again.
+        this.state = { ...this.state, cursor: null }
+        this.#io.saveState(this.state, true)
+      }
       this.#io.saveQueue(this.queue)
-      if (refused) this.state = { ...this.state, cursor: null }
       this.#tell()
     }
   }

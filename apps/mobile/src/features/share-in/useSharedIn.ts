@@ -6,8 +6,9 @@ import { reportError } from '@/lib/errors'
 import { onShareArrived } from './arrived'
 
 let waiting: { uri: string; pdf: boolean } | null = null
-/** The receipt another app sent, taken once by the screen that reads it. */
-export function takeShared(): { uri: string; pdf: boolean } | null {
+/** The receipt another app sent, taken once by the screen that reads that sort. */
+export function takeShared(sort: 'picture' | 'any'): { uri: string; pdf: boolean } | null {
+  if (sort === 'picture' && waiting?.pdf) return null
   const file = waiting
   waiting = null
   return file

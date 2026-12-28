@@ -127,7 +127,8 @@ export function distanceBetween(
   to: number,
 ): number {
   if (to <= from) return 0
-  const start = Math.max(from, vehicle.start_at)
+  // Receipts from before the vehicle was added take its history back with them.
+  const start = Math.max(from, Math.min(vehicle.start_at, readings[0]?.at ?? vehicle.start_at))
   if (to <= start) return 0
   const daily = dailyKm(vehicle, readings, to).km
   return Math.max(

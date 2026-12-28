@@ -56,6 +56,12 @@ test('an official balance becomes the starting point, and shows what is missing'
   assert.equal(later.leftMl, 104_000)
 })
 
+test('more left than the usual quota means a bigger quota, not negative litres', () => {
+  const driver = { ...aina, quota_ml: null, balance_ml: 450_000, balance_at: at('2026-12-20') }
+  const state = quotaState(driver, [], steps, at('2026-12-21'))
+  assert.deepEqual([state.quotaMl, state.usedMl, state.leftMl], [450_000, 0, 450_000])
+})
+
 test('last month’s balance says nothing about this month', () => {
   const stale = { ...aina, balance_ml: 10_000, balance_at: at('2026-11-20') }
   assert.equal(quotaState(stale, [], steps, at('2026-12-01')).leftMl, 300_000)

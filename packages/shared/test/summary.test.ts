@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  distanceBetween,
   gaugeOf,
   newId,
   parseSpoken,
   quotaState,
   type Reminder,
   summarise,
+  trustedReadings,
   type Vehicle,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, P, V } from './helpers.ts'
@@ -116,6 +118,14 @@ test('an EV shows its battery, a motorcycle its range', () => {
     null,
   )
   assert.ok(range.kind === 'range' && range.known && range.km > 60 && range.km < range.fullKm)
+})
+
+test('receipts from before the vehicle was added still have a distance', () => {
+  const car = { ...myvi, start_km: 50_000, start_at: at('2026-12-28') }
+  const entries = [fill('2026-11-10', 47_500, 30), fill('2026-12-01', 48_800, 30)]
+  const readings = trustedReadings(car, entries)
+  const km = distanceBetween(car, readings, at('2026-11-10'), at('2026-12-28'))
+  assert.equal(km, 2_500)
 })
 
 test('what people say at a pump', () => {
