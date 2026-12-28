@@ -58,6 +58,8 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   one attempt a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
+  The phone keeps pending changes and files by account across an expired session.
+  It removes a garage’s downloaded files when sync reports that membership ended.
 - **Every number is worked out in `packages/shared`** from the entries. Totals and
   averages are never stored, so correcting an entry corrects everything after it.
 - **A vehicle's expiry dates are stored on it**, because a driver can type them with no

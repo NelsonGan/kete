@@ -26,7 +26,7 @@ import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
 import { wipe } from '@/lib/store'
 import { ApiError, api } from './api'
-import { sendMedia } from './media'
+import { keepGarageMedia, sendMedia } from './media'
 import {
   type Change,
   emptyState,
@@ -70,9 +70,11 @@ export function closeGarage(): void {
 /** How many changes of this account's never reached the server. */
 export const unsentChanges = (userId: string): number => load(userId).queue.length
 
-export function forgetGarage(): void {
+export function forgetGarage(userId: string): void {
   closeGarage()
-  wipe(storage)
+  storage.remove(`${userId}:queue`)
+  storage.remove(`${userId}:state`)
+  if (!storage.length) wipe(storage)
 }
 
 function open(userId: string): Replica {
@@ -94,10 +96,18 @@ function open(userId: string): Replica {
           await api<{ results: MutationResult[] }>('/v1/mutate', { method: 'POST', json: { ops } })
         ).results
       },
-      pull: (cursor) =>
-        api<SyncResponse>(`/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
-          timeoutMs: 25_000,
-        }),
+      pull: async (cursor) => {
+        if (closed) throw new ApiError(0, 'closed')
+        const answer = await api<SyncResponse>(
+          `/v1/sync${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+          {
+            timeoutMs: 25_000,
+          },
+        )
+        if (closed) throw new ApiError(0, 'closed')
+        keepGarageMedia(answer.garages.map((g) => g.id))
+        return answer
+      },
       saveQueue: (next) => {
         if (!closed) storage.set(`${userId}:queue`, JSON.stringify(next))
       },
