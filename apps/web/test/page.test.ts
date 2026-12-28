@@ -15,6 +15,7 @@ const assets = {
   },
   css: '',
   script: '/_a/main.js',
+  icon: '/_a/icon.webp',
   list: '/_a/vehicles.json',
 }
 const pages = LANGUAGES.map((language) => ({

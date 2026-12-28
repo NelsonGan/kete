@@ -1,4 +1,3 @@
-import { iconSvg } from '../../../cloudflare/workers/api/src/brand.ts'
 import { type IconName, icons } from '../../../mobile/src/ui/icons.generated.ts'
 import { DIAL, dialTicks, labelAt, NEEDLE, needleTurn } from '../dial.ts'
 
@@ -17,9 +16,6 @@ export const icon = (name: string): string => {
 /** The name with three ticks off the dial, as in the app's `Logo.tsx`. */
 export const logo = (): string =>
   `<span class="logo"><span>kete</span><svg viewBox="2 -1.2 95 41.7" aria-hidden="true"><g transform="translate(84 17.5)">${[-78, -45, -12].map((turn) => `<path transform="rotate(${turn})" d="M7.5 0h5.5"/>`).join('')}</g></svg></span>`
-
-/** The app icon, from the one place it is drawn. */
-export const appIcon = (size = 100): string => iconSvg(size)
 
 export function dial(value: number, labels: string[]): string {
   const { on, off } = dialTicks(value)

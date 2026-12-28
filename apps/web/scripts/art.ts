@@ -1,5 +1,4 @@
-// Draws the pictures in public/: every vehicle side on, the two link previews and the
-// icon. Only needed after a change to one of them.
+// Draws the pictures in public/: every vehicle side on, the link previews. Only needed after a change to one of them.
 //
 //   pnpm --filter @kete/web art [folder of app screenshots]
 //
@@ -15,7 +14,7 @@ import { build } from 'esbuild'
 import sharp from 'sharp'
 import { copies } from '../src/copy/index.ts'
 import { ROOM } from '../src/model.ts'
-import { appIcon, dial, logo } from '../src/page/parts.ts'
+import { dial, logo } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { rides } from '../src/rides.ts'
 import { LANGUAGES, NAMES } from '../src/site.ts'
@@ -155,11 +154,7 @@ writeFileSync(
   `${JSON.stringify(aspects, Object.keys(aspects).sort(), 2)}\n`,
 )
 
-await sharp(Buffer.from(appIcon().replace(' rx="24"', '')), { density: 300 })
-  .resize(180)
-  .png()
-  .toFile(pub('apple-touch-icon.png'))
-
+const icon = pathToFileURL(join(root, '../mobile/assets/icons/icon.png')).href
 // What a shared link shows.
 const font = (name: string) => pathToFileURL(pub(`fonts/${name}.woff2`)).href
 for (const language of LANGUAGES) {
@@ -172,10 +167,10 @@ for (const language of LANGUAGES) {
 ${themeCss()}*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--panel);color:var(--p-ink);position:relative}
 h1{position:absolute;left:64px;top:176px;width:560px;margin:0;font:400 70px/1.03 Wide;letter-spacing:-.045em;text-wrap:balance}
 p{position:absolute;left:64px;bottom:58px;margin:0;font:27px/1.3 Text;color:var(--p-ink2)}
-.app{position:absolute;left:64px;top:46px;height:92px;border-radius:22px;box-shadow:0 8px 22px rgb(21 24 29/.2)}.logo{position:absolute;left:176px;top:62px;font:57px/62.5px Wide;letter-spacing:-3.1px}.logo svg{position:absolute;left:3px;top:0;width:142px;height:62.5px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.app{position:absolute;left:64px;top:46px;width:92px;height:92px;border-radius:22px;box-shadow:0 8px 22px rgb(21 24 29/.2)}.logo{position:absolute;left:176px;top:62px;font:57px/62.5px Wide;letter-spacing:-3.1px}.logo svg{position:absolute;left:3px;top:0;width:142px;height:62.5px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
 .face{position:absolute;right:-30px;bottom:62px;width:640px}.dial{display:block;width:100%;overflow:visible}.dial path{stroke-width:3;stroke-linecap:round}.on{stroke:var(--p-on)}.off{stroke:var(--p-off)}.needle{transform-origin:180px 200px}.needle path{fill:var(--p-needle)}
 .face img{position:absolute;left:7%;bottom:0;width:86%}h1:lang(ms){font-size:58px}h1:lang(zh){font:700 62px/1.25 Wide,"PingFang SC",sans-serif;letter-spacing:0}</style>
-<div class="app">${appIcon(92)}</div>${logo()}<h1>${copy.heading}</h1><p>${copy.soon}</p>
+<img class="app" src="${icon}">${logo()}<h1>${copy.heading}</h1><p>${copy.soon}</p>
 <div class="face">${dial(0.7, [])}<img src="${pathToFileURL(pub(`cars/${car.look}-1000.webp`)).href}"></div>`,
   )
   await evaluate('document.fonts.ready.then(() => true)')

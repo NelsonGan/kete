@@ -30,6 +30,8 @@ export interface Assets {
   url(path: string): string
   css: string
   script: string
+  /** The app icon, square. */
+  icon: string
   /** Every model there is, fetched when the picker is opened. */
   list: string
 }
@@ -123,7 +125,7 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${l}_MY">`).j
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
 <style>${assets.css}</style>
@@ -249,7 +251,7 @@ ${barcode(ride.plate)}
 </section>
 
 <section class="wrap"><div class="end" data-face="kuning">
-<img class="app" src="/icon.svg" width="88" height="88" alt="" loading="lazy">
+<img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
@@ -327,7 +329,7 @@ function ruler(): string {
 
 /** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${assets.css}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.png" type="image/png" sizes="96x96"><style>${assets.css}</style></head>
 <body><div class="hero lost" data-face="kuning"><header class="top"><a href="/" aria-label="Kete">${logo()}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
 <p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>
