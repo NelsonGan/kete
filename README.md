@@ -135,6 +135,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   (`src/list.ts`), which is fetched when the picker is opened. The drawing is the one
   `drawnLook` in `packages/shared` picks, as in the app, and wears the plate that is
   typed. Where there is none, a picture of the shape stands in.
+  The list shows each drawn model as itself, in a small picture published with it.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion.
