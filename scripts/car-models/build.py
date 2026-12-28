@@ -137,6 +137,15 @@ def crop(path):
                 )
             )
         ]
+        if w < mask.shape[1] * 0.7:
+            # Past the corners of an end view's roof is more roof, not the black seal
+            # of the door below it.
+            top = int(h * 0.11)
+            colour = np.median(pixels[int(h * 0.02) : int(h * 0.05), w // 3 : 2 * w // 3], (0, 1))
+            past = ~nd.binary_erosion(m, iterations=9, border_value=0)[:top]
+            past[: int(h * 0.02)] = False
+            pixels = pixels.copy()
+            pixels[:top][past] = colour
         boxes.append((x, y, pixels, m))
     boxes.sort(key=lambda b: b[1])
     if len(boxes) == 4:
@@ -648,6 +657,17 @@ def build(row, sheet, path):
             ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
             ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
         ring[:, :, 6] *= 1 - ring[:, :, 7]
+        tall = p[:, :, 1] / H
+        ring[:, :, 6] *= 1 - smoothstep(rim - 0.13, rim - 0.05, across) * (
+            (tall > 0.85) & (tall < 0.985) & (p[:, :, 0] > 0)
+        )
+        # The foot of the windscreen lies almost flat. From the front it is a line,
+        # which would be drawn out over the back of the bonnet.
+        cowl = smoothstep(front[0] - 0.09, front[0] - 0.045, tall)
+        cowl *= 1 - smoothstep(front[0] + 0.01, front[0] + 0.04, tall)
+        cowl *= smoothstep(0.78, 0.9, normal[:, :, 1]) * (p[:, :, 0] > 0)
+        ring[:, :, 5] = np.maximum(ring[:, :, 5], cowl)
+        ring[:, :, 6] = np.maximum(ring[:, :, 6], cowl)
         mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
 
     def resize(im, width):
@@ -712,6 +732,11 @@ def build(row, sheet, path):
     # mask between the lights when the catalogue identifies this finish.
     if "body-coloured horizontal grille" in row.get("features", "").lower():
         lamps &= ~(abs(col - 288) < np.clip(140 + (py - 646) * 0.85, 140, 181))
+    # Between the lamps, what is plainly white is bonnet or boot, not chrome.
+    # Chrome is a small bright island with dark all round it.
+    bright, _ = nd.label((gray > 196) & (py > 448))
+    plain = np.bincount(bright.ravel())[bright] > 5000
+    enclosed &= ~(plain & (bright > 0) & (abs(col % 576 - 288) < 190))
     # A speck this small is a highlight on a wing or a screw, not a lamp.
     lit, _ = nd.label(lamps & enclosed)
     sizes = np.bincount(lit.ravel())

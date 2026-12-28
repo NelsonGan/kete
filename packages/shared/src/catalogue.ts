@@ -1,5 +1,5 @@
 import type { Catalogue, CatalogueEngine, CatalogueGen, CatalogueModel } from './reference.ts'
-import type { VehicleKind } from './schema.ts'
+import type { Body, VehicleKind } from './schema.ts'
 
 /** One exact vehicle out of the catalogue: which model, which shape, which engine. */
 export interface Spec {
@@ -97,6 +97,15 @@ export function genIn(model: CatalogueModel, year: number): CatalogueGen {
   return byStart.reduce((a, b) => (away(b) < away(a) ? b : a))
 }
 
+/**
+ * For a model nobody has drawn yet, in a shape the plain drawings do not have: a coupe
+ * drawn as a sedan is wrong at a glance.
+ */
+const STAND_INS: Partial<Record<Body, string>> = {
+  coupe: 'nissan-fairlady-z-1',
+  van: 'toyota-hiace-2',
+  wagon: 'volvo-v60-1',
+}
 const VERSION = /-(\d+)(f(\d*))?$/
 /** 3, 3f and 3f2 in the order they were sold. */
 const versionOf = (look: string): number => {
@@ -108,7 +117,11 @@ const versionOf = (look: string): number => {
  * The look to show for a vehicle: its own when there is a drawing of it, or else the
  * closest other version of the same model. An older Alphard is still an Alphard.
  */
-export function drawnLook(look: string, drawn: Record<string, unknown>): string | null {
+export function drawnLook(
+  look: string,
+  drawn: Record<string, unknown>,
+  body?: Body | null,
+): string | null {
   if (look in drawn) return look
   const model = look.replace(VERSION, '')
   let best: string | null = null
@@ -119,5 +132,6 @@ export function drawnLook(look: string, drawn: Record<string, unknown>): string 
       Math.abs(versionOf(other) - versionOf(look)) < Math.abs(versionOf(best) - versionOf(look))
     if (nearer) best = other
   }
-  return best
+  const shape = body && STAND_INS[body]
+  return best ?? (shape && shape in drawn ? shape : null)
 }

@@ -70,7 +70,7 @@ export function VehicleArt({
   foam?: boolean
   dark?: boolean
 }) {
-  const own = useCarPicture(foam ? null : vehicle.look, vehicle.paint)
+  const own = useCarPicture(foam ? null : vehicle.look, vehicle.paint, foam ? null : vehicle.body)
   const aspect = foam ? 900 / 417 : (own?.aspect ?? aspectOf(vehicle.body))
   const drawing = foam ? foamArt : vehicleArt[SHAPES[vehicle.body]][nearestPaint(vehicle.paint)]
   return (
@@ -99,7 +99,7 @@ export function VehicleArt({
  */
 export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }) {
   const { vehicle, width } = props
-  const car = useCar(vehicle.look)
+  const car = useCar(vehicle.look, vehicle.body)
   const [ready, setReady] = useState(false)
   const show = useCallback(() => setReady(true), [])
   if (!car) return <VehicleArt {...props} />

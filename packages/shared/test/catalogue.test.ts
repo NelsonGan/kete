@@ -90,4 +90,7 @@ test('a version with no drawing borrows the closest one of the same model', () =
   assert.equal(drawnLook('byd-atto-3-1', drawn), 'byd-atto-3-2')
   assert.equal(drawnLook('byd-atto-2-1', drawn), null)
   assert.equal(drawnLook('mazda-mx-5-1', drawn), null)
+  const more = { ...drawn, 'nissan-fairlady-z-1': 'd' }
+  assert.equal(drawnLook('lotus-elise-1', more, 'coupe'), 'nissan-fairlady-z-1')
+  assert.equal(drawnLook('kia-rio-1', more, 'sedan'), null)
 })

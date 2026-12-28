@@ -1,4 +1,4 @@
-import { drawnLook } from '@kete/shared'
+import { type Body, drawnLook } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Directory, File, Paths } from 'expo-file-system'
 import { useEffect, useMemo, useState } from 'react'
@@ -69,20 +69,24 @@ function loadCar(look: string, version: string): Promise<Model> {
 }
 
 /** Which drawing stands for a look today, once the list of them is here. */
-function useDrawn(wanted: string | null | undefined): { look: string; version: string } | null {
+function useDrawn(
+  wanted: string | null | undefined,
+  body?: Body | null,
+): { look: string; version: string } | null {
   const { data: index } = useIndex()
   return useMemo(() => {
-    const look = wanted && index ? drawnLook(wanted, index) : null
+    const look = index ? drawnLook(wanted ?? '', index, body) : null
     const version = look && index?.[look]
     return look && version ? { look, version } : null
-  }, [wanted, index])
+  }, [wanted, index, body])
 }
 
 /** The 3D drawing of a model, or null while there is none to show. */
 export function useCar(
   wanted: string | null | undefined,
+  body?: Body | null,
 ): { model: Model; version: string } | null {
-  const drawn = useDrawn(wanted)
+  const drawn = useDrawn(wanted, body)
   const look = drawn?.look ?? null
   const version = drawn?.version ?? null
   const key = version ? `${look}.${version}` : null
@@ -121,16 +125,17 @@ const pictures = createJsonStore<Picture | null>('kete-car-pictures', (v) =>
 export function useCarPicture(
   look: string | null | undefined,
   paint: string,
+  body?: Body | null,
 ): { uri: string; aspect: number } | null {
   const key = `${look}:${paint}`
   const kept = pictures.useValue(key)
   const file = kept ? new File(Paths.cache, kept.name) : null
   const there = file?.exists ?? false
-  const drawn = useDrawn(look)
+  const drawn = useDrawn(look, body)
   const now = drawn && `${drawn.look}.${drawn.version}`
   // With no signal there is no list, and the picture it has is the one to show.
   const done = there && (now === null || kept?.of === now)
-  const car = useCar(done ? null : look)
+  const car = useCar(done ? null : look, body)
   useEffect(() => {
     if (!car || !now || done) return
     snapshot(car.model, now, paint, 900)

@@ -32,7 +32,7 @@ export function StyleEditor({
   const { scheme } = useTheme()
   const window = useWindowDimensions()
   const width = Math.min(window.width, MAX_WIDTH) - 40 - 28
-  const spins = useCar(vehicle.look) !== null
+  const spins = useCar(vehicle.look, vehicle.body) !== null
   const [anyColour, setAnyColour] = useState(false)
   const named = Object.values(PAINTS) as string[]
 
