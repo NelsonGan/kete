@@ -137,11 +137,6 @@ export async function mutate(
   }
   const garages = new Map(memberships.map((m) => [m.garage_id, m]))
   const limitOf = vehicleLimits(env, memberships)
-  const before = await appliedBefore(
-    env,
-    [...garages.keys()],
-    input.map((raw) => String((raw as { op?: unknown } | null)?.op ?? '').slice(0, 64)),
-  )
   const now = Date.now()
   const results = new Map<string, MutationResult>()
   const prepared: Prepared[] = []
@@ -150,11 +145,6 @@ export async function mutate(
   for (const raw of input as Partial<Mutation & { put: unknown; del: unknown }>[]) {
     const op = typeof raw?.op === 'string' ? raw.op.slice(0, 64) : ''
     order.push(op)
-    const garage = (raw?.del ?? raw?.put) as { garage_id?: unknown } | undefined
-    if (before.has(`${garage?.garage_id}:${op}`)) {
-      results.set(op, { op, ok: true })
-      continue
-    }
     const refuse = (code: 'invalid' | 'not_member', field?: string) =>
       results.set(op, { op, ok: false, code, ...(field ? { field } : {}) })
     const table = raw?.table as TableName
@@ -212,6 +202,11 @@ export async function mutate(
       fields.add('detail')
     }
     const undo = 'undo' in raw && raw.undo === true
+    const cancel = undo && 'cancelDelete' in raw ? raw.cancelDelete : undefined
+    if (cancel !== undefined && (!isId(cancel) || cancel === op)) {
+      refuse('invalid', 'cancelDelete')
+      continue
+    }
     prepared.push({
       op,
       garage: row.garage_id,
@@ -221,11 +216,20 @@ export async function mutate(
           table,
           row,
           now,
-          { op, baseRev: raw.baseRev, fields, undo, partial: !!mask },
+          {
+            op,
+            baseRev: raw.baseRev,
+            fields,
+            undo,
+            partial: !!mask,
+            restoreNew: !!cancel && raw.baseRev === 0,
+          },
           limit,
         ),
         ...(undo ? [revive(env.DB, table, row.id, row.garage_id)] : []),
         remember(env.DB, op, row.garage_id, now, { table, id: row.id, undo }),
+        // If the delete never arrived, its late delivery must leave the live row alone.
+        ...(cancel ? [remember(env.DB, cancel, row.garage_id, now, null)] : []),
       ],
       put: true,
     })
@@ -234,16 +238,34 @@ export async function mutate(
   if (prepared.length) {
     // A delete may also stamp another row when it clears a reference. Give
     // each operation its own revision so that cannot pass for the next put.
-    const batch = prepared.flatMap(({ garage, statements }) => [
-      env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(garage),
+    const batch = prepared.flatMap(({ garage, statements, op }) => [
+      env.DB.prepare(`UPDATE garage SET rev = rev + 1 WHERE id = ?1
+        AND NOT EXISTS (SELECT 1 FROM applied WHERE garage_id = ?1 AND op = ?2)`).bind(garage, op),
       ...statements,
     ])
-    const outcome = await env.DB.batch<{ reason: MutationError | 'applied' | null }>(batch)
+    // One read in the write transaction covers both new operations and retries,
+    // including a second request racing the original one.
+    batch.push(
+      env.DB.prepare(
+        `SELECT garage_id, op, rev FROM applied WHERE garage_id IN (SELECT value FROM json_each(?1))
+       AND op IN (SELECT value FROM json_each(?2))`,
+      ).bind(JSON.stringify([...garages.keys()]), JSON.stringify(order)),
+    )
+    const outcome = await env.DB.batch<{
+      reason: MutationError | 'applied' | null
+      garage_id: string
+      op: string
+      rev: number
+    }>(batch)
+    const receipts = new Map(outcome.pop()?.results.map((r) => [`${r.garage_id}:${r.op}`, r.rev]))
     let at = 0
-    for (const { op, statements, put } of prepared) {
+    for (const { op, garage, statements, put } of prepared) {
       at += 1
       const code = put ? outcome[at]?.results[0]?.reason : null
-      results.set(op, code && code !== 'applied' ? { op, ok: false, code } : { op, ok: true })
+      const rev = receipts.get(`${garage}:${op}`)
+      if (code && code !== 'applied') results.set(op, { op, ok: false, code })
+      else if (rev !== undefined) results.set(op, { op, ok: true, rev })
+      else throw new Error('Missing operation receipt')
       at += statements.length
     }
   }
@@ -267,19 +289,4 @@ function vehicleLimits(env: Env, memberships: readonly Membership[]) {
     const owner = memberships.find((m) => m.garage_id === garage)?.owner_id
     return (owner && (await pro).has(owner) ? PRO : FREE).vehicles
   }
-}
-
-/** The changes in a request that were made already, by an earlier try at sending it. */
-async function appliedBefore(
-  env: Env,
-  garages: readonly string[],
-  ops: readonly string[],
-): Promise<Set<string>> {
-  const { results } = await env.DB.prepare(
-    `SELECT garage_id, op FROM applied WHERE garage_id IN (SELECT value FROM json_each(?1))
-       AND op IN (SELECT value FROM json_each(?2))`,
-  )
-    .bind(JSON.stringify(garages), JSON.stringify(ops))
-    .all<{ op: string; garage_id: string }>()
-  return new Set(results.map((r) => `${r.garage_id}:${r.op}`))
 }

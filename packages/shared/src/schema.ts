@@ -717,12 +717,12 @@ export type Mutation = {
   /** The row revision last seen by this phone, zero for a new row. */
   baseRev?: number
 } & (
-  | { put: Rows[TableName]; fields?: string[]; undo?: boolean }
+  | { put: Rows[TableName]; fields?: string[]; undo?: boolean; cancelDelete?: string }
   | { del: { id: string; garage_id: string } }
 )
 
 export type MutationResult =
-  | { op: string; ok: true }
+  | { op: string; ok: true; rev: number }
   /** `code` says whether to try again, tell the driver, or offer Pro. */
   | { op: string; ok: false; code: MutationError; field?: string }
 

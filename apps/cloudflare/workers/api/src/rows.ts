@@ -57,7 +57,14 @@ export function upsert(
   table: TableName,
   row: Rows[TableName],
   now: number,
-  edit: { op: string; baseRev?: number; fields: Set<string>; undo: boolean; partial: boolean },
+  edit: {
+    op: string
+    baseRev?: number
+    fields: Set<string>
+    undo: boolean
+    partial: boolean
+    restoreNew: boolean
+  },
   /** How many vehicles this garage may have in use. */
   limit?: number,
 ): D1PreparedStatement[] {
@@ -79,7 +86,11 @@ export function upsert(
     `WHEN EXISTS (SELECT 1 FROM applied WHERE garage_id = ${garage} AND op = ${op}) THEN 'applied'`,
     `WHEN EXISTS (SELECT 1 FROM ${table} WHERE id = ${id} AND garage_id <> ${garage}) THEN 'missing_parent'`,
     ...(edit.undo
-      ? ["WHEN c.prior IS NOT NULL THEN 'applied'", `WHEN NOT ${gone} THEN 'conflict'`]
+      ? [
+          "WHEN c.prior IS NOT NULL THEN 'applied'",
+          // A cancelled delete of a new offline fill can precede both its insert and its tombstone.
+          ...(edit.restoreNew ? [] : [`WHEN NOT ${gone} THEN 'conflict'`]),
+        ]
       : [
           `WHEN ${gone} THEN 'conflict'`,
           `WHEN ${base} IS NOT NULL AND COALESCE(c.prior, 0) ${edit.partial ? '<' : '<>'} ${base} THEN 'conflict'`,
@@ -214,13 +225,16 @@ export function remember(
   now: number,
   written: { table: TableName; id: string; undo: boolean } | null,
 ): D1PreparedStatement {
-  const made = written
-    ? `WHERE EXISTS (SELECT 1 FROM ${written.table} WHERE id = ?4 AND garage_id = ?1
-         ${written.undo ? '' : 'AND rev = (SELECT rev FROM garage WHERE id = ?1)'})`
-    : 'WHERE 1 = 1'
+  // A no-op Undo acknowledges the live row's revision, which can be older
+  // than the garage counter. The phone may edit it again before pulling.
+  const source = written
+    ? `FROM ${written.table} WHERE id = ?4 AND garage_id = ?1
+         ${written.undo ? '' : 'AND rev = (SELECT rev FROM garage WHERE id = ?1)'}`
+    : 'FROM garage WHERE id = ?1'
   return db
     .prepare(
-      `INSERT INTO applied (garage_id, op, at) SELECT ?1, ?2, ?3 ${made}
+      `INSERT INTO applied (garage_id, op, at, rev)
+       SELECT ?1, ?2, ?3, rev ${source}
        ON CONFLICT (garage_id, op) DO NOTHING`,
     )
     .bind(garageId, op, now, ...(written ? [written.id] : []))

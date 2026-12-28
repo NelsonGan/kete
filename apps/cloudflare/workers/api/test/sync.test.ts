@@ -439,7 +439,9 @@ test('undo can restore a tombstone but leaves a live row alone', async (t) => {
   await a.mutate(put('entry', { ...e, note: 'corrected' }))
   const before = (await a.sync()).body.rows.entry[0]
   const undo = { ...put('entry', e), undo: true, fields: Object.keys(e), baseRev }
-  assert.deepEqual(codes(await a.mutate(undo)), ['ok'])
+  const [result] = await a.mutate(undo)
+  assert.equal(result.ok, true)
+  assert.equal(result.rev, before.rev)
   assert.deepEqual((await a.sync()).body.rows.entry[0], before)
   await a.mutate(del('entry', e.id, a.garage))
   await a.mutate(undo)
