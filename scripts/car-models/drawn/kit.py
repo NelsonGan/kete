@@ -1,0 +1,501 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow", "playwright"]
+# ///
+"""Draws the four views of a car from a description of it, in code.
+
+    uv run scripts/car-models/drawn/kit.py OUT DESCRIPTION.json...
+
+Each description is `<look>.json` beside this file. `"like": "<other look>"` starts
+from another car and changes only what is given, key by key. Lists are replaced whole.
+
+Points are [x, y], in percent. In `side`, x runs from the tail (0) to the nose (100)
+and y from the ground (0) to the roof (100). `front` and `rear` describe one half: x
+runs from the middle (0) to the widest part of the body (100), and the other half is
+its reflection. `outline`, `creases`, `doors`, `gaps`, `drl` and `glow` are curves
+through their points. Everything else is straight edges with rounded corners. A third
+value "c" makes a point a sharp corner, and a number is that corner's radius in pixels.
+
+    size        [length, width without mirrors, height] in mm.   tyre  its radius in mm
+    nose, tail  how square the car is from above, 0.5 round to 0.95 a box
+    side.outline     from the foot of the rear bumper, over the roof, to the foot of the
+                     front bumper. No underside and no wheel arches: they are added
+    side.wheels      where the two hubs are.   sill  height of the bottom of the doors
+    side.windows     the whole glass area.   panes  each window in it.   chromeWindows
+    side.windscreen  [x of its top, x of its foot].   rearscreen  the same, or [null, null]
+    side.doors       door gaps.   handles  their middles.   mirror  the middle of its cap
+    side.cladding    width in pixels of unpainted plastic over the arches and sill
+    side.wheel       style: plain, split, y, blade or cover (steel). spokes, dark
+    ends.glass       half of the screen, from the top middle round to the bottom middle
+    ends.gaps        bonnet or tailgate lines.   mirror  where its arm meets the door
+    ends.foot        height of the bottom of the bumper
+    panels      dark or bright parts. look: black, bars, chromebars, mesh, honeycomb,
+                slats, silver, chrome or a colour. frame: black or chrome. bars: lines
+                across it. One that starts and ends at x 0 is a single piece across the car
+    creases     folds in the metal, strong 0 to 1.   black  painted-black areas of the side
+    front.lamp  at, dark, bulbs [x, y, radius], drl lines, amber.   lamps for more of them
+    rear.lamp   at, dark, clear, amber, glow lines.   stop [x, y, half width]   wiper
+
+What shows in two views has to agree in both: a dark bumper reaches the same height at
+the corner, and lamps start and end at the same heights.
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+GREEN = "#00B140"
+SIDE_W, END_HALF = 980, 230
+
+
+def crisp(points, radius=5):
+    """Straight edges with their corners rounded off. A corner point stays sharp,
+    and a number as its third value is its own radius."""
+    n = len(points)
+    d = ""
+    for i, q in enumerate(points):
+        a, b = points[i - 1], points[(i + 1) % n]
+        r = radius if len(q) < 3 else (1 if q[2] == "c" else q[2])
+        r1, r2 = min(r, math.dist(a[:2], q[:2]) * 0.48), min(r, math.dist(b[:2], q[:2]) * 0.48)
+        t = lambda to, m: (q[0] + (to[0] - q[0]) * m / (math.dist(to[:2], q[:2]) or 1), q[1] + (to[1] - q[1]) * m / (math.dist(to[:2], q[:2]) or 1))
+        u, v = t(a, r1), t(b, r2)
+        d += f"{'M' if not i else 'L'}{u[0]:.1f} {u[1]:.1f}Q{q[0]:.1f} {q[1]:.1f} {v[0]:.1f} {v[1]:.1f}"
+    return d + "Z"
+
+
+def curve(points, close=False, tension=0.34):
+    """A line through every point, smooth except where a point is a corner."""
+    p = [(x[0], x[1], len(x) > 2) for x in points]
+    n = len(p)
+    d = f"M{p[0][0]:.1f} {p[0][1]:.1f}"
+    for i in range(n if close else n - 1):
+        a, b = p[i], p[(i + 1) % n]
+        before = p[(i - 1) % n] if close or i > 0 else a
+        after = p[(i + 2) % n] if close or i + 2 < n else b
+        gap = math.dist(a[:2], b[:2])
+
+        def pull(at, u, v, corner, sign):
+            if corner:
+                return at[0], at[1]
+            dx, dy = v[0] - u[0], v[1] - u[1]
+            size = math.hypot(dx, dy) or 1
+            return at[0] + sign * dx / size * gap * tension, at[1] + sign * dy / size * gap * tension
+
+        c1 = pull(a, before, b, a[2] or (i == 0 and not close), 1)
+        c2 = pull(b, a, after, b[2] or (i == n - 2 and not close), -1)
+        d += f"C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {b[0]:.1f} {b[1]:.1f}"
+    return d + ("Z" if close else "")
+
+
+class View:
+    """One elevation: turns percentages into pixels and collects its shapes."""
+
+    count = 0
+
+    def __init__(self, x, y, sx, sy, mirror=False):
+        self.x, self.y, self.sx, self.sy, self.mirror = x, y, sx, sy, mirror
+        self.out = []
+        View.count += 1
+        self.id = f"v{View.count}"
+        self.n = 0
+
+    def at(self, points):
+        return [(self.x + p[0] * self.sx, self.y - p[1] * self.sy, *p[2:]) for p in points]
+
+    def path(self, points, close=True):
+        return curve(self.at(points), close)
+
+    def shape(self, points, radius=5):
+        return crisp(self.at(points), radius)
+
+    def add(self, text):
+        self.out.append(text)
+
+    def both(self, text):
+        """An end view is drawn as one half and its reflection."""
+        self.out.append(text)
+        if self.mirror:
+            self.out.append(f'<g transform="translate({2 * self.x:.1f} 0) scale(-1 1)">{text}</g>')
+
+    def clip(self, d):
+        self.n += 1
+        name = f"{self.id}c{self.n}"
+        self.out.append(f'<clipPath id="{name}"><path d="{d}"/></clipPath>')
+        return name
+
+
+DEFS = """
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f4f5f6"/><stop offset="1" stop-color="#e3e5e8"/></linearGradient>
+<linearGradient id="plan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset=".2" stop-color="#fafafa"/><stop offset=".8" stop-color="#fafafa"/><stop offset="1" stop-color="#e6e8ea"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23282c"/><stop offset=".5" stop-color="#343b40"/><stop offset="1" stop-color="#262b2f"/></linearGradient>
+<linearGradient id="black" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2d30"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".5" stop-color="#c3c7cb"/><stop offset="1" stop-color="#9ea3a8"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecee"/><stop offset=".45" stop-color="#8f959b"/><stop offset=".55" stop-color="#5b6066"/><stop offset="1" stop-color="#d5d9dc"/></linearGradient>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9298"/><stop offset=".5" stop-color="#b9bfc4"/><stop offset="1" stop-color="#6d747a"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5202b"/><stop offset=".5" stop-color="#a80f1b"/><stop offset="1" stop-color="#c41824"/></linearGradient>
+<radialGradient id="tyre"><stop offset=".62" stop-color="#1a1b1d"/><stop offset=".9" stop-color="#2c2e31"/><stop offset="1" stop-color="#121314"/></radialGradient>
+<radialGradient id="bulb"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe5ea"/><stop offset=".7" stop-color="#5d666e"/><stop offset="1" stop-color="#20262b"/></radialGradient>
+<filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft2" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<pattern id="honeycomb" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#141517"/><path d="M0 5L3 0H9L12 5L9 10H3Z" fill="none" stroke="#3b3e42" stroke-width="1.5"/></pattern>
+<pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#141517"/><path d="M0 0L9 9M9 0L0 9" stroke="#3a3d41" stroke-width="1.4"/></pattern>
+<pattern id="bars" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#131416"/><rect width="40" height="3.6" fill="#34373b"/></pattern>
+<pattern id="chromebars" width="40" height="13" patternUnits="userSpaceOnUse"><rect width="40" height="13" fill="#131416"/><rect width="40" height="4.6" fill="url(#chrome)"/></pattern>
+<pattern id="slats" width="11" height="40" patternUnits="userSpaceOnUse"><rect width="11" height="40" fill="#131416"/><rect width="4.4" height="40" fill="#b9bec3"/></pattern>
+"""
+
+
+def wheel(v, cx, cy, r, style, spokes, dark=False):
+    rim = r * v.get("rim", 0.66) if isinstance(v, dict) else r * 0.66
+    metal = "#3a3d41" if dark else "url(#silver)"
+    edge = "#1d1f21" if dark else "#7d8287"
+    g = [f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="url(#tyre)"/>']
+    for k in (0.74, 0.86, 0.95):
+        g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * k:.1f}" fill="none" stroke="#0e0f10" stroke-width="1" opacity=".55"/>')
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rim:.1f}" fill="#17191b"/>')
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rim * 0.62:.1f}" fill="#4a4f54"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rim * 0.5:.1f}" fill="#2a2d30"/>')
+
+    def ray(angle, a0, w0, a1, w1, fill=metal):
+        ca, sa = math.cos(angle), math.sin(angle)
+        pts = [(a0, -w0), (a1, -w1), (a1, w1), (a0, w0)]
+        d = " ".join(f"{cx + a * ca - b * sa:.1f},{cy + a * sa + b * ca:.1f}" for a, b in pts)
+        g.append(f'<polygon points="{d}" fill="{fill}" stroke="{edge}" stroke-width=".7"/>')
+
+    step = 2 * math.pi / spokes
+    for i in range(spokes):
+        a = i * step - math.pi / 2
+        if style == "split":
+            for s in (-1, 1):
+                ray(a + s * step * 0.16, rim * 0.16, rim * 0.05, rim * 0.97, rim * 0.055)
+        elif style == "y":
+            ray(a, rim * 0.1, rim * 0.1, rim * 0.6, rim * 0.07)
+            for s in (-1, 1):
+                ray(a + s * step * 0.13, rim * 0.5, rim * 0.05, rim * 0.97, rim * 0.05)
+        elif style == "blade":
+            ray(a, rim * 0.12, rim * 0.05, rim * 0.97, rim * 0.17)
+            ray(a + step * 0.09, rim * 0.3, rim * 0.01, rim * 0.95, rim * 0.05, "#2d3033")
+        elif style == "cover":
+            ray(a, rim * 0.3, rim * 0.12, rim * 0.93, rim * 0.2)
+        else:
+            ray(a, rim * 0.12, rim * 0.085, rim * 0.97, rim * 0.12)
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rim * 0.965:.1f}" fill="none" stroke="{metal}" stroke-width="{rim * 0.07:.1f}"/>')
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rim * 0.2:.1f}" fill="{metal}" stroke="{edge}" stroke-width=".7"/>')
+    for i in range(5):
+        a = i * 2 * math.pi / 5 + 0.6
+        g.append(f'<circle cx="{cx + rim * 0.29 * math.cos(a):.1f}" cy="{cy + rim * 0.29 * math.sin(a):.1f}" r="{rim * 0.035:.1f}" fill="#26282b"/>')
+    return "".join(g)
+
+
+def crease(v, clip, d, strong=1.0):
+    """A fold in the metal: light along its top, shade under it."""
+    return (
+        f'<g clip-path="url(#{clip})"><path d="{d}" fill="none" stroke="#8d949b" stroke-width="11" opacity="{0.36 * strong:.2f}" filter="url(#soft)" transform="translate(0 7)"/>'
+        f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="3" opacity="{0.9 * strong:.2f}" filter="url(#soft2)" transform="translate(0 -2)"/></g>'
+    )
+
+
+GAP = 'fill="none" stroke="#54595f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"'
+
+
+def bounds(points):
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def headlamp(v, spec, side=False):
+    pts = spec["at"]
+    d = v.shape(pts, spec.get("round", 7))
+    clip = v.clip(d)
+    px = v.at(pts)
+    x0, y0, x1, y1 = bounds(px)
+    w, h = x1 - x0, y1 - y0
+    g = [f'<path d="{d}" fill="url(#{"black" if spec.get("dark") else "lens"})"/><g clip-path="url(#{clip})">']
+    if not side or spec.get("bulbs"):
+        for b in spec.get("bulbs", []):
+            bx, by, br = v.x + b[0] * v.sx, v.y - b[1] * v.sy, b[2] * abs(v.sy)
+            g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{br * 1.25:.1f}" fill="#1b1f23"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{br:.1f}" fill="url(#bulb)"/>')
+    for cell in range(spec.get("ribs", 0)):
+        x = x0 + w * (cell + 1) / (spec["ribs"] + 1)
+        g.append(f'<path d="M{x:.1f} {y0:.1f}l{-h * 0.18:.1f} {h:.1f}" stroke="#4c5359" stroke-width="1.6" opacity=".7"/>')
+    for strip in spec.get("drl", []):
+        g.append(f'<path d="{v.path(strip, False)}" fill="none" stroke="#ffffff" stroke-width="{spec.get("drlWidth", 3.4)}" stroke-linecap="round" stroke-linejoin="round"/>')
+    if spec.get("amber"):
+        g.append(f'<path d="{v.shape(spec["amber"], 3)}" fill="#d98a3a" opacity=".85"/>')
+    g.append(f'<path d="{d}" fill="none" stroke="#14171a" stroke-width="5"/></g><path d="{d}" fill="none" stroke="#33383d" stroke-width="1.2"/>')
+    return "".join(g)
+
+
+def taillamp(v, spec):
+    d = v.shape(spec["at"], spec.get("round", 7))
+    clip = v.clip(d)
+    g = [f'<path d="{d}" fill="{"#2a1013" if spec.get("dark") else "url(#red)"}"/><g clip-path="url(#{clip})">']
+    for part in spec.get("clear", []):
+        g.append(f'<path d="{v.shape(part, 3)}" fill="#c9ced2" stroke="#5e1016" stroke-width="2.5"/>')
+    for part in spec.get("amber", []):
+        g.append(f'<path d="{v.shape(part, 3)}" fill="#e08a2a" stroke="#5e1016" stroke-width="2"/>')
+    for strip in spec.get("glow", []):
+        g.append(f'<path d="{v.path(strip, False)}" fill="none" stroke="#ff5a60" stroke-width="{spec.get("glowWidth", 5)}" stroke-linecap="round" stroke-linejoin="round"/>')
+    g.append(f'<path d="{d}" fill="none" stroke="#4b0a10" stroke-width="5" opacity=".8"/></g>')
+    return "".join(g)
+
+
+def panel(v, spec):
+    """A grille, an intake, a strip of cladding: anything dark with a pattern in it."""
+    d = v.shape(spec["at"], spec.get("round", 6))
+    look = spec.get("look", "black")
+    fill = look if look.startswith("#") else f"url(#{look})"
+    g = f'<path d="{d}" fill="{fill}"/>'
+    frame = spec.get("frame")
+    if frame:
+        g += f'<path d="{d}" fill="none" stroke="{"url(#chrome)" if frame == "chrome" else "#101113"}" stroke-width="{spec.get("frameWidth", 4)}" stroke-linejoin="round"/>'
+    for bar in spec.get("bars", []):
+        g += f'<path d="{v.path(bar, False)}" fill="none" stroke="#33373b" stroke-width="{spec.get("barWidth", 5)}"/><path d="{v.path(bar, False)}" fill="none" stroke="url(#silver)" stroke-width="{spec.get("barWidth", 5) - 2}"/>' if spec.get("shiny") else f'<path d="{v.path(bar, False)}" fill="none" stroke="#3c4045" stroke-width="{spec.get("barWidth", 5)}"/>'
+    return g
+
+
+def mirror_end(v, at, black):
+    x, y = v.x + at[0] * v.sx, v.y - at[1] * v.sy
+    cap = "#202326" if black else "url(#paint)"
+    return (
+        f'<path d="M{x - 22:.0f} {y + 26:.0f}L{x + 10:.0f} {y + 12:.0f}L{x + 40:.0f} {y + 18:.0f}L{x + 34:.0f} {y + 26:.0f}L{x + 6:.0f} {y + 26:.0f}L{x - 20:.0f} {y + 44:.0f}Z" fill="#1c1e20"/>'
+        f'<path d="M{x + 4:.0f} {y - 14:.0f}Q{x + 4:.0f} {y - 22:.0f} {x + 16:.0f} {y - 22:.0f}L{x + 44:.0f} {y - 20:.0f}Q{x + 54:.0f} {y - 18:.0f} {x + 53:.0f} {y - 6:.0f}L{x + 51:.0f} {y + 9:.0f}Q{x + 49:.0f} {y + 17:.0f} {x + 38:.0f} {y + 17:.0f}L{x + 10:.0f} {y + 12:.0f}Q{x + 3:.0f} {y + 9:.0f} {x + 4:.0f} {y:.0f}Z" fill="{cap}" stroke="#8b9095" stroke-width="1"/>'
+    )
+
+
+def seats(v, y0, y1, front=True):
+    """The headrests behind a windscreen, and the mirror hung in it."""
+    out = []
+    for cx in (34,):
+        w = 13 * v.sx
+        x, top, foot = v.x + cx * v.sx, v.y - (y0 + (y1 - y0) * 0.66) * v.sy, v.y - y0 * v.sy
+        out.append(f'<path d="M{x - w:.0f} {foot:.0f}L{x - w * 0.92:.0f} {top + 18:.0f}Q{x - w * 0.8:.0f} {top:.0f} {x:.0f} {top:.0f}Q{x + w * 0.8:.0f} {top:.0f} {x + w * 0.92:.0f} {top + 18:.0f}L{x + w:.0f} {foot:.0f}Z" fill="#1b1f22"/>')
+    x, y = v.x, v.y - y1 * v.sy
+    out.append(f'<rect x="{x - 24:.0f}" y="{y + 6:.0f}" width="48" height="15" rx="5" fill="#14171a"/>' if front else "")
+    return "".join(out)
+
+
+def draw_side(s, L, H, tyre):
+    scale = SIDE_W / L
+    v = View(22, 0, SIDE_W / 100, H * scale / 100)
+    v.y = 40 + H * scale
+    r = tyre * scale
+    ground = v.y
+    paint = s.get("roof")
+    top = s["outline"]
+    rear, front = s["wheels"]
+    sill = s.get("sill", 13)
+    arch = r * s.get("arch", 1.1)
+    rx, fx = v.x + rear * v.sx, v.x + front * v.sx
+    sy = v.y - sill * v.sy
+    drop = lambda cx: math.sqrt(max(arch**2 - (sy - (ground - r)) ** 2, 1))
+    body = curve(v.at(top))
+    bottom = f"L{fx + drop(fx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {fx - drop(fx):.1f} {sy:.1f}L{rx + drop(rx):.1f} {sy:.1f}A{arch:.1f} {arch:.1f} 0 1 0 {rx - drop(rx):.1f} {sy:.1f}Z"
+    d = body + bottom
+    # The dark inside of the arches and under the car, then the body over it.
+    for cx in (rx, fx):
+        v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 1 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
+    v.add(f'<rect x="{rx:.0f}" y="{sy - 6:.0f}" width="{fx - rx:.0f}" height="12" fill="#17181a"/>')
+    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb3" stroke-width="1"/>')
+    clip = v.clip(d)
+    for c in s.get("creases", []):
+        v.add(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
+    for c in s.get("black", []):
+        v.add(f'<g clip-path="url(#{clip})"><path d="{v.path(c)}" fill="url(#black)"/></g>')
+    if s.get("cladding"):
+        w = s["cladding"]
+        v.add(f'<g clip-path="url(#{clip})" fill="none" stroke="#2a2c2f"><circle cx="{rx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><circle cx="{fx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><path d="M{rx:.0f} {sy - w / 2:.1f}H{fx:.0f}" stroke-width="{w}"/></g>')
+    for x0, x1 in (s["windscreen"], s["rearscreen"]):
+        if x0 is None:
+            continue
+        a, b = v.x + min(x0, x1) * v.sx, v.x + max(x0, x1) * v.sx
+        v.add(f'<clipPath id="{clip}s{round(a)}"><rect x="{a:.1f}" y="0" width="{b - a:.1f}" height="{ground - 45 * v.sy:.1f}"/></clipPath><g clip-path="url(#{clip}s{round(a)})"><path d="{body}" clip-path="url(#{clip})" fill="none" stroke="#24292d" stroke-width="{s.get("sliver", 17)}"/></g>')
+    for part in s.get("screens", []):
+        v.add(f'<path d="{v.shape(part, 4)}" fill="#24292d"/>')
+    dlo = v.path(s["windows"]) if s.get("curvedWindows") else v.shape(s["windows"], 9)
+    v.add(f'<path d="{dlo}" fill="#17191b" stroke="{"url(#silver)" if s.get("chromeWindows") else "#17191b"}" stroke-width="{3 if s.get("chromeWindows") else 2}" stroke-linejoin="round"/>')
+    for pane in s["panes"]:
+        v.add(f'<path d="{v.shape(pane, 8)}" fill="url(#glass)" stroke="#0a0b0c" stroke-width="1.5"/>')
+    for line in s.get("doors", []):
+        v.add(f'<path d="{v.path(line, False)}" {GAP}/>')
+    for hx, hy in s.get("handles", []):
+        x, y = v.x + hx * v.sx, v.y - hy * v.sy
+        v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d5"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfb" stroke="#8f959b" stroke-width="1.1"/>')
+    for p in s.get("panels", []):
+        v.add(f'<g clip-path="url(#{clip})">{panel(v, p)}</g>')
+    if s.get("lamp"):
+        v.add(f'<g clip-path="url(#{clip})">{headlamp(v, s["lamp"], True)}</g>')
+    if s.get("tail"):
+        v.add(f'<g clip-path="url(#{clip})">{taillamp(v, s["tail"])}</g>')
+    mx, my = v.x + s["mirror"][0] * v.sx, v.y - s["mirror"][1] * v.sy
+    cap = "#202326" if s.get("blackMirror") else "url(#paint)"
+    v.add(f'<path d="M{mx - 18:.0f} {my + 14:.0f}L{mx + 40:.0f} {my + 14:.0f}L{mx + 34:.0f} {my + 32:.0f}L{mx + 6:.0f} {my + 32:.0f}Z" fill="#18191b"/><path d="M{mx - 26:.0f} {my + 14:.0f}Q{mx - 28:.0f} {my - 18:.0f} {mx - 12:.0f} {my - 20:.0f}L{mx + 14:.0f} {my - 18:.0f}Q{mx + 28:.0f} {my - 8:.0f} {mx + 29:.0f} {my + 14:.0f}Q{mx:.0f} {my + 20:.0f} {mx - 26:.0f} {my + 14:.0f}Z" fill="{cap}" stroke="#90969b" stroke-width="1"/>')
+    style = s.get("wheel", {})
+    for cx in (rx, fx):
+        v.add(wheel(style, cx, ground - r, r, style.get("style", "plain"), style.get("spokes", 5), style.get("dark")))
+    return v, v.y
+
+
+def draw_end(s, W, H, cx, top, rear=False, tyre=300):
+    scale = END_HALF * 2 / W
+    v = View(cx, top + H * scale, END_HALF / 100, H * scale / 100, True)
+    ground = v.y
+    foot = s.get("foot", 11)
+    half = [*s["outline"], [s["outline"][-1][0] - 4, foot, "c"], [0, foot, "c"]]
+    full = [*half, *[[-p[0], *p[1:]] for p in half[-2:0:-1]]]
+    # Tyres behind the bumper.
+    v.both(f'<rect x="{v.x + 73 * v.sx:.0f}" y="{ground - 30 * v.sy:.0f}" width="{25 * v.sx:.0f}" height="{30 * v.sy:.0f}" rx="9" fill="#1b1c1e"/>' + "".join(f'<path d="M{v.x + q * v.sx:.0f} {ground - 13 * v.sy:.0f}V{ground - 3:.0f}" stroke="#303236" stroke-width="2"/>' for q in (79, 84, 89, 94)))
+    v.add(f'<rect x="{v.x - 76 * v.sx:.0f}" y="{ground - (foot + 4) * v.sy:.0f}" width="{152 * v.sx:.0f}" height="{(foot - 2) * v.sy * 0.8:.0f}" fill="#141517"/>')
+    d = v.path(full)
+    v.both(mirror_end(v, s["mirror"], s.get("blackMirror") or rear))
+    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb3" stroke-width="1"/>')
+    clip = v.clip(d)
+    for c in s.get("creases", []):
+        v.both(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
+
+    def whole(points):
+        return [*points, *[[-p[0], *p[1:]] for p in points[::-1] if p[0] > 0.01]]
+
+    for p in s.get("panels", []):
+        # A panel that starts in the middle is one piece across the car.
+        middle = min(abs(q[0]) for q in p["at"]) < 0.01
+        if middle:
+            bars = [[*[[-q[0], *q[1:]] for q in b[::-1] if q[0] > 0.01], *b] for b in p.get("bars", [])]
+            v.add(f'<g clip-path="url(#{clip})">{panel(v, {**p, "at": whole(p["at"]), "bars": bars})}</g>')
+        else:
+            v.both(f'<g clip-path="url(#{clip})">{panel(v, p)}</g>')
+    glass = whole(s["glass"])
+    g = v.shape(glass, s.get("glassRound", 14))
+    v.add(f'<path d="{g}" fill="#15171a" stroke="#15171a" stroke-width="5" stroke-linejoin="round"/><path d="{g}" fill="url(#glass)"/>')
+    inside = v.clip(g)
+    ys = [p[1] for p in s["glass"]]
+    v.both(f'<g clip-path="url(#{inside})" opacity=".85">{seats(v, min(ys), max(ys), not rear)}</g>')
+    for line in s.get("gaps", []):
+        middle = abs(line[0][0]) < 0.01 or abs(line[-1][0]) < 0.01
+        v.both(f'<path d="{v.path(line, False)}" {GAP}/>')
+    if s.get("lamp"):
+        v.both(taillamp(v, s["lamp"]) if rear else headlamp(v, s["lamp"]))
+    for lamp in s.get("lamps", []):
+        v.both(taillamp(v, lamp) if rear else headlamp(v, lamp))
+    foot_y = v.y - min(ys) * v.sy
+    if not rear:
+        v.add(f'<path d="M{v.x - 60 * v.sx:.0f} {foot_y - 3:.0f}Q{v.x - 20 * v.sx:.0f} {foot_y - 12:.0f} {v.x + 4:.0f} {foot_y - 4:.0f}M{v.x - 2:.0f} {foot_y - 3:.0f}Q{v.x + 40 * v.sx:.0f} {foot_y - 12:.0f} {v.x + 74 * v.sx:.0f} {foot_y - 3:.0f}" fill="none" stroke="#0c0d0e" stroke-width="3.5" stroke-linecap="round"/>')
+    elif s.get("wiper", True):
+        v.add(f'<path d="M{v.x + 18 * v.sx:.0f} {foot_y + 2:.0f}L{v.x + 13 * v.sx:.0f} {foot_y - 10:.0f}L{v.x - 36 * v.sx:.0f} {foot_y - 7:.0f}" fill="none" stroke="#0b0c0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+    if s.get("stop"):
+        x, y, w = s["stop"]
+        v.add(f'<rect x="{v.x - w * v.sx:.0f}" y="{v.y - y * v.sy - 4:.0f}" width="{2 * w * v.sx:.0f}" height="8" rx="3" fill="#8f1019" stroke="#3b080c"/>')
+    return v
+
+
+def plan_of(car):
+    """The overhead view follows from the other two."""
+    s, front = car["side"], car["front"]
+    nose, tail = car.get("nose", 0.62), car.get("tail", 0.8)
+    (wt, wb), (rt, rb) = s["windscreen"], s["rearscreen"]
+    glass = front["glass"]
+    top_half, foot_half = max(p[0] for p in glass if p[1] > 85), max(p[0] for p in glass)
+    shoulder = 100 * car.get("shoulder", 0.965)
+    line = [
+        [0.4, 0], [1.2, 100 * tail * 0.72], [4, 100 * tail], [10, shoulder - 3], [20, shoulder],
+        [50, 100], [78, shoulder], [89, shoulder - 5], [95.5, 100 * nose + 10], [98.6, 100 * nose - 12], [100, 0],
+    ]
+    xs = [p[0] for p in s["windows"]]
+    first, last = min(xs), max(xs)
+    roof = top_half + 3
+    plan = {
+        "outline": line,
+        "windows": [[first + 1, shoulder - 14], [first + 8, shoulder - 6], [40, 96], [last - 8, shoulder - 6], [last, shoulder - 8], [wt + 1, roof + 4], [40, roof + 7], [first + 8, roof + 5]],
+        "screen": [[wt + 1.5, 0], [wt + 1, top_half * 0.6], [wt, top_half], [wb - 4, foot_half - 1], [wb - 0.5, foot_half - 7], [wb + 0.8, foot_half * 0.5], [wb + 1.4, 0]],
+        "creases": [[[wb + 6, 40], [96, 34]]],
+        "gaps": [[[wb + 1, foot_half + 3], [90, shoulder - 12], [95, 100 * nose], [98, 20], [98.4, 0]]],
+    }
+    if rt is not None:
+        plan["rearScreen"] = [[rt, 0], [rt, top_half * 0.7], [rt - 0.4, top_half - 1], [rb + 1.5, foot_half - 6], [rb + 0.2, foot_half * 0.6], [rb - 0.4, 0]]
+    lamp, tail_lamp = s.get("lamp"), s.get("tail")
+    if lamp:
+        back = min(p[0] for p in lamp["at"])
+        inner = min(p[0] for p in front["lamp"]["at"]) if front.get("lamp") else 60
+        plan["lamp"] = [[back, 97], [back + 3, 99], [101, 101], [101, max(inner, 30)], [97.4, max(inner, 40)], [95.5, 80]]
+    if tail_lamp:
+        ahead = max(p[0] for p in tail_lamp["at"])
+        inner = min(min(p[0] for p in l["at"]) for l in [car["rear"].get("lamp"), *car["rear"].get("lamps", [])] if l) if car["rear"].get("lamp") or car["rear"].get("lamps") else 60
+        plan["tail"] = [[ahead, 99], [-1, 101], [-1, max(inner, 45)], [1.6, max(inner, 48)], [2.6, 86], [ahead, 93]]
+    return {**plan, **car.get("top", {})}
+
+
+def draw_top(car, L, W, top):
+    s, plan = car["side"], plan_of(car)
+    scale = SIDE_W / L
+    v = View(22, top + W * scale / 2, SIDE_W / 100, W * scale / 200, False)
+    line = plan["outline"]
+    full = [*line, *[[p[0], -p[1], *p[2:]] for p in line[::-1] if p[1] > 0.01]]
+    d = v.path(full, True)
+    v.add(f'<path d="{d}" fill="url(#plan)" stroke="#a9aeb3" stroke-width="1"/>')
+    clip = v.clip(d)
+    both = lambda f: [f(1), f(-1)]
+    flip = lambda pts, k: [[p[0], p[1] * k, *p[2:]] for p in pts]
+    for k in (1, -1):
+        for lamp, make in ((plan.get("lamp"), "url(#lens)"), (plan.get("tail"), "url(#red)")):
+            if lamp:
+                v.add(f'<g clip-path="url(#{clip})"><path d="{v.shape(flip(lamp, k), 7)}" fill="{make}" stroke="#1d2023" stroke-width="3"/></g>')
+        v.add(f'<g clip-path="url(#{clip})"><path d="{v.shape(flip(plan["windows"], k), 6)}" fill="#1d2124"/></g>')
+        for c in plan.get("creases", []):
+            v.add(crease(v, clip, v.path(flip(c, k), False), 0.8))
+        for c in plan.get("gaps", []):
+            v.add(f'<path d="{v.path(flip(c, k), False)}" {GAP}/>')
+    if plan.get("roof"):
+        v.add(f'<path d="{v.path([*plan["roof"], *flip(plan["roof"], -1)[::-1]])}" fill="#1b1d20"/>')
+    for key in [k for k in ("screen", "rearScreen") if plan.get(k)]:
+        pts = [*plan[key], *[q for q in flip(plan[key], -1)[::-1] if q[1] < -0.01]]
+        v.add(f'<path d="{v.shape(pts, 12)}" fill="url(#glass)" stroke="#101113" stroke-width="5" stroke-linejoin="round"/>')
+    for p in plan.get("panels", []):
+        v.add(f'<g clip-path="url(#{clip})"><path d="{v.path([*p, *flip(p, -1)[::-1]])}" fill="#1b1d20"/></g>')
+    return v, top + W * scale
+
+
+def sheet(car):
+    L, W, H = car["size"]
+    tyre = car.get("tyre", 310)
+    side, y = draw_side(car["side"], L, H, tyre)
+    ends = y + 46
+    front = draw_end(car["front"], W, H, 268, ends, False, tyre)
+    rear = draw_end(car["rear"], W, H, 776, ends, True, tyre)
+    y = ends + H * END_HALF * 2 / W + 46
+    plan, y = draw_top(car, L, W, y)
+    height = round(y + 40)
+    shapes = "".join("".join(v.out) for v in (side, front, rear, plan))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1044" height="{height}" viewBox="0 0 1044 {height}"><defs>{DEFS}</defs><rect width="1044" height="{height}" fill="{GREEN}"/>{shapes}</svg>', height
+
+
+def merge(base, change):
+    if isinstance(base, dict) and isinstance(change, dict):
+        return {**base, **{k: merge(base.get(k), v) for k, v in change.items()}}
+    return change
+
+
+def read(path):
+    """A description, on top of the one it says it is `like`."""
+    car = json.loads(Path(path).read_text())
+    return merge(read(Path(path).with_name(car.pop("like") + ".json")), car) if "like" in car else car
+
+
+def main():
+    from playwright.sync_api import sync_playwright
+
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        page = browser.new_page(device_scale_factor=1)
+        for name in sys.argv[2:]:
+            car = read(name)
+            svg, height = sheet(car)
+            page.set_viewport_size({"width": 1044, "height": height})
+            page.set_content(f'<body style="margin:0">{svg}</body>')
+            page.screenshot(path=str(out / (Path(name).stem + ".png")))
+            print(Path(name).stem, height)
+
+
+if __name__ == "__main__":
+    main()
