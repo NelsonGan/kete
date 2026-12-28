@@ -9,11 +9,11 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "check": "turbo typecheck test && biome check . && pnpm test:repo && pnpm fingerprint:check",
-    "test:repo": "node --test scripts/*.test.mjs",
+    "check": "turbo typecheck test && pnpm lint && pnpm test:repo && pnpm fingerprint:check",
+    "test:repo": "node --test scripts/*.test.mjs .github/scripts/*.test.mjs",
     "fingerprint:check": "node apps/mobile/scripts/check-fingerprint.mjs",
     "start": "pnpm --filter @kete/mobile exec expo start --dev-client",
     "api:dev": "pnpm --filter @kete/api-worker dev",
@@ -31,10 +31,18 @@
       "sharp",
       "unrs-resolver",
       "workerd"
-    ]
+    ],
+    "patchedDependencies": {
+      "@hot-updater/protocol@1.2.5": "patches/@hot-updater__protocol@1.2.5.patch",
+      "@hot-updater/react-native@1.2.5": "patches/@hot-updater__react-native@1.2.5.patch",
+      "expo-camera@58.0.14": "patches/expo-camera@58.0.14.patch",
+      "react-native-gesture-handler@3.3.0": "patches/react-native-gesture-handler@3.3.0.patch",
+      "react-native-nitro-modules@0.36.3": "patches/react-native-nitro-modules@0.36.3.patch"
+    }
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "sharp": "0.34.5",
     "turbo": "^2.11.17",
     "typescript": "^6.0.3",
     "wrangler": "^4.177.0"

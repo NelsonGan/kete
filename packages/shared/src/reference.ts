@@ -1,7 +1,7 @@
 import type { HomeTariff } from './electricity.ts'
 import type { QuotaStep } from './quota.ts'
 import type { RoadTaxTables } from './road-tax.ts'
-import type { Body, Grade, Power, VehicleKind } from './schema.ts'
+import type { Body, Grade, Paint, Power, VehicleKind } from './schema.ts'
 
 /**
  * Rates set by somebody else, that change without the app being updated.
@@ -30,18 +30,11 @@ export interface Reference {
   links: { roadTax: string; myJpjIos: string; myJpjAndroid: string; budi: string; ncd: string }
 }
 
-/** A vehicle the app knows, with what it can fill in for its owner. */
-export interface CatalogueVehicle {
-  id: string
-  kind: VehicleKind
-  make: string
-  model: string
-  /** Tells two of the same model apart: `1.5`, `V2-V7`. */
+/** One engine or motor a generation was sold with. Volumes in ml, batteries in Wh. */
+export interface CatalogueEngine {
+  /** Tells two of the same car apart: `1.5`, `Premium 60 kWh`. */
   label: string
-  from: number
-  to?: number
   power: Power
-  body: Body
   cc?: number
   kw?: number
   tank?: number
@@ -56,8 +49,38 @@ export interface CatalogueVehicle {
   serviceMonths?: number
   oilKm?: number
   drive?: 'chain' | 'belt' | 'shaft'
-  /** 5 is one you see on every street. */
-  seen: number
+}
+
+/** The years a model kept one shape, which is one drawing. */
+export interface CatalogueGen {
+  look: string
+  name: string
+  from: number
+  to?: number
+  body: Body
+  /** Length, width and height in mm. */
+  dims?: number[]
+  engines: CatalogueEngine[]
+}
+
+export interface CatalogueModel {
+  id: string
+  make: string
+  name: string
+  /** Another name it is known by, or was sold under: `Inokom Atos`. */
+  alias?: string
+  kind: VehicleKind
+  /** Registered in Malaysia since 2000. Zero where JPJ publishes no count. */
+  n: number
+  rank: number
+  /** The paint most of them wear. */
+  paint: Paint
+  gens: CatalogueGen[]
+}
+
+export interface Catalogue {
+  makes: { id: string; name: string; kind: VehicleKind[]; n: number }[]
+  models: CatalogueModel[]
 }
 
 /** A job a vehicle needs now and then, and what it usually takes. */

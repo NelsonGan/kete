@@ -3,12 +3,16 @@
 //   pnpm data:build
 //
 // The research keeps every source link and note. What ships is only what the
-// code reads. Edit the research, run this, and commit both.
+// code reads. Edit the research, run this, and commit both. The catalogue of
+// vehicles is built apart, from JPJ's registrations: see catalogue.py.
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const read = (name) =>
   JSON.parse(readFileSync(new URL(`../research/${name}.json`, import.meta.url), 'utf8'))
 const out = (name) => new URL(`../src/${name}.json`, import.meta.url)
+/** Leaves out what is not known, so a gap is a missing key and not a null. */
+const known = (row) =>
+  Object.fromEntries(Object.entries(row).filter(([, v]) => v !== null && v !== undefined))
 const lines = (list) => `[\n${list.map((x) => `  ${JSON.stringify(x)}`).join(',\n')}\n]\n`
 
 const rules = read('rules')
@@ -78,75 +82,6 @@ const reference = {
   },
 }
 writeFileSync(out('reference'), `${JSON.stringify(reference, null, 2)}\n`)
-
-// --- Vehicles ----------------------------------------------------------------
-
-/** Leaves out what is not known, so a gap is a missing key and not a null. */
-const known = (row) =>
-  Object.fromEntries(Object.entries(row).filter(([, v]) => v !== null && v !== undefined))
-const times = (value, by) => (value == null ? null : Math.round(value * by))
-
-const listed = read('cars')
-const listedIds = new Set(listed.map((c) => c.id))
-/** Rarer cars, built the same way. The main list wins where they overlap. */
-const rarer = read('cars-extended')
-  .filter((c) => !listedIds.has(c.id))
-  .map((c) => ({ ...c, popularity: Math.min(c.popularity ?? 1, 2) }))
-const cars = [...listed, ...rarer].map((c) =>
-  known({
-    id: c.id,
-    kind: 'car',
-    make: c.make,
-    model: c.model,
-    label: c.label,
-    from: c.yearFrom,
-    to: c.yearTo,
-    power: c.power,
-    body: c.power === 'ev' && c.body === 'suv' ? 'crossover' : c.body,
-    cc: c.cc,
-    kw: c.motorKw,
-    tank: times(c.tankL, 1000),
-    battery: times(c.batteryKwh, 1000),
-    range: c.rangeKm,
-    ac: c.acKw,
-    dc: c.dcKw,
-    grade: c.power === 'ev' ? null : c.grade,
-    kmPerL: c.kmPerL,
-    saloon: c.roadTaxClass === 'saloon',
-    serviceKm: c.serviceKm,
-    serviceMonths: c.serviceMonths,
-    seen: c.popularity,
-  }),
-)
-const motorcycles = read('motorcycles').map((m) =>
-  known({
-    id: m.id,
-    kind: 'motorcycle',
-    make: m.make,
-    model: m.model,
-    label: m.label,
-    from: m.yearFrom,
-    to: m.yearTo,
-    power: m.power,
-    body: m.body,
-    cc: m.cc,
-    kw: m.motorKw,
-    tank: times(m.tankL, 1000),
-    battery: times(m.batteryKwh, 1000),
-    range: m.rangeKm,
-    grade: m.power === 'ev' ? null : m.grade,
-    kmPerL: m.kmPerL,
-    oilKm: m.oilKm,
-    drive: m.drive,
-    seen: m.popularity,
-  }),
-)
-const vehicles = [...cars, ...motorcycles].sort(
-  (a, b) => b.seen - a.seen || a.make.localeCompare(b.make) || (b.from ?? 0) - (a.from ?? 0),
-)
-const ids = new Set(vehicles.map((v) => v.id))
-if (ids.size !== vehicles.length) throw new Error('two vehicles share an id')
-writeFileSync(out('vehicles'), lines(vehicles))
 
 // --- Care --------------------------------------------------------------------
 
@@ -328,5 +263,5 @@ for (const area of [
 writeFileSync(out('weather-areas'), lines(areas.sort((a, b) => a.id.localeCompare(b.id))))
 
 console.log(
-  `${cars.length} cars, ${motorcycles.length} motorcycles, ${care.length} jobs, ${servicePrices.length} price lists, ${areas.length} weather areas`,
+  `${care.length} jobs, ${servicePrices.length} price lists, ${areas.length} weather areas`,
 )

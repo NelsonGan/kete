@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kete-jobs",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": {
+    "crons": ["30 9-15 * * WED", "5 16 * * *", "15 18 * * SAT", "45 19 * * *", "20 0,6,12,18 * * *"]
+  },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "kete-media" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kete-d1-app",
+      "database_id": "e3991268-05f1-485f-a66c-6e972a525331"
+    },
+    {
+      "binding": "COMMON",
+      "database_name": "kete-d1-common",
+      "database_id": "20e68aae-a08b-47f3-b79f-d937d3ae0531"
+    }
+  ]
+}

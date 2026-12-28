@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["KeteWidgetsModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.ketewidgets.KeteWidgetsModule"]
+  }
+}

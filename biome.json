@@ -18,7 +18,8 @@
       "!packages/data/research",
       "!apps/mobile/fingerprint.json",
       "!**/*.generated.ts",
-      "!packages/data/src/*.json"
+      "!packages/data/src/*.json",
+      "!scripts/car-models/drawn/*.json"
     ]
   },
   "formatter": {
@@ -79,6 +80,9 @@
         "rules": {
           "suspicious": {
             "noUnknownAtRules": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
           }
         }
       }

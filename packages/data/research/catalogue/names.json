@@ -1,0 +1,38 @@
+{
+  "makes": {
+    "Mercedes Benz":"Mercedes-Benz", "Rolls Royce":"Rolls-Royce", "Great Wall":"GWM",
+    "Inokom":"Hyundai", "TQ Wuling":"Wuling", "Mini":"MINI", "Xpeng":"XPeng",
+    "Smart":"smart", "Weststar Maxus":"Maxus", "GAC Aion":"Aion", "Jeep Cherokee":"Jeep",
+    "Citroen":"Citroën", "Skoda":"Škoda", "JMS":"JMC"
+  },
+  "models": {
+    "BMW Cooper":"MINI|Cooper", "Chrysler Jeep Wrangler":"Jeep|Wrangler",
+    "Daimler Vigus":"JMC|Vigus", "Chery Omoda 9":"Omoda|C9", "Chery Omoda 7":"Omoda|C7",
+    "Chery B14":"Chery|Eastar", "Chery T11":"Chery|Tiggo", "Chery QQ3":"Chery|QQ",
+    "Chery A11":"Chery|Fulwin", "Chery Luxeed R7":"Luxeed|R7",
+    "Chery Omoda E5":"Omoda|E5", "Jaecoo Omoda C9":"Omoda|C9", "Omoda C9 (Omoda 9)":"Omoda|C9",
+    "GAC Aion Y Plus Premium":"Aion|Y Plus", "GAC Aion Y Plus Standard":"Aion|Y Plus",
+    "Naza Bestari":"Peugeot|206", "Kia Ria":"Naza|Ria",
+    "Proton Gen2":"Proton|Gen-2", "Proton Saga Iswara":"Proton|Iswara",
+    "Proton Saga Iswara / LMST":"Proton|Iswara", "BYD Sealion":"BYD|Sealion 7",
+    "Great Wall Ora":"GWM|Ora Good Cat", "Nissan Kicks":"Nissan|Kicks e-Power",
+    "Nissan Livina":"Nissan|Livina X-Gear", "GAC GS3":"GAC|GS3 Emzoom",
+    "Nissan Fairlady":"Nissan|Fairlady Z", "Honda Civic Ferio":"Honda|Civic",
+    "Audi A3 Sedan":"Audi|A3", "Audi TT S":"Audi|TT", "Audi TT RS":"Audi|TT",
+    "Audi R8 Spyder":"Audi|R8", "Audi RS5 Sportback":"Audi|RS5", "Audi S5 Sportback":"Audi|S5",
+    "Audi A5 Sportback":"Audi|A5", "Mercedes Benz GT":"Mercedes-Benz|AMG GT",
+    "Mercedes Benz Maybach S-Class":"Mercedes-Maybach|S-Class", "Mini One":"MINI|Cooper",
+    "Mini John Cooper Works":"MINI|Cooper", "Suzuki Jimny Sierra":"Suzuki|Jimny",
+    "Suzuki Jimny Nomade":"Suzuki|Jimny", "Land Rover Range Rover Vogue":"Land Rover|Range Rover",
+    "Volkswagen New Beetle":"Volkswagen|Beetle", "Volkswagen CrossPolo":"Volkswagen|Polo",
+    "Dong Feng Box E2":"Dong Feng|Box", "Dong Feng Box E3":"Dong Feng|Box",
+    "Daewoo Tacuma 2.0":"Daewoo|Tacuma", "Infiniti QX70S":"Infiniti|QX70",
+    "Smart Passion":"smart|Fortwo", "Smart City":"smart|Fortwo",
+    "Fiat Nuova 500":"Fiat|500", "Toyota Land Cruiser Cygnus":"Toyota|Land Cruiser",
+    "Toyota GRMN Yaris":"Toyota|Yaris", "Honda STEPWGN":"Honda|Stepwgn",
+    "Mazda LANTIS":"Mazda|Lantis", "Tata TELCOLINE":"Tata|Telcoline", "Tata XENON":"Tata|Xenon",
+    "Porsche 718 Cayman":"Porsche|Cayman", "Porsche 718 Boxster":"Porsche|Boxster",
+    "Porsche 718 Spyder":"Porsche|Boxster"
+  },
+  "drop": ["Boon Koon Van","Changan CHANGAN","Dong Feng Motor","Daihatsu Delta","Ford Trader","Hicom Perkasa","Inokom Lorimas","Inokom Permas","Isuzu Elf","Kia K2700","Kia Ceres","Mitsubishi Fuso","Nissan Cabstar","Nissan SK22","Toyota Dyna","Toyota Coaster","Toyota Wald","Volkswagen Wald","Mitsubishi Wald","Yangtse WG6600CQ4","Yangtse WG6540CQ4","BAW BJ6520","BAW BJ6550","Foday NHQ 102"]
+}

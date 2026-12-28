@@ -4,7 +4,7 @@ import { HttpError, json, readBytes, sniffMime } from './http.ts'
 import type { User } from './session.ts'
 
 /**
- * Receipts, papers and cut-outs in R2, private to a garage. Ids are minted on
+ * Receipts and papers in R2, private to a garage. Ids are minted on
  * the phone, so a photo taken with no signal already has the name the entry
  * refers to, and sending it twice stores it once.
  */
@@ -47,7 +47,8 @@ async function store(
   await env.DB.prepare(
     `INSERT INTO media (id, garage_id, mime, bytes, created_by, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT (id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes`,
+     ON CONFLICT (id) DO UPDATE SET mime = excluded.mime, bytes = excluded.bytes
+     WHERE media.garage_id = excluded.garage_id`,
   )
     .bind(id, garageId, mime, bytes.byteLength, user.id, Date.now())
     .run()
@@ -87,41 +88,6 @@ export async function getMedia(
       'cache-control': 'private, max-age=31536000, immutable',
       'x-content-type-options': 'nosniff',
     },
-  })
-}
-
-/**
- * The owner's own car, lifted out of its photo to park in front of the dial.
- * Cloudflare Images finds the subject; what comes back is a transparent WebP.
- */
-export async function cutOut(
-  request: Request,
-  env: Env,
-  garageId: string,
-  id: string,
-  user: User,
-): Promise<Response> {
-  check(garageId, id)
-  await requireMember(env, garageId, user)
-  if (!env.IMAGES) throw new HttpError(503, 'cutout_unavailable')
-  const bytes = await readBytes(request, MAX_BYTES)
-  const mime = sniffMime(bytes)
-  if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
-  let out: Uint8Array
-  try {
-    const result = await env.IMAGES.input(new Blob([bytes as BlobPart]).stream())
-      .transform({ width: 1400, fit: 'scale-down' })
-      .transform({ segment: 'foreground' } as ImageTransform)
-      .transform({ width: 1100, fit: 'scale-down', trim: 'border' } as unknown as ImageTransform)
-      .output({ format: 'image/webp', quality: 82 })
-    out = new Uint8Array(await result.response().arrayBuffer())
-  } catch (error) {
-    console.error('[kete-api] cut-out failed', error instanceof Error ? error.message : error)
-    throw new HttpError(502, 'cutout_failed')
-  }
-  await store(env, garageId, id, out, 'image/webp', user)
-  return new Response(out as BodyInit, {
-    headers: { 'content-type': 'image/webp', 'cache-control': 'no-store' },
   })
 }
 

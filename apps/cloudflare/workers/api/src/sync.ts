@@ -16,7 +16,7 @@ import { proUsers } from './billing.ts'
 import type { Env } from './env.ts'
 import { createGarage, type Membership, membershipSql, summaries } from './garages.ts'
 import { HttpError } from './http.ts'
-import { fromSql, remove, revive, upsert } from './rows.ts'
+import { fromSql, remember, remove, revive, upsert } from './rows.ts'
 import type { User } from './session.ts'
 
 /**
@@ -26,7 +26,7 @@ import type { User } from './session.ts'
  * garage and gets every row stamped later than that, plus what was deleted.
  * D1 runs a batch as one transaction, so the count and the rows always agree.
  */
-export type Cursor = Record<string, number>
+type Cursor = Record<string, number>
 
 export function readCursor(value: string | null): Cursor {
   if (!value) return {}
@@ -114,6 +114,8 @@ const MAX_OPS = 100
 
 interface Prepared {
   op: string
+  /** For a vehicle: how many its garage may have. */
+  limit?: number
   garage: string
   statements: D1PreparedStatement[]
   /** Which of its statements has to have changed a row for the op to have worked. */
@@ -125,8 +127,7 @@ interface Prepared {
  *
  * One refused change never holds back the rest: a phone that has been offline
  * for a week must not lose thirty fills because the first vehicle was over the
- * free limit. Sending the same change twice is harmless, since a row's id was
- * minted on the phone and a repeat only writes the same values again.
+ * free limit. A change that was made already is only answered: see `applied`.
  */
 export async function mutate(
   env: Env,
@@ -137,7 +138,12 @@ export async function mutate(
     throw new HttpError(400, 'bad_ops')
   }
   const garages = new Map(memberships.map((m) => [m.garage_id, m]))
-  const limits = new VehicleLimits(env, memberships)
+  const limitOf = vehicleLimits(env, memberships)
+  const before = await appliedBefore(
+    env,
+    [...garages.keys()],
+    input.map((raw) => String((raw as { op?: unknown } | null)?.op ?? '').slice(0, 64)),
+  )
   const now = Date.now()
   const results = new Map<string, MutationResult>()
   const prepared: Prepared[] = []
@@ -146,7 +152,11 @@ export async function mutate(
   for (const raw of input as Partial<Mutation & { put: unknown; del: unknown }>[]) {
     const op = typeof raw?.op === 'string' ? raw.op.slice(0, 64) : ''
     order.push(op)
-    const refuse = (code: 'invalid' | 'not_member' | 'vehicle_limit', field?: string) =>
+    if (before.has(op)) {
+      results.set(op, { op, ok: true })
+      continue
+    }
+    const refuse = (code: 'invalid' | 'not_member', field?: string) =>
       results.set(op, { op, ok: false, code, ...(field ? { field } : {}) })
     const table = raw?.table as TableName
     if (!op || !TABLE_NAMES.includes(table)) {
@@ -163,11 +173,13 @@ export async function mutate(
         refuse('not_member')
         continue
       }
-      limits.removed(table, target.id)
       prepared.push({
         op,
         garage: target.garage_id,
-        statements: remove(env.DB, table, target.id, target.garage_id),
+        statements: [
+          ...remove(env.DB, table, target.id, target.garage_id),
+          remember(env.DB, op, target.garage_id, now, null),
+        ],
         proof: null,
       })
       continue
@@ -182,16 +194,18 @@ export async function mutate(
       refuse('not_member')
       continue
     }
-    if (table === 'vehicle' && !(await limits.allows(row as Rows['vehicle']))) {
-      refuse('vehicle_limit')
-      continue
-    }
+    const limit = table === 'vehicle' ? await limitOf(row.garage_id) : undefined
     if (table === 'person') await keepAccountLink(env, row as Rows['person'])
     prepared.push({
       op,
       garage: row.garage_id,
-      statements: [revive(env.DB, table, row.id, row.garage_id), upsert(env.DB, table, row, now)],
-      proof: 1,
+      limit,
+      statements: [
+        upsert(env.DB, table, row, now, limit),
+        revive(env.DB, table, row.id, row.garage_id),
+        remember(env.DB, op, row.garage_id, now, { table, id: row.id }),
+      ],
+      proof: 0,
     })
   }
 
@@ -205,9 +219,11 @@ export async function mutate(
     ]
     const outcome = await env.DB.batch(batch)
     let at = touched.length
-    for (const { op, statements, proof } of prepared) {
+    for (const { op, garage, limit, statements, proof } of prepared) {
       const worked = proof === null || (outcome[at + proof]?.meta.changes ?? 0) > 0
-      results.set(op, worked ? { op, ok: true } : { op, ok: false, code: 'missing_parent' })
+      const full = !worked && limit !== undefined && (await inUse(env, garage)) >= limit
+      const code = full ? 'vehicle_limit' : 'missing_parent'
+      results.set(op, worked ? { op, ok: true } : { op, ok: false, code })
       at += statements.length
     }
   }
@@ -216,73 +232,53 @@ export async function mutate(
 
 /** Which account a driver is belongs to the server. A phone cannot reassign it. */
 async function keepAccountLink(env: Env, person: Rows['person']): Promise<void> {
-  const existing = await env.DB.prepare('SELECT user_id FROM person WHERE id = ?1')
-    .bind(person.id)
+  const existing = await env.DB.prepare(
+    'SELECT user_id FROM person WHERE id = ?1 AND garage_id = ?2',
+  )
+    .bind(person.id, person.garage_id)
     .first<{ user_id: string | null }>()
   person.user_id = existing?.user_id ?? null
 }
 
 /**
- * How many vehicles a garage may have. Counted once per request and kept up to
- * date as its changes are read, so adding three in one batch cannot slip past.
+ * How many vehicles each garage may have in use, asked for once per request. The
+ * write itself does the counting (`upsert`).
  *
  * Only a vehicle becoming active is refused. When Pro lapses, everything already
  * there stays, and can still be logged: a driver's history is never held back.
  */
-class VehicleLimits {
-  readonly #env: Env
-  readonly #memberships: readonly Membership[]
-  #active: Map<string, string> | null = null
-  #pro: Set<string> | null = null
-  /** Deleted earlier in this same request, which the database does not know yet. */
-  readonly #removed = new Set<string>()
-
-  constructor(env: Env, memberships: readonly Membership[]) {
-    this.#env = env
-    this.#memberships = memberships
+function vehicleLimits(env: Env, memberships: readonly Membership[]) {
+  let pro: Promise<Set<string>> | null = null
+  return async (garage: string): Promise<number> => {
+    pro ??= proUsers(
+      env,
+      memberships.map((m) => m.owner_id),
+    )
+    const owner = memberships.find((m) => m.garage_id === garage)?.owner_id
+    return (owner && (await pro).has(owner) ? PRO : FREE).vehicles
   }
+}
 
-  async #load(): Promise<{ active: Map<string, string>; pro: Set<string> }> {
-    if (!this.#active || !this.#pro) {
-      const ids = this.#memberships.map((m) => m.garage_id)
-      const marks = ids.map((_, i) => `?${i + 1}`).join(', ')
-      const [rows, pro] = await Promise.all([
-        this.#env.DB.prepare(
-          `SELECT id, garage_id FROM vehicle WHERE archived_at IS NULL AND garage_id IN (${marks})`,
-        )
-          .bind(...ids)
-          .all<{ id: string; garage_id: string }>(),
-        proUsers(
-          this.#env,
-          this.#memberships.map((m) => m.owner_id),
-        ),
-      ])
-      this.#active = new Map(
-        rows.results.filter((r) => !this.#removed.has(r.id)).map((r) => [r.id, r.garage_id]),
-      )
-      this.#pro = pro
-    }
-    return { active: this.#active, pro: this.#pro }
-  }
+async function inUse(env: Env, garage: string): Promise<number> {
+  const row = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM vehicle WHERE garage_id = ?1 AND archived_at IS NULL',
+  )
+    .bind(garage)
+    .first<{ n: number }>()
+  return row?.n ?? 0
+}
 
-  removed(table: TableName, id: string): void {
-    if (table !== 'vehicle') return
-    this.#removed.add(id)
-    this.#active?.delete(id)
-  }
-
-  async allows(vehicle: Rows['vehicle']): Promise<boolean> {
-    const { active, pro } = await this.#load()
-    if (vehicle.archived_at !== null) {
-      active.delete(vehicle.id)
-      return true
-    }
-    if (active.has(vehicle.id)) return true
-    const owner = this.#memberships.find((m) => m.garage_id === vehicle.garage_id)?.owner_id
-    const limit = owner && pro.has(owner) ? PRO.vehicles : FREE.vehicles
-    const count = [...active.values()].filter((g) => g === vehicle.garage_id).length
-    if (count >= limit) return false
-    active.set(vehicle.id, vehicle.garage_id)
-    return true
-  }
+/** The changes in a request that were made already, by an earlier try at sending it. */
+async function appliedBefore(
+  env: Env,
+  garages: readonly string[],
+  ops: readonly string[],
+): Promise<Set<string>> {
+  const { results } = await env.DB.prepare(
+    `SELECT op FROM applied WHERE garage_id IN (SELECT value FROM json_each(?1))
+       AND op IN (SELECT value FROM json_each(?2))`,
+  )
+    .bind(JSON.stringify(garages), JSON.stringify(ops))
+    .all<{ op: string }>()
+  return new Set(results.map((r) => r.op))
 }

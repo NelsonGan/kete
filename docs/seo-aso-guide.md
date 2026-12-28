@@ -1,13 +1,13 @@
 # Kete: SEO and ASO guide
 
-Researched 28 December 2026 for Malaysia. Kete isn't built yet, so the listing copy describes the features in the [design board](../design/index.html). Before each submission, remove anything the app doesn't do.
+Researched 28 December 2026 for Malaysia. Before each submission, remove anything the app doesn't do.
 
 **What the evidence is:** store and Google autocomplete, plus the apps ranking in the Malaysian stores that day. Autocomplete shows what people type, not how many people type it. There are no search volumes in this guide.
 
 ## The plan in short
 
 1. **Lead with "roadtax", one word.** It has strong App Store demand and weak competition.
-2. **Fill in both English (UK) and Malay on the App Store.** Apple supports both for Malaysia.
+2. **Fill in both English (UK) and Malay on the App Store.** Apple supports both for Malaysia, and no other. The app is also in Chinese, so say so in the description, and add a Chinese listing on Google Play.
 3. **Use kete.my for the searches the stores can't win:** fuel prices, roadtax calculators and service schedules by model.
 4. **Always say "Kete app" in marketing.** For "kete", Google currently suggests Ketereh, keterangan and kereta.
 5. **Never look like a government app.** Kete mentions BUDI95 and road tax, so this is the main rejection risk.
@@ -39,7 +39,7 @@ Limits: title 30, subtitle 30, keywords 100, promotional text 170.
 | Title | `Kete: Roadtax, Petrol & EV` |
 | Subtitle | `Car & motor maintenance log` |
 | Keywords | `road,tax,service,reminder,fuel,tracker,insurance,motorcycle,vehicle,malaysia,charging,toll,expense` |
-| Promotional text | `Know what your ride really costs. Track petrol, charging, service, wash and tolls, and get a reminder before your roadtax runs out.` |
+| Promotional text | `Log petrol, charging, service, washes and tolls, see the cost per kilometre, and get a reminder before your roadtax runs out. In English, Malay and Chinese.` |
 
 ### Malay
 
@@ -48,7 +48,7 @@ Limits: title 30, subtitle 30, keywords 100, promotional text 170.
 | Title | `Kete: Kereta, Motor & Roadtax` |
 | Subtitle | `Rekod minyak, servis & EV` |
 | Keywords | `cukai,jalan,insurans,motosikal,petrol,tayar,bateri,cas,tol,harga,kos,jadual,peringatan,belanja,cuci` |
-| Promotional text | `Tahu kos sebenar kereta dan motor anda. Rekod minyak, cas EV, servis, cuci dan tol, serta dapat peringatan sebelum roadtax tamat.` |
+| Promotional text | `Rekod minyak, cas EV, servis, cuci dan tol, lihat kos sekilometer, dan dapat peringatan sebelum roadtax tamat.` |
 
 ### Rules
 
@@ -61,10 +61,10 @@ Limits: title 30, subtitle 30, keywords 100, promotional text 170.
 
 Limits: title 30, short description 80, full description 4,000. Play has no keyword field, so the description matters more. Use each main phrase naturally and don't stuff it.
 
-| Field | English | Malay |
-|---|---|---|
-| Title | `Kete: Roadtax, Petrol & EV` | `Kete: Kereta, Motor & Roadtax` |
-| Short description | `Petrol, EV charging, service, roadtax and insurance for your car and motorcycle.` | `Rekod minyak, cas EV, servis, roadtax dan insurans untuk kereta dan motor anda.` |
+| Field | English | Malay | Chinese (Simplified) |
+|---|---|---|---|
+| Title | `Kete: Roadtax, Petrol & EV` | `Kete: Kereta, Motor & Roadtax` | `Kete：路税、打油、电动车` |
+| Short description | `Petrol, EV charging, service, roadtax and insurance for your car and motorcycle.` | `Rekod minyak, cas EV, servis, roadtax dan insurans untuk kereta dan motor anda.` | `记录汽车和摩托车的打油、充电、保养、路税和保险。` |
 
 ### Full description, English
 
@@ -73,20 +73,20 @@ Use this on both stores.
 ```text
 Kete keeps everything about your car or motorcycle in one place: petrol, EV charging, service, roadtax, insurance, washes and tolls. Made for Malaysia.
 
-KNOW WHAT YOUR RIDE COSTS
+COST PER KILOMETRE
 Log a fill or a charge and see your fuel use, your monthly spending and your cost per kilometre.
 
-KEEP TRACK OF YOUR BUDI95 QUOTA
+BUDI95 QUOTA
 See roughly how many litres you have left this month, based on the fills you log.
 
-NEVER MISS A RENEWAL
+ROADTAX AND INSURANCE
 Get a reminder before your roadtax and insurance run out.
 
-LOOK AFTER IT
+SERVICE
 Keep service records and receipts, and see which parts are due next.
 
 PETROL, EV AND MOTORCYCLE
-Add every vehicle in the family. Each one gets the dial that suits it.
+Keep more than one vehicle, and share them with your family. In English, Malay and Chinese.
 
 Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Ministry of Finance or any government agency. Check your official BUDI95 balance at budi95.gov.my and renew roadtax through JPJ's official channels.
 ```
@@ -96,41 +96,66 @@ Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Mi
 ```text
 Kete menyimpan semua hal kereta dan motor anda di satu tempat: minyak, cas EV, servis, roadtax, insurans, cuci dan tol. Dibuat untuk Malaysia.
 
-TAHU KOS SEBENAR
+KOS SEKILOMETER
 Rekod setiap isian minyak atau cas EV, dan lihat penggunaan, belanja bulanan serta kos setiap kilometer.
 
-PANTAU KUOTA BUDI95
+KUOTA BUDI95
 Lihat anggaran baki liter bulan ini berdasarkan isian yang anda rekod.
 
-JANGAN TERLEPAS TARIKH
+ROADTAX DAN INSURANS
 Dapat peringatan sebelum roadtax dan insurans tamat.
 
-JAGA KENDERAAN ANDA
+SERVIS
 Simpan rekod servis dan resit, dan lihat bahagian yang perlu diservis seterusnya.
 
 PETROL, EV DAN MOTOSIKAL
-Tambah semua kenderaan keluarga. Setiap satu ada dial yang sesuai.
+Simpan lebih daripada satu kenderaan, dan kongsi dengan keluarga. Dalam bahasa Inggeris, Melayu dan Cina.
 
 Kete ialah aplikasi bebas. Ia tidak bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan. Semak baki rasmi BUDI95 di budi95.gov.my dan perbaharui roadtax melalui saluran rasmi JPJ.
 ```
 
-Have a fluent Malay speaker read the Malay copy before it goes live.
+### Full description, Chinese
+
+For Google Play.
+
+```text
+Kete 把汽车和摩托车的事记在一处：打油、电动车充电、保养、路税、保险、洗车和过路费。适用于马来西亚。
+
+每公里费用
+记录每次打油或充电，查看油耗、每月花费和每公里费用。
+
+BUDI95 配额
+根据您的打油记录，估计这个月还剩多少公升。
+
+路税和保险
+到期之前会提醒您。
+
+保养
+保存保养记录和收据，查看接下来该做什么。
+
+汽油车、电动车和摩托车
+可以放多辆车，也可以和家人共用。有中文、英文和马来文。
+
+Kete 是独立应用，与陆路交通局 (JPJ)、财政部或任何政府机构无关，也没有获得它们认可。BUDI95 正式余额请到 budi95.gov.my 查看，路税请通过 JPJ 的官方渠道更新。
+```
+
+Have a fluent speaker read the Malay and the Chinese before they go live.
 
 ## Screenshots
 
 The first one to three can show in App Store search results, so they matter most. Apple allows up to 10. Make a set in each language, with one short line per image.
 
-| # | Screen on the design board | English | Malay |
-|---|---|---|---|
-| 1 | Dash | Everything your ride costs, on one dial | Semua kos kenderaan, satu dial |
-| 2 | Road tax and insurance | Know before your roadtax runs out | Tahu sebelum roadtax tamat |
-| 3 | Log a fill | Log a fill at the pump | Rekod minyak terus di pam |
-| 4 | EV home | Drives electric? It fits | EV pun boleh |
-| 5 | Motorcycle home | Made for motorcycles too | Untuk motor juga |
-| 6 | Care | See what needs servicing next | Tahu apa perlu diservis |
-| 7 | One month | See where the money went | Lihat ke mana duit pergi |
+| # | Screen | English | Malay | Chinese |
+|---|---|---|---|---|
+| 1 | Dash | BUDI95 left, and what is due | Baki BUDI95 dan yang perlu dibuat | BUDI95 剩余和到期事项 |
+| 2 | Road tax and insurance | A reminder before your roadtax runs out | Peringatan sebelum roadtax tamat | 路税到期前提醒 |
+| 3 | Log a fill | Log a fill at the pump | Rekod minyak di pam | 在油站记录打油 |
+| 4 | EV home | Charging cost for EVs | Kos cas untuk EV | 电动车的充电费用 |
+| 5 | Motorcycle home | Cars and motorcycles | Kereta dan motosikal | 汽车和摩托车 |
+| 6 | Care | What needs servicing next | Apa yang perlu diservis | 接下来要保养什么 |
+| 7 | One month | What the month cost | Kos sebulan | 一个月的费用 |
 
-- Show the real app, not the mocks, once it exists.
+- Show the real app, with made-up plates and amounts.
 - Don't put government logos or a picture of an official licence or road tax in any image.
 
 ## Ratings
@@ -142,7 +167,7 @@ The first one to three can show in App Store search results, so they matter most
 
 ## Website: kete.my
 
-kete.my was unregistered on 28 December 2026. kete.com and kete.app are taken.
+kete.my is registered and on Cloudflare. kete.com and kete.app are taken.
 
 ### Pages to build, in order
 
@@ -164,8 +189,8 @@ Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax a
 
 ### How to build them
 
-- **Languages:** Malay at `/ms/` and English at `/en/`. Write each properly instead of machine-translating. Many of the searches above are in Malay.
-- **hreflang:** each page links to itself and its other version with `ms-MY`, `en-MY` and `x-default`.
+- **Languages:** Malay at `/ms/`, English at `/en/` and Chinese at `/zh/`. Write each properly instead of machine-translating. Many of the searches above are in Malay.
+- **hreflang:** each page links to itself and its other versions with `ms-MY`, `en-MY`, `zh-MY` and `x-default`.
 - **Titles:** put the answer first, for example `Kira Roadtax Kereta, Motor & EV 2026 | Kete`.
 - **Answer at the top:** give the number or tool first and the explanation below it.
 - **Speed:** calculators should work on a slow phone. Render the content as HTML, not only with JavaScript.
@@ -192,15 +217,15 @@ Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax a
 
 **Before launch**
 - [ ] Search "Kete" on MyIPO. The trademark hasn't been checked.
-- [ ] Register kete.my.
+- [x] Register kete.my.
 - [ ] Reserve the name in App Store Connect and Play Console.
 - [ ] Claim matching social handles. `keteapp` is a good fallback.
-- [ ] Get a fluent speaker to review the Malay copy.
+- [ ] Get a fluent speaker to review the Malay copy, and another the Chinese.
 - [ ] Publish the home page, privacy policy and roadtax calculator.
 - [ ] Set up Google Search Console and submit the sitemap.
 
 **At launch**
-- [ ] Fill in both languages on both stores.
+- [ ] Fill in English and Malay on both stores, and Chinese on Google Play.
 - [ ] Test every link from the website to the stores.
 - [ ] Note the starting rank for the keywords below.
 

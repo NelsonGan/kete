@@ -1,14 +1,13 @@
 export interface Env {
   /** Accounts and everything drivers log. Schema: apps/cloudflare/d1/app. */
   DB: D1Database
-  /** Petrol stations, chargers, washes and workshops. Schema: apps/cloudflare/d1/places. */
-  PLACES: D1Database
-  /** Receipts, papers and cut-outs, under `g/<garage>/<id>`. Private. */
+  /** The same for everybody: places, prices, the forecast. Schema: apps/cloudflare/d1/common. */
+  COMMON: D1Database
+  /** Receipts and papers, under `g/<garage>/<id>`. Private. */
   MEDIA: R2Bucket
   /** The map of Malaysia, one PMTiles file. */
   TILES?: R2Bucket
   AI?: Ai
-  IMAGES?: ImagesBinding
   /** Cloudflare Email Service, for sign-in codes. Needs a sending domain. */
   EMAIL?: SendEmail
 
@@ -30,9 +29,6 @@ export interface Env {
   APPLE_PRIVATE_KEY?: string
   /** Address sign-in codes come from. Empty: email sign-in is off. */
   EMAIL_FROM?: string
-  TURNSTILE_SECRET_KEY?: string
-  TURNSTILE_ENFORCE?: string
-  TURNSTILE_HOSTNAMES?: string
 
   /**
    * Store reviewers cannot receive a code, so these addresses are never mailed

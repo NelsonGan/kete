@@ -54,11 +54,47 @@ export async function mapAsset(env: Env, path: string): Promise<Response> {
     throw new HttpError(404, 'not_found')
   }
   const object = await env.TILES.get(path)
+  // A name in Thai or Tamil asks for letters that are not kept. No letters is a
+  // valid answer and the rest of the map draws; a 404 is an error in the phone.
+  if (!object && path.startsWith('fonts/')) {
+    return new Response(new Uint8Array(), {
+      headers: {
+        'content-type': 'application/x-protobuf',
+        'cache-control': 'public, max-age=86400',
+        'access-control-allow-origin': '*',
+      },
+    })
+  }
   if (!object) throw new HttpError(404, 'not_found')
   return new Response(object.body, {
     headers: {
       'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
       'cache-control': 'public, max-age=2592000, immutable',
+      'access-control-allow-origin': '*',
+    },
+  })
+}
+
+/**
+ * A vehicle's 3D drawing, or the list of which there are. A drawing's name has
+ * its version in it, so it can be kept for good. The list changes.
+ */
+export async function carFile(env: Env, name: string): Promise<Response> {
+  if (!env.TILES) throw new HttpError(503, 'map_unavailable')
+  const list = name === 'index.json'
+  if (!list && !/^[a-z0-9-]{3,80}\.[a-f0-9]{8}\.(kcar|webp)$/.test(name)) {
+    throw new HttpError(404, 'not_found')
+  }
+  const object = await env.TILES.get(`cars/${name}`)
+  if (!object) throw new HttpError(404, 'not_found')
+  return new Response(object.body, {
+    headers: {
+      'content-type': list
+        ? 'application/json'
+        : name.endsWith('.webp')
+          ? 'image/webp'
+          : 'application/octet-stream',
+      'cache-control': list ? 'public, max-age=300' : 'public, max-age=31536000, immutable',
       'access-control-allow-origin': '*',
     },
   })

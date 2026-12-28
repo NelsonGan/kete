@@ -49,6 +49,20 @@ test('energy used is the drop between two charges', () => {
   assert.ok(Math.abs((averageKmPerKwh(legs) ?? 0) - 7.34) < 0.02)
 })
 
+test('a charge logged without the odometer still counts as energy', () => {
+  const legs = legsOf(
+    [
+      charge('2026-12-10', 10_000, 40, 80, 24, 'home', 1_000),
+      charge('2026-12-14', null, 30, 80, 30, 'home', 1_290),
+      charge('2026-12-18', 10_550, 30, 80, 30, 'home', 1_290),
+    ],
+    60_480,
+  )
+  assert.equal(legs.length, 1)
+  assert.equal(Math.round(legs[0]?.usedWh ?? 0), 30_240 + 30_000)
+  assert.ok((legs[0]?.kmPerKwh ?? 0) < 9.2)
+})
+
 test('the battery runs down with distance and never says zero', () => {
   const entries = [charge('2026-12-26', 14_860, 22, 80, 23.3, 'dc', 3_728)]
   const km = (e: { odo_km: number | null }) => e.odo_km ?? 0

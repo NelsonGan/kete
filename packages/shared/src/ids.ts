@@ -7,9 +7,10 @@ const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 
 type RandomFill = (bytes: Uint8Array<ArrayBuffer>) => unknown
 
-let fill: RandomFill = (bytes) => {
-  globalThis.crypto.getRandomValues(bytes)
-}
+let fill: RandomFill = (bytes) =>
+  (globalThis as unknown as { crypto: { getRandomValues: RandomFill } }).crypto.getRandomValues(
+    bytes,
+  )
 
 /** React Native has no `crypto` global. The app passes expo-crypto's in at startup. */
 export function setRandomSource(source: RandomFill): void {

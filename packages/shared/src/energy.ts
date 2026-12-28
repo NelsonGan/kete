@@ -27,18 +27,22 @@ export function legsOf(entries: readonly Entry[], batteryWh: number | null): Leg
   const charges = entries.filter(isCharge).sort(byTime)
   const legs: Leg[] = []
   let previous: Charge | null = null
+  // What went in since the last reading, at charges logged without one.
+  let between = 0
+  // A small battery is a motorcycle's, which goes several times as far on a unit.
+  const most = batteryWh && batteryWh > 15_000 ? 14 : 60
   for (const charge of charges) {
     const km = charge.odo_source === 'guess' ? null : charge.odo_km
     if (previous && km !== null && previous.odo_km !== null && km > previous.odo_km) {
       const drop =
         previous.detail.soc_to !== null && charge.detail.soc_from !== null && batteryWh
-          ? ((previous.detail.soc_to - charge.detail.soc_from) / 100) * batteryWh
+          ? ((previous.detail.soc_to - charge.detail.soc_from) / 100) * batteryWh + between
           : null
-      const used = drop !== null && drop > 0 ? drop : charge.detail.energy_wh
+      const used = drop !== null && drop > 0 ? drop : charge.detail.energy_wh + between
       const distance = km - previous.odo_km
       const kmPerKwh = distance / (used / 1000)
       // Outside this a charge is missing or a level was mistyped.
-      if (used > 0 && kmPerKwh > 1.5 && kmPerKwh < 40) {
+      if (used > 0 && kmPerKwh > 1.5 && kmPerKwh < most) {
         legs.push({
           entryId: charge.id,
           at: charge.at,
@@ -49,7 +53,12 @@ export function legsOf(entries: readonly Entry[], batteryWh: number | null): Leg
         })
       }
     }
-    if (km !== null) previous = charge
+    if (km !== null) {
+      previous = charge
+      between = 0
+    } else {
+      between += charge.detail.energy_wh
+    }
   }
   return legs
 }

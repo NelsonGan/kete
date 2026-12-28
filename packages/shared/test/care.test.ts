@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type CareContext, careList, careStatus, newId, type Reminder } from '../src/index.ts'
+import {
+  type CareContext,
+  careList,
+  careStatus,
+  firstCare,
+  newId,
+  type Reminder,
+} from '../src/index.ts'
 import { at, entry, G, myvi, V } from './helpers.ts'
 
 const reminder = (extra: Partial<Reminder>): Reminder => ({
@@ -63,6 +70,16 @@ test('never told when it was last done: counted from when the vehicle was added'
   assert.equal(status.urgency, 'later')
 })
 
+test('a car that joins at 38,200 km has its 40,000 km service next', () => {
+  const joined = { ...myvi, start_km: 38_200 }
+  const status = careStatus(reminder({}), joined, [], context({ kmNow: 38_200 }))
+  assert.deepEqual([status.milestoneKm, status.kmLeft], [40_000, 1_800])
+  // The odometer was left out: its age says about 45,000.
+  const unsaid = { ...myvi, start_km: 0, start_at: at('2026-12-28') }
+  const guessed = careStatus(reminder({}), unsaid, [], context({ kmNow: 45_000 }))
+  assert.deepEqual([guessed.milestoneKm, guessed.kmLeft], [50_000, 5_000])
+})
+
 test('a date the driver typed is used until something newer is logged', () => {
   const typed = reminder({
     item: 'tyres',
@@ -111,4 +128,18 @@ test('the most pressing job comes first and switched-off ones are gone', () => {
     list.map((s) => s.reminder.item),
     ['service', 'battery'],
   )
+})
+
+test('an electric motorcycle is never reminded of oil it does not have', () => {
+  const jobs = [
+    { id: 'engine_oil', motorcycle: { km: 6_000, months: 6 } },
+    { id: 'tyre_rear', motorcycle: { km: 12_000, months: null } },
+  ]
+  const items = (power: 'ev' | 'petrol', body: 'scooter' | 'kapcai') =>
+    firstCare({ kind: 'motorcycle', power, body }, null, jobs).map((x) => x.item)
+  assert.deepEqual(items('ev', 'scooter'), ['brake_pads_front', 'tyre_rear', 'battery'])
+  assert.ok(items('petrol', 'scooter').includes('cvt_belt'))
+  assert.ok(items('petrol', 'kapcai').includes('chain_lube'))
+  const oil = firstCare({ kind: 'motorcycle', power: 'petrol', body: 'kapcai' }, null, jobs)[1]
+  assert.deepEqual(oil, { item: 'engine_oil', every_km: 3_000, every_months: 6 })
 })

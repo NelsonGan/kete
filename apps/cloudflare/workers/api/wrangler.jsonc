@@ -1,0 +1,68 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kete-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Better Auth uses node:crypto and AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "routes": [{ "pattern": "api.kete.my", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Cloudflare answers from its edge before this Worker runs, for any GET whose
+  // response says it may be stored: prices, places, weather, map tiles.
+  // Everything about a person says no-store.
+  "cache": { "enabled": true },
+
+  "vars": {
+    "PUBLIC_URL": "https://api.kete.my",
+    "APPLE_APP_BUNDLE_IDENTIFIER": "com.nelsongan.kete",
+    "APPLE_CLIENT_IDS": "com.nelsongan.kete",
+    // OAuth client ids whose ID tokens are accepted: iOS, then web (which
+    // Android's tokens are issued for). Empty: the app hides Google.
+    "GOOGLE_CLIENT_IDS": "382630675287-167iog2k9bkbfbdspp1matv5ue2aubha.apps.googleusercontent.com,382630675287-5v4lgt1tc7lgm46errlq3ljuf8nadeui.apps.googleusercontent.com",
+    // Empty: codes are not mailed and the app hides email sign-in.
+    "EMAIL_FROM": "hello@kete.my",
+    "REVENUECAT_ENTITLEMENT_ID": "pro",
+    "OPENROUTER_MODEL": "anthropic/claude-haiku-5.5",
+    "WORKERS_AI_MODEL": "@cf/qwen/qwen3.8-27b"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kete-d1-app",
+      "database_id": "e3991268-05f1-485f-a66c-6e972a525331",
+      // Only for a local database (`pnpm sim:run`). CI applies them from d1/app.
+      "migrations_dir": "../../d1/app/migrations"
+    },
+    {
+      "binding": "COMMON",
+      "database_name": "kete-d1-common",
+      "database_id": "20e68aae-a08b-47f3-b79f-d937d3ae0531"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "kete-media" },
+    { "binding": "TILES", "bucket_name": "kete-map" }
+  ],
+  "ai": { "binding": "AI" },
+  // Cloudflare Email Service, for sign-in codes.
+  "send_email": [{ "name": "EMAIL" }],
+  "ratelimits": [
+    // Sign-in attempts per address on the network, per minute.
+    { "name": "AUTH_LIMITER", "namespace_id": "3101", "simple": { "limit": 30, "period": 60 } },
+    // Codes per inbox per minute, whoever asks.
+    { "name": "OTP_LIMITER", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } },
+    { "name": "SCAN_LIMITER", "namespace_id": "3103", "simple": { "limit": 12, "period": 60 } },
+    { "name": "API_LIMITER", "namespace_id": "3104", "simple": { "limit": 300, "period": 60 } }
+  ]
+  // Secrets, set with `wrangler secret put` and never committed:
+  //   BETTER_AUTH_SECRET         32 random bytes. Rotating it signs everybody out.
+  //   REVIEW_ACCOUNTS, REVIEW_CODE  store reviewers' sign-in
+  //   PRO_ACCOUNTS               accounts that are Pro without buying it
+  //   REVENUECAT_SECRET_KEY, REVENUECAT_WEBHOOK_TOKEN
+  //   OPENROUTER_API_KEY         optional: photos are read by Workers AI without it
+  //   APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY  optional: token revocation
+}

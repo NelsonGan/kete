@@ -1,0 +1,327 @@
+import { useState } from 'react'
+import { View } from 'react-native'
+import Svg, { Circle, Line, Path } from 'react-native-svg'
+import { type Role, useTheme } from '@/theme'
+import { Press } from './Press'
+import { Text } from './Text'
+
+interface DashPoint {
+  key: string
+  label: string
+  /** Null for a month with nothing to show. */
+  value: number | null
+  /** Said when it is pressed. */
+  spoken: string
+}
+
+const niceStep = (range: number): number => {
+  const raw = range / 9
+  const power = 10 ** Math.floor(Math.log10(raw))
+  return [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw
+}
+
+/**
+ * A figure a month, as a dash on a ladder of dashes. The best and the worst are
+ * labelled; pressing any other says what it was.
+ */
+export function DashChart({
+  points,
+  format,
+  better = 'high',
+  height = 190,
+}: {
+  points: readonly DashPoint[]
+  format: (value: number) => string
+  better?: 'high' | 'low'
+  height?: number
+}) {
+  const { color } = useTheme()
+  const [picked, setPicked] = useState<string | null>(null)
+  const [width, setWidth] = useState(300)
+  const values = points.flatMap((p) => (p.value === null ? [] : [p.value]))
+  if (!values.length) return null
+  const high = Math.max(...values)
+  const low = Math.min(...values)
+  const step = niceStep(Math.max(high - low, high * 0.04, 0.1) * 1.3)
+  const top = Math.ceil(high / step + 0.5) * step
+  const bottom = Math.max(0, Math.floor(low / step - 0.5) * step)
+  const rungs = Math.max(1, Math.round((top - bottom) / step))
+  const LEFT = 34
+  const HEAD = 18
+  const slot = (width - LEFT) / points.length
+  const dash = Math.min(22, slot * 0.72)
+  const y = (value: number) => HEAD + (1 - (value - bottom) / (top - bottom)) * (height - HEAD)
+  let ladder = ''
+  for (let i = 0; i < points.length; i += 1) {
+    const x = LEFT + slot * (i + 0.5) - dash / 2
+    for (let r = 0; r <= rungs; r += 1) ladder += `M${x + 1} ${y(bottom + r * step)}h${dash - 2}`
+  }
+  const axis = [0, Math.floor(rungs / 2), rungs].map((r) => bottom + r * step)
+  const highKey = points.findLast((p) => p.value === high)?.key
+  const lowKey = points.findLast((p) => p.value === low)?.key
+  const bestKey = better === 'high' ? highKey : lowKey
+  const labelled = new Set([highKey, lowKey, picked].filter(Boolean) as string[])
+  return (
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View style={{ height: height + 6 }}>
+        <Svg width={width} height={height + 6} style={{ position: 'absolute' }}>
+          <Path d={ladder} stroke={color['tick-off']} strokeWidth={2.6} strokeLinecap="round" />
+          {points.map((p, i) =>
+            p.value === null ? null : (
+              <Line
+                key={p.key}
+                x1={LEFT + slot * (i + 0.5) - dash / 2 + 3}
+                x2={LEFT + slot * (i + 0.5) + dash / 2 - 3}
+                y1={y(p.value)}
+                y2={y(p.value)}
+                stroke={p.key === bestKey ? color.fuel : color.ink}
+                strokeWidth={8}
+                strokeLinecap="round"
+              />
+            ),
+          )}
+        </Svg>
+        {axis.map((value) => (
+          <View key={value} style={{ position: 'absolute', left: 0, top: y(value) - 8 }}>
+            <Text variant="scale">{format(value)}</Text>
+          </View>
+        ))}
+        {points.map((p, i) => (
+          <Press
+            key={p.key}
+            feel="tick"
+            disabled={p.value === null}
+            onPress={() => setPicked(p.key)}
+            accessibilityLabel={p.spoken}
+            className="active:scale-100"
+            style={{ position: 'absolute', left: LEFT + slot * i, width: slot, top: 0, bottom: 0 }}
+          >
+            {p.value !== null && labelled.has(p.key) ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  left: -14,
+                  right: -14,
+                  top: p.key === lowKey && p.key !== highKey ? y(p.value) + 7 : y(p.value) - 23,
+                }}
+              >
+                <Text variant="scale" center style={{ fontSize: 14 }}>
+                  {format(p.value)}
+                </Text>
+              </View>
+            ) : null}
+          </Press>
+        ))}
+      </View>
+      <View className="flex-row" style={{ paddingLeft: LEFT }}>
+        {points.map((p) => (
+          <View key={p.key} style={{ width: slot }}>
+            <Text variant="scale" center>
+              {p.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+interface DayBar {
+  key: string
+  value: number
+  role: Role | null
+  spoken: string
+}
+
+/** A tick a day, as tall as what was spent, in the colour of what most of it was. */
+export function DayBars({
+  days,
+  labels,
+  height = 150,
+  onPick,
+}: {
+  days: readonly DayBar[]
+  /** Under these positions, counted from 0. */
+  labels: readonly { at: number; text: string }[]
+  height?: number
+  onPick?: (key: string) => void
+}) {
+  const { color } = useTheme()
+  const [width, setWidth] = useState(300)
+  const most = Math.max(1, ...days.map((d) => d.value))
+  const slot = width / days.length
+  // A square root keeps a RM2 parking day visible beside a RM300 service.
+  const tall = (value: number) => Math.max(6, Math.sqrt(value / most) * (height - 6))
+  return (
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View style={{ height }}>
+        <Svg width={width} height={height} style={{ position: 'absolute' }}>
+          {days.map((day, i) => {
+            const x = slot * (i + 0.5)
+            return day.value > 0 ? (
+              <Line
+                key={day.key}
+                x1={x}
+                x2={x}
+                y1={height - 3}
+                y2={height - tall(day.value) + 3}
+                stroke={color[day.role ?? 'tick']}
+                strokeWidth={5}
+                strokeLinecap="round"
+              />
+            ) : (
+              <Circle key={day.key} cx={x} cy={height - 2} r={1.6} fill={color['tick-off']} />
+            )
+          })}
+        </Svg>
+        {onPick
+          ? days.map((day, i) => (
+              <Press
+                key={day.key}
+                feel="tick"
+                disabled={day.value === 0}
+                accessibilityLabel={day.spoken}
+                onPress={() => onPick(day.key)}
+                hitSlop={0}
+                className="active:scale-100"
+                style={{ position: 'absolute', left: slot * i, width: slot, top: 0, bottom: 0 }}
+              />
+            ))
+          : null}
+      </View>
+      <View style={{ height: 24 }}>
+        {labels.map((label) => (
+          <View
+            key={label.at}
+            style={{ position: 'absolute', top: 7, width: 40, left: slot * (label.at + 0.5) - 20 }}
+          >
+            <Text variant="scale" center>
+              {label.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+/** A price that holds for a week and then steps, so the line has steps in it. */
+export function StepChart({
+  values,
+  role,
+  format,
+  from,
+  to,
+  height = 130,
+}: {
+  values: readonly number[]
+  role: Role
+  format: (value: number) => string
+  from: string
+  to: string
+  height?: number
+}) {
+  const { color } = useTheme()
+  const [width, setWidth] = useState(300)
+  if (values.length < 2) return null
+  const LEFT = 40
+  const high = Math.max(...values)
+  const low = Math.min(...values)
+  const step = niceStep(Math.max(high - low, high * 0.03) * 2)
+  const top = Math.ceil(high / step) * step
+  const bottom = Math.floor(low / step) * step
+  const span = Math.max(step, top - bottom)
+  const y = (value: number) => 10 + (1 - (value - bottom) / span) * (height - 20)
+  const slot = (width - LEFT - 10) / values.length
+  let d = ''
+  values.forEach((value, i) => {
+    const x = LEFT + slot * i
+    d += i === 0 ? `M${x} ${y(value)}` : `V${y(value)}`
+    d += `H${x + slot}`
+  })
+  const lines = Array.from({ length: Math.round(span / step) + 1 }, (_, i) => bottom + i * step)
+  const last = values.at(-1) as number
+  return (
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View style={{ height }}>
+        <Svg width={width} height={height} style={{ position: 'absolute' }}>
+          {lines.map((value) => (
+            <Line
+              key={value}
+              x1={LEFT}
+              x2={width}
+              y1={y(value)}
+              y2={y(value)}
+              stroke={color.line}
+              strokeWidth={1}
+            />
+          ))}
+          <Path
+            d={d}
+            fill="none"
+            stroke={color[role]}
+            strokeWidth={3.5}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <Circle cx={LEFT + slot * values.length} cy={y(last)} r={5.5} fill={color[role]} />
+        </Svg>
+        {lines.map((value) => (
+          <View key={value} style={{ position: 'absolute', left: 0, top: y(value) - 8 }}>
+            <Text variant="scale">{format(value)}</Text>
+          </View>
+        ))}
+      </View>
+      <View className="flex-row justify-between pt-1.5" style={{ paddingLeft: LEFT }}>
+        <Text variant="scale">{from}</Text>
+        <Text variant="scale">{to}</Text>
+      </View>
+    </View>
+  )
+}
+
+/** What comes next: each column is one more year without a claim. */
+export function Stairs({
+  steps,
+  next,
+}: {
+  steps: readonly { label: string; value: number }[]
+  /** The step being earned now. */
+  next: number
+}) {
+  const { color } = useTheme()
+  const most = Math.max(...steps.map((s) => s.value))
+  return (
+    <View className="flex-row items-end gap-3">
+      {steps.map((step, i) => {
+        const rungs = Math.max(3, Math.round((step.value / most) * 20))
+        const stroke = i === next ? color.cover : i < next ? color.tick : color['tick-off']
+        const height = rungs * 7.4
+        return (
+          <View key={step.label} className="flex-1" accessible accessibilityLabel={step.label}>
+            <Svg width="100%" height={height}>
+              {Array.from({ length: rungs }, (_, r) => (
+                <Line
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a rung is its position
+                  key={r}
+                  x1="3%"
+                  x2="97%"
+                  y1={r * 7.4 + 3}
+                  y2={r * 7.4 + 3}
+                  stroke={stroke}
+                  strokeWidth={3.2}
+                  strokeLinecap="round"
+                />
+              ))}
+            </Svg>
+            <View className="pt-2">
+              <Text variant="scale" center tone={i === next ? 'ink' : 'ink2'}>
+                {step.label}
+              </Text>
+            </View>
+          </View>
+        )
+      })}
+    </View>
+  )
+}

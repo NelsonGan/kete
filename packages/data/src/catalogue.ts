@@ -1,5 +1,5 @@
-import type { CatalogueVehicle } from '@kete/shared'
-import vehiclesJson from './vehicles.json' with { type: 'json' }
+import type { Catalogue } from '@kete/shared'
+import catalogueJson from './catalogue.json' with { type: 'json' }
 
-/** Every vehicle the app can fill in by itself, commonest first. */
-export const vehicles = vehiclesJson as CatalogueVehicle[]
+/** Every make and model registered in Malaysia, commonest first. */
+export const catalogue = catalogueJson as unknown as Catalogue

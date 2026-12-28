@@ -31,18 +31,19 @@ export const BODIES = [
   'cruiser',
 ] as const
 export const GRADES = ['95', '97', 'diesel'] as const
-export const PAINTS = [
-  'white',
-  'silver',
-  'graphite',
-  'black',
-  'red',
-  'blue',
-  'orange',
-  'yellow',
-  'green',
-  'brown',
-] as const
+/** Paints to choose from. A vehicle keeps the colour itself, so any other works too. */
+export const PAINTS = {
+  white: '#F4F4F2',
+  silver: '#C9CED6',
+  graphite: '#5A616B',
+  black: '#22262C',
+  red: '#C8202A',
+  blue: '#2459C4',
+  orange: '#F0701F',
+  yellow: '#FFC21A',
+  green: '#1F7A4D',
+  brown: '#7A5A42',
+} as const
 export const FACES = ['kuning', 'malam', 'laut', 'perak', 'merah', 'jalan'] as const
 export const REGIONS = ['peninsular', 'sabah', 'sarawak', 'labuan', 'langkawi'] as const
 export const CHARGE_PLACES = ['home', 'ac', 'dc'] as const
@@ -56,6 +57,7 @@ export const ENTRY_KINDS = [
   'cover',
   'other',
   'odometer',
+  'work',
 ] as const
 export const ODO_SOURCES = ['typed', 'scan', 'guess'] as const
 export const WASH_TYPES = ['hand', 'snow', 'machine', 'jet', 'mobile', 'detailing', 'home'] as const
@@ -72,8 +74,26 @@ export const DOCUMENT_TYPES = [
 export type VehicleKind = (typeof VEHICLE_KINDS)[number]
 export type Power = (typeof POWERS)[number]
 export type Body = (typeof BODIES)[number]
+/** One drawing for each shape. Rarer shapes borrow the nearest one. */
+export const SHAPES = {
+  hatch: 'hatch',
+  wagon: 'hatch',
+  sedan: 'sedan',
+  coupe: 'sedan',
+  suv: 'suv',
+  mpv: 'mpv',
+  van: 'mpv',
+  pickup: 'pickup',
+  crossover: 'crossover',
+  kapcai: 'kapcai',
+  scooter: 'scooter',
+  sport: 'sport',
+  naked: 'sport',
+  adventure: 'sport',
+  cruiser: 'sport',
+} as const satisfies Record<Body, Body>
 export type Grade = (typeof GRADES)[number]
-export type Paint = (typeof PAINTS)[number]
+export type Paint = keyof typeof PAINTS
 export type Face = (typeof FACES)[number]
 export type Region = (typeof REGIONS)[number]
 export type ChargePlace = (typeof CHARGE_PLACES)[number]
@@ -124,10 +144,11 @@ export interface Vehicle {
   tank_ml: number | null
   battery_wh: number | null
   grade: Grade | null
-  paint: Paint
+  /** Which drawing it is, such as `perodua-myvi-3`. Null: the plain shape of its body. */
+  look: string | null
+  /** The colour itself, `#RRGGBB`. */
+  paint: string
   face: Face
-  /** A cut-out of the owner's own photo, shown instead of the drawing. */
-  photo_id: string | null
   region: Region
   /**
    * Which road tax table applies, when the owner has said. JPJ goes by the
@@ -144,6 +165,8 @@ export interface Vehicle {
   insurance_until: string | null
   insurer: string | null
   ncd_percent: number | null
+  /** What work pays for a kilometre in it, in sen. */
+  claim_sen: number | null
   /** Who usually drives it, so a fill lands on the right MyKad. */
   person_id: string | null
   sort: number
@@ -221,6 +244,18 @@ export interface OtherDetail {
 
 export type OdometerDetail = Record<string, never>
 
+/** A drive somebody else pays for. Not a cost: the petrol was already logged. */
+export interface WorkDetail {
+  from?: string
+  to?: string
+  km: number
+  /** Sen a kilometre at the time, or null while nobody has said. */
+  rate_sen: number | null
+  /** Tolls and parking on the way, claimed at cost. */
+  extras_sen?: number
+  purpose?: string
+}
+
 export interface EntryDetails {
   fuel: FuelDetail
   charge: ChargeDetail
@@ -231,6 +266,7 @@ export interface EntryDetails {
   cover: CoverDetail
   other: OtherDetail
   odometer: OdometerDetail
+  work: WorkDetail
 }
 
 interface EntryBase {
@@ -338,6 +374,7 @@ type FieldType =
   | { t: 'real'; min: number; max: number }
   | { t: 'bool' }
   | { t: 'date' }
+  | { t: 'color' }
   | { t: 'enum'; values: readonly string[] }
   | { t: 'json'; check: (value: unknown, row: Record<string, unknown>) => unknown }
 
@@ -359,8 +396,10 @@ const oneOfOpt = (values: readonly string[]): FieldSpec => ({ t: 'enum', values,
 /** 1 January 2000 to 2100. Wide enough for any real entry, narrow enough to catch seconds. */
 const at = int(946_684_800_000, 4_102_444_800_000)
 const atOpt = intOpt(946_684_800_000, 4_102_444_800_000)
-const MAX_SEN = 100_000_000
-const MAX_KM = 2_000_000
+export const MAX_SEN = 100_000_000
+export const MAX_KM = 2_000_000
+export const MAX_LITRES_ML = 1_000_000
+export const MAX_ENERGY_WH = 1_000_000
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -392,7 +431,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
   }
   switch (row.kind as EntryKind) {
     case 'fuel':
-      need(isInt(d.litres_ml, 0, 1_000_000), 'litres_ml')
+      need(isInt(d.litres_ml, 0, MAX_LITRES_ML), 'litres_ml')
       need((GRADES as readonly unknown[]).includes(d.grade), 'grade')
       need(isInt(d.budi_ml, 0, d.litres_ml as number), 'budi_ml')
       need(isNum(d.price_sen, 0, 10_000), 'price_sen')
@@ -401,7 +440,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       optional('missed_before', (v) => typeof v === 'boolean')
       break
     case 'charge':
-      need(isInt(d.energy_wh, 0, 1_000_000), 'energy_wh')
+      need(isInt(d.energy_wh, 0, MAX_ENERGY_WH), 'energy_wh')
       need((CHARGE_PLACES as readonly unknown[]).includes(d.place), 'place')
       optional('price_sen', (v) => isNum(v, 0, 100_000))
       optional('soc_from', (v) => isInt(v, 0, 100))
@@ -451,6 +490,14 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       optional('label', (v) => isText(v, 80))
       break
     case 'odometer':
+      break
+    case 'work':
+      need(isInt(d.km, 0, 20_000), 'km')
+      optional('rate_sen', (v) => isNum(v, 0, 10_000))
+      optional('extras_sen', (v) => isInt(v, 0, MAX_SEN))
+      optional('from', (v) => isText(v, 80))
+      optional('to', (v) => isText(v, 80))
+      optional('purpose', (v) => isText(v, 120))
       break
     default:
       throw new Error('kind')
@@ -504,9 +551,9 @@ export const SPECS: Specs = {
     tank_ml: intOpt(0, 1_000_000),
     battery_wh: intOpt(0, 1_000_000),
     grade: oneOfOpt(GRADES),
-    paint: oneOf(PAINTS),
+    look: textOpt(80),
+    paint: { t: 'color' },
     face: oneOf(FACES),
-    photo_id: idOpt,
     region: oneOf(REGIONS),
     saloon: boolOpt,
     start_km: int(0, MAX_KM),
@@ -517,6 +564,7 @@ export const SPECS: Specs = {
     insurance_until: dateOpt,
     insurer: textOpt(80),
     ncd_percent: { t: 'real', min: 0, max: 100, opt: true },
+    claim_sen: { t: 'real', min: 0, max: 10_000, opt: true },
     person_id: idOpt,
     sort: int(0, 1_000_000),
     archived_at: atOpt,
@@ -635,6 +683,10 @@ export function validateRow<T extends TableName>(table: T, input: unknown): Vali
         break
       case 'date':
         if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return { ok: false, field }
+        out[field] = value
+        break
+      case 'color':
+        if (typeof value !== 'string' || !/^#[0-9A-F]{6}$/.test(value)) return { ok: false, field }
         out[field] = value
         break
       case 'enum':

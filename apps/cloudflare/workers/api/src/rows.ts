@@ -58,6 +58,8 @@ export function upsert(
   table: TableName,
   row: Rows[TableName],
   now: number,
+  /** How many vehicles this garage may have in use. */
+  limit?: number,
 ): D1PreparedStatement {
   const fields = fieldsOf(table)
   const values = fields.map(([field, spec]) =>
@@ -70,6 +72,16 @@ export function upsert(
     ({ field, table: parent }) =>
       `(${position(field)} IS NULL OR EXISTS (SELECT 1 FROM ${parent} WHERE id = ${position(field)} AND garage_id = ${garage}))`,
   )
+  if (table === 'vehicle' && limit !== undefined) {
+    // Counted here, in the write, so two sent at once cannot both take the last
+    // place. One already in use, or being put away, is never refused.
+    const id = position('id')
+    parents.push(
+      `(${position('archived_at')} IS NOT NULL
+        OR EXISTS (SELECT 1 FROM vehicle WHERE id = ${id} AND garage_id = ${garage} AND archived_at IS NULL)
+        OR (SELECT COUNT(*) FROM vehicle WHERE garage_id = ${garage} AND archived_at IS NULL) < ${Math.trunc(limit)})`,
+    )
+  }
   const columns = fields.map(([field]) => field)
   const sql = `
     INSERT INTO ${table} (${columns.join(', ')}, rev, updated_at)
@@ -86,6 +98,17 @@ export function upsert(
   return db.prepare(sql).bind(...values, now)
 }
 
+/** What only points at a row, and stays when it goes. */
+const MENTIONS: Partial<Record<TableName, { table: TableName; field: string }[]>> = {
+  person: [
+    { table: 'vehicle', field: 'person_id' },
+    { table: 'entry', field: 'person_id' },
+    { table: 'document', field: 'person_id' },
+  ],
+  entry: [{ table: 'document', field: 'entry_id' }],
+}
+const CHILDREN = ['entry', 'reminder', 'document', 'trip'] as const
+
 export function remove(
   db: D1Database,
   table: TableName,
@@ -93,8 +116,27 @@ export function remove(
   garageId: string,
 ): D1PreparedStatement[] {
   return [
-    // Children go with their vehicle (ON DELETE CASCADE), and the phones do the
-    // same when they see it go, so only the row itself needs a tombstone.
+    // The database would clear these by itself, and no other phone would hear of it.
+    ...(MENTIONS[table] ?? []).map(({ table: other, field }) =>
+      db
+        .prepare(
+          `UPDATE ${other} SET ${field} = NULL, rev = (SELECT rev FROM garage WHERE id = ?1)
+           WHERE ${field} = ?2 AND garage_id = ?1`,
+        )
+        .bind(garageId, id),
+    ),
+    // Children go with their vehicle (ON DELETE CASCADE). Each is said to be gone
+    // too: a phone that puts the vehicle back never hears that the vehicle went.
+    ...(table === 'vehicle' ? CHILDREN : []).map((child) =>
+      db
+        .prepare(
+          `INSERT INTO tombstone (garage_id, table_name, row_id, rev)
+           SELECT garage_id, '${child}', id, (SELECT rev FROM garage WHERE id = ?1) FROM ${child}
+           WHERE vehicle_id = ?2 AND garage_id = ?1
+           ON CONFLICT (garage_id, table_name, row_id) DO UPDATE SET rev = excluded.rev`,
+        )
+        .bind(garageId, id),
+    ),
     db.prepare(`DELETE FROM ${table} WHERE id = ?1 AND garage_id = ?2`).bind(id, garageId),
     db
       .prepare(
@@ -106,8 +148,37 @@ export function remove(
   ]
 }
 
-/** Undo puts a deleted row back under its old id, so its tombstone has to go. */
+/**
+ * Undo puts a deleted row back under its old id, so its tombstone has to go. Run
+ * after the row is written, and only if it was: a refused one is still gone.
+ */
 export const revive = (db: D1Database, table: TableName, id: string, garageId: string) =>
   db
-    .prepare('DELETE FROM tombstone WHERE garage_id = ?1 AND table_name = ?2 AND row_id = ?3')
+    .prepare(
+      `DELETE FROM tombstone WHERE garage_id = ?1 AND table_name = ?2 AND row_id = ?3
+       AND EXISTS (SELECT 1 FROM ${table} WHERE id = ?3 AND garage_id = ?1)`,
+    )
     .bind(garageId, table, id)
+
+/**
+ * Remembers that a change was made, so the same one sent again is answered and not
+ * made twice. A refused one is not remembered: it left nothing behind.
+ */
+export function remember(
+  db: D1Database,
+  op: string,
+  garageId: string,
+  now: number,
+  written: { table: TableName; id: string } | null,
+): D1PreparedStatement {
+  const made = written
+    ? `WHERE EXISTS (SELECT 1 FROM ${written.table} WHERE id = ?4 AND garage_id = ?1
+         AND rev = (SELECT rev FROM garage WHERE id = ?1))`
+    : 'WHERE 1 = 1'
+  return db
+    .prepare(
+      `INSERT INTO applied (garage_id, op, at) SELECT ?1, ?2, ?3 ${made}
+       ON CONFLICT (garage_id, op) DO NOTHING`,
+    )
+    .bind(garageId, op, now, ...(written ? [written.id] : []))
+}

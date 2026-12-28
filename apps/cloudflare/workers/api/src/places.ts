@@ -37,6 +37,10 @@ export async function nearby(env: Env, kind: string, cell: string): Promise<Resp
   }
   const lat = (Number(match[1]) + 0.5) / 20
   const lon = (Number(match[2]) + 0.5) / 20
+  // Nothing is kept outside the country, and asking would search three times over.
+  if (lat < 0 || lat > 8.5 || lon < 98.5 || lon > 120.5) {
+    return json({ places: [], reach: REACHES[0] }, 200, CACHE)
+  }
   let rows: PlaceRow[] = []
   let reach = REACHES[0] as number
   for (reach of REACHES) {
@@ -45,7 +49,7 @@ export async function nearby(env: Env, kind: string, cell: string): Promise<Resp
     const cells = cellsAround(lat, lon, reach)
       .map((c) => `'${c}'`)
       .join(',')
-    const { results } = await env.PLACES.prepare(
+    const { results } = await env.COMMON.prepare(
       `SELECT ${COLUMNS} FROM place WHERE kind = ?1 AND cell IN (${cells}) LIMIT 400`,
     )
       .bind(kind)
@@ -66,7 +70,7 @@ export async function searchPlaces(
   if (text.length < 2) return json({ places: [] })
   const like = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
   const only = kind && (POI_KINDS as readonly string[]).includes(kind) ? kind : null
-  const { results } = await env.PLACES.prepare(
+  const { results } = await env.COMMON.prepare(
     `SELECT ${COLUMNS} FROM place
      WHERE (name LIKE ?1 ESCAPE '\\' OR street LIKE ?1 ESCAPE '\\' OR city LIKE ?1 ESCAPE '\\')
        AND (?2 IS NULL OR kind = ?2)

@@ -1,0 +1,26 @@
+{
+  "name": "@kete/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "kete.my: what Kete is, in English and Malay, with the dial from the app to try.",
+  "scripts": {
+    "build": "node --no-warnings --import ./scripts/register.mjs scripts/build.ts",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev -c wrangler.jsonc -c ../cloudflare/workers/api/wrangler.jsonc",
+    "art": "node --no-warnings --import ./scripts/register.mjs scripts/art.ts",
+    "test": "node --no-warnings --import ./scripts/register.mjs --test 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kete/data": "workspace:*",
+    "@kete/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "esbuild": "^0.28.2",
+    "sharp": "0.34.5",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

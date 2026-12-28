@@ -1,0 +1,1082 @@
+[
+  {
+    "date": "2026-12-24",
+    "ron95": 337,
+    "ron95_budi": 199,
+    "ron97": 370,
+    "diesel": 422,
+    "diesel_budi": 210,
+    "diesel_east": 422
+  },
+  {
+    "date": "2026-12-17",
+    "ron95": 337,
+    "ron95_budi": 199,
+    "ron97": 370,
+    "diesel": 422,
+    "diesel_budi": 210,
+    "diesel_east": 422
+  },
+  {
+    "date": "2026-12-10",
+    "ron95": 342,
+    "ron95_budi": 199,
+    "ron97": 375,
+    "diesel": 437,
+    "diesel_budi": 210,
+    "diesel_east": 437
+  },
+  {
+    "date": "2026-12-03",
+    "ron95": 342,
+    "ron95_budi": 199,
+    "ron97": 365,
+    "diesel": 442,
+    "diesel_budi": 210,
+    "diesel_east": 442
+  },
+  {
+    "date": "2026-11-26",
+    "ron95": 347,
+    "ron95_budi": 199,
+    "ron97": 375,
+    "diesel": 447,
+    "diesel_budi": 210,
+    "diesel_east": 447
+  },
+  {
+    "date": "2026-11-19",
+    "ron95": 372,
+    "ron95_budi": 199,
+    "ron97": 400,
+    "diesel": 472,
+    "diesel_budi": 210,
+    "diesel_east": 472
+  },
+  {
+    "date": "2026-11-12",
+    "ron95": 387,
+    "ron95_budi": 199,
+    "ron97": 420,
+    "diesel": 487,
+    "diesel_budi": 210,
+    "diesel_east": 487
+  },
+  {
+    "date": "2026-11-05",
+    "ron95": 427,
+    "ron95_budi": 199,
+    "ron97": 470,
+    "diesel": 512,
+    "diesel_budi": 210,
+    "diesel_east": 512
+  },
+  {
+    "date": "2026-10-29",
+    "ron95": 442,
+    "ron95_budi": 199,
+    "ron97": 490,
+    "diesel": 527,
+    "diesel_budi": 210,
+    "diesel_east": 527
+  },
+  {
+    "date": "2026-10-22",
+    "ron95": 432,
+    "ron95_budi": 199,
+    "ron97": 480,
+    "diesel": 507,
+    "diesel_budi": 210,
+    "diesel_east": 507
+  },
+  {
+    "date": "2026-10-15",
+    "ron95": 462,
+    "ron95_budi": 199,
+    "ron97": 510,
+    "diesel": 517,
+    "diesel_budi": 210,
+    "diesel_east": 517
+  },
+  {
+    "date": "2026-10-08",
+    "ron95": 467,
+    "ron95_budi": 199,
+    "ron97": 515,
+    "diesel": 527,
+    "diesel_budi": 210,
+    "diesel_east": 527
+  },
+  {
+    "date": "2026-10-01",
+    "ron95": 452,
+    "ron95_budi": 199,
+    "ron97": 500,
+    "diesel": 527,
+    "diesel_budi": 210,
+    "diesel_east": 527
+  },
+  {
+    "date": "2026-09-24",
+    "ron95": 457,
+    "ron95_budi": 199,
+    "ron97": 505,
+    "diesel": 542,
+    "diesel_budi": 210,
+    "diesel_east": 542
+  },
+  {
+    "date": "2026-09-17",
+    "ron95": 437,
+    "ron95_budi": 199,
+    "ron97": 485,
+    "diesel": 527,
+    "diesel_budi": 210,
+    "diesel_east": 527
+  },
+  {
+    "date": "2026-09-10",
+    "ron95": 402,
+    "ron95_budi": 199,
+    "ron97": 450,
+    "diesel": 492,
+    "diesel_budi": 210,
+    "diesel_east": 492
+  },
+  {
+    "date": "2026-09-03",
+    "ron95": 377,
+    "ron95_budi": 199,
+    "ron97": 425,
+    "diesel": 467,
+    "diesel_budi": 210,
+    "diesel_east": 467
+  },
+  {
+    "date": "2026-08-27",
+    "ron95": 382,
+    "ron95_budi": 199,
+    "ron97": 430,
+    "diesel": 472,
+    "diesel_budi": 210,
+    "diesel_east": 472
+  },
+  {
+    "date": "2026-08-20",
+    "ron95": 377,
+    "ron95_budi": 199,
+    "ron97": 425,
+    "diesel": 467,
+    "diesel_budi": 210,
+    "diesel_east": 467
+  },
+  {
+    "date": "2026-08-13",
+    "ron95": 362,
+    "ron95_budi": 199,
+    "ron97": 415,
+    "diesel": 447,
+    "diesel_budi": 210,
+    "diesel_east": 447
+  },
+  {
+    "date": "2026-08-06",
+    "ron95": 377,
+    "ron95_budi": 199,
+    "ron97": 435,
+    "diesel": 457,
+    "diesel_budi": 210,
+    "diesel_east": 457
+  },
+  {
+    "date": "2026-07-30",
+    "ron95": 382,
+    "ron95_budi": 199,
+    "ron97": 440,
+    "diesel": 462,
+    "diesel_budi": 210,
+    "diesel_east": 462
+  },
+  {
+    "date": "2026-07-23",
+    "ron95": 362,
+    "ron95_budi": 199,
+    "ron97": 420,
+    "diesel": 442,
+    "diesel_budi": 210,
+    "diesel_east": 442
+  },
+  {
+    "date": "2026-07-16",
+    "ron95": 342,
+    "ron95_budi": 199,
+    "ron97": 400,
+    "diesel": 407,
+    "diesel_budi": 210,
+    "diesel_east": 407
+  },
+  {
+    "date": "2026-07-09",
+    "ron95": 337,
+    "ron95_budi": 199,
+    "ron97": 400,
+    "diesel": 397,
+    "diesel_budi": 210,
+    "diesel_east": 397
+  },
+  {
+    "date": "2026-06-25",
+    "ron95": 347,
+    "ron95_budi": 199,
+    "ron97": 410,
+    "diesel": 407,
+    "diesel_budi": 407,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-06-18",
+    "ron95": 372,
+    "ron95_budi": 199,
+    "ron97": 435,
+    "diesel": 437,
+    "diesel_budi": 437,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-06-11",
+    "ron95": 372,
+    "ron95_budi": 199,
+    "ron97": 435,
+    "diesel": 467,
+    "diesel_budi": 467,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-06-04",
+    "ron95": 372,
+    "ron95_budi": 199,
+    "ron97": 435,
+    "diesel": 467,
+    "diesel_budi": 467,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-05-28",
+    "ron95": 392,
+    "ron95_budi": 199,
+    "ron97": 465,
+    "diesel": 487,
+    "diesel_budi": 487,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-05-21",
+    "ron95": 407,
+    "ron95_budi": 199,
+    "ron97": 485,
+    "diesel": 497,
+    "diesel_budi": 497,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-05-14",
+    "ron95": 387,
+    "ron95_budi": 199,
+    "ron97": 470,
+    "diesel": 487,
+    "diesel_budi": 487,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-05-07",
+    "ron95": 402,
+    "ron95_budi": 199,
+    "ron97": 490,
+    "diesel": 517,
+    "diesel_budi": 517,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-04-30",
+    "ron95": 397,
+    "ron95_budi": 199,
+    "ron97": 490,
+    "diesel": 512,
+    "diesel_budi": 512,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-04-23",
+    "ron95": 387,
+    "ron95_budi": 199,
+    "ron97": 485,
+    "diesel": 512,
+    "diesel_budi": 512,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-04-16",
+    "ron95": 402,
+    "ron95_budi": 199,
+    "ron97": 510,
+    "diesel": 597,
+    "diesel_budi": 597,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-04-09",
+    "ron95": 427,
+    "ron95_budi": 199,
+    "ron97": 535,
+    "diesel": 672,
+    "diesel_budi": 672,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-04-02",
+    "ron95": 387,
+    "ron95_budi": 199,
+    "ron97": 495,
+    "diesel": 602,
+    "diesel_budi": 602,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-03-26",
+    "ron95": 387,
+    "ron95_budi": 199,
+    "ron97": 515,
+    "diesel": 552,
+    "diesel_budi": 552,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-03-19",
+    "ron95": 327,
+    "ron95_budi": 199,
+    "ron97": 455,
+    "diesel": 472,
+    "diesel_budi": 472,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-03-12",
+    "ron95": 327,
+    "ron95_budi": 199,
+    "ron97": 385,
+    "diesel": 392,
+    "diesel_budi": 392,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-03-05",
+    "ron95": 267,
+    "ron95_budi": 199,
+    "ron97": 325,
+    "diesel": 312,
+    "diesel_budi": 312,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-02-26",
+    "ron95": 259,
+    "ron95_budi": 199,
+    "ron97": 315,
+    "diesel": 304,
+    "diesel_budi": 304,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-02-19",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 310,
+    "diesel": 299,
+    "diesel_budi": 299,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-02-12",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 310,
+    "diesel": 299,
+    "diesel_budi": 299,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-02-05",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 310,
+    "diesel": 296,
+    "diesel_budi": 296,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-01-29",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 310,
+    "diesel": 292,
+    "diesel_budi": 292,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-01-22",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 310,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-01-15",
+    "ron95": 252,
+    "ron95_budi": 199,
+    "ron97": 308,
+    "diesel": 284,
+    "diesel_budi": 284,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-01-08",
+    "ron95": 254,
+    "ron95_budi": 199,
+    "ron97": 311,
+    "diesel": 289,
+    "diesel_budi": 289,
+    "diesel_east": 215
+  },
+  {
+    "date": "2026-01-01",
+    "ron95": 256,
+    "ron95_budi": 199,
+    "ron97": 316,
+    "diesel": 294,
+    "diesel_budi": 294,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-12-25",
+    "ron95": 256,
+    "ron95_budi": 199,
+    "ron97": 316,
+    "diesel": 294,
+    "diesel_budi": 294,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-12-18",
+    "ron95": 262,
+    "ron95_budi": 199,
+    "ron97": 324,
+    "diesel": 302,
+    "diesel_budi": 302,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-12-11",
+    "ron95": 264,
+    "ron95_budi": 199,
+    "ron97": 327,
+    "diesel": 306,
+    "diesel_budi": 306,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-12-04",
+    "ron95": 266,
+    "ron95_budi": 199,
+    "ron97": 329,
+    "diesel": 308,
+    "diesel_budi": 308,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-11-27",
+    "ron95": 263,
+    "ron95_budi": 199,
+    "ron97": 326,
+    "diesel": 308,
+    "diesel_budi": 308,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-11-20",
+    "ron95": 265,
+    "ron95_budi": 199,
+    "ron97": 328,
+    "diesel": 310,
+    "diesel_budi": 310,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-11-13",
+    "ron95": 265,
+    "ron95_budi": 199,
+    "ron97": 325,
+    "diesel": 307,
+    "diesel_budi": 307,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-11-06",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 320,
+    "diesel": 302,
+    "diesel_budi": 302,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-10-30",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 320,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-10-23",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 314,
+    "diesel": 289,
+    "diesel_budi": 289,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-10-16",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 318,
+    "diesel": 293,
+    "diesel_budi": 293,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-10-09",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 318,
+    "diesel": 293,
+    "diesel_budi": 293,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-09-30",
+    "ron95": 260,
+    "ron95_budi": 199,
+    "ron97": 321,
+    "diesel": 293,
+    "diesel_budi": 293,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-09-25",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 321,
+    "diesel": 293,
+    "diesel_budi": 293,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-09-18",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 321,
+    "diesel": 293,
+    "diesel_budi": 293,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-09-11",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 290,
+    "diesel_budi": 290,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-09-04",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 316,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-08-28",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 316,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-08-21",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 313,
+    "diesel": 285,
+    "diesel_budi": 285,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-08-14",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 313,
+    "diesel": 290,
+    "diesel_budi": 290,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-08-07",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 317,
+    "diesel": 294,
+    "diesel_budi": 294,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-07-31",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 317,
+    "diesel": 291,
+    "diesel_budi": 291,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-07-24",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 321,
+    "diesel": 291,
+    "diesel_budi": 291,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-07-17",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 321,
+    "diesel": 291,
+    "diesel_budi": 291,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-07-10",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-07-03",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 285,
+    "diesel_budi": 285,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-06-26",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 321,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-06-19",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 314,
+    "diesel": 281,
+    "diesel_budi": 281,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-06-12",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 307,
+    "diesel": 274,
+    "diesel_budi": 274,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-06-05",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 307,
+    "diesel": 274,
+    "diesel_budi": 274,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-05-29",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 310,
+    "diesel": 277,
+    "diesel_budi": 277,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-05-22",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 310,
+    "diesel": 280,
+    "diesel_budi": 280,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-05-15",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 307,
+    "diesel": 277,
+    "diesel_budi": 277,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-05-08",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 310,
+    "diesel": 280,
+    "diesel_budi": 280,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-05-01",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-04-24",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-04-17",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 318,
+    "diesel": 288,
+    "diesel_budi": 288,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-04-10",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 328,
+    "diesel": 298,
+    "diesel_budi": 298,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-04-03",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 333,
+    "diesel": 303,
+    "diesel_budi": 303,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-03-27",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 328,
+    "diesel": 303,
+    "diesel_budi": 303,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-03-20",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 328,
+    "diesel": 303,
+    "diesel_budi": 303,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-03-13",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 328,
+    "diesel": 306,
+    "diesel_budi": 306,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-03-06",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 338,
+    "diesel": 313,
+    "diesel_budi": 313,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-02-27",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 318,
+    "diesel_budi": 318,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-02-20",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 318,
+    "diesel_budi": 318,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-02-13",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 318,
+    "diesel_budi": 318,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-02-06",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 318,
+    "diesel_budi": 318,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-01-30",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 318,
+    "diesel_budi": 318,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-01-23",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 343,
+    "diesel": 313,
+    "diesel_budi": 313,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-01-16",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 338,
+    "diesel": 308,
+    "diesel_budi": 308,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-01-09",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 333,
+    "diesel": 303,
+    "diesel_budi": 303,
+    "diesel_east": 215
+  },
+  {
+    "date": "2025-01-02",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 328,
+    "diesel": 298,
+    "diesel_budi": 298,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-12-26",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 325,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-12-19",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 322,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-12-12",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-12-05",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-11-28",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-11-21",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-11-14",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-11-07",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-10-31",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-10-24",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-10-17",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-10-10",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-10-03",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-09-26",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-09-19",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 319,
+    "diesel": 295,
+    "diesel_budi": 295,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-09-12",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 325,
+    "diesel": 301,
+    "diesel_budi": 301,
+    "diesel_east": 215
+  },
+  {
+    "date": "2024-09-05",
+    "ron95": 205,
+    "ron95_budi": 205,
+    "ron97": 340,
+    "diesel": 316,
+    "diesel_budi": 316,
+    "diesel_east": 215
+  }
+]

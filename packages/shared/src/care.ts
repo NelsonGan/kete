@@ -1,3 +1,5 @@
+import { startOf, type VehicleOdo } from './odometer.ts'
+import type { CatalogueEngine } from './reference.ts'
 import type { Entry, EntryOf, Reminder, Vehicle } from './schema.ts'
 import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
 
@@ -53,7 +55,7 @@ const roundTo = (value: number, step: number) => Math.round(value / step) * step
 
 function lastDone(
   reminder: Reminder,
-  vehicle: Pick<Vehicle, 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo,
   entries: readonly Entry[],
   context: CareContext,
 ): DoneAt {
@@ -79,12 +81,17 @@ function lastDone(
   if (typed) return typed
   // Never told: count from the day the vehicle was added, so the app asks in
   // good time instead of claiming something is overdue.
-  return { km: reminder.last_km ?? vehicle.start_km, on: dateOf(vehicle.start_at), entryId: null }
+  const start = startOf(vehicle).km
+  // Workshops go by round numbers: a car that came at 38,200 had its 30,000 km
+  // service, or is taken to, and 40,000 is next. Not 48,200.
+  const round = reminder.item === SERVICE && vehicle.kind === 'car' && reminder.every_km
+  const since = round ? Math.floor(start / round) * round : start
+  return { km: reminder.last_km ?? since, on: dateOf(vehicle.start_at), entryId: null }
 }
 
 export function careStatus(
   reminder: Reminder,
-  vehicle: Pick<Vehicle, 'kind' | 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo,
   entries: readonly Entry[],
   context: CareContext,
 ): CareStatus {
@@ -152,7 +159,7 @@ export function careStatus(
 /** Everything being tracked for a vehicle, most pressing first. */
 export function careList(
   reminders: readonly Reminder[],
-  vehicle: Pick<Vehicle, 'id' | 'kind' | 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo & Pick<Vehicle, 'id'>,
   entries: readonly Entry[],
   context: CareContext,
 ): CareStatus[] {
@@ -160,4 +167,61 @@ export function careList(
     .filter((r) => r.enabled && r.vehicle_id === vehicle.id && (r.every_km || r.every_months))
     .map((r) => careStatus(r, vehicle, entries, context))
     .sort((a, b) => a.daysLeft - b.daysLeft || b.progress - a.progress)
+}
+
+/** What a petrol engine needs and an electric motorcycle has none of. */
+export const PETROL_ONLY = [
+  'engine_oil',
+  'oil_filter',
+  'spark_plugs',
+  'air_filter',
+  'valves',
+  'coolant',
+  'gear_oil',
+  'cvt_belt',
+]
+
+/** Which jobs are watched from the first day. The rest are one switch away in Care. */
+const WATCHED = {
+  car: ['service', 'tyres', 'battery', 'brake_fluid', 'cabin_filter'],
+  ev: ['tyre_rotation', 'tyres', 'cabin_filter', 'brake_fluid', 'battery'],
+  chain: ['chain_lube', 'engine_oil', 'brake_pads_front', 'tyre_rear', 'battery'],
+  scooter: ['engine_oil', 'gear_oil', 'cvt_belt', 'brake_pads_front', 'tyre_rear', 'battery'],
+}
+
+type Every = { km?: number | null; months?: number | null } | null | undefined
+/** As much of a care job as this needs. `careJobs` in `@kete/data` is the list. */
+type Job = { id: string; car?: Every; motorcycle?: Every }
+
+/**
+ * What a new vehicle is reminded of, and how often, so Care is useful before
+ * anything has been logged. Intervals are the maker's where the catalogue has them.
+ */
+export function firstCare(
+  vehicle: Pick<Vehicle, 'kind' | 'power' | 'body'>,
+  spec: CatalogueEngine | null,
+  jobs: readonly Job[],
+): { item: string; every_km: number | null; every_months: number | null }[] {
+  const bike = vehicle.kind === 'motorcycle'
+  const electric = vehicle.power === 'ev'
+  const set = bike
+    ? vehicle.body === 'scooter' && spec?.drive !== 'chain'
+      ? WATCHED.scooter
+      : WATCHED.chain
+    : electric
+      ? WATCHED.ev
+      : WATCHED.car
+  return set
+    .filter((item) => !(bike && electric && PETROL_ONLY.includes(item)))
+    .map((item) => {
+      if (item === SERVICE) {
+        return { item, every_km: spec?.serviceKm ?? 10_000, every_months: spec?.serviceMonths ?? 6 }
+      }
+      if (item === 'engine_oil' && bike) {
+        // Honda says 6,000 km. Workshops here say 3,000, which is the safer reminder.
+        return { item, every_km: Math.min(spec?.oilKm ?? 3_000, 3_000), every_months: 6 }
+      }
+      const usual = jobs.find((job) => job.id === item)?.[bike ? 'motorcycle' : 'car']
+      return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
+    })
 }

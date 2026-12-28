@@ -1,0 +1,12 @@
+<!-- For the widget picker: the drawing without words, which a picture cannot translate. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="330dp"
+  android:height="160dp"
+  android:viewportWidth="330"
+  android:viewportHeight="160">
+  <path android:fillColor="#FFFFFF" android:pathData="M24,0h282a24,24 0,0 1,24 24v112a24,24 0,0 1,-24 24h-282a24,24 0,0 1,-24 -24v-112a24,24 0,0 1,24 -24z" />
+  <path android:strokeColor="#EBA900" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M17.5,68V92M22.5,68V92M27.5,68V92M32.5,68V92M37.5,68V92M42.5,68V92M47.5,68V92M52.5,68V92M57.5,68V92M62.5,68V92M67.5,68V92M72.5,68V92M77.5,68V92M82.5,68V92M87.5,68V92M92.5,68V92M97.5,68V92M102.5,68V92M107.5,68V92M112.5,68V92M117.5,68V92M122.5,68V92M127.5,68V92M132.5,68V92M137.5,68V92M142.5,68V92M147.5,68V92M152.5,68V92M157.5,68V92M162.5,68V92M167.5,68V92M172.5,68V92M177.5,68V92M182.5,68V92M187.5,68V92M192.5,68V92" />
+  <path android:strokeColor="#00875A" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M197.5,68V92M202.5,68V92M207.5,68V92M212.5,68V92M217.5,68V92M222.5,68V92M227.5,68V92M232.5,68V92M237.5,68V92M242.5,68V92M247.5,68V92M252.5,68V92M257.5,68V92M262.5,68V92" />
+  <path android:strokeColor="#F0562B" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M267.5,68V92M272.5,68V92M277.5,68V92M282.5,68V92M287.5,68V92M292.5,68V92M297.5,68V92" />
+  <path android:strokeColor="#1F7AF0" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M302.5,68V92M307.5,68V92M312.5,68V92" />
+</vector>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  litresByDay,
   marketCost,
   quotaLitres,
   quotaState,
@@ -54,6 +55,37 @@ test('an official balance becomes the starting point, and shows what is missing'
     at('2026-12-30', 12),
   )
   assert.equal(later.leftMl, 104_000)
+})
+
+test('more left than the usual quota means a bigger quota, not negative litres', () => {
+  const driver = { ...aina, quota_ml: null, balance_ml: 450_000, balance_at: at('2026-12-20') }
+  const state = quotaState(driver, [], steps, at('2026-12-21'))
+  assert.deepEqual([state.quotaMl, state.usedMl, state.leftMl], [450_000, 0, 450_000])
+})
+
+test('fewer litres gone than were logged is a difference, not a bigger quota', () => {
+  const fills = [fill('2026-12-02', 57_300, 60), fill('2026-12-09', 57_630, 40)]
+  const driver = { ...aina, balance_ml: 250_000, balance_at: at('2026-12-20') }
+  const state = quotaState(driver, fills, steps, at('2026-12-21'))
+  assert.deepEqual(
+    [state.quotaMl, state.usedMl, state.leftMl, state.unexplainedMl],
+    [300_000, 50_000, 250_000, -50_000],
+  )
+})
+
+test('a balance above the quota raises it to the balance, whatever was logged', () => {
+  const driver = { ...aina, balance_ml: 450_000, balance_at: at('2026-12-20') }
+  const state = quotaState(driver, [fill('2026-12-02', 57_300, 40)], steps, at('2026-12-21'))
+  assert.deepEqual(
+    [state.quotaMl, state.usedMl, state.leftMl, state.unexplainedMl],
+    [450_000, 0, 450_000, -40_000],
+  )
+})
+
+test('two fills on one day add up, past what a day is drawn at', () => {
+  const twice = [fill('2026-12-02', 57_300, 55), fill('2026-12-02', 57_900, 10)]
+  const { fills } = quotaState(aina, twice, steps, at('2026-12-21'))
+  assert.deepEqual([...litresByDay(fills)], [['2026-12-02', 65_000]])
 })
 
 test('last month’s balance says nothing about this month', () => {

@@ -15,6 +15,8 @@ const GROUP: Record<EntryKind, CostGroup | null> = {
   cover: 'cover',
   other: 'other',
   odometer: null,
+  // Its petrol and tolls are entries of their own. Counting it would pay twice.
+  work: null,
 }
 
 export const groupOf = (kind: EntryKind): CostGroup | null => GROUP[kind]
@@ -106,6 +108,16 @@ export function shareTicks(amounts: readonly number[], ticks: number): number[] 
     left += 1
   }
   return out
+}
+
+/**
+ * How many ticks are lit along the way from one job to the next. Something started
+ * always shows one, and only something finished shows them all.
+ */
+export function progressTicks(value: number, total: number): number {
+  if (value <= 0) return 0
+  if (value >= 1) return total
+  return Math.min(total - 1, Math.max(1, Math.round(value * total)))
 }
 
 export const monthRange = (month: MonthString): [number, number] => {

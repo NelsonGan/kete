@@ -1,0 +1,513 @@
+name: CI / CD
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Select a manual store build or a signed beta update
+        required: true
+        type: choice
+        options: [production, ota]
+      platform:
+        description: Platform
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Submit and register the production build
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  EAS_CLI_VERSION: 27.5.0
+  NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|design/|docs/|\.github/|\.githooks/|\.agents/|\.claude/|\.codex/|scripts/)|(^|/)[^/]*\.md$'
+
+jobs:
+  rules:
+    uses: ./.github/workflows/repo-rules.yml
+
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [typecheck, test, lint, bundle, "fingerprint:check"]
+    steps:
+      - uses: actions/checkout@v4
+      - &pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - &node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - &install
+        run: pnpm install --frozen-lockfile
+      - if: matrix.check != 'bundle'
+        run: pnpm run ${{ matrix.check }}
+      - if: matrix.check == 'bundle'
+        working-directory: apps/mobile
+        run: pnpm exec expo export --platform ios --platform android --no-minify --no-bytecode --output-dir "$RUNNER_TEMP/expo-export"
+
+  plan:
+    name: Release · Plan
+    needs: [checks, rules]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.profile == 'ota')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      ota: ${{ steps.plan.outputs.ota }}
+      updates: ${{ steps.plan.outputs.updates }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - &history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classify the push
+        id: changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/push-changes-app.sh "$BEFORE"
+      - *pnpm
+      - *node
+      - *install
+      - &backend
+        name: Wait for the backend to deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-backend.sh
+      - name: Decide each platform
+        id: plan
+        if: steps.changes.outputs.app != 'false'
+        env:
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.OTA_D1_READ_TOKEN }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          if [ -z "$HOT_UPDATER_CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::OTA_D1_READ_TOKEN is unset. Configure it before registering the first store build. Skipping updates."
+            exit 0
+          fi
+          .github/scripts/release-plan.sh "${{ github.event_name == 'push' && 'push' || 'dispatch' }}" "$PLATFORM"
+
+  store_plan:
+    needs: [checks, rules]
+    if: github.event_name == 'workflow_dispatch' && inputs.profile == 'production' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      store: ${{ steps.plan.outputs.store }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - *history
+      - name: Check submission settings
+        if: inputs.submit
+        env:
+          ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          if [ "$PLATFORM" != android ] && ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Missing ascAppId. Create the App Store Connect app and set ASC_APP_ID before submitting."
+            exit 1
+          fi
+          test -s .github/keys/store-build-handoff.pem || { echo "::error::Missing hand-off public key."; exit 1; }
+      - *backend
+      - id: plan
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          version=$(jq -er .version apps/mobile/version.json)
+          store=$(jq -cn --arg p "$PLATFORM" '[
+            {platform:"ios",label:"iOS",os:"macos-latest",profile:"production"},
+            {platform:"android",label:"Android",os:"ubuntu-latest",profile:"production"}
+          ] | map(select($p == "all" or .platform == $p))')
+          echo "store=$store" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "### Store builds: version $version" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
+    needs: store_plan
+
+    concurrency:
+      group: store-build-${{ matrix.platform }}
+      queue: max
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.store_plan.outputs.store) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      APP_VERSION: ${{ needs.store_plan.outputs.version }}
+      WILL_SUBMIT: ${{ inputs.submit }}
+    steps:
+      - uses: actions/checkout@v4
+      - *pnpm
+      - *node
+      - *install
+      - name: Select Xcode
+        if: matrix.platform == 'ios'
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: "27.1"
+      - name: Set up Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up EAS CLI
+        uses: expo/expo-github-action@9da89d3617bb88139671bad31b09c65714c2ee06 # 9.0.1
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Resolve output path
+        id: output
+        shell: bash
+        run: |
+          if [ "${{ matrix.platform }}" = "ios" ]; then
+            ext=ipa
+          else
+            ext=aab
+          fi
+          echo "file=./build/kete-${{ matrix.platform }}-${{ matrix.profile }}.$ext" >> "$GITHUB_OUTPUT"
+
+      - name: Check the production environment reaches the update server
+        if: matrix.profile == 'production'
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+
+      - name: Build app
+        id: build
+        working-directory: apps/mobile
+        env:
+          EAS_LOCAL_BUILD_SKIP_CLEANUP: "1"
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build-local
+          EAS_BUILD_DISABLE_EXPO_DOCTOR_STEP: "1"
+        run: |
+          mkdir -p build
+          eas build \
+            --platform ${{ matrix.platform }} \
+            --profile ${{ matrix.profile }} \
+            --local \
+            --non-interactive \
+            --output=${{ steps.output.outputs.file }}
+      - name: Seal the build for registration
+        if: env.WILL_SUBMIT == 'true'
+        run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
+
+      - name: Keep the sealed build for registration
+        if: env.WILL_SUBMIT == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-build-${{ matrix.platform }}
+          path: ${{ runner.temp }}/handoff
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Submit build
+        env:
+          ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
+          PLATFORM: ${{ matrix.platform }}
+        if: env.WILL_SUBMIT == 'true'
+        working-directory: apps/mobile
+        run: |
+          if [ "$PLATFORM" = ios ]; then
+            if ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::Missing ascAppId. Set ASC_APP_ID before submitting."
+              exit 1
+            fi
+            jq '.submit.production.ios.ascAppId = env.ASC_APP_ID' eas.json > eas.tmp && mv eas.tmp eas.json
+          fi
+          eas submit \
+            --platform ${{ matrix.platform }} \
+            --profile ${{ matrix.profile }} \
+            --path ${{ steps.output.outputs.file }} \
+            --non-interactive
+
+  register:
+    name: Production · Register (${{ matrix.label }})
+    needs: [store_plan, deploy]
+    if: >-
+      !cancelled() && needs.store_plan.result == 'success'
+      && needs.store_plan.outputs.store != '[]' && needs.store_plan.outputs.store != ''
+      && github.event_name == 'workflow_dispatch' && inputs.profile == 'production' && inputs.submit
+      && github.ref == 'refs/heads/main'
+    concurrency:
+      group: ota-storage
+      queue: max
+    environment: ota
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.store_plan.outputs.store) }}
+    steps:
+      - name: Fetch the sealed build
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: store-build-${{ matrix.platform }}
+          JOB: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3 4 5; do
+            if submitted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+                --jq '[.jobs[] | select(.name == env.JOB)] | if length == 0 then "missing" else ([.[0].steps[]? | select(.name == "Submit build") | .conclusion] | first // "none") end') \
+              && [ "$submitted" != missing ]; then break; fi
+            [ "$attempt" -eq 5 ] && { echo "::error::Could not find $JOB among this run's jobs, so this cannot tell whether it submitted a build."; exit 1; }
+            sleep 10
+          done
+          case "$submitted" in
+            success) ;;
+            cancelled)
+              echo "::error::$JOB was cancelled during its submit, so the build may or may not be in the store. If it is, import it by hand (README: Over-the-air updates, \"What a merge ships\"); until then an \`ota\` dispatch of its fingerprint is refused."
+              exit 1 ;;
+            *)
+              echo "$JOB did not submit a build (Submit build: $submitted), so there is nothing to register."
+              echo "found=false" >> "$GITHUB_OUTPUT"
+              exit 0 ;;
+          esac
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "$NAME" -D "$RUNNER_TEMP/sealed"; then
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            rm -rf "$RUNNER_TEMP/sealed"
+            sleep 15
+          done
+          echo "::error::The ${{ matrix.platform }} build went to the store, but $NAME could not be downloaded (expired after 3 days?), so it is not registered. Import it by hand (README: Over-the-air updates, \"What a merge ships\"), or cut a new store build."
+          exit 1
+
+      - if: steps.artifact.outputs.found == 'true'
+        uses: actions/checkout@v4
+      - if: steps.artifact.outputs.found == 'true'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - if: steps.artifact.outputs.found == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+      - if: steps.artifact.outputs.found == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Register the build for updates
+        if: steps.artifact.outputs.found == 'true'
+        working-directory: apps/mobile
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.store_plan.outputs.version }}
+          STORE_BUILD_HANDOFF_KEY: ${{ secrets.STORE_BUILD_HANDOFF_KEY }}
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          file=$(../../.github/scripts/store-build-handoff.sh open "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/store-build")
+          HOT_UPDATER_IMPORT_FINGERPRINT=$(jq -er ".${PLATFORM}.hash" fingerprint.json)
+          export HOT_UPDATER_IMPORT_FINGERPRINT
+          result=$(npx --no-install hot-updater native-build import "$file" --channel production --json | tail -n 1)
+          rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
+          jq -e --arg fp "$HOT_UPDATER_IMPORT_FINGERPRINT" --arg platform "$PLATFORM" \
+            '.ok == true and .nativeBuild.id != null and .build.fingerprintHash == $fp
+             and .build.platform == $platform and .build.channel == "production"' <<< "$result" > /dev/null || {
+            echo "::error::The build went to the store but was not registered for updates, so no update reaches it until it is. Re-run this job, or run the import by hand (README: Over-the-air updates)."; exit 1; }
+          version=$(jq -r '.artifact.appVersion // .build.nativeAppVersion // ""' <<< "$result")
+          if [ "$version" != "$VERSION" ]; then
+            echo "::error::The uploaded $PLATFORM binary has the version \"$version\", not $VERSION as planned. Check that APP_VERSION reaches app.config.ts in the store build."
+            exit 1
+          fi
+
+      - name: Mark the store build and delete the binaries
+        if: steps.artifact.outputs.found == 'true'
+        working-directory: apps/mobile
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs --platform "$PLATFORM" --apply \
+            || echo "::warning::Could not mark the $PLATFORM store build or delete its binaries; the weekly OTA storage run tries again."
+
+  beta:
+    name: Beta · Update (${{ needs.plan.outputs.ota }})
+    needs: plan
+    if: >-
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'))
+      && needs.plan.outputs.ota != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: ota
+    concurrency:
+      group: ota-storage
+      queue: max
+    permissions:
+      contents: read
+      actions: read
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+      - run: pnpm install --frozen-lockfile
+
+      - name: Set up EAS CLI
+        uses: expo/expo-github-action@9da89d3617bb88139671bad31b09c65714c2ee06 # 9.0.1
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Pull and check the production environment
+        id: production-env
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          eas env:pull production --non-interactive --path .env.local > /dev/null
+          ../../.github/scripts/check-ota-env.sh .env.local
+
+          if grep -q '^POSTHOG_CLI_API_KEY=..' .env.local; then
+            npm install --global @posthog/cli@0.18.10 || echo "::warning::PostHog CLI unavailable."
+          else
+            echo "::notice::Skipping optional PostHog source maps."
+          fi
+
+      - name: Mark the store builds
+        working-directory: apps/mobile
+        shell: bash
+        env:
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs --mark-only --apply \
+            || echo "::warning::Could not mark the store builds; this update patches from the build marked before, or the newest."
+
+      - name: Deploy
+        id: deploy
+        working-directory: apps/mobile
+        shell: bash
+        env:
+          PLATFORMS: ${{ needs.plan.outputs.ota }}
+          CHANNEL: beta
+          ROLLOUT: 100
+          ON_NEWER: ${{ github.event_name == 'push' && 'skip' || 'fail' }}
+          APP_VERSION: ${{ needs.plan.outputs.version }}
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
+          OTA_ASSET_INDEX: "1"
+        run: |
+          set -euo pipefail
+          message="$(git log -1 --format=%s) (${GITHUB_SHA::7})"
+          PLATFORMS=$(../../.github/scripts/ota-pending.sh "$PLATFORMS")
+          if [ -z "$PLATFORMS" ]; then
+            echo "Beta already has this commit's update, or a newer one, on every platform; nothing to send."
+            exit 0
+          fi
+          if [ "$PLATFORMS" = "ios android" ]; then platform_args=(); else platform_args=(-p "$PLATFORMS"); fi
+          node --import ../../.github/scripts/ota-store-base.mjs --import ../../.github/scripts/ota-compression.mjs ./node_modules/hot-updater/dist/index.mjs deploy "${platform_args[@]}" -c "$CHANNEL" -r "$ROLLOUT" -m "$message"
+
+      - name: Doctor
+        if: always() && steps.deploy.outcome == 'success'
+        working-directory: apps/mobile
+        env:
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
+        run: npx --no-install hot-updater doctor --server-base-url "$(jq -er .otaOrigin version.json)"
+
+  soak:
+    name: Beta · Soak an hour
+    needs: [plan, beta]
+    if: >-
+      !cancelled() && needs.plan.outputs.updates != ''
+      && (needs.beta.result == 'success' || needs.beta.result == 'skipped')
+    environment: ota-soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Hour on beta done
+        run: echo "Promoting the beta update to production."
+
+  promote:
+    name: Production · Promote (${{ needs.plan.outputs.updates }})
+    needs: [plan, soak]
+    environment: ota
+    concurrency:
+      group: ota-production
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+      - run: pnpm install --frozen-lockfile
+
+      - name: Promote to production
+        working-directory: apps/mobile
+        env:
+          PLATFORMS: ${{ needs.plan.outputs.updates }}
+          HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+        run: ../../.github/scripts/ota-promote.sh "$PLATFORMS"

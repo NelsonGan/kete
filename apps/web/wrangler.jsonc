@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kete-web",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "kete.my", "custom_domain": true },
+    { "pattern": "www.kete.my", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "build": { "command": "node --no-warnings --import ./scripts/register.mjs scripts/build.ts" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    // The pages pass through the Worker first, so that www can be sent to the address
+    // without it. Everything else is a file and runs no code, or is missing, and then
+    // comes to the Worker too. A `!` pattern would keep a missing file from it.
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/en/*", "/ms/*", "/zh/*"]
+  },
+  // Prices, the two documents and the 3D drawings come from here.
+  "services": [{ "binding": "API", "service": "kete-api" }]
+}

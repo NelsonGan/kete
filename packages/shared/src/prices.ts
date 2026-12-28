@@ -136,3 +136,21 @@ export function nextPriceDate(at: number): DateString {
   next.setUTCDate(next.getUTCDate() + toThursday)
   return next.toISOString().slice(0, 10)
 }
+
+/** What to say about a week that has not started yet, or nothing when no price moved. */
+export function priceNews(
+  weeks: readonly PriceWeek[],
+  today: string,
+): { date: string; grade: Grade; from: number; to: number } | null {
+  const sorted = [...weeks].sort((a, b) => (a.date < b.date ? -1 : 1))
+  const next = sorted.find((w) => w.date > today)
+  const now = sorted.findLast((w) => w.date <= today)
+  if (!next || !now) return null
+  // RON97 first: it is the one everybody who pays market price watches.
+  for (const grade of ['97', '95', 'diesel'] as const) {
+    const from = marketPrice(now, grade)
+    const to = marketPrice(next, grade)
+    if (from !== to) return { date: next.date, grade, from, to }
+  }
+  return null
+}
