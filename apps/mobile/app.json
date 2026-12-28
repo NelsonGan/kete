@@ -128,6 +128,7 @@
         }
       ],
       "./plugins/withXcode27Compat",
+      "./plugins/withWidgets",
       [
         "@hot-updater/expo",
         {

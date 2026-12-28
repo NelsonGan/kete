@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kete_widget_open">Open Kete</string>
+  <string name="kete_widget_dial">Dial</string>
+  <string name="kete_widget_dial_detail">What runs out first: BUDI95, battery or range.</string>
+  <string name="kete_widget_next">Next up</string>
+  <string name="kete_widget_next_detail">The next service, job or road tax.</string>
+  <string name="kete_widget_month">This month</string>
+  <string name="kete_widget_month_detail">What the month has cost so far.</string>
+  <string name="kete_widget_vehicle">Vehicle</string>
+  <string name="kete_widget_following">The one showing in Kete</string>
+</resources>

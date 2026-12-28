@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kete_widget_open">Buka Kete</string>
+  <string name="kete_widget_dial">Meter</string>
+  <string name="kete_widget_dial_detail">Yang habis dahulu: BUDI95, bateri atau jarak.</string>
+  <string name="kete_widget_next">Seterusnya</string>
+  <string name="kete_widget_next_detail">Servis, kerja atau cukai jalan yang seterusnya.</string>
+  <string name="kete_widget_month">Bulan ini</string>
+  <string name="kete_widget_month_detail">Belanja bulan ini setakat ini.</string>
+  <string name="kete_widget_vehicle">Kenderaan</string>
+  <string name="kete_widget_following">Yang dipaparkan dalam Kete</string>
+</resources>

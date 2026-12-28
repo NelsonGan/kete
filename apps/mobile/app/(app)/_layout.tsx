@@ -6,6 +6,7 @@ import { GarageProvider } from '@/data/garage'
 import { sendUploads } from '@/data/media'
 import type { Refusal } from '@/data/replica'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
+import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
 import { takeJoin } from '@/lib/pending-join'
@@ -47,6 +48,7 @@ function Behind() {
   const router = useRouter()
   const online = useOnline()
   useReminderPlan()
+  useWidgetSnapshot()
   useEffect(() => {
     if (online) void sendUploads()
   }, [online])

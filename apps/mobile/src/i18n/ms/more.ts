@@ -751,4 +751,29 @@ export const more: Words<typeof English> = {
     chargeStart: 'Elektrik lebih murah sekarang',
     chargeStartBody: 'Pasang pengecas {{plate}} malam ini.',
   },
+
+  widgets: {
+    quota: 'BUDI95, anggaran',
+    diesel: 'BUDI diesel, anggaran',
+    battery: 'Bateri, anggaran',
+    range: 'Tangki, anggaran',
+    line: {
+      quota: 'BUDI95 lebih kurang {{value}} L',
+      diesel: 'BUDI diesel lebih kurang {{value}} L',
+      battery: 'Bateri lebih kurang {{value}}%',
+      range: 'Lebih kurang {{value}} km dalam tangki',
+    },
+    resetsIn: 'mula semula dalam {{days}}',
+    aboutKm: 'lebih kurang {{km}} km',
+    expired: 'Tamat',
+    groups: {
+      fuel: 'Minyak',
+      charge: 'Mengecas',
+      toll: 'Tol',
+      care: 'Penjagaan',
+      cover: 'Cukai',
+      wash: 'Cucian',
+      other: 'Lain',
+    },
+  },
 }

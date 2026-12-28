@@ -171,6 +171,7 @@ export default defineConfig({
       'app.config.ts',
       'eas.json',
       'plugins/**',
+      'widgets/**',
       'keys/public-key.pem',
       'assets/icons/**',
       'assets/fonts/**',

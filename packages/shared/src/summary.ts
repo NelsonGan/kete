@@ -83,17 +83,20 @@ export function monthSummary(
 }
 
 /** Everything the app says about a vehicle, worked out in one place from its history. */
-export function summarise({
-  vehicle,
-  entries,
-  reminders,
-  now,
-  claimed,
-}: SummaryInput): VehicleSummary {
+export const summarise = (input: SummaryInput): VehicleSummary =>
+  summariseAhead(input, [input.now])[0] as VehicleSummary
+
+/**
+ * The same, as it will read at each of these moments if nothing more is logged.
+ * The history is gone through once, because a week of summaries for every vehicle
+ * is worked out each time something changes.
+ */
+export function summariseAhead(
+  { vehicle, entries, reminders, now, claimed }: SummaryInput,
+  moments: readonly number[],
+): VehicleSummary[] {
   const past = entries.filter((e) => e.at <= now)
   const readings = trustedReadings(vehicle, past)
-  const daily = dailyKm(vehicle, readings, now)
-  const odo = odometerAt(vehicle, readings, now, daily.km)
   const at = entryOdometer(vehicle, readings)
 
   const tanks = tanksOf(past, { kind: vehicle.kind, tankMl: vehicle.tank_ml })
@@ -113,30 +116,34 @@ export function summarise({
       : { value: TYPICAL_EV[vehicle.kind], from: 'typical' }
 
   const electric = vehicle.power === 'ev'
-  return {
-    readings,
-    daily,
-    odo,
-    tanks,
-    kmPerL,
-    legs,
-    kmPerKwh,
-    level:
-      !electric && vehicle.tank_ml
-        ? tankLevel(past, vehicle.tank_ml, odo.km, kmPerL.value, at)
-        : null,
-    battery:
-      vehicle.battery_wh && (electric || vehicle.power === 'phev')
-        ? batteryLevel(past, vehicle.battery_wh, kmPerKwh.value, odo.km, at)
-        : null,
-    care: careList(reminders, vehicle, past, {
-      kmNow: odo.km,
-      dailyKm: daily.km,
-      today: dateOf(now),
-      odometerAtEntry: at,
-    }),
-    month: monthSummary(vehicle, past, readings, monthOf(now), now),
-  }
+  return moments.map((moment) => {
+    const daily = dailyKm(vehicle, readings, moment)
+    const odo = odometerAt(vehicle, readings, moment, daily.km)
+    return {
+      readings,
+      daily,
+      odo,
+      tanks,
+      kmPerL,
+      legs,
+      kmPerKwh,
+      level:
+        !electric && vehicle.tank_ml
+          ? tankLevel(past, vehicle.tank_ml, odo.km, kmPerL.value, at)
+          : null,
+      battery:
+        vehicle.battery_wh && (electric || vehicle.power === 'phev')
+          ? batteryLevel(past, vehicle.battery_wh, kmPerKwh.value, odo.km, at)
+          : null,
+      care: careList(reminders, vehicle, past, {
+        kmNow: odo.km,
+        dailyKm: daily.km,
+        today: dateOf(moment),
+        odometerAtEntry: at,
+      }),
+      month: monthSummary(vehicle, past, readings, monthOf(moment), moment),
+    }
+  })
 }
 
 /**

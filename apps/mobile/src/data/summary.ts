@@ -97,10 +97,12 @@ export function useSummary(vehicle: Vehicle): VehicleSummary {
 }
 
 /** Whose MyKad fills this vehicle: the driver it names, or the first with a quota. */
+export const driverOf = (vehicle: Vehicle, people: readonly Person[]): Person | null =>
+  people.find((p) => p.id === vehicle.person_id) ?? people.find((p) => p.budi) ?? null
+
 export function useDriver(vehicle: Vehicle | null): Person | null {
   const people = usePeople(vehicle?.garage_id)
-  if (!vehicle) return null
-  return people.find((p) => p.id === vehicle.person_id) ?? people.find((p) => p.budi) ?? null
+  return vehicle ? driverOf(vehicle, people) : null
 }
 
 /** A person's quota this month, across every vehicle they have filled. */

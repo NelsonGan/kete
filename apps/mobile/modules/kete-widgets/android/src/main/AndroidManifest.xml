@@ -1,0 +1,58 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Exported because the system sends the updates. -->
+    <receiver
+      android:name=".DialWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_dial">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_dial" />
+    </receiver>
+
+    <receiver
+      android:name=".NextWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_next">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_next" />
+    </receiver>
+
+    <receiver
+      android:name=".MonthWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_month">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_month" />
+    </receiver>
+
+    <!-- Sent only by the alarm this app sets. -->
+    <receiver
+      android:name=".MidnightReceiver"
+      android:exported="false" />
+
+    <!-- Opened by the launcher, which is another app. -->
+    <activity
+      android:name=".ChooseVehicleActivity"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:label="@string/kete_widget_vehicle"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
