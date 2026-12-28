@@ -1,13 +1,14 @@
 import { type EntryOf, formatRm, type Vehicle, WASH_TYPES, type WashType } from '@kete/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActions, useEntries } from '@/data'
+import { useEntries } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { PaidCard } from '@/features/log/Paid'
-import { PhotoRow, PlaceRow, WhenRow } from '@/features/log/parts'
+import { PhotoRow, PlaceRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { groupTile } from '@/theme'
 import {
   Button,
@@ -20,7 +21,6 @@ import {
   Screen,
   Segmented,
   TileGrid,
-  TopBar,
 } from '@/ui'
 
 const TYPES: Record<Exclude<WashType, 'home'>, IconName> = {
@@ -36,7 +36,7 @@ const EXTRAS = ['vacuum', 'tyre_shine', 'wax', 'engine', 'underbody', 'interior'
 export default function WashRoute() {
   const target = useLogTarget()
   const existing = target.existing?.kind === 'wash' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <WashForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -54,7 +54,6 @@ function WashForm({
   draft: Draft
 }) {
   const { t } = useTranslation()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const form = useLogForm({
     vehicle,
@@ -88,18 +87,20 @@ function WashForm({
   const mine = by === 'me'
   const paid = mine ? 0 : amount
 
-  const save = () => {
+  const made = () => {
     const entry = form.build(
       paid,
       { ...existing?.detail, by, extras, type: mine ? 'home' : type === 'home' ? 'hand' : type },
       'wash',
     )
-    saveEntry(
-      mine
-        ? { ...entry, place_id: null, place_name: null, place_brand: null, lat: null, lon: null }
-        : entry,
-    )
-    finish(entry.id)
+    return mine
+      ? { ...entry, place_id: null, place_name: null, place_brand: null, lat: null, lon: null }
+      : entry
+  }
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
+    if (form.save(entry)) finish(entry.id)
   }
   return (
     <Screen
@@ -107,6 +108,7 @@ function WashForm({
       footer={
         <Button
           title={mine ? t('save') : t('log.saveAmount', { amount: formatRm(paid) })}
+          disabled={wrong !== null}
           onPress={save}
         />
       }
@@ -141,6 +143,7 @@ function WashForm({
           />
         </>
       )}
+      <Refused field={wrong} />
       <ChipWrap>
         {EXTRAS.map((extra) => (
           <Chip

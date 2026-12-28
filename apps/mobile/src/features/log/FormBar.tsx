@@ -20,10 +20,13 @@ export function FormBar({
   const { t } = useTranslation()
   const router = useRouter()
   const { removeEntry } = useActions()
+  // An entry stays in its garage: the people and photos it names are there.
+  const fits = (v: Vehicle) =>
+    (!only || only(v)) && (!existing || v.garage_id === existing.garage_id)
   return (
     <TopBar
       close
-      center={<VehiclePicker vehicle={vehicle} onChange={setVehicle} only={only} />}
+      center={<VehiclePicker vehicle={vehicle} onChange={setVehicle} only={fits} />}
       action={
         existing
           ? {

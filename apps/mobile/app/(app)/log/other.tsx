@@ -1,24 +1,14 @@
 import { type EntryOf, formatRm, type OtherDetail, type Vehicle } from '@kete/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActions } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { PaidCard } from '@/features/log/Paid'
-import { PhotoRow, WhenRow } from '@/features/log/parts'
+import { PhotoRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
-import {
-  Button,
-  Card,
-  Field,
-  type IconName,
-  OptionTile,
-  Rows,
-  Screen,
-  TileGrid,
-  TopBar,
-} from '@/ui'
+import { NoVehicle } from '@/features/NoVehicle'
+import { Button, Card, Field, type IconName, OptionTile, Rows, Screen, TileGrid } from '@/ui'
 
 type Type = OtherDetail['type']
 const TYPES: Record<Type, IconName> = {
@@ -31,7 +21,7 @@ const TYPES: Record<Type, IconName> = {
 export default function OtherRoute() {
   const target = useLogTarget()
   const existing = target.existing?.kind === 'other' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <OtherForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -49,20 +39,17 @@ function OtherForm({
   draft: Draft
 }) {
   const { t } = useTranslation()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const form = useLogForm({ vehicle, existing, draft, poi: null, kinds: ['other'] })
   const [type, setType] = useState<Type>(existing?.detail.type ?? 'other')
   const [label, setLabel] = useState(existing?.detail.label ?? draft.place?.name ?? '')
   const [amount, setAmount] = useState(existing?.amount_sen ?? draft.amount_sen ?? 0)
+  const made = () =>
+    form.build(amount, { type, ...(label.trim() ? { label: label.trim() } : {}) }, 'other')
+  const wrong = form.refused(made())
   const save = () => {
-    const entry = form.build(
-      amount,
-      { type, ...(label.trim() ? { label: label.trim() } : {}) },
-      'other',
-    )
-    saveEntry(entry)
-    finish(entry.id)
+    const entry = made()
+    if (form.save(entry)) finish(entry.id)
   }
   return (
     <Screen
@@ -71,7 +58,7 @@ function OtherForm({
       footer={
         <Button
           title={t('log.saveAmount', { amount: formatRm(amount) })}
-          disabled={amount <= 0}
+          disabled={amount <= 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -88,6 +75,7 @@ function OtherForm({
         ))}
       </TileGrid>
       <PaidCard value={amount} onChange={setAmount} max={5_000} major={100} step={10} />
+      <Refused field={wrong} />
       <Field
         label={t('log.otherPlaceholder')}
         value={label}

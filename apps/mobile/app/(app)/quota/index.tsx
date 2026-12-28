@@ -1,4 +1,4 @@
-import { dateOf, formatLitres, type Person, QUOTA_TOLERANCE_ML } from '@kete/shared'
+import { dateOf, formatLitres, litresByDay, type Person, QUOTA_TOLERANCE_ML } from '@kete/shared'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -67,10 +67,8 @@ function Quota({ person }: { person: Person }) {
   const marks = useMemo(() => {
     const days = new Map<string, DayMark>()
     const most = 45_000
-    for (const fill of quota?.fills ?? []) {
-      const before = days.get(fill.date)
-      const ml = fill.ml + (before ? before.fill * most : 0)
-      days.set(fill.date, { fill: Math.min(1, ml / most), label: `${Math.round(ml / 1000)} L` })
+    for (const [date, ml] of litresByDay(quota?.fills ?? [])) {
+      days.set(date, { fill: Math.min(1, ml / most), label: `${Math.round(ml / 1000)} L` })
     }
     return days
   }, [quota?.fills])
@@ -120,7 +118,16 @@ function Quota({ person }: { person: Person }) {
           height={36}
           stroke={3.2}
           gapAfter={gaps}
-          runs={[{ count: Math.min(total, at), color: color.fuel }]}
+          // More logged than the portal says: the bar goes by the portal, as the number does.
+          runs={[
+            {
+              count: Math.min(
+                total,
+                quota.unexplainedMl < 0 ? Math.round(quota.usedMl / scale) : at,
+              ),
+              color: color.fuel,
+            },
+          ]}
         />
         <Text variant="support" tone="ink2">
           {quota.fills.length

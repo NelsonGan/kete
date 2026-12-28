@@ -207,6 +207,12 @@ export function useWrite(): (...changes: Change[]) => void {
   )
 }
 
+/** The tables as they are when it is called, for a change that depends on them. Reading does not re-render. */
+export function useTablesNow(): () => Replica['state']['tables'] {
+  const { replica } = useContextValue()
+  return useCallback(() => replica.state.tables, [replica])
+}
+
 export const useSync = () => useContextValue().sync
 
 interface SyncStatus {

@@ -117,7 +117,7 @@ test('private files, credentials, local paths and store IDs stay out of git', ()
     // Lockfile deprecation notices can include a package maintainer's contact.
     if (path === 'pnpm-lock.yaml') continue
     assert.ok(
-      !/\b[\w.+-]+@(?!example\.|[\w.-]+\.(?:invalid|test)\b)[\w-]+(?:\.[a-zA-Z]{2,})+\b/.test(
+      !/\b[\w.+-]+@(?!example\.|kete\.my\b|[\w.-]+\.(?:invalid|test)\b)[\w-]+(?:\.[a-zA-Z]{2,})+\b/.test(
         source,
       ),
       path,

@@ -17,10 +17,6 @@
 set -euo pipefail
 
 origin=$(jq -er .otaOrigin "$(dirname "$0")/../../apps/mobile/version.json")
-if [[ "$origin" == *REPLACE_WITH* ]]; then
-  echo "::error::Configure otaOrigin in apps/mobile/version.json before shipping."
-  exit 1
-fi
 file="$1"
 [ -f "$file" ] || { echo "::error::$file does not exist."; exit 1; }
 
@@ -32,9 +28,9 @@ if grep -q '^HOT_UPDATER_CHANNEL=' "$file"; then
   echo "::error::HOT_UPDATER_CHANNEL is set in the production environment."
   exit 1
 fi
-# Without it the app would be talking to nobody.
-if ! grep -Eq '^EXPO_PUBLIC_API_URL="?https://' "$file"; then
-  echo "::error::EXPO_PUBLIC_API_URL is not in the production environment."
+# It is for development. Set here, every phone would be moved off the real API.
+if grep -q '^EXPO_PUBLIC_API_URL=' "$file"; then
+  echo "::error::EXPO_PUBLIC_API_URL is set in the production environment."
   exit 1
 fi
 raw=$(sed -n 's/^EXPO_PUBLIC_HOT_UPDATER_API_KEY=//p' "$file" | tail -n 1)

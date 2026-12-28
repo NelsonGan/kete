@@ -55,14 +55,11 @@ function withUpdateChannel(plugins: Plugin[]): Plugin[] {
     if (!/^[A-Za-z0-9_-]{16,}$/.test(process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY ?? '')) {
       throw new Error('EXPO_PUBLIC_HOT_UPDATER_API_KEY is not set for this store build.')
     }
-    if (!/^https:\/\/\S+$/.test(process.env.EXPO_PUBLIC_API_URL ?? '')) {
-      throw new Error('EXPO_PUBLIC_API_URL is not set for this store build.')
+    if (process.env.EXPO_PUBLIC_API_URL?.trim()) {
+      throw new Error('EXPO_PUBLIC_API_URL is for development. A store build talks to api.kete.my.')
     }
-    const { otaOrigin } = require('./version.json') as { otaOrigin: string }
-    if (process.env.EXPO_PUBLIC_HOT_UPDATER_URL?.trim() || otaOrigin.includes('REPLACE_WITH')) {
-      throw new Error(
-        'A store build takes updates from the address in version.json, once it is set.',
-      )
+    if (process.env.EXPO_PUBLIC_HOT_UPDATER_URL?.trim()) {
+      throw new Error('A store build takes updates from the address in version.json.')
     }
   }
   if (!channel) return plugins

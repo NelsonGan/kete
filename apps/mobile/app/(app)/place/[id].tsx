@@ -2,6 +2,7 @@ import { distanceKm, type EntryKind, formatRmShort, type Poi, yearRange } from '
 import * as Linking from 'expo-linking'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,6 +11,7 @@ import { FORM, leaveDraft } from '@/features/log/draft'
 import { sayDistance } from '@/features/map/distance'
 import { placeSeen } from '@/features/map/open-place'
 import { PlaceMap } from '@/features/map/PlaceMap'
+import { track } from '@/lib/analytics'
 import { monthName, today } from '@/lib/dates'
 import { useLocation } from '@/lib/location'
 import { useTheme } from '@/theme'
@@ -55,6 +57,10 @@ export default function PlaceRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const place = placeSeen(id)
   const { t } = useTranslation()
+  const kind = place?.kind
+  useEffect(() => {
+    if (kind) track('Place Opened', { kind })
+  }, [kind])
   if (place) return <Station place={place} />
   return (
     <Screen bar={<TopBar />}>

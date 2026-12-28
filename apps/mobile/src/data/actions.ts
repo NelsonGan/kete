@@ -5,13 +5,15 @@ import {
   newId,
   type Person,
   type Reminder,
+  settleExpiry,
   type Vehicle,
 } from '@kete/shared'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { useToast } from '@/ui'
-import { useWrite } from './garage'
+import { useTablesNow, useWrite } from './garage'
 
 /** Which jobs are watched from the first day. The rest are one switch away in Care. */
 const WATCHED = {
@@ -60,40 +62,72 @@ function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminde
   })
 }
 
+/** How an entry came to be: typed, read off a photo, said, or one tap on an old one. */
+export type How = 'form' | 'photo' | 'said' | 'again'
+
 export function useActions() {
   const write = useWrite()
+  const tables = useTablesNow()
   const toast = useToast()
   const { t } = useTranslation()
 
   const addVehicle = useCallback(
     (vehicle: Vehicle, spec: CatalogueEngine | null) => {
+      track('Vehicle Added', {
+        kind: vehicle.kind,
+        power: vehicle.power,
+        from_list: spec !== null,
+        nth: Object.keys(tables().vehicle).length + 1,
+      })
       write(
         { table: 'vehicle', put: vehicle },
         ...firstReminders(vehicle, spec).map((put) => ({ table: 'reminder' as const, put })),
       )
     },
-    [write],
+    [write, tables],
   )
 
   /** Saves an entry, and whatever else it settles: a new expiry date, a new odometer source. */
   const saveEntry = useCallback(
-    (entry: Entry, also: Parameters<typeof write> = []) => {
+    (entry: Entry, also: Parameters<typeof write> = [], how: How = 'form') => {
+      if (!(entry.id in tables().entry)) {
+        track('Entry Logged', {
+          kind: entry.kind,
+          how,
+          read_odometer: entry.odo_km !== null && entry.odo_source !== 'guess',
+        })
+      }
       write({ table: 'entry', put: entry }, ...also)
       haptic.done()
     },
-    [write],
+    [write, tables],
   )
 
   const removeEntry = useCallback(
     (entry: Entry) => {
-      write({ table: 'entry', del: { id: entry.id, garage_id: entry.garage_id } })
+      const { vehicle, entry: entries, document } = tables()
+      // A renewal typed wrong takes the expiry it gave the vehicle with it.
+      const moved = settleExpiry(entry, null, {
+        vehicles: Object.values(vehicle),
+        entries: Object.values(entries),
+        documents: Object.values(document),
+      })
+      const before = moved.flatMap((v) => vehicle[v.id] ?? [])
+      const put = (row: Vehicle) => ({ table: 'vehicle' as const, put: row })
+      write(
+        { table: 'entry', del: { id: entry.id, garage_id: entry.garage_id } },
+        ...moved.map(put),
+      )
       toast({
         title: t('deleted'),
         icon: 'trash-fill',
-        action: { title: t('undo'), onPress: () => write({ table: 'entry', put: entry }) },
+        action: {
+          title: t('undo'),
+          onPress: () => write({ table: 'entry', put: entry }, ...before.map(put)),
+        },
       })
     },
-    [write, toast, t],
+    [write, tables, toast, t],
   )
 
   return { write, addVehicle, saveEntry, removeEntry }

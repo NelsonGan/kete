@@ -10,14 +10,18 @@ export function PersonRow({
   value,
   onChange,
   title,
+  nobody,
 }: {
   people: Person[]
   value: Person | null
   onChange: (person: Person | null) => void
   title?: string
+  /** Words for choosing nobody. Null when it has to be somebody. */
+  nobody?: string | null
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const none = nobody === undefined ? t('log.noSubsidy') : nobody
   const indexOf = (p: Person) => people.findIndex((x) => x.id === p.id)
   return (
     <>
@@ -31,7 +35,7 @@ export function PersonRow({
             </View>
           )
         }
-        title={value?.name ?? t('log.noSubsidy')}
+        title={value?.name ?? none ?? t('optional')}
         detail={title ?? t('log.mykad')}
         chevron
         onPress={() => setOpen(true)}
@@ -51,19 +55,21 @@ export function PersonRow({
                 }}
               />
             ))}
-            <Row
-              start={
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-inset">
-                  <Icon name="x-bold" size={19} />
-                </View>
-              }
-              title={t('log.noSubsidy')}
-              end={value === null ? <Icon name="check-circle-fill" size={24} /> : null}
-              onPress={() => {
-                onChange(null)
-                setOpen(false)
-              }}
-            />
+            {none === null ? null : (
+              <Row
+                start={
+                  <View className="h-10 w-10 items-center justify-center rounded-full bg-inset">
+                    <Icon name="x-bold" size={19} />
+                  </View>
+                }
+                title={none}
+                end={value === null ? <Icon name="check-circle-fill" size={24} /> : null}
+                onPress={() => {
+                  onChange(null)
+                  setOpen(false)
+                }}
+              />
+            )}
           </Rows>
         </Card>
       </Sheet>

@@ -1,4 +1,5 @@
 import type { Entry, Vehicle } from '@kete/shared'
+import { ms } from '@/i18n/ms'
 import { entriesCsv } from '../csv'
 
 const entry = (extra: Partial<Entry>) =>
@@ -16,7 +17,12 @@ const entry = (extra: Partial<Entry>) =>
   }) as unknown as Entry
 const cars = new Map([['v', { plate: 'VJY 4827' } as Vehicle]])
 const lines = (entries: Entry[]) =>
-  entriesCsv(entries, cars, () => 'Fill')
+  entriesCsv(
+    entries,
+    cars,
+    () => 'Fill',
+    (key) => ms.csv[key],
+  )
     .trim()
     .split('\r\n')
 
@@ -26,6 +32,12 @@ test('one line for each entry, oldest first, in Malaysian time', () => {
   expect(second).toBe(
     '2026-12-28,09:41,VJY 4827,fuel,Fill,60.00,30.15,,58630,,"Petronas, Jalan Maarof",,,',
   )
+})
+
+test('the headings and the guess are in the language of the app', () => {
+  const [head, row] = lines([entry({ odo_source: 'guess' })])
+  expect(head).toContain(ms.csv.guessed)
+  expect(row).toContain(`,58630,${ms.csv.yes},`)
 })
 
 test('a work trip has its distance and claim in columns of their own', () => {

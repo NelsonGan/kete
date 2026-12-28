@@ -1,4 +1,5 @@
-import type { WorkTrip } from '@kete/shared'
+import type { Person, Vehicle, WorkTrip } from '@kete/shared'
+import { useDriver, usePeople } from '@/data'
 
 /** `Bangsar – Shah Alam`, or whichever end is known. */
 export const tripName = ({ detail }: WorkTrip): string | null =>
@@ -12,4 +13,11 @@ export function recentTrips(trips: readonly WorkTrip[], most = 5): WorkTrip[] {
     if (!seen.has(key)) seen.set(key, trip)
   }
   return [...seen.values()].slice(0, most)
+}
+
+/** Whose trips they are when nobody was set, so a claim always has a name on it. */
+export function useUsualDriver(vehicle: Vehicle): Person | null {
+  const driver = useDriver(vehicle)
+  const people = usePeople(vehicle.garage_id)
+  return driver ?? people[0] ?? null
 }

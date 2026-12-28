@@ -2,12 +2,13 @@ import { FREE, GARAGE_SEATS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
+import { track } from '@/lib/analytics'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
@@ -42,6 +43,8 @@ export default function Pro() {
   const { data: account, refetch } = useAccount()
   const [chosen, setChosen] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  /** The store took the money and the server has not said yes yet. */
+  const [unconfirmed, setUnconfirmed] = useState(false)
   const id = user?.id ?? ''
   const plans = useQuery({
     queryKey: ['offers', id],
@@ -52,6 +55,12 @@ export default function Pro() {
     meta: { persist: false },
   })
   const pro = account?.pro ?? false
+  const seen = useRef(false)
+  useEffect(() => {
+    if (!account || seen.current) return
+    seen.current = true
+    track('Pro Viewed', { pro: account.pro })
+  }, [account])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -59,23 +68,44 @@ export default function Pro() {
     list[0]
 
   /** The server asks RevenueCat itself. Until it agrees, nothing is unlocked. */
-  const settle = async () => {
+  const settle = async (): Promise<boolean> => {
     await api('/v1/account/purchased', { method: 'POST', json: {} }).catch((error) =>
       reportError(error, { where: 'confirm purchase' }),
     )
-    await Promise.all([refetch(), sync()])
+    const [answer] = await Promise.all([refetch(), sync()])
+    const on = answer.data?.pro ?? false
+    setUnconfirmed(!on)
+    if (!on) haptic.warn()
+    return on
+  }
+  const celebrate = () => {
+    haptic.done()
+    toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
+    router.back()
+  }
+  const askAgain = async () => {
+    setBusy(true)
+    if (await settle()) celebrate()
+    setBusy(false)
   }
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
+    const plan = pick.packageType
+    const ended = (outcome: 'done' | 'cancelled' | 'unconfirmed' | 'failed') =>
+      track('Purchase Finished', { plan, outcome })
+    track('Purchase Started', { plan })
     try {
       const bought = await buy(id, pick)
-      if (bought === null) return
-      await settle()
-      haptic.done()
-      toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
-      router.back()
+      if (bought === null) {
+        ended('cancelled')
+        return
+      }
+      const on = await settle()
+      ended(on ? 'done' : 'unconfirmed')
+      if (on) celebrate()
     } catch (error) {
+      ended('failed')
       reportError(error, { where: 'purchase' })
       toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
     } finally {
@@ -86,8 +116,8 @@ export default function Pro() {
     setBusy(true)
     try {
       const found = await restore(id)
-      if (found) await settle()
-      toast({ title: t(found ? 'pro.restored' : 'pro.nothing') })
+      if (!found) toast({ title: t('pro.nothing') })
+      else if (await settle()) toast({ title: t('pro.restored') })
     } catch (error) {
       reportError(error, { where: 'restore' })
       toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
@@ -143,6 +173,8 @@ export default function Pro() {
               )
             }
           />
+        ) : unconfirmed ? (
+          <Button busy={busy} title={t('retry')} onPress={() => void askAgain()} />
         ) : pick ? (
           <>
             <Button
@@ -163,6 +195,14 @@ export default function Pro() {
       }
     >
       {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} /> : null}
+      {unconfirmed && !pro ? (
+        <Notice
+          look="warn"
+          icon="warning-fill"
+          title={t('pro.unconfirmed')}
+          detail={t('pro.unconfirmedDetail')}
+        />
+      ) : null}
       <Card className="py-1.5">
         <Rows>
           {features.map((f) => (
@@ -176,7 +216,7 @@ export default function Pro() {
           ))}
         </Rows>
       </Card>
-      {pro ? null : list.length ? (
+      {pro || unconfirmed ? null : list.length ? (
         <View className="gap-2.5" accessibilityRole="radiogroup">
           {list.map((p) => (
             <Plan
@@ -198,7 +238,7 @@ export default function Pro() {
         {t('pro.free')}
       </Text>
       <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
-        {canSell && !pro ? (
+        {canSell && !pro && !unconfirmed ? (
           <Small title={t('pro.restore')} onPress={() => void bringBack()} />
         ) : null}
         <Small

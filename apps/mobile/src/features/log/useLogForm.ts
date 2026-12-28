@@ -6,20 +6,24 @@ import {
   type Person,
   type PoiKind,
   type Vehicle,
+  validateRow,
 } from '@kete/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import {
   blankEntry,
   keepMedia,
+  useActions,
   useCurrentVehicle,
   useDriver,
   useEntry,
   usePeople,
   useSummary,
+  useVehicle,
   useVehicles,
 } from '@/data'
 import { reportError } from '@/lib/errors'
+import { haptic } from '@/lib/haptics'
 import { type Draft, takeDraft } from './draft'
 import {
   type OdometerValue,
@@ -34,6 +38,8 @@ import {
 export function useLogTarget(only?: (vehicle: Vehicle) => boolean) {
   const params = useLocalSearchParams<{ id?: string; vehicle?: string }>()
   const existing = useEntry(params.id)
+  // Its own vehicle, even one since sold or changed to another power.
+  const own = useVehicle(existing?.vehicle_id)
   const vehicles = useVehicles()
   const [current] = useCurrentVehicle()
   const [draft] = useState<Draft>(takeDraft)
@@ -41,11 +47,12 @@ export function useLogTarget(only?: (vehicle: Vehicle) => boolean) {
   const [picked, setPicked] = useState<string | null>(
     existing?.vehicle_id ?? draft.vehicle_id ?? params.vehicle ?? null,
   )
-  const vehicle =
-    vehicles.find((v) => v.id === picked) ??
-    suits(current) ??
-    vehicles.find((v) => suits(v)) ??
-    null
+  const asked = suits(vehicles.find((v) => v.id === picked))
+  const vehicle = own
+    ? picked === own.id
+      ? own
+      : (asked ?? own)
+    : (asked ?? suits(current) ?? vehicles.find((v) => suits(v)) ?? null)
   return { vehicle, setVehicle: (v: Vehicle) => setPicked(v.id), existing, draft }
 }
 
@@ -69,6 +76,7 @@ export function useLogForm<K extends EntryKind>({
   /** Starts at the usual place when not standing in one. For a car wash, not for petrol. */
   assumeUsual?: boolean
 }) {
+  const { saveEntry } = useActions()
   const summary = useSummary(vehicle)
   const people = usePeople(vehicle.garage_id)
   const driver = useDriver(vehicle)
@@ -131,6 +139,21 @@ export function useLogForm<K extends EntryKind>({
     } as Entry
   }
 
+  /** The field the server would refuse an entry for, or null when it would take it. */
+  const refused = (entry: Entry): string | null => {
+    const checked = validateRow('entry', entry)
+    return checked.ok ? null : checked.field
+  }
+  /** Saves an entry the server will take. False, with nothing saved, when it would not. */
+  const save = (entry: Entry, also: Parameters<typeof saveEntry>[1] = []): boolean => {
+    if (refused(entry)) {
+      haptic.warn()
+      return false
+    }
+    saveEntry(entry, also, draft.photo ? 'photo' : draft.said ? 'said' : 'form')
+    return true
+  }
+
   return {
     summary,
     people,
@@ -148,5 +171,7 @@ export function useLogForm<K extends EntryKind>({
     media,
     setMedia,
     build,
+    refused,
+    save,
   }
 }

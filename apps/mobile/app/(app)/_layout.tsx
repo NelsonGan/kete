@@ -7,6 +7,7 @@ import { sendUploads, sweepStaged } from '@/data/media'
 import type { Refusal } from '@/data/replica'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
+import { useDailyActive } from '@/features/useDailyActive'
 import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
@@ -51,6 +52,7 @@ function Behind() {
   useReminderPlan()
   useSharedIn()
   useWidgetSnapshot()
+  useDailyActive()
   useEffect(() => sweepStaged(), [])
   useEffect(() => {
     if (online) void sendUploads()
