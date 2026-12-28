@@ -22,6 +22,7 @@ sys.dont_write_bytecode = True
 here = Path(__file__).parent
 drawn = here / "drawn"
 root = Path(".car-models/code")
+KITS = {False: "kit.py", True: "bike.py"}
 sys.path.insert(0, str(drawn))
 
 
@@ -42,7 +43,7 @@ def make(looks, part):
     with open("packages/data/research/catalogue/looks.csv") as f:
         rows = {row["look"]: row for row in csv.DictReader(f)}
     sheets = root / "sheets"
-    for kit, bikes in (("kit.py", False), ("bike.py", True)):
+    for bikes, kit in KITS.items():
         files = [
             str(drawn / f"{look}.json")
             for look in looks
@@ -84,15 +85,16 @@ def main():
         parser.error(f"Not in the catalogue: {' '.join(sorted(described - set(known)))}")
     index = {entry["look"]: entry for entry in load(root / "index.json", [])}
     failures = load(root / "failures.json", {})
-    code = b"".join(
-        path.read_bytes()
-        for path in (here / "build.py", drawn / "kit.py", drawn / "bike.py")
-        if path.exists()
-    )
-    origin = {
-        look: hashlib.sha256(code + json.dumps(read(look)).encode()).hexdigest()[:16]
-        for look in described
-    }
+    # A change to one of the kits is no reason to make the others' vehicles again.
+    shared = (here / "build.py").read_bytes()
+    kits = {bikes: (drawn / name).read_bytes() for bikes, name in KITS.items()}
+
+    def stamp(look):
+        spec = read(look)
+        code = shared + kits[bool(spec.get("bike"))]
+        return hashlib.sha256(code + json.dumps(spec).encode()).hexdigest()[:16]
+
+    origin = {look: stamp(look) for look in described}
     todo = [
         look
         for look in (args.looks or [look for look in known if look in described])

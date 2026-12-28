@@ -499,7 +499,7 @@ def plan_of(car):
     if "bed" in car:
         tail_end, cab = car["bed"]
         half = shoulder - 13
-        plan["panels"] = [[[tail_end, 0], [tail_end, half], [cab, half], [cab, 0]]]
+        plan["panels"] = [[[tail_end, 0, "c"], [tail_end, half, "c"], [cab, half, "c"], [cab, 0, "c"]]]
         plan["ribs"] = [[tail_end + 1, half * k / 5, cab - 1] for k in range(5)]
     elif rt is not None:
         plan["rearScreen"] = [[rt, 0], [rt, top_half * 0.7], [rt - 0.4, top_half - 1], [rb + 1.5, foot_half - 6], [rb + 0.2, foot_half * 0.6], [rb - 0.4, 0]]
