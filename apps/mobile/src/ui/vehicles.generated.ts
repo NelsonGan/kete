@@ -128,65 +128,65 @@ export const vehicleSizes = {
   "hatch": {
     "width": 980,
     "height": 406,
-    "rearX": 0.16119,
-    "frontX": 0.82238,
-    "radius": 0.08624
+    "rearX": 0.16256,
+    "frontX": 0.80995,
+    "radius": 0.07342
   },
   "sedan": {
     "width": 980,
     "height": 359,
-    "rearX": 0.20143,
-    "frontX": 0.82209,
-    "radius": 0.07975
+    "rearX": 0.20159,
+    "frontX": 0.80371,
+    "radius": 0.06519
   },
   "suv": {
     "width": 980,
     "height": 396,
-    "rearX": 0.1951,
-    "frontX": 0.8284,
-    "radius": 0.08376
+    "rearX": 0.20114,
+    "frontX": 0.81402,
+    "radius": 0.07719
   },
   "mpv": {
     "width": 980,
     "height": 392,
-    "rearX": 0.17587,
-    "frontX": 0.84969,
-    "radius": 0.07771
+    "rearX": 0.20473,
+    "frontX": 0.8356,
+    "radius": 0.06957
   },
   "pickup": {
     "width": 980,
     "height": 371,
-    "rearX": 0.20123,
-    "frontX": 0.8427,
-    "radius": 0.0858
+    "rearX": 0.22686,
+    "frontX": 0.81491,
+    "radius": 0.07094
   },
   "crossover": {
     "width": 980,
     "height": 430,
-    "rearX": 0.17043,
-    "frontX": 0.83778,
-    "radius": 0.09138
+    "rearX": 0.17376,
+    "frontX": 0.81907,
+    "radius": 0.07757
   },
   "kapcai": {
     "width": 760,
     "height": 463,
-    "rearX": 0.19816,
-    "frontX": 0.85291,
-    "radius": 0.14913
+    "rearX": 0.183,
+    "frontX": 0.861,
+    "radius": 0.1375
   },
   "sport": {
     "width": 760,
     "height": 447,
-    "rearX": 0.18571,
-    "frontX": 0.85204,
-    "radius": 0.15204
+    "rearX": 0.173,
+    "frontX": 0.854,
+    "radius": 0.1505
   },
   "scooter": {
     "width": 760,
     "height": 459,
-    "rearX": 0.18061,
-    "frontX": 0.86224,
-    "radius": 0.14184
+    "rearX": 0.19579,
+    "frontX": 0.84577,
+    "radius": 0.12943
   },
   "top": {
     "width": 980,
@@ -195,8 +195,8 @@ export const vehicleSizes = {
   "hatch-foam": {
     "width": 980,
     "height": 451,
-    "rearX": 0.15213,
-    "frontX": 0.81767,
-    "radius": 0.08725
+    "rearX": 0.16256,
+    "frontX": 0.80995,
+    "radius": 0.07342
   }
 } as const

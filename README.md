@@ -100,9 +100,10 @@ index goes last. A look with no description yet falls back to the nearest versio
 the same model, then to a drawing of its body type.
 
 The other drawings are made by scripts too, and only need running after a change to
-one: `scripts/vehicle-art/build.py` for the body types, `scripts/app-icons/build.mjs`
-for the icon and splash, `scripts/fonts/cut.py` for the text faces and
-`scripts/fonts/plate.py` for the plates.
+one: `scripts/vehicle-art/build.py` for the body types, the car from above and the one in
+foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the icon
+and splash, `scripts/fonts/cut.py` for the text faces and `scripts/fonts/plate.py` for
+the plates.
 
 ### Widgets
 
