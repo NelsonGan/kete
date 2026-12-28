@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "mcp>=1.12,<2","playwright"]
+# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless","playwright"]
 # ///
 """The small side-on picture of each drawing, in its model's commonest colour, for lists."""
 

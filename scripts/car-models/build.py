@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless", "mcp>=1.12,<2"]
+# dependencies = ["numpy", "pillow", "scipy", "opencv-python-headless"]
 # ///
-"""Geometry and texture baker. Run batch.py to select and generate looks."""
+"""Turns the flat views the kits draw into a small 3D model. Run batch.py."""
 
 import json
 import struct
@@ -13,28 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-PROMPT = """Create a precision orthographic turnaround sheet for 3D texture projection of a NAME, Malaysian spec, white. REF White mirror caps with black stalks, clearly visible against the dark side glass. Neutral clear headlights with silver reflectors and crisp dark surrounds, no white body paint inside the lenses. Exactly FOUR isolated elevations on flat chroma key green #00B140, portrait layout with THREE horizontal rows. Top row: entire exact side profile facing RIGHT spanning full width. Middle row: dead straight FRONT view on left and dead straight REAR view on right. Bottom row: entire overhead roof plan seen from vertically above, nose RIGHT, spanning full width. No perspective, camera level at mid height, wheels straight, same car and matching details. Thin green margin all sides, green gaps between views. Crisp premium automotive studio illustration, white body, dark tinted glossy charcoal windows, fine crisp panel gaps, realistic silver alloy wheels, detailed lamps and grilles, very soft uniform lighting. No ground, absolutely NO shadows, no lettering, no logos badges or plates, no labels, no extras."""
-
-
 BIKES = {"adventure", "cruiser", "kapcai", "naked", "scooter", "sport"}
-
-
-def request(row, attempt=1):
-    name = f"{row['make']} {row['model']}, {row['generation']} model years {row['from']} to {row['to'] or 'present'} Malaysian {row['body']}. {row['features']}"
-    bike = row["body"] in BIKES
-    if bike:
-        prompt = f"""Exact right-facing orthographic side elevation of a single {name} Motorcycle. Include the ENTIRE bike, generous green margin of 10 percent all around, both tyres completely visible with green space below. No cropped tyres or mirrors. Pure flat chroma green #00B140 background, no shadow, no floor, no stand or rider. Glossy vivid saturated MAGENTA #FF00D4 only on the painted fairing panels and fenders. No magenta anywhere else. All other surfaces real black, silver, rubber, neutral metal, red taillight. Side-on, two perfect round wheels, both tyres at same ground level, no perspective. Premium clean realistic 3D studio illustration, sharp details. No graphics, no decals."""
-    else:
-        prompt = PROMPT.replace("NAME", name).replace("REF", "")
-    prompt += " Strictly debadged. No blank badge discs, logos, symbols, letters, labels, numbers, emblems, license plates or manufacturer marks anywhere including grille, tailgate, tyres and wheels. Smooth plain unmarked silver centre caps on wheels. Authentic period styling for that exact generation, not the latest redesign."
-    if attempt > 1:
-        prompt += " Check exact silhouette, orthographic alignment, fully isolated views with clear green gaps and matching details. No ground contact shadows."
-    return {
-        "prompt": prompt,
-        "quality": "high",
-        "size": "1536x1024" if bike else "1024x1536",
-        "images": [],
-    }
 
 
 def glass(image):
@@ -88,34 +67,6 @@ def calibrate(rgb, mask, L, H):
             :, None
         ]
     return floor, [(x / w * L, r / h * H) for x, _ in wheels]
-
-
-def mirror_anchor(rgb):
-
-    # The mirror is a light cap between the dark glass and a black
-    # mounting stalk. Suppress the bright A pillar by weighting the
-    # darker pixels on the rear side of each candidate more heavily.
-    grey = cv2.resize(rgb.mean(2).astype("float32"), (1000, 400))
-    kernel = np.zeros((61, 59), np.float32)
-    kernel[19:42, 13:46] = 1
-    kernel[8:19, 6:30] = -0.8
-    kernel[20:43, :6] = -0.65
-    kernel[47:58, 15:47] = -1
-    response = cv2.filter2D(grey, -1, kernel) / 750
-    box = response[65:145, 555:765]
-    j, i = np.unravel_index(box.argmax(), box.shape)
-    return (i + 559) / 1000, (j + 65) / 400 + 0.012
-
-
-def without_mirror(rgb, anchor, L, H):
-    """The mirror is modelled, so its picture on the window behind it goes."""
-    h, w = rgb.shape[:2]
-    yy, xx = np.mgrid[:h, :w]
-    u, v = anchor
-    near = np.hypot((xx / w - u) * L / 165, (yy / h - v) * H / 150) < 1
-    spot = near & (rgb.mean(2) > 95)
-    spot = nd.binary_dilation(spot, iterations=4) & near
-    return cv2.inpaint(rgb, spot.astype("uint8"), 5, cv2.INPAINT_TELEA)
 
 
 def crop(path, paint=None):
@@ -181,21 +132,10 @@ def trim(view, mirrors=False):
     ]
 
 
-def gray_of(atlas):
-    return atlas[:, :, :3].mean(2)
-
-
-def material(rgb, told=None):
+def material(rgb, paint):
+    """The picture evened out for repainting, with how much of each pixel is paint."""
     v = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(float)
     # Preserve high-frequency creases, remove broad lighting gradients.
-    paint = np.clip((v - 119) / 58, 0, 1)
-    paint *= np.clip((50 - np.ptp(rgb.astype(float), axis=2)) / 30, 0, 1)
-    # A gap between two panels is paint in shadow, not a grey line on top of it.
-    # Only where paint is all round, so a grille keeps the dark between its bars.
-    closed = cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((7, 7)))
-    paint = np.where(cv2.blur(paint, (31, 31)) > 0.74, closed, paint)
-    if told is not None:
-        paint = told
     low = nd.gaussian_filter(np.maximum(v, 185), 18)
     tone = np.clip(222 + (v - 226) * 0.83 - (low - 226) * 0.56, 75, 255)
     out = rgb * (1 - paint[..., None]) + tone[..., None] * paint[..., None]
@@ -345,41 +285,6 @@ def widths(view, levels):
     return 1 + (np.clip(shape, 0.5, 1) - 1) * smoothstep(0.38, 0.55, levels)
 
 
-def screens(rgb, mask, levels):
-    """How far back the outer edge of each screen sits: the sliver of dark glass
-    between the outline and the pillar, seen from the side. Rear, then front."""
-    h, w = mask.shape
-    dark = nd.uniform_filter(rgb.mean(2), 5) < 118
-    edges = bounds(mask)
-    out = np.zeros((len(levels), 2))
-    paint = np.full((len(levels), 2), 0.016)
-    for i, level in enumerate(levels):
-        if not 0.6 < level < 0.96:
-            continue
-        y = int(np.clip((1 - level) * h, 0, h - 1))
-        for face in (0, 1):
-            line = dark[y] if not face else dark[y, ::-1]
-            edge = edges[y, 0] if not face else w - 1 - edges[y, 1]
-            run = line[edge + 3 : edge + 3 + int(w * 0.16)]
-            first = np.argmax(run)
-            if not run.any() or first > w * 0.012:
-                continue
-            rest = run[first:]
-            length = np.argmin(rest) if not rest.all() else len(rest)
-            # A black pillar runs on into the side windows. That is not a screen.
-            if first + length < w * 0.11:
-                out[i, face] = (first + length + 3) / w
-                # And how far on the pillar goes before the side window.
-                light = rest[length + 3 : length + 3 + int(w * 0.016)]
-                if light.any():
-                    paint[i, face] = max(np.argmax(light), 4) / w
-    # One level more at either end: the foot of a screen is its longest reach.
-    out = nd.maximum_filter(nd.median_filter(out, size=(3, 1)), size=(3, 1))
-    return nd.gaussian_filter1d(out, 0.8, axis=0), nd.gaussian_filter1d(
-        nd.minimum_filter1d(paint, 3, axis=0), 0.8, axis=0
-    )
-
-
 def gutter(rgb, mask):
     """How far down the side drawing the strip of roof over the windows is, all
     along the car: the paint between them and its outline, or its roof rails."""
@@ -398,54 +303,9 @@ def gutter(rgb, mask):
     return nd.gaussian_filter1d(nd.median_filter(rows, int(w * 0.02)), w * 0.004) / h
 
 
-def pillars(view, levels):
-    """How much of each half, out from the glass, is pillar in an end view."""
-    rgb, mask = view
-    h, w = mask.shape
-    dark = nd.uniform_filter(rgb.mean(2), 3) < 112
-    edges = bounds(mask)
-    out = np.full(len(levels), np.nan)
-    for i, level in enumerate(levels):
-        if not 0.6 < level < 0.95:
-            continue
-        y = int(np.clip((1 - level) * h, 0, h - 1))
-        found = []
-        for face in (0, 1):
-            line = dark[y] if not face else dark[y, ::-1]
-            edge = edges[y, 0] if not face else w - 1 - edges[y, 1]
-            half = w / 2 - edge
-            # Glass goes on. The line of a door seal does not.
-            solid = nd.minimum_filter1d(line[edge : w // 2].astype(int), 25, origin=-12)
-            if solid.any():
-                found.append(np.argmax(solid) / half)
-        if found and 0.02 < np.mean(found) < 0.3:
-            out[i] = np.mean(found)
-    return out
-
-
-def across_screen(levels, sliver, pillar, floor=0.6):
-    """Where glass meets pillar at every height: how far back, how far out, and
-    whether the two ends agree there is a screen at all."""
-    good = (sliver > 0.004) & ~np.isnan(pillar)
-    if good.sum() < 4:
-        return np.zeros(len(levels)), np.ones(len(levels)), np.zeros(len(levels))
-    at = levels[good]
-    back = np.interp(levels, at, nd.gaussian_filter1d(sliver[good], 1))
-    out = 1 - np.interp(levels, at, nd.gaussian_filter1d(pillar[good], 1.5))
-    # The black panel under the wipers looks like more glass. It is not.
-    back = np.minimum(back, 1.15 * np.median(back[(levels > at[0]) & (levels < 0.95)]))
-    # In over two heights, so the foot of the pillar lands on the body.
-    # The strip over the glass goes on as the glass left off.
-    step = levels - max(at[0], floor)
-    return back, out, np.clip(0.5 + step / 0.06, 0, 1) * (step > -0.01)
-
-
-def told_screens(sheet, levels):
-    """A car drawn in code comes with where its screens and pillars are."""
-    path = Path(sheet).with_suffix(".json")
-    if not path.exists():
-        return None
-    told = json.loads(path.read_text())
+def screens(told, levels):
+    """Where glass meets pillar at every height, rear then front: how far back, how far
+    out, and whether there is a screen there at all. Then how thick the pillars are."""
     posts, joins = np.full((len(levels), 2), 0.016), []
     for i, name in enumerate(("rear", "front")):
         rows = np.array(told.get(name, {}).get("rows", []))
@@ -524,10 +384,10 @@ def build(row, sheet, path):
         return card(row, sheet, path)
     s, f, b, t = crop(sheet)
     t, tm = t
-    paint = Path(sheet).with_suffix(".paint.png")
-    if paint.exists():
-        ps, pf, pb, (pt, _) = crop(sheet, paint)
-        ps, pf, pb = trim(ps)[0], trim(pf, True)[0], trim(pb, True)[0]
+    # The kit says what is paint and where the glass is, so nothing is guessed.
+    ps, pf, pb, (pt, _) = crop(sheet, Path(sheet).with_suffix(".paint.png"))
+    ps, pf, pb = trim(ps)[0], trim(pf, True)[0], trim(pb, True)[0]
+    told = json.loads(Path(sheet).with_suffix(".json").read_text())
     rgb, mask = trim(s)
     rgb = rgb.copy()
     f, fm = f_ = trim(f, True)
@@ -538,15 +398,6 @@ def build(row, sheet, path):
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
-    known = Path(sheet).with_suffix(".json")
-    black_mirror, heights = False, [None, None]
-    if known.exists():
-        note = json.loads(known.read_text())
-        anchor, black_mirror = note["mirror"], note.get("blackMirror", False)
-        heights = note.get("plates", heights)
-    else:
-        anchor = mirror_anchor(rgb)
-        rgb = without_mirror(rgb, anchor, L, H)
     mesh = Mesh()
     wheels = []
     for x, r in axles:
@@ -606,18 +457,12 @@ def build(row, sheet, path):
     low = rail + 0.01 if pickup else 0.55
     share = smoothstep(low, low + (0.03 if pickup else 0.2), levels)
     shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
-    slivers, posts = screens(rgb, mask, levels)
     over = gutter(rgb, mask)
-    joins = [
-        across_screen(levels, slivers[:, i], pillars(view, levels))
-        for i, view in enumerate((b_, f_))
-    ]
-    told = told_screens(sheet, levels)
-    if told:
-        joins, posts = told
+    joins, posts = screens(told, levels)
+    anchor = told["mirror"]
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
-        mirror(mesh, anchor, L, H, W, sign, surface, black_mirror)
+        mirror(mesh, anchor, L, H, W, sign, surface, told["blackMirror"])
         parts = []
         for face in (0, 1):
             edge = limits[:, face, None]
@@ -751,83 +596,14 @@ def build(row, sheet, path):
             ]
         )
 
-    told_paint = None
-    if paint.exists():
-        pt = pt[rows[0] : rows[-1] + 1]
-        told_paint = lay(ps, pf, pb, pt).mean(2) / 255
-    atlas = material(lay(rgb, f, b, t), told_paint)
-    if told_paint is None:
-        guess_paint(atlas, row, wheels, L, H)
+    pt = pt[rows[0] : rows[-1] + 1]
+    atlas = material(lay(rgb, f, b, t), lay(ps, pf, pb, pt).mean(2) / 255)
     plates = [
-        plate_place(f_, limits, levels, floor, L, H, W, True, heights[0]),
-        plate_place(b_, limits, levels, floor, L, H, W, False, heights[1]),
+        plate_place(f_, limits, levels, floor, L, H, W, True, told["plates"][0]),
+        plate_place(b_, limits, levels, floor, L, H, W, False, told["plates"][1]),
     ]
     mesh.write(path, (L, H, W), wheels, atlas, plates)
     return mask
-
-
-def guess_paint(atlas, row, wheels, L, H):
-    """What is paint on a picture nobody described, going by its colours."""
-    # A sill in its own shade is still paint, however grey it was drawn.
-    side = 1 - (atlas[:448, :, 3].astype(float) - 64) / 191
-    shaded = (gray_of(atlas[:448]) > 105) & (cv2.blur(side, (75, 75)) > 0.62)
-    shaded &= np.ptp(atlas[:448, :, :3].astype(float), axis=2) < 14
-    shaded[: int(448 * 0.45)] = False
-    for x, radius, _, _ in wheels:
-        yy, xx = np.mgrid[:448, :1152]
-        shaded &= np.hypot((xx / 1152 - x / L) * L, (1 - yy / 448) * H - radius) > radius * 1.12
-    atlas[:448, :, 3] = np.where(shaded, 64, atlas[:448, :, 3])
-    # White speculars within lamp clusters and chrome stay neutral.
-    gray = atlas[:, :, :3].mean(2).astype("uint8")
-    # A bright lens can be almost indistinguishable from white paint.
-    # Close the thin bezel contour around internal reflectors and bulbs.
-    edge = cv2.Canny(gray, 45, 92)
-    density = cv2.boxFilter((edge > 0).astype("float32"), -1, (11, 11))
-    dark = ((gray < 143) | ((density > 0.13) & (gray < 204))).astype("uint8")
-    enclosed = cv2.morphologyEx(
-        dark, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 11))
-    )
-    # Fill only small enclosed reflections. In frontal views the closed
-    # bonnet outline can otherwise turn the entire bonnet into chrome.
-    # A panel gap is thinner than any lamp or strip of chrome.
-    enclosed = cv2.morphologyEx(enclosed, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    labels, _ = nd.label(enclosed == 0)
-    enclosed = (enclosed > 0) | (np.bincount(labels.ravel())[labels] < 550)
-    enclosed = cv2.morphologyEx(
-        enclosed.astype("uint8"), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)
-    ).astype(bool)
-    # A continuous chrome wing above a grille often has long white
-    # reflections, enclosed between two thin dark horizontal strips.
-    for idx, rect in enumerate(nd.find_objects(labels), 1):
-        if rect is None:
-            continue
-        sy, sx = rect
-        if (
-            600 < sy.start
-            and sy.stop < 756
-            and sy.stop - sy.start < 32
-            and sx.stop < 550
-            and sx.start > 25
-        ):
-            enclosed[rect] |= labels[rect] == idx
-    py, col = np.indices(gray.shape)
-    lamps = ((py > 148) & (py < 258) & ((col < 128) | (col > 1000))) | (
-        (py > 614) & (py < 737)
-    )
-    # Painted grille slats resemble strips of chrome. Keep their original
-    # mask between the lights when the catalogue identifies this finish.
-    if "body-coloured horizontal grille" in row.get("features", "").lower():
-        lamps &= ~(abs(col - 288) < np.clip(140 + (py - 646) * 0.85, 140, 181))
-    # Between the lamps, what is plainly white is bonnet or boot, not chrome.
-    # Chrome is a small bright island with dark all round it.
-    bright, _ = nd.label((gray > 196) & (py > 448))
-    plain = np.bincount(bright.ravel())[bright] > 5000
-    enclosed &= ~(plain & (bright > 0) & (abs(col % 576 - 288) < 190))
-    # A speck this small is a highlight on a wing or a screw, not a lamp.
-    lit, _ = nd.label(lamps & enclosed)
-    sizes = np.bincount(lit.ravel())
-    sizes[0] = 0
-    atlas[:, :, 3] = np.where(sizes[lit] > 330, 255, atlas[:, :, 3])
 
 
 def tread_arcs(mask):
@@ -903,9 +679,7 @@ def card(row, sheet, path):
     keep = np.bincount(labels.ravel()) > foreground.size * 0.00035
     keep[0] = False
     foreground = keep[labels]
-    # A picture drawn from a description comes with a map of what is paint.
-    told = Path(sheet).with_suffix(".paint.png")
-    known = np.array(Image.open(told).convert("L")) if told.exists() else None
+    known = np.array(Image.open(Path(sheet).with_suffix(".paint.png")).convert("L"))
     ys, xs = np.where(foreground)
     box = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
     rgb = rgba[box][:, :, :3].copy()
@@ -916,20 +690,16 @@ def card(row, sheet, path):
     rgb_float = rgb.astype(float)
     key = np.minimum(rgb_float[:, :, 0], rgb_float[:, :, 2]) - rgb_float[:, :, 1]
     key[old_height:] = 0
-    if known is None:
-        paint = nd.gaussian_filter(np.clip((key - 12) / 42, 0, 1), 1.15)
-    else:
-        paint = np.zeros(mask.shape)
-        paint[:old_height] = known[box] / 255
+    paint = np.zeros(mask.shape)
+    paint[:old_height] = known[box] / 255
     if ((paint > 0.6) & mask).mean() < 0.025:
         raise ValueError("missing magenta panels")
     tone = np.clip(80 + 0.59 * rgb_float[:, :, 0] + 0.22 * rgb_float[:, :, 1], 60, 255)
-    if known is None:
-        rgb = np.where((paint > 0.045)[:, :, None], tone[:, :, None], rgb)
-    else:
-        # Where paint meets something else, take the magenta out of that something.
-        rest = np.where((paint > 0) & (key > 12), rgb_float[:, :, 1] + 12, rgb_float.transpose(2, 0, 1)).transpose(1, 2, 0)
-        rgb = tone[:, :, None] * paint[:, :, None] + rest * (1 - paint[:, :, None])
+    # Where paint meets something else, take the magenta out of that something.
+    rest = np.where(
+        ((paint > 0) & (key > 12))[:, :, None], rgb_float[:, :, 1:2] + 12, rgb_float
+    )
+    rgb = tone[:, :, None] * paint[:, :, None] + rest * (1 - paint[:, :, None])
     # Dilate interior colours into the transparent border, avoiding a green fringe.
     inside = nd.binary_erosion(mask)
     rgb = rgb[
@@ -963,31 +733,3 @@ def card(row, sheet, path):
     )
     mesh.write(path, (L, H, W), [], im)
     return mask
-
-
-async def generate(request):
-    # Use the already configured local MCP, including its existing login.
-    import os
-    import tomllib
-
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
-
-    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-    config = tomllib.loads((home / "config.toml").read_text())["mcp_servers"][
-        "codex_images"
-    ]
-    server = StdioServerParameters(
-        command=config["command"], args=config.get("args", [])
-    )
-    async with stdio_client(server) as streams, ClientSession(*streams) as session:
-        await session.initialize()
-        reply = await session.call_tool("image_gen", request)
-        if reply.isError:
-            raise RuntimeError(str(reply.content))
-        result = (reply.structuredContent or {}).get("result") or reply.content[0].text
-        source = Path(result.splitlines()[0])
-        if not source.is_file():
-            raise ValueError("Expected a local PNG from codex_images")
-        print(source)
-        return source
