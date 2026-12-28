@@ -25,7 +25,7 @@ value "c" makes a point a sharp corner, and a number is that corner's radius in 
     side.wheels      where the two hubs are.   sill  height of the bottom of the doors
     side.windows     the whole glass area.   panes  each window in it.   chromeWindows
     side.windscreen  [x of its top, x of its foot].   rearscreen  the same, or [null, null]
-    side.doors       door gaps.   handles  their middles.   mirror  the middle of its cap
+    side.doors       door gaps.   handles  their middles, [x, y] or [x, y, "black"].   mirror  the middle of its cap
     side.cladding    width in pixels of unpainted plastic over the arches and sill
     side.wheel       style: plain, split, y, blade or cover (steel). spokes, dark
     ends.glass       half of the screen, from the top middle round to the bottom middle
@@ -36,7 +36,7 @@ value "c" makes a point a sharp corner, and a number is that corner's radius in 
                 across it. One that starts and ends at x 0 is a single piece across the car
     creases     folds in the metal, strong 0 to 1.   black  painted-black areas of the side
     front.lamp  at, dark, bulbs [x, y, radius], drl lines, amber.   lamps for more of them
-    rear.lamp   at, dark, clear, amber, glow lines.   stop [x, y, half width]   wiper
+    rear.lamp   at, dark, clear, amber, glow lines, round [x, y, radius] lamps.   stop [x, y, half width]   wiper
 
 What shows in two views has to agree in both: a dark bumper reaches the same height at
 the corner, and lamps start and end at the same heights.
@@ -255,13 +255,16 @@ def headlamp(v, spec, side=False):
 
 
 def taillamp(v, spec):
-    d = v.shape(spec["at"], spec.get("round", 7))
+    d = v.shape(spec["at"], 7)
     clip = v.clip(d)
     g = [f'<path d="{d}" fill="{"#2a1013" if spec.get("dark") else "url(#red)"}"/><g clip-path="url(#{clip})">']
     for part in spec.get("clear", []):
         g.append(f'<path d="{v.shape(part, 3)}" fill="#c9ced2" stroke="#5e1016" stroke-width="2.5"/>')
     for part in spec.get("amber", []):
         g.append(f'<path d="{v.shape(part, 3)}" fill="#e08a2a" stroke="#5e1016" stroke-width="2"/>')
+    for x, y, r in spec.get("round", []) if isinstance(spec.get("round"), list) else []:
+        at = f'cx="{v.x + x * v.sx:.1f}" cy="{v.y - y * v.sy:.1f}"'
+        g.append(f'<circle {at} r="{r * v.sy:.1f}" fill="#d92632" stroke="#4b0a10" stroke-width="3"/><circle {at} r="{r * v.sy * 0.45:.1f}" fill="#ff6a6e"/>')
     for strip in spec.get("glow", []):
         g.append(f'<path d="{v.path(strip, False)}" fill="none" stroke="#ff5a60" stroke-width="{spec.get("glowWidth", 5)}" stroke-linecap="round" stroke-linejoin="round"/>')
     g.append(f'<path d="{d}" fill="none" stroke="#4b0a10" stroke-width="5" opacity=".8"/></g>')
@@ -335,7 +338,14 @@ def glazing(car):
             if edge is None or not wide or clear is None:
                 continue
             back = deep * min(1, 0.55 + 0.045 * (y - foot))
-            gap = (edge - window) * sign - back if window is not None else 3
+            if window is not None:
+                # The glass leaves room for a pillar before the side window, and the
+                # bright trim round that is not the colour of the pillar.
+                room = (edge - window) * sign - (0.5 if s.get("chromeWindows") else 0.2)
+                back = min(back, max(0.5, room * 0.6))
+                gap = room - back
+            else:
+                gap = 3
             rows.append([round(y, 2), round(back, 3), round(max(0.35, min(gap * 0.9, 3)), 3), round(min(clear / wide, 0.97), 4)])
         found[name] = {"foot": foot, "top": top, "rows": rows}
     return found
@@ -391,8 +401,11 @@ def draw_side(s, L, H, tyre, screens):
     v.add(f'<clipPath id="{v.id}doors"><rect x="0" y="{crown:.1f}" width="1100" height="900"/></clipPath>')
     for line in s.get("doors", []):
         v.add(f'<path d="{v.path(line, False)}" clip-path="url(#{v.id}doors)" {gap()}/>')
-    for hx, hy in s.get("handles", []):
+    for hx, hy, *black in s.get("handles", []):
         x, y = v.x + hx * v.sx, v.y - hy * v.sy
+        if black:
+            v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="#1d1f21"/>')
+            continue
         v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d5"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfb" stroke="#8f959b" stroke-width="1.1"/>')
     for p in s.get("panels", []):
         v.add(f'<g clip-path="url(#{clip})">{panel(v, p)}</g>')

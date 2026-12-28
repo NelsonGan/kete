@@ -48,7 +48,7 @@ WIDE = 288
 
 
 def main():
-    root = Path(".car-models")
+    root = Path(".car-models/code")
     out = root / "out"
     paints = json.loads(
         subprocess.check_output(
