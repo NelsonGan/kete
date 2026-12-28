@@ -4,6 +4,7 @@ import {
   type MutationResult,
   newId,
   type Person,
+  type Rows,
   type SyncResponse,
   type Vehicle,
 } from '@kete/shared'
@@ -270,7 +271,10 @@ test('a failed push cannot put RM55 after RM60', async () => {
   reject()
   await expect(sending).rejects.toThrow('timeout')
   edit(6000)
-  expect(replica.queue).toHaveLength(1)
+  expect(replica.queue).toMatchObject([
+    { phase: 'sent', put: { amount_sen: 5000 } },
+    { put: { amount_sen: 6000 } },
+  ])
   await replica.sync()
   expect(sent.at(-1)).toMatchObject([{ put: { amount_sen: 6000 } }])
 })
@@ -362,4 +366,123 @@ test('a pull updates untouched fields under a pending edit and respects deletion
   replica.apply(answer({ gone: [{ table: 'vehicle', id: v.id, garage_id: G }] }))
   expect(replica.state.tables.vehicle[v.id]).toBeUndefined()
   expect(replica.queue).toHaveLength(1)
+})
+
+test('an accepted fill stays on disk through a failed pull until its snapshot is safe', async () => {
+  let queue: Mutation[] = []
+  const e = fill(newId(), 'v')
+  const replica = new Replica(
+    {
+      push: async (ops) => ops.map(({ op }) => ({ op, ok: true })),
+      pull: async () => {
+        throw new Error('down')
+      },
+      saveState: () => {},
+      saveQueue: (ops) => {
+        queue = ops
+      },
+    },
+    emptyState(),
+    [],
+  )
+  replica.write([{ table: 'entry', put: e }])
+  await expect(replica.sync()).rejects.toThrow('down')
+  const next = world({ queue })
+  expect(next.replica.state.tables.entry[e.id]).toEqual(e)
+  next.say(answer({ rows: { entry: [{ ...e, rev: 3, updated_at: 2 }] } }))
+  await next.replica.sync()
+  expect(next.sent).toHaveLength(0)
+  expect(next.replica.queue).toHaveLength(0)
+})
+
+test('a delete during a failed send cancels the whole vehicle including in-flight children', async () => {
+  const { replica, fail, saved } = world()
+  const v = car(newId())
+  replica.write([
+    { table: 'vehicle', put: v },
+    { table: 'entry', put: fill(newId(), v.id) },
+  ])
+  const reject = fail()
+  const sending = replica.sync()
+  replica.write([{ table: 'vehicle', del: { id: v.id, garage_id: G } }])
+  reject()
+  await expect(sending).rejects.toThrow('timeout')
+  const next = world({ queue: saved.at(-1) })
+  await next.replica.sync()
+  expect(next.sent.flat()).toMatchObject([{ del: { id: v.id } }])
+})
+
+test('a lost answer freezes the original id and fields even through a restart', async () => {
+  const { replica, fail, saved, sent } = world()
+  const v = car(newId())
+  replica.apply(answer({ rows: { vehicle: [{ ...v, rev: 2, updated_at: 1 }] } }))
+  replica.write([{ table: 'vehicle', put: { ...v, name: 'Biru' } }])
+  const reject = fail()
+  const sending = replica.sync()
+  const next = world({ queue: saved.at(-1) })
+  reject()
+  await expect(sending).rejects.toThrow('timeout')
+  next.replica.write([{ table: 'vehicle', put: { ...v, name: 'Biru', sort: 4 } }])
+  await next.replica.sync()
+  expect(next.sent.flat()[0]).toEqual(sent.flat()[0])
+  expect(next.sent.flat()[1]).toMatchObject({ fields: ['sort'] })
+})
+
+test('undo of an unsent delete cancels it without rewriting the live fill', async () => {
+  const { replica, sent } = world()
+  const e = fill(newId(), 'v')
+  replica.apply(answer({ rows: { entry: [{ ...e, rev: 2, updated_at: 1 }] } }))
+  replica.write([{ table: 'entry', del: { id: e.id, garage_id: G } }])
+  replica.write([{ table: 'entry', put: e, undo: true }])
+  expect(replica.state.tables.entry[e.id]).toEqual(e)
+  await replica.sync()
+  expect(sent).toHaveLength(0)
+})
+
+test('a departure stops retries and one discard clears only that garage', async () => {
+  const { replica, say, sent } = world()
+  const own = newId()
+  replica.write([
+    { table: 'vehicle', put: car(newId()) },
+    { table: 'entry', put: fill(newId(), 'v') },
+  ])
+  const left = answer({ garages: [{ ...garage, id: own }] })
+  replica.apply(left)
+  say(left)
+  await replica.sync()
+  expect(sent).toHaveLength(0)
+  expect(replica.queue).toHaveLength(2)
+  replica.write([{ table: 'vehicle', put: { ...car(newId()), garage_id: own } }])
+  replica.discard(replica.queue.find((q) => q.refused === 'not_member')?.op ?? '')
+  expect(replica.queue).toMatchObject([{ put: { garage_id: own } }])
+})
+
+test('cancelling a second delete keeps both a pending undo and its correction', async () => {
+  const { replica, sent } = world()
+  const e = fill(newId(), 'v')
+  replica.apply(answer({ rows: { entry: [{ ...e, rev: 2, updated_at: 1 }] } }))
+  const remove = () => replica.write([{ table: 'entry', del: { id: e.id, garage_id: G } }])
+  remove()
+  await replica.sync()
+  replica.write([{ table: 'entry', put: e, undo: true }])
+  const edited = { ...e, amount_sen: 6500 }
+  replica.write([{ table: 'entry', put: edited }])
+  remove()
+  replica.write([{ table: 'entry', put: edited, undo: true }])
+  await replica.sync()
+  expect(sent.at(-1)).toMatchObject([{ undo: true }, { fields: ['amount_sen'] }])
+})
+
+test('cancelling a delete keeps a pending paper linked to the entry', () => {
+  const { replica } = world()
+  const e = fill(newId(), 'v')
+  const paper = { id: newId(), garage_id: G, entry_id: e.id } as Rows['document']
+  replica.write([
+    { table: 'entry', put: e },
+    { table: 'document', put: paper },
+  ])
+  replica.write([{ table: 'entry', del: { id: e.id, garage_id: G } }])
+  expect(replica.state.tables.document[paper.id]?.entry_id).toBeNull()
+  replica.write([{ table: 'entry', put: e, undo: true }])
+  expect(replica.state.tables.document[paper.id]?.entry_id).toBe(e.id)
 })

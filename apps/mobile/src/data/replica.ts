@@ -18,8 +18,9 @@ import {
  * change shows at once, waits in a queue, and is sent when there is a signal. The
  * rules, all in one place with nothing native in it, so they can be tested:
  *
- * - A row with a change still waiting is never overwritten by the server's copy.
- * - Two changes to one row become one, unless the first is already on its way.
+ * - Only edits still on this phone can be combined. Save the exact request before
+ *   sending: if its answer is lost, retry under the same id.
+ * - An accepted edit stays visible until the next pull is safe on disk.
  * - They are sent in an order the server can take: what was deleted, then each row
  *   after the ones it points at. Whatever pointed at something deleted lets go of it.
  * - Refused changes stay in the queue. The last pull is kept separately so that
@@ -41,7 +42,12 @@ export interface Refusal {
   table: TableName
 }
 
-export type Pending = Mutation & { refused?: MutationError }
+export type Pending = Mutation & {
+  phase?: 'sent' | 'accepted'
+  refused?: MutationError
+  /** A delete can be cancelled until its first send. */
+  beforeDelete?: Pending[]
+}
 export type Change =
   | { table: TableName; put: Rows[TableName]; undo?: boolean }
   | { table: TableName; del: { id: string; garage_id: string } }
@@ -90,17 +96,26 @@ const targetOf = (op: Mutation) => ('put' in op ? op.put.id : op.del.id)
 const same = (op: Mutation, table: TableName, id: string) =>
   op.table === table && targetOf(op) === id
 
-// A request can fail (or the phone can close) with a newer edit behind it.
-// Combine their field lists too, in case the earlier edit never reached D1.
-function coalesce(queue: Pending[]): Pending[] {
+export const garageOf = (op: Mutation) => ('put' in op ? op.put : op.del).garage_id
+const childOf = (op: Mutation, id: string) =>
+  'put' in op && 'vehicle_id' in op.put && op.put.vehicle_id === id
+
+// An answer may have been lost for a whole batch. Its operations stay ahead of
+// later edits, even on restart. A definitive refusal made no change on D1.
+function ordered(queue: Pending[]): Pending[] {
+  const frozen: Pending[] = []
   const rows = new Map<string, Pending>()
   for (const op of queue) {
-    const key = `${op.table}:${targetOf(op)}`
+    if (op.phase) {
+      frozen.push(op)
+      continue
+    }
+    const key = 'put' in op && op.undo ? op.op : `${op.table}:${targetOf(op)}`
     const before = rows.get(key)
     if (before && 'put' in before && 'put' in op) {
       rows.set(key, {
         ...op,
-        undo: before.undo || op.undo,
+        baseRev: before.baseRev,
         fields: [
           ...new Set([
             ...(before.fields ?? Object.keys(before.put)),
@@ -110,7 +125,12 @@ function coalesce(queue: Pending[]): Pending[] {
       })
     } else rows.set(key, op)
   }
-  return [...rows.values()]
+  const priority = (q: Pending) => {
+    if ('del' in q) return -1
+    const archived = q.table === 'vehicle' && 'archived_at' in q.put && q.put.archived_at !== null
+    return ORDER.indexOf(q.table) * 2 - Number(archived)
+  }
+  return [...frozen, ...[...rows.values()].sort((a, b) => priority(a) - priority(b))]
 }
 
 export class Replica {
@@ -124,7 +144,6 @@ export class Replica {
   #retry?: () => void
   readonly #io: ReplicaIo
   readonly #listeners = new Set<() => void>()
-  #sending = new Set<string>()
   #running: Promise<void> | null = null
   #again = false
   onRefused: ((refusal: Refusal) => void) | null = null
@@ -133,7 +152,7 @@ export class Replica {
     this.#io = io
     this.state = state
     this.#confirmed = state
-    this.queue = this.#inOrder(queue)
+    this.queue = ordered(queue)
     this.#overlay()
   }
 
@@ -150,23 +169,29 @@ export class Replica {
     this.state = { ...this.state, tables: { ...this.state.tables, [table]: rows } }
   }
 
-  #overlay(): void {
+  #overlay(queue = this.queue): void {
     const mine = new Set(this.state.garages.map((g) => g.id))
-    for (const op of this.queue) {
-      const garage = 'put' in op ? op.put.garage_id : op.del.garage_id
+    // Clear mentions in the view only, until the delete can no longer be cancelled.
+    const deletes: Mutation[] = []
+    for (const op of queue) {
+      const garage = garageOf(op)
       if (this.state.syncedAt !== null && !mine.has(garage)) continue
       if (op.refused === 'not_member' || op.refused === 'conflict') continue
+      if ('del' in op && !op.phase) {
+        deletes.push(op)
+        continue
+      }
       if (
         'put' in op &&
         op.baseRev &&
         !op.undo &&
         this.state.syncedAt !== null &&
-        !this.#confirmed.tables[op.table][op.put.id]
+        !this.state.tables[op.table][op.put.id]
       )
         continue
       // While the edit waits, show unrelated corrections from the latest pull.
       if ('put' in op && op.fields && op.baseRev && !op.undo) {
-        const row = this.#confirmed.tables[op.table][op.put.id]
+        const row = this.state.tables[op.table][op.put.id]
         if (row) {
           const edits = Object.entries(op.put).filter(([key]) => op.fields?.includes(key))
           this.#show({ ...op, put: { ...row, ...Object.fromEntries(edits) } })
@@ -175,6 +200,7 @@ export class Replica {
       }
       this.#show(op)
     }
+    for (const op of deletes) this.#show(op)
   }
 
   #show(op: Mutation): void {
@@ -212,25 +238,29 @@ export class Replica {
     const before = this.state
     let queue = [...this.queue]
     for (const change of changes) {
-      const op = { op: newId(), ...change } as Mutation
+      const op: Pending = { op: newId(), ...change }
       const id = targetOf(op)
       op.baseRev = this.state.revisions[`${op.table}:${id}`] ?? 0
-      const unsent = (q: Mutation) => !this.#sending.has(q.op)
+      const here = (q: Pending) => same(q, op.table, id)
       if ('del' in op) {
-        // What was waiting about it is moot, and so is the history of a vehicle that
-        // goes with it: sent after the vehicle is gone, it would only be refused.
-        const goes = (q: Mutation) =>
-          same(q, op.table, id) ||
-          (op.table === 'vehicle' &&
-            'put' in q &&
-            (q.put as { vehicle_id?: string | null }).vehicle_id === id)
-        queue = queue
-          .filter((q) => !(unsent(q) && goes(q)))
-          .map((q) =>
-            unsent(q) && 'put' in q
-              ? ({ ...q, put: letGo(q.put, q.table, op.table, id) } as Mutation)
-              : q,
-          )
+        // Deleting the vehicle supersedes even uncertain creates. If they made
+        // it to D1, the delete cascades. Otherwise its tombstone stops them.
+        if (op.table === 'vehicle') {
+          queue = queue.filter((q) => !here(q) && !childOf(q, id))
+        } else {
+          op.beforeDelete = queue.filter((q) => here(q) && !q.phase && 'put' in q)
+          queue = queue.filter((q) => !here(q) || q.phase)
+        }
+        queue.push(op)
+      } else if (op.undo) {
+        const cancelled = queue.findLast((q) => here(q) && 'del' in q && !q.phase)
+        if (cancelled) {
+          queue = queue.filter((q) => q !== cancelled)
+          if (cancelled.beforeDelete) queue.push(...cancelled.beforeDelete)
+          this.state = this.#confirmed
+          this.#overlay(ordered(queue))
+          continue
+        }
         queue.push(op)
       } else {
         const previous = this.state.tables[op.table][id] as unknown as Loose | undefined
@@ -243,7 +273,7 @@ export class Replica {
       }
       this.#show(op)
     }
-    queue = this.#inOrder(queue)
+    queue = ordered(queue)
     // The queue first: if the phone runs out of room, this throws before anything
     // claims to be saved.
     try {
@@ -260,39 +290,16 @@ export class Replica {
     if (this.syncing) return
     const target = this.queue.find((q) => q.op === opId && q.refused)
     if (!target) return
-    const queue = this.queue.filter(
-      (q) =>
-        q !== target &&
-        !(
-          target.table === 'vehicle' &&
-          !target.baseRev &&
-          'put' in q &&
-          'vehicle_id' in q.put &&
-          q.put.vehicle_id === targetOf(target)
-        ),
-    )
+    const queue = this.queue.filter((q) => {
+      if (target.refused === 'not_member') return garageOf(q) !== garageOf(target)
+      if (q === target) return false
+      return !(target.table === 'vehicle' && !target.baseRev && childOf(q, targetOf(target)))
+    })
     this.#io.saveQueue(queue)
     this.queue = queue
     this.state = this.#confirmed
     this.#overlay()
     this.#tell()
-  }
-
-  #inOrder(queue: Pending[]): Pending[] {
-    const going = queue.filter((q) => this.#sending.has(q.op))
-    const rest = coalesce(queue.filter((q) => !this.#sending.has(q.op)))
-    const puts = rest.filter((q) => 'put' in q)
-    // Make room before retrying the vehicle that could not fit.
-    const archived = (q: Pending) =>
-      Number(
-        q.table === 'vehicle' && 'put' in q && 'archived_at' in q.put && q.put.archived_at !== null,
-      )
-    puts.sort((a, b) => archived(b) - archived(a))
-    return [
-      ...going,
-      ...rest.filter((q) => 'del' in q),
-      ...ORDER.flatMap((table) => puts.filter((q) => q.table === table)),
-    ]
   }
 
   retryWith(retry: () => void): () => void {
@@ -328,7 +335,6 @@ export class Replica {
         throw error
       } finally {
         this.#running = null
-        this.#sending = new Set()
         this.syncing = false
         this.#tell()
       }
@@ -339,31 +345,56 @@ export class Replica {
   async #push(): Promise<void> {
     const tried = new Set<string>()
     for (;;) {
-      const batch = this.queue.filter((q) => !tried.has(q.op)).slice(0, BATCH)
-      if (!batch.length) return
-      this.#sending = new Set(batch.map((op) => op.op))
-      try {
-        const results = await this.#io.push(batch.map(({ refused: _, ...op }) => op))
-        const answered = new Map(results.map((r) => [r.op, r]))
-        if (batch.some((q) => !answered.has(q.op))) throw new Error('Incomplete sync response')
-        for (const op of batch) {
-          tried.add(op.op)
-          const result = answered.get(op.op)
-          if (result && !result.ok && !op.refused) {
-            this.onRefused?.({ code: result.code, table: op.table })
-          }
+      const pending = this.queue.filter(
+        (q) => q.phase !== 'accepted' && q.refused !== 'not_member' && !tried.has(q.op),
+      )
+      if (!pending.length) return
+      const retry = pending.filter((q) => q.phase === 'sent')
+      const batch = (retry.length ? retry : pending).slice(0, BATCH)
+      const sending = new Set(batch.map((q) => q.op))
+      const deletes = batch.filter((op) => 'del' in op)
+      const frozen = this.queue.map((q): Pending => {
+        if (!q.phase && 'put' in q) {
+          const put = deletes.reduce((row, op) => letGo(row, q.table, op.table, op.del.id), q.put)
+          if (put !== q.put) q = { ...q, put }
         }
-        this.queue = this.queue.flatMap<Pending>((op) => {
-          const result = answered.get(op.op)
-          if (!result) return [op]
-          return result.ok ? [] : [{ ...op, refused: result.code }]
-        })
-      } finally {
-        this.#sending.clear()
-        this.queue = this.#inOrder(this.queue)
-        this.#io.saveQueue(this.queue)
-        this.#tell()
+        return sending.has(q.op) ? { ...q, phase: 'sent', beforeDelete: undefined } : q
+      })
+      this.#io.saveQueue(frozen)
+      this.queue = frozen
+      const results = await this.#io.push(
+        frozen
+          .filter((q) => sending.has(q.op))
+          .map(({ phase: _, refused: _r, beforeDelete: _b, ...op }) => op),
+      )
+      const answered = new Map(results.map((r) => [r.op, r]))
+      const departed = new Set<string>()
+      for (const op of batch) {
+        const result = answered.get(op.op)
+        if (!result) throw new Error('Incomplete sync response')
+        tried.add(op.op)
+        if (!result.ok) {
+          if (result.code === 'not_member') departed.add(garageOf(op))
+          if (!op.refused) this.onRefused?.({ code: result.code, table: op.table })
+        }
       }
+      this.queue = ordered(
+        this.queue.map((op): Pending => {
+          if (departed.has(garageOf(op))) return { ...op, phase: undefined, refused: 'not_member' }
+          const result = answered.get(op.op)
+          if (!result) return op
+          return result.ok
+            ? { ...op, phase: 'accepted', refused: undefined }
+            : { ...op, phase: undefined, refused: result.code }
+        }),
+      )
+      this.#io.saveQueue(this.queue)
+      // A refusal can change what is visible even when the next pull fails.
+      if (results.some((r) => !r.ok)) {
+        this.state = this.#confirmed
+        this.#overlay()
+      }
+      this.#tell()
     }
   }
 
@@ -372,6 +403,7 @@ export class Replica {
   }
 
   apply(answer: SyncResponse): void {
+    const visible = this.state
     this.state = this.#confirmed
     const revisions = { ...this.state.revisions }
     const mine = new Set(answer.garages.map((g) => g.id))
@@ -407,9 +439,21 @@ export class Replica {
       cursor: answer.cursor,
       syncedAt: Date.now(),
     }
-    this.#confirmed = this.state
+    // The cursor must be durable before any accepted operation leaves the queue.
+    const snapshot = this.state
+    this.state = visible
+    this.#io.saveState(snapshot)
+    const remaining = this.queue
+      .filter((q) => q.phase !== 'accepted')
+      .map(
+        (q): Pending =>
+          mine.has(garageOf(q)) ? q : { ...q, phase: undefined, refused: 'not_member' },
+      )
+    this.#io.saveQueue(remaining)
+    this.queue = remaining
+    this.#confirmed = snapshot
+    this.state = snapshot
     this.#overlay()
-    this.#io.saveState(this.#confirmed)
     this.#tell()
   }
 }
