@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 from build import BIKES, build
 from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 from scipy import ndimage as nd
 
@@ -30,9 +31,22 @@ const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true})
 if(!gl)throw Error('No WebGL context')
 const car=create(gl,{...model,texture:image})
 try {
- return [0,.85,-.85,Math.PI/2,-Math.PI/2].map((yaw,i)=>{
-   car.draw({yaw,pitch:i===1||i===2?.105:0,paint:['#a1a9b0','#cb152d','#f5f5f4','#e5e5e5','#e5e5e5'][i],width:canvas.width,height:canvas.height,shadow:false})
+ const angles=[0,.85,-.85,Math.PI/2,-Math.PI/2]
+ if (model.kind==='solid') for(let i=1;i<16;i++) if(i!==4&&i!==12)angles.push(i*Math.PI/8)
+ return angles.map((yaw,i)=>{
+   car.draw({yaw,pitch:i===1||i===2?.105:0,paint:['#a1a9b0','#cb152d','#f5f5f4','#e5e5e5','#e5e5e5'][i]??'#a1a9b0',width:canvas.width,height:canvas.height,shadow:false})
    if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw failed')
+   if(i>=5){
+     const mask=document.createElement('canvas')
+     mask.width=canvas.width
+     mask.height=canvas.height
+     const ctx=mask.getContext('2d')
+     ctx.drawImage(canvas,0,0)
+     ctx.globalCompositeOperation='source-in'
+     ctx.fillStyle='#000'
+     ctx.fillRect(0,0,mask.width,mask.height)
+     return mask.toDataURL().split(',')[1]
+   }
    return canvas.toDataURL().split(',')[1]
  })
 }finally{car.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext()}
@@ -68,8 +82,8 @@ def check_wheels(mesh, side, card):
         h, w = side.shape
         circles = []
         for half in [side[:, : w // 2], side[:, w // 2 :]]:
-            bottom = h - 1 - half[::-1].argmax(0)
-            xs = np.where(bottom > h * 0.86)[0]
+            bottom = np.where(half.any(0), h - 1 - half[::-1].argmax(0), -1)
+            xs = np.where(bottom > h * 0.93)[0]
             if not len(xs) or bottom.max() < h - 5:
                 raise ValueError("bike tyre above ground")
             # Fit the visible lower arc, since the fender hides the upper one.
@@ -118,16 +132,18 @@ def validate(mesh, webp, views, mask, card):
     side = crop(sides[0])
     source = (
         cv2.resize(
-            crop(mask).astype("uint8"),
+            crop(mask).astype("float32"),
             side.shape[::-1],
-            interpolation=cv2.INTER_NEAREST,
+            interpolation=cv2.INTER_AREA,
         )
-        > 0
+        > 0.5
     )
     iou = np.sum(side & source) / np.sum(side | source)
     holes = []
+    # Adjacent silhouettes (mirror and A-pillar) leave diagonal exterior
+    # pixels. Flood from all eight neighbours, preserving enclosed holes.
     for silhouette in sides:
-        gaps = nd.binary_fill_holes(silhouette) & ~silhouette
+        gaps = nd.binary_fill_holes(silhouette, structure=np.ones((3, 3))) & ~silhouette
         holes.append(int(gaps.sum()))
     if not card and max(holes) > 0:
         raise ValueError(f"holes {holes}")
@@ -187,7 +203,10 @@ def run(rows, root, write, rebuild, target):
             if (
                 not rebuild
                 and name in entries
-                and all(path.with_suffix(ext).exists() for ext in (".kcar", ".webp"))
+                and all(
+                    file.exists() and file.stat().st_mtime_ns >= src.stat().st_mtime_ns
+                    for file in (path.with_suffix(".kcar"), path.with_suffix(".webp"))
+                )
             ):
                 continue
             start = time.monotonic()
@@ -207,7 +226,7 @@ def run(rows, root, write, rebuild, target):
                     strip.paste(im, (880 * i, 0), im)
                 strip.save(review / (name + ".png"))
                 ends = Image.new("RGB", (1760, views[0].height), "#ffcb05")
-                for i, im in enumerate(views[3:]):
+                for i, im in enumerate(views[3:5]):
                     ends.paste(im, (880 * i, 0), im)
                 ends.save(review / (name + "-ends.png"))
                 card = row["body"] in BIKES
@@ -229,6 +248,7 @@ def run(rows, root, write, rebuild, target):
                 IndexError,
                 struct.error,
                 cv2.error,
+                PlaywrightError,
                 OSError,
                 ArithmeticError,
             ) as e:
@@ -240,6 +260,7 @@ def run(rows, root, write, rebuild, target):
             write(index, list(entries.values()))
             write(failed, failures)
         browser.close()
-    if target and rows:
-        contact(rows, review, target)
+    complete = [row for row in rows if row["look"] in entries]
+    if target and complete:
+        contact(complete, review, target)
     return failures

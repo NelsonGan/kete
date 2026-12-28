@@ -28,14 +28,22 @@ def write(path, data):
     temp.replace(path)
 
 
-def select(start, count, bikes):
+def select(start, count, bikes, priority=()):
     with open("packages/data/research/catalogue/looks.csv") as f:
         rows = list(csv.DictReader(f))
-    selected = rows[start - 1 : start - 1 + count]
-    need = max(0, bikes - sum(row["body"] in BIKES for row in selected))
-    return (
-        selected + [r for r in rows[start - 1 + count :] if r["body"] in BIKES][:need]
+    lookup = {row["look"]: row for row in rows}
+    # A priority look is additional to the requested catalogue span.
+    ids = dict.fromkeys(
+        [*priority, *(row["look"] for row in rows[start - 1 : start - 1 + count])]
     )
+    selected = [lookup[key] for key in ids]
+    need = max(0, bikes - sum(row["body"] in BIKES for row in selected))
+    candidates = [
+        row
+        for row in rows[start - 1 + count :]
+        if row["body"] in BIKES and row["look"] not in ids
+    ]
+    return selected + candidates[:need]
 
 
 async def main():
@@ -45,6 +53,12 @@ async def main():
     parser.add_argument("--bikes", type=int, default=8)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--sources-only", action="store_true")
+    parser.add_argument(
+        "--priority",
+        nargs="*",
+        default=[],
+        help="Additional catalogue ids to draw first",
+    )
     parser.add_argument(
         "--offline", action="store_true", help="Only bake already generated sheets"
     )
@@ -56,13 +70,19 @@ async def main():
         default=[],
         help="Regenerate these visually rejected looks within the attempt cap",
     )
+    parser.add_argument(
+        "--directions",
+        type=Path,
+        help="JSON object of additional styling cues keyed by look",
+    )
     args = parser.parse_args()
+    directions = json.loads(args.directions.read_text()) if args.directions else {}
     if min(args.start, args.count, args.jobs) < 1 or args.bikes < 0:
         parser.error("Invalid batch range")
     for d in [sheets, out, review]:
         d.mkdir(exist_ok=True, parents=True)
-    rows = select(args.start, args.count, args.bikes)
-    if not args.offline:
+    rows = select(args.start, args.count, args.bikes, args.priority)
+    if not args.offline and not args.reject:
         write(root / f"batch-{args.start}.json", rows)
     stop = asyncio.Event()
     lock = asyncio.Semaphore(args.jobs)
@@ -77,7 +97,7 @@ async def main():
     if len({row["look"] for row in rows}) != len(rows):
         parser.error("Duplicate look id")
 
-    async def one(row):
+    async def one(row, replace):
         name = row["look"]
         async with lock:
             if stop.is_set():
@@ -92,16 +112,26 @@ async def main():
             path = sheets / f"{name}.png"
             record = sheets / f"{name}.json"
             attempts = json.loads(record.read_text()) if record.exists() else []
-            if not path.exists() and len(attempts) < 3:
+            if replace and len(attempts) >= 3:
+                print(f"{name}: generation cap reached", flush=True)
+            if (replace or not path.exists()) and len(attempts) < 3:
                 start = time.monotonic()
                 req = request(row, len(attempts) + 1)
+                if name in directions:
+                    req["prompt"] += " " + directions[name]
                 log = {"request": req, "row": row}
                 print("start", name, flush=True)
                 try:
                     src = await generate(req)
                     shutil.copyfile(src, path.with_suffix(".tmp"))
+                    if replace and path.exists():
+                        # Keep the accepted source available until a replacement
+                        # has actually arrived, even when quota stops a batch.
+                        shutil.copyfile(
+                            path, sheets / f"{name}.attempt-{len(attempts)}.png"
+                        )
                     path.with_suffix(".tmp").replace(path)
-                except Exception as exc:
+                except (ExceptionGroup, RuntimeError, OSError, ValueError) as exc:
                     error = repr(exc)
                     log["error"] = error[-1000:]
                     if any(
@@ -133,14 +163,20 @@ async def main():
         else:
             print(f"{name}: generation cap reached", flush=True)
 
-    if args.reject and not args.offline:
-        for row in rows:
-            if row["look"] in args.reject:
-                reject(row["look"])
     for cycle in range(3):
         if not args.offline:
-            await asyncio.gather(*(one(row) for row in rows))
+            await asyncio.gather(
+                *(one(row, cycle == 0 and row["look"] in args.reject) for row in rows)
+            )
         if stop.is_set():
+            # Save completed images even when the provider stops mid-batch.
+            # Do not consume another image request until the next invocation.
+            if not args.sources_only:
+                from review import run
+
+                await asyncio.to_thread(
+                    run, rows, root, write, args.rebuild, args.contact
+                )
             print("Quota or rate limit, stopping")
             sys.exit(2)
         if args.sources_only:
@@ -148,7 +184,7 @@ async def main():
         from review import run
 
         failures = await asyncio.to_thread(
-            run, rows, root, write, args.rebuild or bool(args.reject), args.contact
+            run, rows, root, write, args.rebuild, args.contact
         )
         if args.offline:
             break

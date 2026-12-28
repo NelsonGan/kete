@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-PROMPT = """Create a precision orthographic turnaround sheet for 3D texture projection of a NAME, Malaysian spec, white. REF Exactly FOUR isolated elevations on flat chroma key green #00B140, portrait layout with THREE horizontal rows. Top row: entire exact side profile facing RIGHT spanning full width. Middle row: dead straight FRONT view on left and dead straight REAR view on right. Bottom row: entire overhead roof plan seen from vertically above, nose RIGHT, spanning full width. No perspective, camera level at mid height, wheels straight, same car and matching details. Thin green margin all sides, green gaps between views. Crisp premium automotive studio illustration, white body, dark tinted glossy charcoal windows, fine crisp panel gaps, realistic silver alloy wheels, detailed lamps and grilles, very soft uniform lighting. No ground, absolutely NO shadows, no lettering, no logos badges or plates, no labels, no extras."""
+PROMPT = """Create a precision orthographic turnaround sheet for 3D texture projection of a NAME, Malaysian spec, white. REF White mirror caps with black stalks, clearly visible against the dark side glass. Neutral clear headlights with silver reflectors and crisp dark surrounds, no white body paint inside the lenses. Exactly FOUR isolated elevations on flat chroma key green #00B140, portrait layout with THREE horizontal rows. Top row: entire exact side profile facing RIGHT spanning full width. Middle row: dead straight FRONT view on left and dead straight REAR view on right. Bottom row: entire overhead roof plan seen from vertically above, nose RIGHT, spanning full width. No perspective, camera level at mid height, wheels straight, same car and matching details. Thin green margin all sides, green gaps between views. Crisp premium automotive studio illustration, white body, dark tinted glossy charcoal windows, fine crisp panel gaps, realistic silver alloy wheels, detailed lamps and grilles, very soft uniform lighting. No ground, absolutely NO shadows, no lettering, no logos badges or plates, no labels, no extras."""
 
 
 BIKES = {"adventure", "cruiser", "kapcai", "naked", "scooter", "sport"}
@@ -22,10 +22,10 @@ def request(row, attempt=1):
     name = f"{row['make']} {row['model']}, {row['generation']} model years {row['from']} to {row['to'] or 'present'} Malaysian {row['body']}. {row['features']}"
     bike = row["body"] in BIKES
     if bike:
-        prompt = f"""Exact right-facing orthographic side elevation of a single {name} Motorcycle. Center entire bike filling the width. Pure flat chroma green #00B140 background, no shadow, no floor, no stand or rider. Glossy vivid saturated MAGENTA #FF00D4 only on the painted fairing panels and fenders. No magenta anywhere else. All other surfaces real black, silver, rubber, neutral metal, red taillight. Side-on, two perfect round wheels, both tyres at same ground level, no perspective. Premium clean realistic 3D studio illustration, sharp details. No graphics, no decals."""
+        prompt = f"""Exact right-facing orthographic side elevation of a single {name} Motorcycle. Include the ENTIRE bike, generous green margin of 10 percent all around, both tyres completely visible with green space below. No cropped tyres or mirrors. Pure flat chroma green #00B140 background, no shadow, no floor, no stand or rider. Glossy vivid saturated MAGENTA #FF00D4 only on the painted fairing panels and fenders. No magenta anywhere else. All other surfaces real black, silver, rubber, neutral metal, red taillight. Side-on, two perfect round wheels, both tyres at same ground level, no perspective. Premium clean realistic 3D studio illustration, sharp details. No graphics, no decals."""
     else:
         prompt = PROMPT.replace("NAME", name).replace("REF", "")
-    prompt += " Strictly debadged. No logos, symbols, letters, labels, numbers, emblems, license plates or manufacturer marks anywhere including grille, tailgate, tyres and wheels. Smooth plain unmarked silver centre caps on wheels. Authentic period styling for that exact generation, not the latest redesign."
+    prompt += " Strictly debadged. No blank badge discs, logos, symbols, letters, labels, numbers, emblems, license plates or manufacturer marks anywhere including grille, tailgate, tyres and wheels. Smooth plain unmarked silver centre caps on wheels. Authentic period styling for that exact generation, not the latest redesign."
     if attempt > 1:
         prompt += " Check exact silhouette, orthographic alignment, fully isolated views with clear green gaps and matching details. No ground contact shadows."
     return {
@@ -90,7 +90,7 @@ def calibrate(rgb, mask, L, H):
 
 
 def mirror_anchor(rgb):
-    _h, _w = rgb.shape[:2]
+
     # The mirror is a light cap between the dark glass and a black
     # mounting stalk. Suppress the bright A pillar by weighting the
     # darker pixels on the rear side of each candidate more heavily.
@@ -399,8 +399,8 @@ def build(row, sheet, path):
             y = np.broadcast_to(levels[:, None], x.shape).copy()
             # Blend end outlines into a common cabin width at the B pillar.
             blend = np.clip(abs(x - edge) / np.maximum(span, 0.001), 0, 1)
-            cab = 1 - 0.145 * smoothstep(0.57, 0.99, y)
-            width = half * (1 - blend) + cab * blend
+            cabin_width = 1 - 0.145 * smoothstep(0.57, 0.99, y)
+            width = half * (1 - blend) + cabin_width * blend
             width -= 0.022 * (1 - smoothstep(floor, 0.27, y))
             width -= 0.025 * smoothstep(0.49, 0.61, y)
             width *= np.where(y > 0.95, np.sqrt(np.clip((1 - y) / 0.05, 0, 1)), 1)
@@ -414,7 +414,7 @@ def build(row, sheet, path):
             # A crisp pillar boundary avoids a dissolve between two panes.
             end = np.where(y > 0.625, smoothstep(0.22, 0.65, end), end)
             if pickup and not face:
-                bed = (x < cab) & (y > rail - 0.04)
+                bed = (x <= cab + 0.005) & (y > rail - 0.022) & (y <= rail + 0.006)
                 end = np.where(bed & (z < 0.82), 1, end)
                 top = np.where(bed & (z < 0.82), 1, top)
             p = np.stack([(x - 0.5) * L, y * H, z * W / 2 * sign], axis=2)
@@ -465,13 +465,96 @@ def build(row, sheet, path):
     # bonnet outline can otherwise turn the entire bonnet into chrome.
     labels, _ = nd.label(enclosed == 0)
     enclosed = (enclosed > 0) | (np.bincount(labels.ravel())[labels] < 550)
-    row, col = np.indices(gray.shape)
-    lamps = ((row > 148) & (row < 258) & ((col < 128) | (col > 1000))) | (
-        (row > 614) & (row < 737)
+    # A continuous chrome wing above a grille often has long white
+    # reflections, enclosed between two thin dark horizontal strips.
+    for idx, rect in enumerate(nd.find_objects(labels), 1):
+        if rect is None:
+            continue
+        sy, sx = rect
+        if (
+            600 < sy.start
+            and sy.stop < 756
+            and sy.stop - sy.start < 32
+            and sx.stop < 550
+            and sx.start > 25
+        ):
+            enclosed[rect] |= labels[rect] == idx
+    py, col = np.indices(gray.shape)
+    lamps = ((py > 148) & (py < 258) & ((col < 128) | (col > 1000))) | (
+        (py > 614) & (py < 737)
     )
+    # Painted grille slats resemble strips of chrome. Keep their original
+    # mask between the lights when the catalogue identifies this finish.
+    if "body-coloured horizontal grille" in row.get("features", "").lower():
+        lamps &= ~(abs(col - 288) < np.clip(140 + (py - 646) * 0.85, 140, 181))
     atlas[:, :, 3] = np.where(lamps & enclosed, 255, atlas[:, :, 3])
     mesh.write(path, (L, H, W), wheels, atlas)
     return mask
+
+
+def tread_arcs(mask):
+    h, w = mask.shape
+    circles = []
+    for a, b in [(0, w // 2), (w // 2, w)]:
+        # Find the continuous dark tread as it reaches the lower edge.
+        section = mask[:, a:b]
+        xs = np.where(section[-2])[0]
+        run = max(np.split(xs, np.where(np.diff(xs) > 1)[0] + 1), key=len)
+        if len(run) < 0.027 * w:
+            return []
+        center = run.mean()
+        bottom = h - 1 - section[::-1].argmax(0)
+        keep = (
+            section.any(0)
+            & (bottom < h - 3)
+            & (bottom > 0.865 * h)
+            & (abs(np.arange(b - a) - center) < w * 0.145)
+        )
+        xs = np.where(keep)[0]
+        for _ in range(3):
+            y = bottom[xs]
+            if len(y) < 20:
+                return []
+            cx, cy, c = np.linalg.lstsq(
+                np.stack([2 * xs, 2 * y, np.ones_like(y)], 1), xs**2 + y**2, rcond=None
+            )[0]
+            radius = np.sqrt(c + cx * cx + cy * cy)
+            xs = xs[abs(np.hypot(xs - cx, y - cy) - radius) < 4]
+        circles.append((a + cx, cy, radius))
+    return circles
+
+
+def complete_tread(rgb, mask):
+    # Some side elevations end just above the contact patch. Extend only
+    # black rubber, using each lower arc and the last visible tread colour.
+    h, w = mask.shape
+    circles = tread_arcs(mask)
+    if not circles:
+        return rgb, mask
+    ends = [cy + r for _, cy, r in circles]
+    if (
+        any(not 0.14 * h < r < 0.4 * h for _, _, r in circles)
+        or max(ends) - min(ends) > 0.035 * h
+        or max(ends) > 1.075 * h
+    ):
+        raise ValueError("inconsistent tyre arcs")
+    ground = max(h, round(np.mean(ends)))
+    rgb = np.pad(rgb, ((0, ground - h), (0, 0), (0, 0)), mode="edge")
+    mask = np.pad(mask, ((0, ground - h), (0, 0)))
+    yy, xx = np.mgrid[:ground, :w]
+    for cx, cy, r in circles:
+        band = (yy > h - 0.065 * h) & (abs(xx - cx) < r)
+        distance = np.hypot(xx - cx, yy - cy)
+        # Ease the measured arc into the common baseline. Switching
+        # radius at a fixed row leaves a step on the sides of the tyre.
+        blend = np.clip((yy - (h - 0.064 * h)) / (0.06 * h), 0, 1)
+        radius = r + (ground - 1 - cy - r) * blend**2 * (3 - 2 * blend)
+        mask[band & (distance > radius)] = False
+        tread = band & (distance <= radius) & (distance > radius * 0.9)
+        missing = tread & ~mask
+        mask[tread] = True
+        rgb[missing] = np.clip(14 + (0.98 - distance[missing] / r) * 95, 9, 28)[:, None]
+    return rgb, mask
 
 
 def card(row, sheet, path):
@@ -486,12 +569,16 @@ def card(row, sheet, path):
     box = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
     rgb = rgba[box][:, :, :3].copy()
     mask = foreground[box]
+    old_height = mask.shape[0]
+    rgb, mask = complete_tread(rgb, mask)
     h, w = mask.shape
-    key = np.minimum(r - g, b - g)[box]
+    rgb_float = rgb.astype(float)
+    key = np.minimum(rgb_float[:, :, 0], rgb_float[:, :, 2]) - rgb_float[:, :, 1]
+    key[old_height:] = 0
     paint = nd.gaussian_filter(np.clip((key - 12) / 42, 0, 1), 1.15)
     if ((paint > 0.6) & mask).mean() < 0.025:
         raise ValueError("missing magenta panels")
-    tone = np.clip(80 + 0.59 * r[box] + 0.22 * g[box], 60, 255)
+    tone = np.clip(80 + 0.59 * rgb_float[:, :, 0] + 0.22 * rgb_float[:, :, 1], 60, 255)
     rgb = np.where((paint > 0.045)[:, :, None], tone[:, :, None], rgb)
     # Dilate interior colours into the transparent border, avoiding a green fringe.
     inside = nd.binary_erosion(mask)
