@@ -43,7 +43,9 @@ for name, wdth, wght, descent in FACES:
     for id_, value in {1: name, 2: "Regular", 3: name, 4: name, 6: name}.items():
         font["name"].setName(value, id_, 3, 1, 0x409)
         font["name"].setName(value, id_, 1, 0, 0)
-    font["OS/2"].usWeightClass = 400
+    # Its true weight, though each file is a family of one: a phone picks the weight
+    # of its own Chinese letters to match this number.
+    font["OS/2"].usWeightClass = 400 if style == "Regular" else wght
     font["head"].macStyle = 0
     font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x21) | 0x40
     ascent = descent + font["OS/2"].sCapHeight

@@ -6,7 +6,7 @@
     "owner": "nelsong",
     "orientation": "portrait",
     "platforms": ["ios", "android"],
-    "locales": { "ms": "./locales/ms.json" },
+    "locales": { "ms": "./locales/ms.json", "zh-Hans": "./locales/zh.json" },
     "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,7 +21,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": ["whatsapp"],
-        "CFBundleLocalizations": ["en", "ms"]
+        "CFBundleLocalizations": ["en", "ms", "zh-Hans"]
       }
     },
     "android": {

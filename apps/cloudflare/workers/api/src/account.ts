@@ -6,7 +6,7 @@ import { HttpError, readJson } from './http.ts'
 import { deleteGarageMedia } from './media.ts'
 import type { User } from './session.ts'
 
-const LANGUAGES = ['en', 'ms']
+const LANGUAGES = ['en', 'ms', 'zh']
 const MAX_PREFS = 4_000
 
 export async function accountInfo(env: Env, user: User) {

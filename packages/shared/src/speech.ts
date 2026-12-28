@@ -3,7 +3,7 @@ import type { EntryKind } from './schema.ts'
 
 /**
  * A sentence into an entry, on the phone: "full tank, RM60 at Shell Bangsar",
- * "cuci kereta 15 ringgit semalam".
+ * "cuci kereta 15 ringgit semalam", "昨天打满油六十块".
  *
  * Rules and not a model, because what people say at a pump is short and always
  * about the same few things, and this answers at once with no signal. Whatever it
@@ -61,6 +61,75 @@ const BRANDS = [
   'tesla',
 ]
 
+/**
+ * Chinese has no spaces to find a word by, so it is put into the words the rules
+ * already know. Longer phrases first: 打满油 is a full tank before it is a fill.
+ */
+const CHINESE: [RegExp, string][] = [
+  [/大前天/g, '3 days ago'],
+  [/前天/g, 'day before yesterday'],
+  [/昨天|昨晚|昨日/g, 'yesterday'],
+  [/天前/g, 'days ago'],
+  [/(打满|加满|充满)油?|满油/g, 'full tank'],
+  [/泡沫洗车|雪花洗车/g, 'snow wash'],
+  [/自助洗车/g, 'jet wash'],
+  [/机器洗车?/g, 'machine wash'],
+  [/自己洗车?/g, 'wash myself'],
+  [/洗了?车|冲车|手洗/g, 'wash'],
+  [/打蜡|汽车美容/g, 'detailing'],
+  [/过路费|收费站|大道/g, 'toll'],
+  [/停车费?|泊车/g, 'parking'],
+  [/充了?电/g, 'charge'],
+  [/黑油|引擎油|机油/g, 'engine oil'],
+  [/轮胎|车胎/g, 'tyres'],
+  [/电池|霸王/g, 'battery'],
+  [/刹车|煞车/g, 'brakes'],
+  [/雨刷/g, 'wipers'],
+  [/冷气/g, 'aircond'],
+  [/火花塞/g, 'spark plugs'],
+  [/链条/g, 'chain'],
+  [/保养|维修|修车|车厂/g, 'service'],
+  [/路税/g, 'road tax'],
+  [/保险/g, 'insurance'],
+  [/柴油/g, 'diesel'],
+  [/打了?油|加了?油|添了?油|汽油/g, 'fuel'],
+  [/公升|升/g, 'litres'],
+  [/公里/g, 'km'],
+  [/度电?/g, 'kwh'],
+  [/块钱?|令吉|马币|零吉/g, 'ringgit'],
+]
+const DIGITS = '零一二三四五六七八九'
+const UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000, 万: 10000 }
+
+/** 六十, 一百二十五 and 两千, as far as a pump or an odometer goes. */
+function chineseNumber(text: string): number {
+  let total = 0
+  let section = 0
+  let digit = 0
+  for (const letter of text.replace(/两/g, '二')) {
+    const unit = UNITS[letter]
+    if (unit === undefined) digit = DIGITS.indexOf(letter)
+    else if (unit === 10000) {
+      total = (section + digit) * unit
+      section = digit = 0
+    } else {
+      section += (digit || 1) * unit
+      digit = 0
+    }
+  }
+  return total + section + digit
+}
+
+function fromChinese(text: string): string {
+  if (!/[\u4e00-\u9fff]/.test(text)) return text
+  // Only a number with something counted after it: 三 is also in people's names.
+  const counted = text.replace(
+    /[零一二两三四五六七八九十百千万]+(?=块|令吉|马币|零吉|公升|升|公里|度|天前)/g,
+    (n) => String(chineseNumber(n)),
+  )
+  return CHINESE.reduce((all, [from, to]) => all.replace(from, ` ${to} `), counted)
+}
+
 const number = (text: string) => Number(text.replace(/,/g, ''))
 
 function spokenDate(text: string): number {
@@ -75,7 +144,7 @@ function spokenDate(text: string): number {
 
 /** Everything it could make out, or null when nothing in it is about a vehicle. */
 export function parseSpoken(input: string): SpokenEntry | null {
-  let text = ` ${input.toLowerCase().replace(/[‘’']/g, "'").replace(/\s+/g, ' ').trim()} `
+  let text = ` ${fromChinese(input.toLowerCase()).replace(/[‘’']/g, "'").replace(/\s+/g, ' ').trim()} `
   const days_ago = spokenDate(text)
   text = text.replace(/\b\d{1,2} (days? ago|hari (lepas|lalu))\b/g, ' ')
 

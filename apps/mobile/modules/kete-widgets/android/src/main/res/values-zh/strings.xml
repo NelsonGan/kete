@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kete_widget_open">打开 Kete</string>
+  <string name="kete_widget_dial">表盘</string>
+  <string name="kete_widget_dial_detail">最先用完的：BUDI95、电池或续航。</string>
+  <string name="kete_widget_next">下一项</string>
+  <string name="kete_widget_next_detail">下一次保养、项目或路税。</string>
+  <string name="kete_widget_month">这个月</string>
+  <string name="kete_widget_month_detail">这个月到目前的花费。</string>
+  <string name="kete_widget_vehicle">车辆</string>
+  <string name="kete_widget_following">Kete 目前显示的那辆</string>
+</resources>

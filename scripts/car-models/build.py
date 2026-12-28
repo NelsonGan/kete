@@ -118,10 +118,11 @@ def crop(path):
         m = labels[y : y + h, x : x + w] == i
         # Pad projection boundaries with the nearest interior colour.
         m = nd.binary_erosion(m, iterations=2)
+        inner = nd.binary_erosion(m, iterations=2)
         pixels = im[y : y + h, x : x + w, :3][
             tuple(
                 nd.distance_transform_edt(
-                    ~m, return_indices=True, return_distances=False
+                    ~inner, return_indices=True, return_distances=False
                 )
             )
         ]
@@ -161,6 +162,10 @@ def material(rgb):
     # Preserve high-frequency creases, remove broad lighting gradients.
     paint = np.clip((v - 119) / 58, 0, 1)
     paint *= np.clip((50 - np.ptp(rgb.astype(float), axis=2)) / 30, 0, 1)
+    # A gap between two panels is paint in shadow, not a grey line on top of it.
+    # Only where paint is all round, so a grille keeps the dark between its bars.
+    closed = cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((7, 7)))
+    paint = np.where(cv2.blur(paint, (31, 31)) > 0.74, closed, paint)
     low = nd.gaussian_filter(np.maximum(v, 185), 18)
     tone = np.clip(222 + (v - 226) * 0.83 - (low - 226) * 0.56, 75, 255)
     out = rgb * (1 - paint[..., None]) + tone[..., None] * paint[..., None]
@@ -269,7 +274,7 @@ def wheel(mesh, x, r, tyre, L, H, W, sign, floor):
     mesh.grid(backing, np.zeros((2, 2, 2)), 2)
 
 
-def mirror(mesh, anchor, L, H, W, sign):
+def mirror(mesh, anchor, L, H, W, sign, surface):
     # Anchor the door mirror at the sail panel. Separate the painted
     # cap from the smoked reverse face and dark mounting foot.
     u, v = anchor
@@ -279,7 +284,8 @@ def mirror(mesh, anchor, L, H, W, sign):
     radius = np.array([0.22, 0.48, 0.84, 1, 0.96, 0.69, 0])[:, None]
     dx = np.cos(a) * radius
     dz = np.sin(a) * radius
-    z = (W * 0.51 + dz * 116 + np.minimum(0, y + 0.4) * 109) * sign
+    foot = max(109, (W * 0.51 - surface + 25) / 1.12)
+    z = (W * 0.51 + dz * 116 + np.minimum(0, y + 0.4) * foot) * sign
     p = np.stack([(u - 0.5 + dx * sx) * L, (1 - v + y * sy) * H + 0 * dx, z], axis=2)
     uv = np.stack([u + dx * sx, v - y * sy + 0 * dx], axis=2)
     normals = np.stack([dx, y + 0 * dx, dz * sign], axis=2)
@@ -292,6 +298,48 @@ def mirror(mesh, anchor, L, H, W, sign):
         end=np.broadcast_to(np.clip((-y - 0.15) * 3, 0, 1), dx.shape),
         top=np.clip((-dx - 0.4) * 7, 0, 1),
     )
+
+
+def widths(view, levels):
+    """How wide the body is at each height, as the end views show it."""
+    shape = np.diff(bounds(view), axis=1).ravel() / view.shape[1]
+    # The mirrors stick out for less than this much of the height. Draw the line
+    # straight past them, from the pillar above to the door below.
+    plain = nd.grey_opening(shape, size=int(len(view) * 0.28))
+    rows = np.arange(len(shape))
+    keep = ~nd.binary_dilation(shape - plain > 0.012, iterations=4)
+    shape = np.minimum(np.interp(rows, rows[keep], shape[keep]), 1)
+    shape = nd.gaussian_filter1d(shape, len(view) * 0.014)
+    shape = np.interp(1 - levels, np.linspace(0, 1, len(view)), shape)
+    return 1 + (np.clip(shape, 0.5, 1) - 1) * smoothstep(0.38, 0.55, levels)
+
+
+def screens(rgb, mask, levels):
+    """How far back the outer edge of each screen sits: the sliver of dark glass
+    between the outline and the pillar, seen from the side. Rear, then front."""
+    h, w = mask.shape
+    dark = nd.uniform_filter(rgb.mean(2), 5) < 118
+    edges = bounds(mask)
+    out = np.zeros((len(levels), 2))
+    for i, level in enumerate(levels):
+        if not 0.6 < level < 0.96:
+            continue
+        y = int(np.clip((1 - level) * h, 0, h - 1))
+        for face in (0, 1):
+            line = dark[y] if not face else dark[y, ::-1]
+            edge = edges[y, 0] if not face else w - 1 - edges[y, 1]
+            run = line[edge + 3 : edge + 3 + int(w * 0.16)]
+            first = np.argmax(run)
+            if not run.any() or first > w * 0.012:
+                continue
+            rest = run[first:]
+            length = np.argmin(rest) if not rest.all() else len(rest)
+            # A black pillar runs on into the side windows. That is not a screen.
+            if first + length < w * 0.11:
+                out[i, face] = (first + length + 3) / w
+    # One level more at either end: the foot of a screen is its longest reach.
+    out = nd.maximum_filter(nd.median_filter(out, size=(3, 1)), size=(3, 1))
+    return nd.gaussian_filter1d(out, 0.8, axis=0)
 
 
 def smoothstep(a, b, x):
@@ -367,22 +415,24 @@ def build(row, sheet, path):
         nd.gaussian_filter1d(bounds(tm).astype(float), len(tm) * 0.022, axis=0)
         / tm.shape[1]
     )
+    shapes = [widths(view, levels) for view in (bm, fm)]
+    # Both ends show one outline above the belt, and the narrower is the truer: a
+    # mirror or a load bed only ever adds to it.
+    cabin = np.minimum(*shapes)[:, None]
+    low = rail + 0.01 if pickup else 0.55
+    share = smoothstep(low, low + (0.03 if pickup else 0.2), levels)
+    shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
+    slivers = screens(rgb, mask, levels)
+    surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
-        mirror(mesh, anchor, L, H, W, sign)
+        mirror(mesh, anchor, L, H, W, sign, surface)
         parts = []
-        for face, view in enumerate([bm, fm]):
+        for face in (0, 1):
             edge = limits[:, face, None]
             midx = limits.mean(1)[:, None]
             span = abs(midx - edge)
             direction = 1 - 2 * face
-            endshape = np.diff(bounds(view), axis=1).ravel() / view.shape[1]
-            endshape = nd.grey_opening(endshape, size=int(len(view) * 0.17))
-            endshape = nd.gaussian_filter1d(endshape, len(view) * 0.014)
-            half = np.interp(1 - levels, np.linspace(0, 1, len(view)), endshape)[
-                :, None
-            ]
-            half = np.clip(half, 0.76, 1)
-            half = 1 + (half - 1) * smoothstep(0.40, 0.64, levels[:, None])
+            half = shapes[face][:, None]
             # Rounded corner radii constrained by the overhead outline.
             q = np.array([0, 0.32, 0.56, 0.71, 0.81, 0.885, 0.94, 0.975, 0.994, 1])
             qx = np.array([0, 0.014, 0.05, 0.113, 0.195, 0.304, 0.447, 0.608, 0.79, 1])
@@ -391,7 +441,11 @@ def build(row, sheet, path):
             )
             radius = np.clip(abs(outline[-1] - outline[0]), 0.055, 0.105)
             rad = np.minimum(
-                span * 0.8, radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None]))
+                span * 0.8,
+                np.maximum(
+                    radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None])),
+                    slivers[:, face, None] / 0.5,
+                ),
             )
             x = edge + direction * rad * qx
             x = np.c_[x, x[:, -1:] + (midx - x[:, -1:]) * np.linspace(0.18, 1, 5)]
@@ -399,15 +453,17 @@ def build(row, sheet, path):
             y = np.broadcast_to(levels[:, None], x.shape).copy()
             # Blend end outlines into a common cabin width at the B pillar.
             blend = np.clip(abs(x - edge) / np.maximum(span, 0.001), 0, 1)
-            cabin_width = 1 - 0.145 * smoothstep(0.57, 0.99, y)
-            width = half * (1 - blend) + cabin_width * blend
+            width = half * (1 - blend) + cabin * blend
             width -= 0.022 * (1 - smoothstep(floor, 0.27, y))
-            width -= 0.025 * smoothstep(0.49, 0.61, y)
             width *= np.where(y > 0.95, np.sqrt(np.clip((1 - y) / 0.05, 0, 1)), 1)
             z *= width
             end = np.tile(
                 np.r_[np.ones(6), 0.98, 0.7, 0.09, 0, np.zeros(5)], (len(y), 1)
             )
+            # Above the belt the end view reaches round to the back of the pillar, or
+            # the side windows show past it.
+            pillar = np.tile(np.r_[np.ones(9), 0.3, np.zeros(5)], (len(y), 1))
+            end = np.where(y > 0.61, np.maximum(end, pillar), end)
             _lower, upper = front if face else rear
             top = smoothstep(upper, 0.996, y)
             end = np.maximum(end, smoothstep(0.965, 0.998, y))
@@ -437,6 +493,27 @@ def build(row, sheet, path):
         normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
         normal[:, [0, -1], 2] = 0
         normal[-1] = [0, 1, 0]
+        # Whatever lies flat above the glass is roof, and only the overhead view has
+        # drawn it. An end view would smear a brake light along it.
+        # The same goes for a boot lid. The bonnet stays with the front view, whose
+        # lamps run up into it.
+        across = abs(p[:, :, 2]) / (W / 2)
+        above = smoothstep(min(front[1], rear[1]) - 0.02, 0.97, p[:, :, 1] / H)
+        if row["body"] in {"sedan", "coupe"}:
+            along = p[:, :, 0] / L + 0.5
+            lid = smoothstep(0.54, 0.62, p[:, :, 1] / H) * smoothstep(0.05, 0.11, along)
+            # Not the shoulder under the side windows, which overhead are glass.
+            lid *= 1 - smoothstep(0.2, 0.27, along) * smoothstep(0.7, 0.8, across)
+            above = np.where(along < 0.5, np.maximum(above, lid), above)
+        flat = smoothstep(0.55, 0.8, normal[:, :, 1]) * above
+        if not pickup:
+            ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
+            ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
+        # Overhead, the corners of the windscreen are dark where the pillars are not.
+        edge = np.interp(0.955, levels, cabin[:, 0])
+        corner = smoothstep(edge - 0.12, edge - 0.04, across)
+        corner *= smoothstep(0.88, 0.92, p[:, :, 1] / H) * ((p[:, :, 0] > 0) | pickup)
+        ring[:, :, 6] *= 1 - corner
         mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
 
     def resize(im, width):
@@ -463,8 +540,13 @@ def build(row, sheet, path):
     )
     # Fill only small enclosed reflections. In frontal views the closed
     # bonnet outline can otherwise turn the entire bonnet into chrome.
+    # A panel gap is thinner than any lamp or strip of chrome.
+    enclosed = cv2.morphologyEx(enclosed, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     labels, _ = nd.label(enclosed == 0)
     enclosed = (enclosed > 0) | (np.bincount(labels.ravel())[labels] < 550)
+    enclosed = cv2.morphologyEx(
+        enclosed.astype("uint8"), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)
+    ).astype(bool)
     # A continuous chrome wing above a grille often has long white
     # reflections, enclosed between two thin dark horizontal strips.
     for idx, rect in enumerate(nd.find_objects(labels), 1):
@@ -487,7 +569,11 @@ def build(row, sheet, path):
     # mask between the lights when the catalogue identifies this finish.
     if "body-coloured horizontal grille" in row.get("features", "").lower():
         lamps &= ~(abs(col - 288) < np.clip(140 + (py - 646) * 0.85, 140, 181))
-    atlas[:, :, 3] = np.where(lamps & enclosed, 255, atlas[:, :, 3])
+    # A speck this small is a highlight on a wing or a screw, not a lamp.
+    lit, _ = nd.label(lamps & enclosed)
+    sizes = np.bincount(lit.ravel())
+    sizes[0] = 0
+    atlas[:, :, 3] = np.where(sizes[lit] > 330, 255, atlas[:, :, 3])
     mesh.write(path, (L, H, W), wheels, atlas)
     return mask
 
