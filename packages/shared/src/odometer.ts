@@ -19,7 +19,7 @@ const DEFAULT_DAILY: Record<Vehicle['kind'], number> = { car: 35, motorcycle: 25
 /** How far back driving habits count. */
 const HABIT_MS = 90 * DAY_MS
 
-type VehicleOdo = Pick<Vehicle, 'kind' | 'year' | 'start_km' | 'start_at' | 'daily_km'>
+export type VehicleOdo = Pick<Vehicle, 'kind' | 'year' | 'start_km' | 'start_at' | 'daily_km'>
 type EntryOdo = Pick<Entry, 'at' | 'odo_km' | 'odo_source'>
 
 /** About where the odometer of a vehicle this old is, to the nearest thousand. */
@@ -35,7 +35,7 @@ export function kmForAge(kind: Vehicle['kind'], year: number | null, at: number)
  * Where a vehicle started in Kete. Nobody has a three year old car at zero, so a
  * zero there means the odometer was left out, and its age says more.
  */
-function startOf(vehicle: VehicleOdo): Reading & { known: boolean } {
+export function startOf(vehicle: VehicleOdo): Reading & { known: boolean } {
   const guess = vehicle.start_km === 0 ? kmForAge(vehicle.kind, vehicle.year, vehicle.start_at) : 0
   return { at: vehicle.start_at, km: vehicle.start_km || guess, known: guess === 0 }
 }

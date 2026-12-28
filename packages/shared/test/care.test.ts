@@ -63,6 +63,16 @@ test('never told when it was last done: counted from when the vehicle was added'
   assert.equal(status.urgency, 'later')
 })
 
+test('a car that joins at 38,200 km has its 40,000 km service next', () => {
+  const joined = { ...myvi, start_km: 38_200 }
+  const status = careStatus(reminder({}), joined, [], context({ kmNow: 38_200 }))
+  assert.deepEqual([status.milestoneKm, status.kmLeft], [40_000, 1_800])
+  // The odometer was left out: its age says about 45,000.
+  const unsaid = { ...myvi, start_km: 0, start_at: at('2026-12-28') }
+  const guessed = careStatus(reminder({}), unsaid, [], context({ kmNow: 45_000 }))
+  assert.deepEqual([guessed.milestoneKm, guessed.kmLeft], [50_000, 5_000])
+})
+
 test('a date the driver typed is used until something newer is logged', () => {
   const typed = reminder({
     item: 'tyres',

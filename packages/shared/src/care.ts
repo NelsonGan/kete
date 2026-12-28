@@ -1,3 +1,4 @@
+import { startOf, type VehicleOdo } from './odometer.ts'
 import type { Entry, EntryOf, Reminder, Vehicle } from './schema.ts'
 import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
 
@@ -53,7 +54,7 @@ const roundTo = (value: number, step: number) => Math.round(value / step) * step
 
 function lastDone(
   reminder: Reminder,
-  vehicle: Pick<Vehicle, 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo,
   entries: readonly Entry[],
   context: CareContext,
 ): DoneAt {
@@ -79,12 +80,17 @@ function lastDone(
   if (typed) return typed
   // Never told: count from the day the vehicle was added, so the app asks in
   // good time instead of claiming something is overdue.
-  return { km: reminder.last_km ?? vehicle.start_km, on: dateOf(vehicle.start_at), entryId: null }
+  const start = startOf(vehicle).km
+  // Workshops go by round numbers: a car that came at 38,200 had its 30,000 km
+  // service, or is taken to, and 40,000 is next. Not 48,200.
+  const round = reminder.item === SERVICE && vehicle.kind === 'car' && reminder.every_km
+  const since = round ? Math.floor(start / round) * round : start
+  return { km: reminder.last_km ?? since, on: dateOf(vehicle.start_at), entryId: null }
 }
 
 export function careStatus(
   reminder: Reminder,
-  vehicle: Pick<Vehicle, 'kind' | 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo,
   entries: readonly Entry[],
   context: CareContext,
 ): CareStatus {
@@ -152,7 +158,7 @@ export function careStatus(
 /** Everything being tracked for a vehicle, most pressing first. */
 export function careList(
   reminders: readonly Reminder[],
-  vehicle: Pick<Vehicle, 'id' | 'kind' | 'start_km' | 'start_at'>,
+  vehicle: VehicleOdo & Pick<Vehicle, 'id'>,
   entries: readonly Entry[],
   context: CareContext,
 ): CareStatus[] {

@@ -22,7 +22,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TextInput, View } from 'react-native'
+import { Keyboard, TextInput, View } from 'react-native'
 import {
   loadCatalogue,
   useActions,
@@ -101,6 +101,11 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
 
   const [step, setStep] = useState<'about' | 'style'>('about')
   const [picking, setPicking] = useState(false)
+  const pick = () => {
+    // Or it comes back when the list closes, over the rest of the form.
+    Keyboard.dismiss()
+    setPicking(true)
+  }
   const [kind, setKind] = useState<VehicleKind>('car')
   const [plate, setPlate] = useState('')
   const [missing, setMissing] = useState(false)
@@ -242,13 +247,13 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
           setPlate(text)
           setMissing(false)
         }}
-        onSubmit={() => (model || typed !== null ? undefined : setPicking(true))}
+        onSubmit={() => (model || typed !== null ? undefined : pick())}
       />
       <PickField
         label={t(kind === 'car' ? 'vehicle.car' : 'vehicle.motorcycle')}
         value={spec ? `${spec.make} ${spec.model.name}` : typed}
         placeholder={t('vehicle.pick')}
-        onPress={() => setPicking(true)}
+        onPress={pick}
       />
       {model ? (
         <Section title={t('vehicle.year')}>
