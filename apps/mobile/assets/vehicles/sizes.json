@@ -44,23 +44,23 @@
   "kapcai": {
     "width": 760,
     "height": 463,
-    "rearX": 0.183,
-    "frontX": 0.861,
-    "radius": 0.1375
+    "rearX": 0.20926,
+    "frontX": 0.84811,
+    "radius": 0.14245
   },
   "sport": {
     "width": 760,
     "height": 447,
-    "rearX": 0.173,
-    "frontX": 0.854,
-    "radius": 0.1505
+    "rearX": 0.19365,
+    "frontX": 0.85794,
+    "radius": 0.14706
   },
   "scooter": {
     "width": 760,
     "height": 459,
-    "rearX": 0.19579,
-    "frontX": 0.84577,
-    "radius": 0.12943
+    "rearX": 0.21518,
+    "frontX": 0.8407,
+    "radius": 0.11537
   },
   "top": {
     "width": 980,

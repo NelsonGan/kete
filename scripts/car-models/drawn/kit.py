@@ -294,7 +294,7 @@ def panel(v, spec):
     g = f'<path d="{d}" fill="{fill}"/>'
     frame = spec.get("frame")
     if frame:
-        g += f'<path d="{d}" fill="none" stroke="{"url(#chrome)" if frame == "chrome" else "#101113"}" stroke-width="{spec.get("frameWidth", 4)}" stroke-linejoin="round"/>'
+        g += f'<path d="{d}" fill="none" stroke="{"url(#chrome)" if frame in ("chrome", "silver") else "#101113"}" stroke-width="{spec.get("frameWidth", 4)}" stroke-linejoin="round"/>'
     for bar in spec.get("bars", []):
         # A gradient has nothing to run across on a line that is dead straight up or level.
         if len({p[0] for p in bar}) == 1 or len({p[1] for p in bar}) == 1:
@@ -344,11 +344,15 @@ def glazing(car):
         "plates": [car["front"].get("plate"), car["rear"].get("plate")],
         "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
     }
+    # How high the side windows reach all along the car, with the seal round them.
+    panes = along(s["windows"])
+    tops = [height_at([*panes, panes[0]], x) for x in range(101)]
+    found["windows"] = [0 if top is None else round(top + 0.6, 2) for top in tops]
     line = along([[p[0], p[1], *p[2:]] for p in s["outline"]])
     for name, x, sign in (("front", s["windscreen"], 1), ("rear", s["rearscreen"], -1)):
         glass, body = car[name]["glass"], [[p[0], p[1]] for p in along(car[name]["outline"])]
         foot, top = min(p[1] for p in glass), max(p[1] for p in glass)
-        if x[0] is None or (name == "rear" and "bed" in car):
+        if x[0] is None:
             continue
         deep = car.get("wrap", [2.6, 1.0])[0 if sign > 0 else 1]
         rows = []
@@ -408,7 +412,8 @@ def draw_side(s, L, H, tyre, screens):
         v.add(f'<g clip-path="url(#{clip})" fill="none" stroke="#2a2c2f"><circle cx="{rx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><circle cx="{fx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><path d="M{rx:.0f} {sy - w / 2:.1f}H{fx:.0f}" stroke-width="{w}"/></g>')
     dense = along(top)
     for name, sign in (("front", 1), ("rear", -1)):
-        rows = [q for q in screens.get(name, {}).get("rows", []) if q[0] <= screens[name]["top"] + 1]
+        # Its foot is left to the end view: a tip here would show below the glass.
+        rows = [q for q in screens.get(name, {}).get("rows", []) if screens[name]["foot"] + 2.5 <= q[0] <= screens[name]["top"] + 1]
         if len(rows) < 3:
             continue
         ring = [[reach(dense, q[0], sign) + sign, q[0]] for q in rows]
@@ -429,7 +434,10 @@ def draw_side(s, L, H, tyre, screens):
     for hx, hy, *look in s.get("handles", []):
         x, y = v.x + hx * v.sx, v.y - hy * v.sy
         if look:
-            v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="{"url(#silver)" if look[0] == "chrome" else "#1d1f21"}"/>')
+            if look[0] == "chrome":
+                v.add(f'<rect x="{x - 28:.1f}" y="{y - 4:.1f}" width="56" height="8" rx="4" fill="url(#silver)" stroke="#70767c" stroke-width="1"/>')
+            else:
+                v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="#1d1f21"/>')
             continue
         v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d4"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfa" stroke="#8f959a" stroke-width="1.1"/>')
     for p in s.get("panels", []):
@@ -462,13 +470,24 @@ def draw_end(s, W, H, cx, top, rear=False, tyre=300):
         v.both(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
 
     def whole(points):
+        """The half and its reflection, from the middle round to the middle."""
+        middle = [i for i, p in enumerate(points) if abs(p[0]) < 0.01]
+        if middle and (middle[0] != 0 or (len(middle) > 1 and middle[-1] != len(points) - 1)):
+            start = next((i for i in middle if (i + 1) % len(points) not in middle), middle[0])
+            points = [*points[start:], *points[:start]]
         return [*points, *[[-p[0], *p[1:]] for p in points[::-1] if p[0] > 0.01]]
 
     for p in s.get("panels", []):
         # A panel that starts in the middle is one piece across the car.
         middle = min(abs(q[0]) for q in p["at"]) < 0.01
         if middle:
-            bars = [[*[[-q[0], *q[1:]] for q in b[::-1] if q[0] > 0.01], *b] for b in p.get("bars", [])]
+            bars = []
+            for b in p.get("bars", []):
+                b = b[::-1] if b[-1][0] < b[0][0] else b
+                across = [[-q[0], *q[1:]] for q in b[::-1] if q[0] > 0.01]
+                # A level bar runs across the car. Any other is one of a pair.
+                level = max(q[1] for q in b) - min(q[1] for q in b) < 2 and b[-1][0] - b[0][0] > 5
+                bars += [[*across, *b]] if b[0][0] < 0.01 or level else [b, across]
             v.add(f'<g clip-path="url(#{clip})">{panel(v, {**p, "at": whole(p["at"]), "bars": bars})}</g>')
         else:
             v.both(f'<g clip-path="url(#{clip})">{panel(v, p)}</g>')
@@ -492,6 +511,8 @@ def draw_end(s, W, H, cx, top, rear=False, tyre=300):
         v.add(f'<path d="M{v.x + 18 * v.sx:.0f} {foot_y + 2:.0f}L{v.x + 13 * v.sx:.0f} {foot_y - 10:.0f}L{v.x - 36 * v.sx:.0f} {foot_y - 7:.0f}" fill="none" stroke="#0b0c0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
     if s.get("stop"):
         x, y, w = s["stop"]
+        # Any higher and it lies on the roof.
+        y = min(y, max(ys) + 1)
         v.add(f'<rect x="{v.x - w * v.sx:.0f}" y="{v.y - y * v.sy - 4:.0f}" width="{2 * w * v.sx:.0f}" height="8" rx="3" fill="#8f1019" stroke="#3b080c"/>')
     return v
 
@@ -544,15 +565,21 @@ def plan_of(car):
         back = min(p[0] for p in lamp["at"])
         inner = min(p[0] for p in front["lamp"]["at"]) if front.get("lamp") else 60
         plan["lamp"] = [[back, 97], [back + 3, 99], [101, 101], [101, max(inner, 30)], [97.4, max(inner, 40)], [95.5, 80]]
-    if tail_lamp:
+    # With no boot, what overhead shows above the glass is all roof, to the last corner.
+    boot = rb is not None and rb > 7 or "bed" in car
+    if tail_lamp and boot:
         ahead = max(p[0] for p in tail_lamp["at"])
         inner = min(min(p[0] for p in l["at"]) for l in [car["rear"].get("lamp"), *car["rear"].get("lamps", [])] if l) if car["rear"].get("lamp") or car["rear"].get("lamps") else 60
         plan["tail"] = [[ahead, 99], [-1, 101], [-1, max(inner, 45)], [1.6, max(inner, 48)], [2.6, 86], [ahead, 93]]
-    return {**plan, **car.get("top", {})}
+    plan = {**plan, **car.get("top", {})}
+    if plan.get("roof") and not boot and min(p[0] for p in plan["roof"]) < 14:
+        back = min(p[0] for p in plan["roof"])
+        plan["panels"] = [*plan.get("panels", []), [[-1, 0, "c"], [-1, 101, "c"], [back + 1, 101, "c"], [back + 1, 0, "c"]]]
+    return plan
 
 
 def draw_top(car, L, W, top):
-    s, plan = car["side"], plan_of(car)
+    plan = plan_of(car)
     scale = SIDE_W / L
     v = View(22, top + W * scale / 2, SIDE_W / 100, W * scale / 200, False)
     line = plan["outline"]
@@ -603,7 +630,49 @@ def merge(base, change):
     return change
 
 
-def read(path, below=()):
+def height_at(line, x):
+    """How tall a side view's outline is at a place along it."""
+    tall = [
+        a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+        for a, b in zip(line, line[1:])
+        if a[0] != b[0] and min(a[0], b[0]) <= x <= max(a[0], b[0])
+    ]
+    return max(tall, default=None)
+
+
+def seat_glass(car):
+    """Lifts front and rear glass that hangs lower than the body it stands on.
+
+    The side view says where a windscreen ends. If the end view draws it lower, its
+    foot lands on the bonnet or the boot, however little lower it is.
+    """
+    line = along([[p[0], p[1], *p[2:]] for p in car["side"]["outline"]])
+    for end, key, ahead in (("front", "windscreen", 3), ("rear", "rearscreen", -3)):
+        foot = (car["side"].get(key) or [None, None])[1]
+        glass = (car.get(end) or {}).get("glass")
+        if foot is None or not glass:
+            continue
+        body, beyond = height_at(line, foot), height_at(line, foot + ahead)
+        # On an upright tail or a flat nose there is no such shelf below the glass.
+        if body is None or beyond is None or body - beyond > 4:
+            continue
+        # A bonnet may still rise a little on its way forward.
+        body = max(body, height_at(line, foot + ahead / 3) or 0, beyond)
+        low, high = min(p[1] for p in glass if p[0] < 20), max(p[1] for p in glass)
+        if 0.3 < body - low < 12 and high - body > 8:
+            k = (high - body) / (high - low)
+            glass = [[p[0], high - (high - p[1]) * k, *p[2:]] for p in glass]
+            car = {**car, end: {**car[end], "glass": glass}}
+    return car
+
+
+def read(path):
+    """A description as it is to be drawn."""
+    car = described(path)
+    return seat_glass(car) if "outline" in car.get("side", {}) else car
+
+
+def described(path, below=()):
     """A description, on top of the one it says it is `like`."""
     path = Path(path)
     if path.stem in below:
@@ -611,7 +680,7 @@ def read(path, below=()):
     car = json.loads(path.read_text())
     if "like" not in car:
         return car
-    return merge(read(path.with_name(car.pop("like") + ".json"), (*below, path.stem)), car)
+    return merge(described(path.with_name(car.pop("like") + ".json"), (*below, path.stem)), car)
 
 
 def paint_map(car):

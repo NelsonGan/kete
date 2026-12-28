@@ -146,7 +146,8 @@ class Mesh:
         self.vertices = []
         self.indices = []
 
-    def grid(self, p, uv, kind=0, end=0, top=0, normals=None):
+    def grid(self, p, uv, kind=0, end=0, top=0, normals=None, gap=None):
+        """Rows of points joined up. `gap` says which of its cells stay open."""
         h, w = p.shape[:2]
         if normals is None:
             dy, dx = np.gradient(p, axis=(0, 1))
@@ -161,7 +162,7 @@ class Mesh:
             self.vertices.append(
                 struct.pack("<3h3bB2H2B", *xyz, *n, kind, *st, *weights)
             )
-            if i and j:
+            if i and j and not (gap is not None and gap[j - 1, i - 1]):
                 k = start + j * w + i
                 self.indices.extend([k - w - 1, k - w, k, k, k - 1, k - w - 1])
 
@@ -352,6 +353,9 @@ def gutter(rgb, mask):
         painted = ~dark[top[x] + 2 : top[x] + int(h * 0.15), x]
         edges = np.flatnonzero(np.diff(np.r_[0, painted, 0]))
         starts, ends = edges[::2], edges[1::2]
+        # Paint that starts further down is the body under a black roof.
+        near = starts < h * 0.05
+        starts, ends = starts[near], ends[near]
         if len(starts) and max(ends - starts) > 2:
             i = np.argmax(ends - starts)
             rows[x] += starts[i] + min((ends[i] - starts[i]) * 0.45, h * 0.02)
@@ -412,6 +416,54 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def load_bed(mesh, edge, cab, rail, top, sign):
+    """A pickup's open bed inside the edge of its body: rails, walls and a ribbed floor.
+
+    `edge` runs along the top of the body from the middle of the tailgate to the cab
+    and on to its door. `top` is as high as the tyres come.
+    """
+    up = np.array([0, 1, 0])
+    front = cab - 12
+    floor = rail - np.clip(rail - top - 30, 200, 480)
+
+    def lay(p, normals, dark):
+        p = np.array(p, float)
+        p[..., 2] *= sign
+        normals = np.broadcast_to(np.array(normals, float), p.shape).copy()
+        normals[..., 2] *= sign
+        normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-6)
+        mesh.grid(p, np.zeros((*p.shape[:2], 2)), 4, float(dark), 0, normals)
+
+    # Straight out from the edge, wherever along it.
+    run = np.gradient(edge, axis=0)
+    way = np.c_[-run[:, 2], np.zeros(len(edge)), run[:, 0]]
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6)
+    way[0] = [-1, 0, 0]
+    level = edge * [1, 0, 1] + rail * up
+    # The rail: off the body, over a soft edge and level to the opening.
+    lip, inner = level - 14 * way, level - 70 * way
+    # Round a tight corner the opening may not turn back on itself.
+    most = inner[:, 2].argmax()
+    inner[:, 0] = np.maximum.accumulate(inner[:, 0])
+    inner[: most + 1, 2] = np.maximum.accumulate(np.maximum(inner[: most + 1, 2], 0))
+    lay([edge, lip, inner], [way + up, np.tile(up, (len(edge), 1)), np.tile(up, (len(edge), 1))], False)
+    # Its walls follow the rail as far as the cab, and turn across in front of it.
+    side = inner[:, 0] < front
+    corner = [front, rail, np.interp(front, inner[:, 0], inner[:, 2])]
+    round_ = np.vstack([inner[side], corner])
+    facing = np.vstack([-way[side], [0, 0, -1]]) + 0.2 * up
+    lay([round_, round_ * [1, 0, 1] + floor * up], [facing, facing], True)
+    wide = corner[2]
+    lay([[[front, rail, 0], corner], [[front, floor, 0], [front, floor, wide]]], [-1, 0.2, 0], True)
+    lay([[[front, rail, 0], corner], [[cab + 20, rail, 0], [cab + 20, rail, wide]]], up, False)
+    back = lambda z: float(np.interp(z, round_[:, 2], round_[:, 0]))
+    ribs = np.linspace(0, wide, 6)
+    for a, b in zip(ribs, ribs[1:]):
+        step = (b - a) / 4
+        for z0, z1, y0, y1, lean in ((a, a + step, 14, 14, 0), (a + step, a + 1.4 * step, 14, 0, 1), (a + 1.4 * step, b - 0.4 * step, 0, 0, 0), (b - 0.4 * step, b, 0, 14, -1)):
+            lay([[[back(z0), floor + y0, z0], [front, floor + y0, z0]], [[back(z1), floor + y1, z1], [front, floor + y1, z1]]], [0, 1, 1.6 * lean], True)
+
+
 def build(row, sheet, path):
     s, f, b, t = crop(sheet)
     t, tm = t
@@ -458,7 +510,7 @@ def build(row, sheet, path):
         rail = 1 - mask[:, int(w * 0.15)].argmax() / h
         cab = mask[int((1 - rail - 0.025) * h)].argmax() / w
         levels = np.unique(
-            np.r_[levels, rail + np.array([-0.022, -0.004, 0.002, 0.006])]
+            np.r_[levels, rail + np.array([-0.022, -0.004, 0.002, 0.006, 0.019, 0.021, 0.034])]
         )
     limits = nd.gaussian_filter1d(bounds(mask).astype(float), h * 0.008, axis=0)
     limits = limits[np.clip(((1 - levels) * h).astype(int), 2, h - 3)] / w
@@ -490,6 +542,9 @@ def build(row, sheet, path):
     shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
     over = gutter(rgb, mask)
     joins, posts = screens(told, levels)
+    if pickup:
+        # The back of the cab has its glass well clear of the bed.
+        joins[0][2][levels < rail + 0.02] = 0
     anchor = told["mirror"]
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
@@ -545,10 +600,6 @@ def build(row, sheet, path):
             end = np.where(y > 0.625, smoothstep(0.22, 0.65, end), end)
             # Overhead, the pillars are a thin line beside dark glass.
             pillar = np.r_[np.zeros(6), 0.5, np.ones(8)] * screen * (y < 0.975)
-            if pickup and not face:
-                bed = (x <= cab + 0.005) & (y > rail - 0.022) & (y <= rail + 0.006)
-                end = np.where(bed & (z < 0.82), 1, end)
-                top = np.where(bed & (z < 0.82), 1, top)
             p = np.stack([(x - 0.5) * L, y * H, z * W / 2 * sign], axis=2)
             across = x.copy()
             middle = edge + direction * (back + 0.45 * post)
@@ -571,6 +622,10 @@ def build(row, sheet, path):
         dy, dx = np.gradient(p, axis=(0, 1))
         normal = np.cross(dx, dy) * sign
         normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
+        # The rows close in on one point on top, too near each other to tell a slope by.
+        crest = smoothstep(0.975, 0.993, p[:, :, 1:2] / H)
+        normal += ([0, 1, 0] - normal) * crest
+        normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-6)
         normal[:, [0, -1], 2] = 0
         normal[-1] = [0, 1, 0]
         # Whatever lies flat above the glass is roof, and only the overhead view has
@@ -591,10 +646,15 @@ def build(row, sheet, path):
         flat *= 1 - smoothstep(rim - 0.07, rim - 0.01, across) * (
             (p[:, :, 1] / H > 0.8) & (p[:, :, 1] / H < 0.975)
         )
-        if not pickup:
-            flat *= 1 - ring[:, :, 7]
-            ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
-            ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
+        # Below the top of a side window it is glass, however round the cabin is. What
+        # lies flat beside it is the roof all the same.
+        glazed = np.interp(p[:, :, 0] / L + 0.5, np.linspace(0, 1, 101), told["windows"]) / 100
+        clear = smoothstep(glazed - 0.004, glazed + 0.01, p[:, :, 1] / H)
+        clear = np.maximum(clear, smoothstep(0.72, 0.86, normal[:, :, 1]))
+        flat *= clear
+        flat *= 1 - ring[:, :, 7]
+        ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
+        ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
         ring[:, :, 6] *= 1 - ring[:, :, 7]
         tall = p[:, :, 1] / H
         ring[:, :, 6] *= 1 - smoothstep(rim - 0.13, rim - 0.05, across) * (
@@ -609,11 +669,25 @@ def build(row, sheet, path):
         ring[:, :, 6] = np.maximum(ring[:, :, 6], cowl)
         # The edge of the roof is lower in the side drawing than the roof is, among the
         # window seals. It takes the paint over them.
-        lift = smoothstep(0.45, 0.75, normal[:, :, 1]) * smoothstep(0.84, 0.9, tall)
+        lift = smoothstep(0.45, 0.75, normal[:, :, 1]) * smoothstep(0.84, 0.9, tall) * clear
         lift *= 1 - np.maximum(ring[:, :, 5], ring[:, :, 6])
         strip = np.interp(ring[:, :, 3], np.linspace(0, 1, w), over)
         ring[:, :, 4] += (strip - ring[:, :, 4]) * lift
-        mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal)
+        gap = None
+        if pickup:
+            # From the body up to the cab there is nothing but the bed.
+            gap = np.zeros((len(p) - 1, p.shape[1] - 1), bool)
+            under = np.searchsorted(levels, rail)
+            rear_half = parts[0].shape[1]
+            behind = p[under, : rear_half - 1, 0] < (cab - 0.5) * L
+            gap[under, : rear_half - 1] = behind
+            # As far as the cab's own points start, or a sliver stays open beside it.
+            reach = p[under, :, 0] <= p[under + 1, rear_half, 0] + 1
+            reach[1:] |= reach[:-1]
+            edge = p[under, reach] * [1, 1, sign]
+            tyres = 2 * max(r for _, r in axles)
+            load_bed(mesh, edge, (cab - 0.5) * L, levels[under] * H, tyres, sign)
+        mesh.grid(p, ring[:, :, 3:5], 0, ring[:, :, 5], ring[:, :, 6], normal, gap)
 
     def resize(im, width):
         return cv2.resize(im, (width, 448), interpolation=cv2.INTER_AREA)
