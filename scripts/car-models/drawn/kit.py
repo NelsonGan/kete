@@ -412,7 +412,8 @@ def draw_side(s, L, H, tyre, screens):
         v.add(f'<g clip-path="url(#{clip})" fill="none" stroke="#2a2c2f"><circle cx="{rx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><circle cx="{fx:.1f}" cy="{ground - r:.1f}" r="{arch + w / 2:.1f}" stroke-width="{w}"/><path d="M{rx:.0f} {sy - w / 2:.1f}H{fx:.0f}" stroke-width="{w}"/></g>')
     dense = along(top)
     for name, sign in (("front", 1), ("rear", -1)):
-        rows = [q for q in screens.get(name, {}).get("rows", []) if q[0] <= screens[name]["top"] + 1]
+        # Its foot is left to the end view: a tip here would show below the glass.
+        rows = [q for q in screens.get(name, {}).get("rows", []) if screens[name]["foot"] + 2.5 <= q[0] <= screens[name]["top"] + 1]
         if len(rows) < 3:
             continue
         ring = [[reach(dense, q[0], sign) + sign, q[0]] for q in rows]
@@ -645,7 +646,7 @@ def seat_glass(car):
     The side view says where a windscreen ends. If the end view draws it lower, its
     foot lands on the bonnet or the boot, however little lower it is.
     """
-    line = car["side"]["outline"]
+    line = along([[p[0], p[1], *p[2:]] for p in car["side"]["outline"]])
     for end, key, ahead in (("front", "windscreen", 3), ("rear", "rearscreen", -3)):
         foot = (car["side"].get(key) or [None, None])[1]
         glass = (car.get(end) or {}).get("glass")
@@ -655,8 +656,10 @@ def seat_glass(car):
         # On an upright tail or a flat nose there is no such shelf below the glass.
         if body is None or beyond is None or body - beyond > 4:
             continue
+        # A bonnet may still rise a little on its way forward.
+        body = max(body, height_at(line, foot + ahead / 3) or 0, beyond)
         low, high = min(p[1] for p in glass if p[0] < 20), max(p[1] for p in glass)
-        if 1 < body - low < 12 and high - body > 8:
+        if 0.3 < body - low < 12 and high - body > 8:
             k = (high - body) / (high - low)
             glass = [[p[0], high - (high - p[1]) * k, *p[2:]] for p in glass]
             car = {**car, end: {**car[end], "glass": glass}}
