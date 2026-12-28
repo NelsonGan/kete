@@ -19,7 +19,7 @@ export interface Packed {
 }
 /** The whole catalogue, and the drawings to fall back to. */
 export type ListFile = Packed & {
-  shapes: Record<Shape, { aspect: number; paints: Record<string, Picture> }>
+  shapes: Record<Shape, { paints: Record<string, Picture> }>
 }
 /** A drawing by the colour it is in: small for the list, large for the dial. */
 export type Picture = [small: string, large: string]

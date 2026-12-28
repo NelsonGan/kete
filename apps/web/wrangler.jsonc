@@ -15,10 +15,11 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
-    "not_found_handling": "404-page",
-    // Files under a hash are served without running any code. The rest pass through the
-    // Worker, so that www can be sent to the address without it.
-    "run_worker_first": ["/*", "!/_a/*"]
+    // The pages pass through the Worker first, so that www can be sent to the address
+    // without it. Everything else is a file and runs no code, or is missing, and then
+    // comes to the Worker too. A `!` pattern would keep a missing file from it.
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/en/*", "/ms/*", "/zh/*"]
   },
   // Prices, the two documents and the 3D drawings come from here.
   "services": [{ "binding": "API", "service": "kete-api" }]

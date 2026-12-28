@@ -6,9 +6,9 @@ import { PAINTS, SHAPES } from '@kete/shared'
 import { build, transform } from 'esbuild'
 import sharp from 'sharp'
 import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
-import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import { copies } from '../src/copy/index.ts'
 import { type ListFile, type Picture, pack } from '../src/list.ts'
+import { BORROWED, isBorrowed } from '../src/model.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
@@ -57,15 +57,17 @@ if (!script) throw new Error('No script was built')
 /** The app icon, from the app. */
 const icon = sharp(join(root, '../mobile/assets/icons/icon.png'))
 
-// The drawings the app falls back to for a model with no 3D one, from the app's own files.
+// What stands in for a model with no 3D drawing: the app's own files, and for the bodies
+// it has none for, the ones scripts/art.ts drew.
 const shapes = {} as ListFile['shapes']
 await Promise.all(
-  [...new Set(Object.values(SHAPES))].map(async (shape) => {
+  [...new Set([...Object.values(SHAPES), ...BORROWED])].map(async (shape) => {
     const paints: Record<string, Picture> = {}
-    shapes[shape] = { aspect: sizes[shape].width / sizes[shape].height, paints }
+    shapes[shape] = { paints }
+    const folder = isBorrowed(shape) ? 'public/shapes' : '../mobile/assets/vehicles'
     await Promise.all(
       Object.entries(PAINTS).map(async ([paint, hex]) => {
-        const file = readFileSync(join(root, '../mobile/assets/vehicles', shape, `${paint}.webp`))
+        const file = readFileSync(join(root, folder, shape, `${paint}.webp`))
         const small = await sharp(file).resize({ width: 176 }).webp({ quality: 72 }).toBuffer()
         paints[hex] = [
           url(`shape/${shape}-${paint}-s.webp`, small),

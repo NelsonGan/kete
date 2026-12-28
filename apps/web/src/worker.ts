@@ -97,6 +97,18 @@ async function prices(request: Request, env: Env): Promise<Response> {
   return Response.json(rates, { headers: { 'cache-control': 'public, max-age=900' } })
 }
 
+/**
+ * Never kept. While a deploy spreads, a script can be asked for where it has not arrived
+ * yet, and files under a hash are otherwise kept for a year.
+ */
+async function missing(url: URL, env: Env): Promise<Response> {
+  const page = await env.ASSETS.fetch(new Request(new URL('/404/', url)))
+  const headers = new Headers(page.headers)
+  headers.set('cache-control', 'no-store')
+  headers.delete('etag')
+  return new Response(page.ok ? page.body : 'Not found', { status: 404, headers })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method !== 'GET' && request.method !== 'HEAD')
@@ -117,6 +129,7 @@ export default {
     // The two documents and the 3D drawings are the API Worker's, and stay in one place.
     if (/^\/(?:privacy|terms|cars\/[^/]+)$/.test(url.pathname))
       return env.API.fetch(new Request(url, { method: request.method }))
-    return env.ASSETS.fetch(request)
+    const file = await env.ASSETS.fetch(request)
+    return file.status === 404 ? missing(url, env) : file
   },
 }

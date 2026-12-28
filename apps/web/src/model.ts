@@ -8,12 +8,18 @@ import {
   type Region,
   type Reminder,
   regionOfPlate,
-  type SHAPES,
+  SHAPES,
   type VehicleKind,
 } from '@kete/shared'
 
-/** The drawings the app falls back to, one for each sort of body. */
-export type Shape = (typeof SHAPES)[Body]
+/** Bodies the app's plain drawings do not have, so another car's 3D one stands in. */
+export const BORROWED = ['coupe', 'van', 'wagon'] as const
+type Borrowed = (typeof BORROWED)[number]
+/** What to show of a model with no 3D drawing, one for each sort of body. */
+export type Shape = (typeof SHAPES)[Body] | Borrowed
+export const isBorrowed = (body: Body): body is Borrowed =>
+  (BORROWED as readonly Body[]).includes(body)
+export const shapeOf = (body: Body): Shape => (isBorrowed(body) ? body : SHAPES[body])
 
 /** One engine in one shape of a model, with what it costs to run worked out. */
 export interface Ride {

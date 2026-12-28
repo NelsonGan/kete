@@ -1,10 +1,11 @@
+import { type Body, drawnLook } from '@kete/shared'
 import { load } from '../../../mobile/src/ui/car/format.ts'
 import { create, type Model } from '../../../mobile/src/ui/car/renderer.ts'
 
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
   /** Its length over its height, or null when another was asked for before it arrived. */
-  load(look: string): Promise<number | null>
+  load(look: string, body: Body): Promise<number | null>
   face(paint: string, fade: boolean): void
   /** Puts a number plate on both ends, on this vehicle and on any after it. */
   wear(text: string, ev: boolean): void
@@ -183,7 +184,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   })
 
   return {
-    async load(look) {
+    async load(wanted, body) {
       request += 1
       const mine = request
       index ??= fetch('/cars/index.json').then((r) => {
@@ -194,8 +195,11 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       index.catch(() => {
         index = null
       })
-      const version = (await index)[look]
-      if (!version) throw new Error(`Not drawn: ${look}`)
+      const drawn = await index
+      // Its own drawing, or as the app does: another version of the model, or its sort.
+      const look = drawnLook(wanted, drawn, body)
+      if (!look) throw new Error(`Not drawn: ${wanted}`)
+      const version = drawn[look]
       const file = async (ext: string) => {
         const reply = await fetch(`/cars/${look}.${version}.${ext}`)
         if (!reply.ok) throw new Error(`${reply.status}`)
