@@ -259,7 +259,7 @@ function QuotaCard({ people }: { people: Person[] }) {
   const router = useRouter()
   return (
     <Card
-      className="min-h-[150px] flex-1 gap-3 p-4"
+      className="flex-1 gap-3 p-4"
       onPress={() => router.push('/quota')}
       label={t('garage.quotaLeft')}
     >
