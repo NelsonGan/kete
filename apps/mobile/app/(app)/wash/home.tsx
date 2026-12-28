@@ -74,7 +74,8 @@ function HomeWash({ vehicle }: { vehicle: Vehicle }) {
         type: 'home',
         by: 'me',
         extras: [],
-        minutes: Math.max(1, Math.round(seconds / 60)),
+        // A wash left running for a week is more minutes than the server takes.
+        minutes: Math.min(10_000, Math.max(1, Math.round(seconds / 60))),
       },
     }
     saveEntry(entry)

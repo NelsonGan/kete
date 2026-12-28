@@ -44,6 +44,7 @@ test('the first wrong field is named', () => {
   assert.equal(bad({ ...good, detail: { litres_ml: 1 } }), 'detail.grade')
   assert.equal(bad({ ...good, kind: 'nonsense' }), 'kind')
   assert.equal(bad({ ...good, detail: { ...good.detail, budi_ml: 99_000 } }), 'detail.budi_ml')
+  assert.equal(bad(fill('2026-12-28', 58_630, 1_000.01)), 'detail.litres_ml')
 })
 
 test('unknown columns are dropped, unknown details are kept', () => {

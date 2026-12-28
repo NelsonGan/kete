@@ -13,7 +13,7 @@ test('what a workshop is called cannot become markup', () => {
         where: '<img src=x onerror=1> & Sons',
       },
     ],
-    heads: { date: 'Date', km: 'Odometer', what: 'Done', where: 'Where' },
+    heads: { date: 'Date', km: 'Odometer', what: 'Done' },
     foot: 'Recorded by its owner in Kete.',
   })
   expect(html).toContain('VJY 4827')

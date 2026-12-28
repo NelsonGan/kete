@@ -2,33 +2,22 @@ import { claimRate, type EntryOf, formatKm, formatRm, isWork, type Vehicle } fro
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useEntries } from '@/data'
-import { recentTrips, tripName } from '@/features/claims/trips'
+import { useEntries } from '@/data'
+import { recentTrips, tripName, useUsualDriver } from '@/features/claims/trips'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { AmountSheet } from '@/features/log/Paid'
-import { Dot, PhotoRow, WhenRow } from '@/features/log/parts'
+import { PersonRow } from '@/features/log/PersonRow'
+import { Dot, PhotoRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
-import {
-  Button,
-  Card,
-  Chip,
-  ChipScroll,
-  Field,
-  Num,
-  Row,
-  Rows,
-  Ruler,
-  Screen,
-  Text,
-  TopBar,
-} from '@/ui'
+import { NoVehicle } from '@/features/NoVehicle'
+import { Button, Card, Chip, ChipScroll, Field, Num, Row, Rows, Ruler, Screen, Text } from '@/ui'
 
 export default function WorkRoute() {
   const target = useLogTarget()
   const existing = target.existing?.kind === 'work' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <WorkForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -47,10 +36,10 @@ function WorkForm({
   draft: Draft
 }) {
   const { t } = useTranslation()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const entries = useEntries(vehicle.id)
   const form = useLogForm({ vehicle, existing, draft, poi: null, kinds: ['work'] })
+  const usual = useUsualDriver(vehicle)
   const recent = useMemo(() => recentTrips(entries.filter(isWork)), [entries])
   const was = existing?.detail
   const [from, setFrom] = useState(was?.from ?? '')
@@ -62,10 +51,10 @@ function WorkForm({
   const [sheet, setSheet] = useState<'rate' | 'extras' | null>(null)
   const total = Math.round(km * (rate ?? 0)) + extras
 
-  const save = () => {
+  const made = () => {
     const text = (key: 'from' | 'to' | 'purpose', value: string) =>
       value.trim() ? { [key]: value.trim() } : {}
-    const entry = form.build(
+    return form.build(
       0,
       {
         km,
@@ -77,10 +66,14 @@ function WorkForm({
       },
       'work',
     )
+  }
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
     // The rate is the employer's, so it is asked for once. Fixing an old trip leaves it alone.
     const keep = !existing && rate !== null && rate !== vehicle.claim_sen
-    saveEntry(entry, keep ? [{ table: 'vehicle', put: { ...vehicle, claim_sen: rate } }] : [])
-    finish(entry.id)
+    const also = keep ? [{ table: 'vehicle' as const, put: { ...vehicle, claim_sen: rate } }] : []
+    if (form.save(entry, also)) finish(entry.id)
   }
   return (
     <Screen
@@ -89,7 +82,7 @@ function WorkForm({
       footer={
         <Button
           title={total > 0 ? t('claims.save', { amount: formatRm(total) }) : t('save')}
-          disabled={km <= 0}
+          disabled={km <= 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -124,6 +117,7 @@ function WorkForm({
           format={formatKm}
         />
       </Card>
+      <Refused field={wrong} />
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Field label={t('claims.from')} value={from} onChangeText={setFrom} maxLength={80} />
@@ -155,6 +149,15 @@ function WorkForm({
             chevron
             onPress={() => setSheet('extras')}
           />
+          {form.people.length > 1 ? (
+            <PersonRow
+              people={form.people}
+              value={form.person ?? usual}
+              title={t('claims.driver')}
+              nobody={null}
+              onChange={form.setPerson}
+            />
+          ) : null}
           <WhenRow at={form.at} onChange={form.setAt} />
           <PhotoRow garage={vehicle.garage_id} media={form.media} onChange={form.setMedia} />
         </Rows>

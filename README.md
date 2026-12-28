@@ -48,6 +48,9 @@ Cloudflare account, so it is not written down in this repository.
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
 - **Every number is worked out in `packages/shared`** from the entries. Totals and
   averages are never stored, so correcting an entry corrects everything after it.
+- **A vehicle's expiry dates are stored on it**, because a driver can type them with no
+  record behind them. `settleExpiry` moves them when a renewal or a paper is saved,
+  corrected or deleted.
 - **A guess is stored as a guess.** An odometer nobody read has
   `odo_source: 'guess'`. It places the entry on the logbook's scale and is never
   used to work out fuel use.

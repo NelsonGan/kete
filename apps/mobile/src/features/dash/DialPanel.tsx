@@ -57,7 +57,8 @@ export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
           width={width}
           labels={labels}
           long={[0, 0.5, 1, ...labels.map((l) => l.at)]}
-          spoken={`${said.label} ${said.value} ${said.unit}`}
+          // Every one of these is worked out, so it is said the way it is shown.
+          spoken={`${said.label}, ${t('about')} ${said.value} ${said.unit}`}
         >
           <SpinArt vehicle={vehicle} width={width * 0.8} dark={scheme === 'dark'} />
         </Dial>

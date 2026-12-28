@@ -378,8 +378,10 @@ const oneOfOpt = (values: readonly string[]): FieldSpec => ({ t: 'enum', values,
 /** 1 January 2000 to 2100. Wide enough for any real entry, narrow enough to catch seconds. */
 const at = int(946_684_800_000, 4_102_444_800_000)
 const atOpt = intOpt(946_684_800_000, 4_102_444_800_000)
-const MAX_SEN = 100_000_000
-const MAX_KM = 2_000_000
+export const MAX_SEN = 100_000_000
+export const MAX_KM = 2_000_000
+export const MAX_LITRES_ML = 1_000_000
+export const MAX_ENERGY_WH = 1_000_000
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -411,7 +413,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
   }
   switch (row.kind as EntryKind) {
     case 'fuel':
-      need(isInt(d.litres_ml, 0, 1_000_000), 'litres_ml')
+      need(isInt(d.litres_ml, 0, MAX_LITRES_ML), 'litres_ml')
       need((GRADES as readonly unknown[]).includes(d.grade), 'grade')
       need(isInt(d.budi_ml, 0, d.litres_ml as number), 'budi_ml')
       need(isNum(d.price_sen, 0, 10_000), 'price_sen')
@@ -420,7 +422,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       optional('missed_before', (v) => typeof v === 'boolean')
       break
     case 'charge':
-      need(isInt(d.energy_wh, 0, 1_000_000), 'energy_wh')
+      need(isInt(d.energy_wh, 0, MAX_ENERGY_WH), 'energy_wh')
       need((CHARGE_PLACES as readonly unknown[]).includes(d.place), 'place')
       optional('price_sen', (v) => isNum(v, 0, 100_000))
       optional('soc_from', (v) => isInt(v, 0, 100))

@@ -1,24 +1,23 @@
-import type { Vehicle } from '@kete/shared'
+import type { Entry, Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActions } from '@/data'
 import type { Draft } from '@/features/log/draft'
 import { OdometerSheet, type OdometerValue } from '@/features/log/parts'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { useToast } from '@/ui'
 
 /** Just the reading, over whatever screen was showing. */
 export default function OdometerRoute() {
   const { vehicle, draft } = useLogTarget()
-  return vehicle ? <Reading vehicle={vehicle} draft={draft} /> : null
+  return vehicle ? <Reading vehicle={vehicle} draft={draft} /> : <NoVehicle />
 }
 
 function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
   const { t } = useTranslation()
   const router = useRouter()
   const toast = useToast()
-  const { saveEntry } = useActions()
   const form = useLogForm({ vehicle, existing: null, draft, poi: null, kinds: ['odometer'] })
   const [open, setOpen] = useState(true)
   const leave = () => {
@@ -29,8 +28,8 @@ function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
   const save = (value: OdometerValue) => {
     if (value.source === 'guess' || value.km === null) return
     const entry = form.build(0, {}, 'odometer')
-    saveEntry({ ...entry, odo_km: value.km, odo_source: value.source })
-    toast({ title: t('saved') })
+    const saved = form.save({ ...entry, odo_km: value.km, odo_source: value.source } as Entry)
+    if (saved) toast({ title: t('saved') })
   }
   return (
     <OdometerSheet

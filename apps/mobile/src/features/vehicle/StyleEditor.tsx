@@ -69,7 +69,7 @@ export function StyleEditor({
             <Swatch
               key={name}
               color={hex}
-              label={name}
+              label={t(`vehicle.paints.${name}`)}
               on={vehicle.paint === hex}
               onPress={() => onChange({ paint: hex })}
             />
@@ -90,7 +90,7 @@ export function StyleEditor({
             <Swatch
               key={face}
               color={faceSwatch(face)}
-              label={face}
+              label={t(`vehicle.faces.${face}`)}
               on={vehicle.face === face}
               onPress={() => onChange({ face })}
             />

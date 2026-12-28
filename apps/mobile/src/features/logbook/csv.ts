@@ -7,28 +7,32 @@ const cell = (value: string | number | null | undefined): string => {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
-const HEAD = [
-  'Date',
-  'Time',
-  'Plate',
-  'Type',
-  'What',
-  'RM',
-  'Litres',
-  'kWh',
-  'Odometer km',
-  'Odometer guessed',
-  'Place',
-  'Note',
-  'Work km',
-  'Work claim RM',
-]
+/** The columns, in order. Their names are in the copy under `csv`. */
+const COLUMNS = [
+  'date',
+  'time',
+  'plate',
+  'type',
+  'what',
+  'amount',
+  'litres',
+  'energy',
+  'odometer',
+  'guessed',
+  'place',
+  'note',
+  'workKm',
+  'workClaim',
+] as const
+
+type CsvWord = (typeof COLUMNS)[number] | 'yes'
 
 /** Every entry as rows a spreadsheet can add up, oldest first. */
 export function entriesCsv(
   entries: readonly Entry[],
   vehicles: ReadonlyMap<string, Vehicle>,
   nameOf: (entry: Entry) => string,
+  word: (key: CsvWord) => string,
 ): string {
   const rows = [...entries]
     .sort((a, b) => a.at - b.at)
@@ -44,7 +48,7 @@ export function entriesCsv(
         e.kind === 'fuel' ? (e.detail.litres_ml / 1000).toFixed(2) : '',
         e.kind === 'charge' ? (e.detail.energy_wh / 1000).toFixed(2) : '',
         e.odo_km,
-        e.odo_source === 'guess' ? 'yes' : '',
+        e.odo_source === 'guess' ? word('yes') : '',
         e.place_name,
         e.note,
         e.kind === 'work' ? e.detail.km : '',
@@ -54,5 +58,5 @@ export function entriesCsv(
         .join(',')
     })
   // The mark at the front tells Excel it is UTF-8.
-  return `\uFEFF${[HEAD.join(','), ...rows].join('\r\n')}\r\n`
+  return `\uFEFF${[COLUMNS.map((key) => cell(word(key))).join(','), ...rows].join('\r\n')}\r\n`
 }

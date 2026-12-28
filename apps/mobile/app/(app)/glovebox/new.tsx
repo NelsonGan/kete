@@ -1,13 +1,16 @@
 import { DOCUMENT_TYPES, type Document, type DocumentType, type Vehicle } from '@kete/shared'
 import * as DocumentPicker from 'expo-document-picker'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepMedia, useActions, useDriver, usePeople, useTable, useVehicle } from '@/data'
 import { DateRow } from '@/features/log/DateSheet'
+import { type Draft, takeDraft } from '@/features/log/draft'
 import { PersonRow } from '@/features/log/PersonRow'
 import { PhotoRow } from '@/features/log/parts'
+import { NoVehicle } from '@/features/NoVehicle'
 import { blankDocument } from '@/features/papers/papers'
+import { useSettleExpiry } from '@/features/papers/useSettleExpiry'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { reportError } from '@/lib/errors'
@@ -16,7 +19,6 @@ import {
   Card,
   Chip,
   ChipWrap,
-  Empty,
   Field,
   Rows,
   Screen,
@@ -31,21 +33,16 @@ export default function NewPaperRoute() {
   const { id, type } = useLocalSearchParams<{ id?: string; type?: DocumentType }>()
   const existing = useTable('document')[id ?? ''] ?? null
   const current = useThisVehicle()
-  const vehicle = useVehicle(existing?.vehicle_id) ?? current
+  const [draft] = useState(takeDraft)
+  const vehicle = useVehicle(existing?.vehicle_id ?? draft.vehicle_id) ?? current
   if (!vehicle) return <NoVehicle />
-  return <PaperForm vehicle={vehicle} existing={existing} type={type ?? null} />
-}
-
-/** A paper belongs to a vehicle. One shared in keeps until there is one. */
-function NoVehicle() {
-  const { t } = useTranslation()
-  const router = useRouter()
   return (
-    <Screen bar={<TopBar close />}>
-      <Empty icon="garage-fill" title={t('garage.empty')} detail={t('garage.emptyDetail')}>
-        <Button title={t('garage.addFirst')} onPress={() => router.replace('/vehicle/add')} />
-      </Empty>
-    </Screen>
+    <PaperForm
+      vehicle={vehicle}
+      existing={existing}
+      type={type ?? draft.paper ?? null}
+      draft={draft}
+    />
   )
 }
 
@@ -53,24 +50,33 @@ function PaperForm({
   vehicle,
   existing,
   type: asked,
+  draft,
 }: {
   vehicle: Vehicle
   existing: Document | null
   type: DocumentType | null
+  draft: Draft
 }) {
   const { t } = useTranslation()
   const toast = useToast()
   const leave = useLeave()
   const { write } = useActions()
+  const settle = useSettleExpiry()
   const people = usePeople(vehicle.garage_id)
   const driver = useDriver(vehicle)
   const [paper, setPaper] = useState<Document>(
-    () => existing ?? blankDocument(vehicle, asked ?? 'road_tax', driver?.id ?? null),
+    () =>
+      existing ?? {
+        ...blankDocument(vehicle, asked ?? 'road_tax', driver?.id ?? null),
+        until: draft.until ?? null,
+      },
   )
   const set = (change: Partial<Document>) => setPaper((p) => ({ ...p, ...change }))
   const person = people.find((p) => p.id === paper.person_id) ?? null
 
-  const [shared] = useState(() => takeShared('any'))
+  const [shared] = useState(() =>
+    draft.photo ? { uri: draft.photo, pdf: false } : takeShared('any'),
+  )
   useEffect(() => {
     if (!shared) return
     keepMedia(vehicle.garage_id, shared.uri, shared.pdf)
@@ -97,19 +103,9 @@ function PaperForm({
     }
   }
   const save = () => {
-    const field =
-      paper.type === 'insurance'
-        ? 'insurance_until'
-        : paper.type === 'road_tax'
-          ? 'road_tax_until'
-          : null
-    write(
-      { table: 'document', put: { ...paper, title: paper.title?.trim() || null } },
-      // The date on the paper is the date the reminders go by.
-      ...(field && paper.until && (!vehicle[field] || paper.until > vehicle[field])
-        ? [{ table: 'vehicle' as const, put: { ...vehicle, [field]: paper.until } }]
-        : []),
-    )
+    const saved = { ...paper, title: paper.title?.trim() || null }
+    // The date on the paper is the date the reminders go by.
+    write({ table: 'document', put: saved }, ...settle(existing, saved))
     leave()
   }
   const expires = paper.type !== 'grant' && paper.type !== 'receipt'

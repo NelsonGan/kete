@@ -15,14 +15,15 @@ import { useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { jobsFor, useActions, useTable } from '@/data'
+import { jobsFor, useTable } from '@/data'
 import { jobIcon } from '@/features/care/CareCard'
 import type { Draft } from '@/features/log/draft'
 import { FormBar } from '@/features/log/FormBar'
 import { AmountSheet, PaidCard } from '@/features/log/Paid'
-import { OdometerRow, PhotoRow, PlaceRow, WhenRow } from '@/features/log/parts'
+import { OdometerRow, PhotoRow, PlaceRow, Refused, WhenRow } from '@/features/log/parts'
 import { useFinish } from '@/features/log/useFinish'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
+import { NoVehicle } from '@/features/NoVehicle'
 import { useWords } from '@/features/words'
 import {
   Button,
@@ -36,7 +37,6 @@ import {
   Text,
   TileGrid,
   Toggle,
-  TopBar,
 } from '@/ui'
 
 /** What most people come here for, so nobody reads a list of thirty. */
@@ -79,7 +79,7 @@ const FIRST: Record<'car' | 'ev' | 'motorcycle', readonly string[]> = {
 export default function CareRoute() {
   const target = useLogTarget()
   const existing = target.existing?.kind === 'care' ? target.existing : null
-  if (!target.vehicle) return <Screen bar={<TopBar close />} />
+  if (!target.vehicle) return <NoVehicle />
   return (
     <CareForm key={target.vehicle.id} {...target} vehicle={target.vehicle} existing={existing} />
   )
@@ -99,7 +99,6 @@ function CareForm({
   const { t } = useTranslation()
   const words = useWords()
   const params = useLocalSearchParams<{ item?: string }>()
-  const { saveEntry } = useActions()
   const finish = useFinish(existing !== null)
   const form = useLogForm({ vehicle, existing, draft, poi: 'workshop', kinds: ['care'] })
   const reminders = useTable('reminder')
@@ -178,7 +177,7 @@ function CareForm({
           : null
     : null
 
-  const save = () => {
+  const made = () => {
     const entry = form.build(
       paid,
       {
@@ -200,8 +199,13 @@ function CareForm({
       const km = Math.round((entry.odo_km ?? form.expected) / service.every_km) * service.every_km
       if (km > 0) entry.detail = { ...entry.detail, service_km: km }
     }
+    return entry
+  }
+  const wrong = form.refused(made())
+  const save = () => {
+    const entry = made()
     const watch = remind && !existing ? toWatch : []
-    saveEntry(
+    const saved = form.save(
       entry,
       watch.map((w) => ({
         table: 'reminder' as const,
@@ -220,7 +224,7 @@ function CareForm({
         } satisfies Reminder,
       })),
     )
-    finish(entry.id)
+    if (saved) finish(entry.id)
   }
   const priced = pricing === null ? null : items[pricing]
   return (
@@ -229,7 +233,7 @@ function CareForm({
       footer={
         <Button
           title={paid > 0 ? t('log.saveAmount', { amount: formatRm(paid) }) : t('save')}
-          disabled={items.length === 0}
+          disabled={items.length === 0 || wrong !== null}
           onPress={save}
         />
       }
@@ -264,6 +268,7 @@ function CareForm({
         ]}
       />
       <PaidCard value={paid} onChange={setTotal} max={3_000} major={50} step={5} />
+      <Refused field={wrong} />
       {items.length ? (
         <Card className="py-1">
           <Row
