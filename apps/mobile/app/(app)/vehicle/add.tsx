@@ -34,7 +34,7 @@ import { BodyPicker, ChargesAt, type Goes, GoesIn, powerFor } from '@/features/v
 import { ModelSheet } from '@/features/vehicle/ModelSheet'
 import { type Styled, StyleEditor } from '@/features/vehicle/StyleEditor'
 import { today } from '@/lib/dates'
-import { fonts, useTheme } from '@/theme'
+import { useTheme } from '@/theme'
 import {
   Button,
   Card,
@@ -43,7 +43,10 @@ import {
   Empty,
   Field,
   PickField,
+  PlateBlank,
   Progress,
+  plateFont,
+  plateInk,
   Row,
   Rows,
   Screen,
@@ -371,51 +374,34 @@ function PlateInput({
   const { color } = useTheme()
   return (
     <View className="items-center gap-2">
-      <View
-        className="w-full max-w-[340px] flex-row items-center overflow-hidden"
-        style={{
-          height: 88,
-          borderRadius: 16,
-          backgroundColor: ev ? '#FFFFFF' : '#0B0C0E',
-          borderWidth: error ? 3 : 1,
-          borderColor: error ? color.bad : ev ? 'rgba(21,24,29,0.22)' : 'rgba(255,255,255,0.13)',
-        }}
-      >
-        {ev ? (
-          <View
-            className="h-full w-[46px] items-center justify-center"
-            style={{ backgroundColor: '#0A7A43' }}
-          >
-            <Text variant="small" color="#FFFFFF">
-              MAL
-            </Text>
-          </View>
-        ) : null}
-        <TextInput
-          value={value}
-          onChangeText={(text) => onChange(formatPlate(text))}
-          placeholder={t('vehicle.platePlaceholder')}
-          accessibilityLabel={t('vehicle.plate')}
-          placeholderTextColor={ev ? 'rgba(11,12,14,0.24)' : 'rgba(255,255,255,0.28)'}
-          selectionColor={ev ? '#0B0C0E' : '#FFFFFF'}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={PLATE_MAX + 2}
-          returnKeyType="next"
-          onSubmitEditing={onSubmit}
-          allowFontScaling={false}
-          style={{
-            flex: 1,
-            textAlign: 'center',
-            fontFamily: fonts.plate,
-            fontSize: value.length > 9 ? 38 : 50,
-            color: ev ? '#0B0C0E' : '#FFFFFF',
-            padding: 0,
-            includeFontPadding: false,
-          }}
-        />
+      <View className="w-full max-w-[340px]">
+        <PlateBlank ev={ev} height={88} error={error ? color.bad : null}>
+          <TextInput
+            value={value}
+            onChangeText={(text) => onChange(formatPlate(text))}
+            placeholder={t('vehicle.platePlaceholder')}
+            accessibilityLabel={t('vehicle.plate')}
+            placeholderTextColor={ev ? 'rgba(11,12,14,0.24)' : 'rgba(255,255,255,0.28)'}
+            selectionColor={plateInk(ev)}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={PLATE_MAX + 2}
+            returnKeyType="next"
+            onSubmitEditing={onSubmit}
+            allowFontScaling={false}
+            style={{
+              flex: 1,
+              textAlign: 'center',
+              fontFamily: plateFont(ev),
+              fontSize: value.length > 9 ? 48 : 58,
+              color: plateInk(ev),
+              padding: 0,
+              includeFontPadding: false,
+            }}
+          />
+        </PlateBlank>
       </View>
       {error ? (
         <Text variant="small" color={color.bad} accessibilityRole="alert">

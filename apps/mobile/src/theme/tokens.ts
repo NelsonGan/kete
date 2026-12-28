@@ -226,7 +226,11 @@ export const fonts = {
   wide: 'KeteWide-SemiBold',
   narrow: 'KeteNarrow-Medium',
   narrowBold: 'KeteNarrow-SemiBold',
-  plate: 'KetePlate-Bold',
+  /** Numbers on badges: a grade, a kind of charger. */
+  number: 'KetePlate-Bold',
+  /** What an ordinary number plate is lettered in, and an electric one. */
+  plate: 'KetePlate-Road',
+  plateEv: 'KetePlate-Electric',
 } as const
 
 /** The map, drawn in the same greys as everything else. */

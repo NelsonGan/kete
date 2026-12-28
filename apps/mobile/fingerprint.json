@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "465ffca4ab3e650a3638c42ba4a0a2b9a25b1df57fc106374baf5cecfa8c8a38",
+    "hash": "4466777f31a15f59ccc8dfe741056f804c80bea85a0667ff4e1e09a3a0e41149",
     "sources": [
       {
         "type": "contents",
@@ -652,7 +652,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "364531ab23e955c18c19ae9b8fdd3462549e06eeee32e069c31ee83628d5fdaa"
+        "hash": "891c85885c95586eaf24c9f725ece83b53e0d1be1936677113393619fa27fc6b"
       },
       {
         "type": "file",
@@ -677,6 +677,22 @@
           "extra-source"
         ],
         "hash": "22fc8aedcdee38620a9f8263c83c65637ccb1b15cbad4b395c9e1bb2d98466ef"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/fonts/KetePlate-Electric.ttf",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d875b3d835868c1d102c84526bd0223b3d0ad080834195c2821a0f2f70976d83"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/fonts/KetePlate-Road.ttf",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "496d36177c60cd57b449ed5961d75c6c97af237c791a65e01ce8f160506906b9"
       },
       {
         "type": "file",
@@ -970,7 +986,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "fad30e2dc76aa6c6fe6c07fc87a64de34f5141d54d244fe41e7201db7d0c81ef",
+    "hash": "90f66a0fd09dc73736077dd1a6a66053339feef5479056b2e69d5d7d47ef6dbb",
     "sources": [
       {
         "type": "contents",
@@ -1594,7 +1610,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "364531ab23e955c18c19ae9b8fdd3462549e06eeee32e069c31ee83628d5fdaa"
+        "hash": "891c85885c95586eaf24c9f725ece83b53e0d1be1936677113393619fa27fc6b"
       },
       {
         "type": "file",
@@ -1619,6 +1635,22 @@
           "extra-source"
         ],
         "hash": "22fc8aedcdee38620a9f8263c83c65637ccb1b15cbad4b395c9e1bb2d98466ef"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/fonts/KetePlate-Electric.ttf",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d875b3d835868c1d102c84526bd0223b3d0ad080834195c2821a0f2f70976d83"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/fonts/KetePlate-Road.ttf",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "496d36177c60cd57b449ed5961d75c6c97af237c791a65e01ce8f160506906b9"
       },
       {
         "type": "file",

@@ -62,7 +62,9 @@
             "./assets/fonts/KeteWide-SemiBold.ttf",
             "./assets/fonts/KeteNarrow-Medium.ttf",
             "./assets/fonts/KeteNarrow-SemiBold.ttf",
-            "./assets/fonts/KetePlate-Bold.ttf"
+            "./assets/fonts/KetePlate-Bold.ttf",
+            "./assets/fonts/KetePlate-Road.ttf",
+            "./assets/fonts/KetePlate-Electric.ttf"
           ]
         }
       ],
@@ -156,7 +158,9 @@
     ],
     "extra": {
       "router": {},
-      "eas": {}
+      "eas": {
+        "projectId": "4168ba45-369f-48a7-8a28-5b17fbb9709b"
+      }
     }
   }
 }

@@ -69,6 +69,9 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - Colours are roles in `src/theme/tokens.ts`, with a day and a night value.
 - The tab bar is Apple's Liquid Glass on iOS 26 and later, and a solid panel elsewhere.
 - A ruler is for amounts. Give a large one a `step`.
+- A number plate is drawn like the real one: white on black, or the electric plate's
+  black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
+  the plate's millimetres by `scripts/fonts/plate.py`.
 - Copy says what is true and useful. No reassurance and no cheering.
 
 ### Vehicles
@@ -171,8 +174,8 @@ with a default, and never rename, narrow or require one.
 2. Set `otaOrigin` in `apps/mobile/version.json` and `EXPO_PUBLIC_API_URL` in EAS.
    A store build with either missing is refused.
 3. Create the client key with `hot-updater`, and set it in EAS.
-4. Fill in the secrets above, and add the public half of the hand-off key as
-   `.github/keys/store-build-handoff.pem`.
+4. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
+   public half is `.github/keys/store-build-handoff.pem`.
 5. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
    registers it for updates. Google Play receives it as a draft.
 

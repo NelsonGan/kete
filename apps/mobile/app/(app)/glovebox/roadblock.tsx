@@ -28,7 +28,13 @@ function Roadblock({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Screen bar={<TopBar close />}>
       <View className="items-center py-2">
-        <Plate plate={vehicle.plate} ev={vehicle.ev_plate} size="xl" align="center" />
+        <Plate
+          plate={vehicle.plate}
+          ev={vehicle.ev_plate}
+          size="xl"
+          align="center"
+          stacked={vehicle.kind === 'motorcycle'}
+        />
       </View>
       {papers.map((paper) => {
         const good = paper.until !== null && paper.until >= today()

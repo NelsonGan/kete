@@ -229,7 +229,7 @@ function BikeCard({ vehicle }: { vehicle: Vehicle }) {
         className="flex-1 justify-between rounded-card p-3.5"
         style={{ minHeight: 176 }}
       >
-        <Plate plate={vehicle.plate} ev={vehicle.ev_plate} size="sm" />
+        <Plate plate={vehicle.plate} ev={vehicle.ev_plate} size="sm" stacked />
         <View className="items-center py-1">
           <VehicleArt vehicle={vehicle} width={134} dark={scheme === 'dark'} />
         </View>

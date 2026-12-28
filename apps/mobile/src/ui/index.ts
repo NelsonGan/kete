@@ -26,12 +26,12 @@ export {
   Grade,
   gradeLook,
   groupIcon,
-  Plate,
   Plug,
   Tag,
   type Telltale,
   Tile,
 } from './marks'
+export { Plate, PlateBlank, plateFont, plateInk } from './Plate'
 export { Press } from './Press'
 export { Digits, PumpPanel, PumpRow } from './Pump'
 export { RangeTicks } from './RangeTicks'
