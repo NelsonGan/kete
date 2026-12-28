@@ -6,17 +6,19 @@ import { Alert, View } from 'react-native'
 import {
   useCurrentVehicle,
   useEntries,
+  useGarages,
   useSummary,
-  useSync,
   useSyncStatus,
   useVehicles,
 } from '@/data'
 import { useRefusal, useWrite } from '@/data/garage'
+import { garageOf } from '@/data/replica'
 import { CareCard } from '@/features/care/CareCard'
 import { CoverCard, LastFillCard, LastWashCard, MonthCard, PriceCard } from '@/features/dash/cards'
 import { DialPanel } from '@/features/dash/DialPanel'
 import { FillAdviceNotice, ThirstNotice } from '@/features/insights/Insights'
 import { VehicleSheet } from '@/features/log/parts'
+import { GarageLoading } from '@/features/NoVehicle'
 import { ParkedCard } from '@/features/park/ParkedCard'
 import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
@@ -25,7 +27,6 @@ import {
   Button,
   Dial,
   Icon,
-  Loader,
   Notice,
   Plate,
   Press,
@@ -45,9 +46,7 @@ export default function Dash() {
 
 /** Before there is anything to show: the same dial, empty, and one thing to do. */
 function NoVehicle() {
-  const { ready, failed, syncing } = useSyncStatus()
-  const online = useOnline()
-  const sync = useSync()
+  const { ready } = useSyncStatus()
   const { t } = useTranslation()
   const router = useRouter()
   return (
@@ -64,20 +63,8 @@ function NoVehicle() {
       }
     >
       <Unsent />
-      {!ready && failed ? (
-        <View className="gap-3">
-          <Notice look="warn" title={t('sync.failed')} />
-          <Button
-            title={t('retry')}
-            busy={syncing}
-            disabled={!online}
-            onPress={() => void sync()}
-          />
-        </View>
-      ) : !ready && online ? (
-        <View className="items-center py-12">
-          <Loader label={t('loading')} />
-        </View>
+      {!ready ? (
+        <GarageLoading />
       ) : (
         <View className="gap-5 pt-2">
           <View className="gap-1.5">
@@ -97,7 +84,8 @@ function NoVehicle() {
 
 function Unsent() {
   const { t } = useTranslation()
-  const { pending, busy, sync, discard } = useRefusal()
+  const { pending, queue, busy, sync, discard } = useRefusal()
+  const garages = useGarages()
   const router = useRouter()
   const vehicles = useVehicles()
   const write = useWrite()
@@ -107,11 +95,24 @@ function Unsent() {
     pending.refused === 'vehicle_limit' && 'put' in pending && 'plate' in pending.put
       ? pending.put
       : null
-  const others = vehicles.filter((v) => v.garage_id === car?.garage_id && v.id !== car?.id)
+  const garage = garages.find((g) => g.id === garageOf(pending))
+  const canBuy = garage?.role === 'owner' && !garage.pro
+  const refused = new Set(
+    queue.flatMap((q) =>
+      q.table === 'vehicle' && 'put' in q && (q.refused || !q.baseRev) ? [q.put.id] : [],
+    ),
+  )
+  const others = vehicles.filter((v) => v.garage_id === car?.garage_id && !refused.has(v.id))
+  const left = pending.refused === 'not_member'
+  const count = queue.filter((q) => garageOf(q) === garageOf(pending)).length
   const confirmDiscard = () =>
     Alert.alert(
       t('sync.discard'),
-      car && !pending.baseRev ? t('sync.loseCar', { plate: car.plate }) : t('sync.loseEdit'),
+      left
+        ? t('sync.discardAll', { count })
+        : car && !pending.baseRev
+          ? t('sync.loseCar', { plate: car.plate })
+          : t('sync.loseEdit'),
       [
         { text: t('cancel'), style: 'cancel' },
         { text: t('sync.discard'), style: 'destructive', onPress: discard },
@@ -125,9 +126,9 @@ function Unsent() {
         title={t('sync.local')}
         detail={
           car
-            ? t('sync.full', { plate: car.plate })
-            : pending.refused === 'not_member'
-              ? t('sync.left')
+            ? t(canBuy ? 'sync.full' : 'sync.sharedFull', { plate: car.plate })
+            : left
+              ? t('sync.left', { count })
               : pending.refused === 'conflict'
                 ? t('sync.gone')
                 : t('sync.refused')
@@ -135,7 +136,9 @@ function Unsent() {
       />
       {car ? (
         <>
-          <Button size="md" title={t('pro.title')} onPress={() => router.push('/settings/pro')} />
+          {canBuy ? (
+            <Button size="md" title={t('pro.title')} onPress={() => router.push('/settings/pro')} />
+          ) : null}
           {others.length ? (
             <Button look="quiet" size="md" title={t('sync.archive')} onPress={() => choose(true)} />
           ) : null}
@@ -158,14 +161,16 @@ function Unsent() {
         </>
       ) : null}
       <View className="flex-row gap-2">
-        <Button
-          className="flex-1"
-          size="sm"
-          look="quiet"
-          title={t('retry')}
-          busy={busy}
-          onPress={() => void sync()}
-        />
+        {!left ? (
+          <Button
+            className="flex-1"
+            size="sm"
+            look="quiet"
+            title={t('retry')}
+            busy={busy}
+            onPress={() => void sync()}
+          />
+        ) : null}
         <Button
           className="flex-1"
           size="sm"

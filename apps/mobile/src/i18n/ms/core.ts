@@ -40,16 +40,20 @@ export const core: Core = {
 
   sync: {
     gone: 'Rekod ini telah dipadam pada telefon lain.',
-    left: 'Anda tiada lagi akses ke garaj ini.',
+    left_one: 'Anda tiada lagi akses ke garaj ini. {{count}} perubahan belum dihantar.',
+    left_other: 'Anda tiada lagi akses ke garaj ini. {{count}} perubahan belum dihantar.',
+    discardAll_one: 'Buang semua {{count}} perubahan untuk garaj ini?',
+    discardAll_other: 'Buang semua {{count}} perubahan untuk garaj ini?',
+    sharedFull: 'Garaj penuh. Arkibkan kenderaan lain untuk menghantar rekod {{plate}}.',
     failed: 'Garaj tidak dapat dimuatkan',
     local: 'Disimpan di telefon ini sahaja',
-    full: 'Garaj penuh. Untuk menyegerakkan {{plate}}, arkibkan kenderaan lain atau dapatkan Pro.',
-    refused: 'Perubahan ini gagal disegerakkan. Cuba lagi atau buang.',
+    full: 'Garaj penuh. Untuk menghantar rekod {{plate}}, arkibkan kenderaan lain atau dapatkan Pro.',
+    refused: 'Perubahan ini belum dihantar. Cuba lagi atau buang.',
     archive: 'Arkibkan kenderaan lain',
     archiveCar: 'Arkibkan {{plate}}?',
     discard: 'Buang',
-    loseCar: 'Buang {{plate}} dan rekod yang belum dihantar daripada telefon ini?',
-    loseEdit: 'Buang perubahan yang belum dihantar daripada telefon ini?',
+    loseCar: 'Buang {{plate}} dan rekod yang belum dihantar dari telefon ini?',
+    loseEdit: 'Buang perubahan yang belum dihantar dari telefon ini?',
   },
 
   tabs: {

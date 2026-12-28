@@ -49,13 +49,20 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   through `src/data`: it shows at once, is queued on the phone, and is sent when
   there is signal. `GET /v1/sync` returns what changed since the last revision.
   Each edit carries the row revision the phone saw and the fields it changed.
-  D1 merges those fields in arrival order. Only Undo can restore a deleted row.
+  D1 merges those fields in arrival order. A deleted driver or entry link becomes
+  empty. A paper that belongs to a missing vehicle stays on the phone.
+  Undo cancels an unsent delete locally. On the server it can restore a deleted
+  row and leaves a live one alone.
+- **The phone combines edits only before sending.** It saves the exact request
+  before sending and retries it under the same id if the answer is lost. An
+  accepted edit stays visible until the next pull is safely on disk.
   The garage keeps accepted operation ids until it is deleted, so even a very
   late retry cannot overwrite a correction.
 - **A refused change stays on the phone.** The dash offers retry or discard.
-  When the garage is full, archiving another vehicle or getting Pro makes room.
-  If the first pull fails the dash offers retry and the phone backs off to
-  one attempt a minute.
+  When the garage is full, a driver can archive a vehicle already there or the
+  owner can get Pro. If access ends, the phone stops sending that garage’s
+  changes and offers to discard them together. Until the first pull succeeds,
+  the app shows a loading or retry screen. Automatic retries back off to once a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
   The phone keeps pending changes and files by account across an expired session.

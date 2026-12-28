@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useSession } from '@/data'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
-import type { Refusal } from '@/data/replica'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
@@ -23,17 +22,12 @@ export default function AppLayout() {
   const toast = useToast()
   const router = useRouter()
   const onRefused = useCallback(
-    (refusal: Refusal) => {
-      if (refusal.code === 'vehicle_limit') {
-        toast({
-          title: t('vehicle.limitTitle'),
-          icon: 'warning-circle-fill',
-          action: { title: t('pro.title'), onPress: () => router.push('/settings/pro') },
-        })
-      } else {
-        toast({ title: t('sync.local'), icon: 'warning-circle-fill' })
-      }
-    },
+    () =>
+      toast({
+        title: t('sync.local'),
+        icon: 'warning-circle-fill',
+        action: { title: t('tabs.dash'), onPress: () => router.push('/') },
+      }),
     [toast, t, router],
   )
   if (!user) return null

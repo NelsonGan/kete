@@ -37,7 +37,11 @@ export const core = {
 
   sync: {
     gone: 'This record was deleted on another phone.',
-    left: 'You no longer have access to this garage.',
+    left_one: 'You lost access to this garage. This phone has {{count}} unsent change.',
+    left_other: 'You lost access to this garage. This phone has {{count}} unsent changes.',
+    discardAll_one: 'Discard {{count}} change for this garage?',
+    discardAll_other: 'Discard all {{count}} changes for this garage?',
+    sharedFull: 'The garage is full. Archive another vehicle to sync {{plate}}.',
     failed: 'Could not load your garage',
     local: 'Saved only on this phone',
     full: 'The garage is full. To sync {{plate}}, archive another vehicle or get Pro.',
