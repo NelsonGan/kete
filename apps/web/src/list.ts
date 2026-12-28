@@ -115,6 +115,10 @@ export interface Listed {
   ride(id: string, year: number, engine?: string | null): Ride
 }
 
+/** Where to begin, as in the app: most people looking have one a few years old. */
+export const usualYear = (years: readonly number[]): number | undefined =>
+  years[Math.min(years.length - 1, 3)]
+
 /** Later than any year, for a model as it is sold now or was last. */
 export const NEWEST = 2100
 

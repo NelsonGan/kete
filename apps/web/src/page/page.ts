@@ -1,9 +1,9 @@
 import { reference } from '@kete/data'
 import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
-import { pack, unpack } from '../list.ts'
+import { pack, unpack, usualYear } from '../list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
-import { builtRates, jobs, makes, quick, rides } from '../rides.ts'
+import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import { attribute, barcode, dial, icon, logo, plate } from './parts.ts'
@@ -43,8 +43,8 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
   const ride = rides[0]
   if (!ride) throw new Error('No vehicles')
   const supply = suppliesFor(ride)[0] ?? 'budi'
-  // The browser puts in the new year when there is one.
-  const thisYear = Number(builtRates.week.date.slice(0, 4))
+  const years = list.years(ride.id, thisYear)
+  const year = usualYear(years) ?? thisYear
   const start = { km: KM.start, supply, plate: ride.plate }
   const month = monthOfDriving(ride, start, builtRates, jobs)
   const spoken: Spoken = {
@@ -172,8 +172,8 @@ ${dial(
         `<label><input type="radio" name="ride" value="${i}"${i ? '' : ' checked'}><img src="${car(v.look, 'thumb')}" width="176" height="96" alt="" loading="lazy" decoding="async"><span><span class="sr">${v.make} </span>${v.name}</span></label>`,
     )
     .join('')}</div></fieldset>
-${choice('year', rig.year, list.years(ride.id, thisYear), thisYear)}
-${choice('engine', rig.engine, list.engines(ride.id, thisYear), ride.engine)}
+${choice('year', rig.year, years, year)}
+${choice('engine', rig.engine, list.engines(ride.id, year), ride.engine)}
 <fieldset><legend>${rig.paint}</legend>
 <div class="paints">${(Object.entries(PAINTS) as [Paint, string][])
     .map(

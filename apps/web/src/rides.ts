@@ -6,7 +6,6 @@ import {
   type CatalogueGen,
   type CatalogueModel,
   firstCare,
-  genIn,
   monthOf,
   PAINTS,
   quotaLitres,
@@ -19,7 +18,7 @@ import {
 } from '@kete/shared'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
-import { type Entry, NEWEST } from './list.ts'
+import { type Entry, pack, unpack, usualYear } from './list.ts'
 import type { Rates, Ride } from './model.ts'
 import week from './prices.json' with { type: 'json' }
 
@@ -125,16 +124,18 @@ export const everyModel: Entry[] = catalogue.models.map((model) => ({
 }))
 export const makes = catalogue.makes
 
-/** The ones that are one tap away, and each as it is sold now. */
+/** The ones that are one tap away. `rides` is each as it is first shown. */
 export const quick: Entry[] = CHOSEN.map(([id]) => {
   const entry = everyModel.find(({ model }) => model.id === id)
   if (!entry) throw new Error(`Not in the catalogue: ${id}`)
   return entry
 })
-export const rides: Ride[] = quick.map(({ model, rides: all }) => {
-  const newest = all[model.gens.indexOf(genIn(model, NEWEST))]
-  return newest?.[0] as Ride
-})
+/** The year the page was built in. A visitor in a new one has the years worked out again. */
+export const thisYear = Number(week.date.slice(0, 4))
+const near = unpack(pack(quick, catalogue.makes))
+export const rides: Ride[] = quick.map(({ model }) =>
+  near.ride(model.id, usualYear(near.years(model.id, thisYear)) ?? thisYear),
+)
 
 /** Only the jobs something here is reminded of, so the page does not carry the whole list. */
 const watched = new Set(

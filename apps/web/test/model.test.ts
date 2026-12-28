@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { formatRm, genIn, regionOfPlate, searchModels } from '@kete/shared'
-import { pack, unpack } from '../src/list.ts'
+import { pack, unpack, usualYear } from '../src/list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
 import { builtRates, everyModel, jobs, makes, rides } from '../src/rides.ts'
 
@@ -109,6 +109,9 @@ test('a year picks the shape, and an engine what it costs', () => {
   // An engine that year did not have gives way to the first one.
   assert.equal(list.ride(id, 2009, '1.5').engine, '1.3')
   assert.equal(list.ride(id, 2026, '1.3').tax.peninsular, 7000)
+  // The app starts on the fourth newest, and so does the page.
+  assert.equal(usualYear(list.years(id, 2026)), 2023)
+  assert.equal(rides.find((r) => r.id === 'proton-saga')?.look, list.ride('proton-saga', 2023).look)
   // One shape since it came out, so its years are all the same.
   assert.deepEqual(list.years('yamaha-y15zr', 2026), [])
 })

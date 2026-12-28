@@ -1,7 +1,7 @@
 import type { CareJob } from '@kete/shared'
 import { dateOf, formatKm, formatPlate, formatRm, monthOf, quotaLitres } from '@kete/shared'
 import { dialTicks, needleTurn } from '../dial.ts'
-import { type Listed, type Packed, type Picture, unpack } from '../list.ts'
+import { type Listed, type Packed, type Picture, unpack, usualYear } from '../list.ts'
 import {
   KM,
   monthOfDriving,
@@ -51,6 +51,7 @@ const choice = {
   year: thisYear,
   engine: null as string | null,
 }
+choice.year = usualYear(source.years(choice.id, thisYear)) ?? thisYear
 const chosen = (): Shown => {
   const it = source.ride(choice.id, choice.year, choice.engine)
   return { ...it, still: stills[it.look] }
@@ -59,6 +60,7 @@ let ride = chosen()
 let paint = ride.paint
 /** Kept apart from what is charged now, for a car that leaves no choice and the one after. */
 const wishes: Record<'pump' | 'plug', Supply> = { pump: 'budi', plug: 'home' }
+let car: Promise<Car | null> | null = null
 const state = { km: KM.start as number, supply: 'budi' as Supply, plate: ride.plate }
 
 const slots = new Map(all<HTMLElement>('[data-t]').map((el) => [el.dataset.t as string, el]))
@@ -139,8 +141,11 @@ track.addEventListener('pointerdown', (down) => {
 
 // The plate.
 const plate = one<HTMLInputElement>('#plate')
+/** The same letters on the vehicle, white for an electric one as in the box. */
+const bolt = () => void car?.then((drawn) => drawn?.wear(state.plate, ride.grade === null))
 function wear(text: string) {
   state.plate = text
+  bolt()
   for (const el of all('[data-plate]')) el.textContent = text || ' '
 }
 plate.addEventListener('input', () => {
@@ -148,6 +153,7 @@ plate.addEventListener('input', () => {
   if (plate.selectionStart === plate.value.length) plate.value = formatPlate(plate.value)
   wear(plate.value.toUpperCase())
   own = true
+  void car?.then((drawn) => drawn?.present())
   show()
 })
 plate.addEventListener('blur', () => {
@@ -165,12 +171,15 @@ let own = false
 const stage = one<HTMLElement>('.stage')
 const picture = one<HTMLImageElement>('.stage img')
 const canvas = one<HTMLCanvasElement>('.stage canvas')
-let car: Promise<Car | null> | null = null
 let shown = ''
 
 function wake(): Promise<Car | null> {
   car ??= import('./car.ts')
-    .then((m) => m.open(canvas, stage, still.matches))
+    .then((m) => {
+      const drawn = m.open(canvas, stage, still.matches)
+      drawn.wear(state.plate, ride.grade === null)
+      return drawn
+    })
     .catch(() => {
       car = null
       return null
@@ -290,11 +299,11 @@ function chips(name: 'year' | 'engine', all: (string | number)[], on: string | n
   strip.scrollLeft = 0
 }
 
-/** Another model, as it is sold now, in the paint most of them wear. */
+/** Another model, a few years old, in the paint most of them wear. */
 function pick(id: string, from: Listed) {
   source = from
   const years = from.years(id, thisYear)
-  Object.assign(choice, { id, year: years[0] ?? thisYear, engine: null })
+  Object.assign(choice, { id, year: usualYear(years) ?? thisYear, engine: null })
   const next = chosen()
   paint = next.paint
   chips('year', years, choice.year)
@@ -313,6 +322,7 @@ function pick(id: string, from: Listed) {
 function fit(another: boolean) {
   const before = ride
   ride = chosen()
+  bolt()
   const engines = source.engines(choice.id, choice.year)
   if (another || before.look !== ride.look) chips('engine', engines, ride.engine)
   for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = ride.face
