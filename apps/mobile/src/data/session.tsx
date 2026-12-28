@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { createMMKV } from 'react-native-mmkv'
+import { forgetWho, identify } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { createJsonStore } from '@/lib/store'
 import { api, setToken, whenSignedOut } from './api'
@@ -96,6 +97,7 @@ export function SessionProvider({
   const [stored, setStored] = useState<Stored | null>(() => {
     const value = readStored()
     setToken(value?.token ?? null)
+    if (value) identify(value.user.id)
     return value
   })
   const [ended, setEnded] = useState(false)
@@ -118,6 +120,7 @@ export function SessionProvider({
         forgetGarage()
         forgetMedia()
       }
+      forgetWho()
       onLeave()
     },
     [onLeave, queries],
@@ -147,6 +150,7 @@ export function SessionProvider({
         setToken(token)
         writeStored(next)
         setEnded(false)
+        identify(user.id)
         setStored(next)
       },
       signOut: async () => {

@@ -226,15 +226,32 @@ Run by hand, it only shows what it would delete.
 
 ## Error tracking
 
-Errors go through `reportError` in `src/lib/errors.ts`, which hands them to whatever
-`setErrorReporter` was given. Nothing is until Kete has a PostHog project, so nothing
-is sent. The builds already upload source maps once `POSTHOG_CLI_API_KEY` is set.
+Errors go through `reportError` in `src/lib/errors.ts` to PostHog, with crashes. The
+same one is sent once in five minutes. Builds and updates upload their source maps
+once `POSTHOG_CLI_API_KEY` is set.
 
 ## Analytics
 
-Nothing is measured yet. When something is, every event is listed here in a table
-whose first column is `Event`, and `scripts/repo-rules.test.mjs` checks that the table and the code agree. No event
-carries a plate, a place, an amount or a name.
+PostHog, in a Kete organisation of its own, under the account's id and nothing else
+about the person. No event carries a plate, a place, an amount or a name. A
+development build sends nothing unless `EXPO_PUBLIC_POSTHOG_DEV=1`.
+
+This is the whole list. `src/lib/analytics.ts` has the properties, and
+`scripts/repo-rules.test.mjs` checks that the two agree.
+
+| Event | When |
+| --- | --- |
+| `App Active` | Once a day, with how many vehicles of which sort |
+| `Signed In` | A sign-in worked |
+| `Vehicle Added` | A vehicle was added |
+| `Entry Logged` | Something new was logged, and how: a form, a photo, a sentence, or one tap |
+| `Photo Read` | A photo was sent to be read, and how it went |
+| `Paper Added` | A paper was put in the glovebox |
+| `Place Opened` | A station or workshop was opened |
+| `Shared` | A picture, a PDF, a spreadsheet or an invite was shared |
+| `Pro Viewed` | The Pro screen was opened |
+| `Purchase Started` | The store sheet was asked for |
+| `Purchase Finished` | It closed, and how. RevenueCat knows what was paid |
 
 ## Where the numbers come from
 

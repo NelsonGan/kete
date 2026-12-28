@@ -92,7 +92,7 @@ function Claims({ vehicle }: { vehicle: Vehicle }) {
       kind: 'work' as const,
       detail: { ...trip.detail, rate_sen: vehicle.claim_sen ?? trip.detail.rate_sen },
     }
-    saveEntry(entry)
+    saveEntry(entry, [], 'again')
     setMonth(thisMonth)
     toast({
       title: t('claims.logged'),

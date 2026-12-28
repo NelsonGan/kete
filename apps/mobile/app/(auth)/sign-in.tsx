@@ -6,6 +6,7 @@ import { Text as NativeText, Platform, View } from 'react-native'
 import { ApiError, useSession, useSignInMethods } from '@/data'
 import { api, setToken } from '@/data/api'
 import { googleConfigured, sendCode, signInWithApple, signInWithGoogle } from '@/data/auth'
+import { track } from '@/lib/analytics'
 import { appVariant } from '@/lib/app'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
@@ -63,6 +64,7 @@ export default function SignIn() {
         }
       }
       signIn(answer)
+      track('Signed In', { method: kind })
     })
 
   const address = email.trim().toLowerCase()

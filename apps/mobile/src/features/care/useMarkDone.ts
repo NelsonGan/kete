@@ -18,7 +18,7 @@ export function useMarkDone() {
         kind: 'care',
         detail: { items: [{ id: item }], by: 'me' },
       }
-      saveEntry(entry)
+      saveEntry(entry, [], 'again')
       toast({
         title: t('care.doneToast', { job: words.job(item) }),
         action: {

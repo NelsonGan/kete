@@ -10,6 +10,7 @@ import {
 } from '@kete/shared'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { useToast } from '@/ui'
 import { useTablesNow, useWrite } from './garage'
@@ -61,6 +62,9 @@ function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminde
   })
 }
 
+/** How an entry came to be: typed, read off a photo, said, or one tap on an old one. */
+export type How = 'form' | 'photo' | 'said' | 'again'
+
 export function useActions() {
   const write = useWrite()
   const tables = useTablesNow()
@@ -69,21 +73,34 @@ export function useActions() {
 
   const addVehicle = useCallback(
     (vehicle: Vehicle, spec: CatalogueEngine | null) => {
+      track('Vehicle Added', {
+        kind: vehicle.kind,
+        power: vehicle.power,
+        from_list: spec !== null,
+        nth: Object.keys(tables().vehicle).length + 1,
+      })
       write(
         { table: 'vehicle', put: vehicle },
         ...firstReminders(vehicle, spec).map((put) => ({ table: 'reminder' as const, put })),
       )
     },
-    [write],
+    [write, tables],
   )
 
   /** Saves an entry, and whatever else it settles: a new expiry date, a new odometer source. */
   const saveEntry = useCallback(
-    (entry: Entry, also: Parameters<typeof write> = []) => {
+    (entry: Entry, also: Parameters<typeof write> = [], how: How = 'form') => {
+      if (!(entry.id in tables().entry)) {
+        track('Entry Logged', {
+          kind: entry.kind,
+          how,
+          read_odometer: entry.odo_km !== null && entry.odo_source !== 'guess',
+        })
+      }
       write({ table: 'entry', put: entry }, ...also)
       haptic.done()
     },
-    [write],
+    [write, tables],
   )
 
   const removeEntry = useCallback(

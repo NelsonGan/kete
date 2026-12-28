@@ -21,6 +21,7 @@ import { blankDocument } from '@/features/papers/papers'
 import { useSettleExpiry } from '@/features/papers/useSettleExpiry'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { useThisVehicle } from '@/features/useThisVehicle'
+import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import {
   Button,
@@ -117,6 +118,7 @@ function PaperForm({
   const save = () => {
     const saved = { ...paper, title: paper.title?.trim() || null }
     // The date on the paper is the date the reminders go by.
+    if (!existing) track('Paper Added', { type: saved.type })
     write({ table: 'document', put: saved }, ...settle(existing, saved))
     leave()
   }

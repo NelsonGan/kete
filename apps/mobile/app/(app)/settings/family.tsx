@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Share, View } from 'react-native'
 import { ApiError, useGarages, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
+import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import {
   Avatar,
@@ -51,6 +52,7 @@ export default function Family() {
           json: {},
         },
       )
+      track('Shared', { what: 'invite' })
       await Share.share({ message: t('family.inviteText', { url }) })
     } catch (error) {
       if (error instanceof ApiError && error.status === 402) router.push('/settings/pro')

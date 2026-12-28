@@ -150,7 +150,7 @@ export function useLogForm<K extends EntryKind>({
       haptic.warn()
       return false
     }
-    saveEntry(entry, also)
+    saveEntry(entry, also, draft.photo ? 'photo' : draft.said ? 'said' : 'form')
     return true
   }
 

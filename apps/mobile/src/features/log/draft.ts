@@ -37,6 +37,8 @@ export interface Draft {
   } | null
   items?: CareItem[]
   wash_type?: string | null
+  /** It came from a sentence, typed or spoken. */
+  said?: boolean
   /** The photo it was read from, still on the phone. */
   photo?: string | null
   until?: string | null
@@ -81,6 +83,7 @@ const DAY = 86_400_000
 export function draftFromSpoken(said: SpokenEntry): Draft {
   return {
     kind: said.kind ?? 'other',
+    said: true,
     at: Date.now() - said.days_ago * DAY,
     amount_sen: said.amount_sen,
     litres_ml: said.litres_ml,

@@ -26,6 +26,7 @@ import '@/features/reminders/prices'
 import { forgetShared } from '@/features/share-in/useSharedIn'
 import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
+import { startPostHog } from '@/lib/posthog'
 import { forgetBuyer } from '@/lib/purchases'
 import { ThemeProvider, useTheme } from '@/theme'
 import { Button, Empty, ToastProvider } from '@/ui'
@@ -33,6 +34,7 @@ import { Button, Empty, ToastProvider } from '@/ui'
 // An unsigned simulator build has no keychain, which is the only reason this is said.
 LogBox.ignoreLogs(['[expo-notifications] Error reading persisted server registration info'])
 setRandomSource((bytes) => getRandomValues(bytes))
+startPostHog()
 watchConnection()
 void SplashScreen.preventAutoHideAsync().catch(() => undefined)
 

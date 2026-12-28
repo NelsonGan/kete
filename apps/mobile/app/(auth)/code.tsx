@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { ApiError, useSession } from '@/data'
 import { sendCode, signInWithCode } from '@/data/auth'
+import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
 import { Button, Field, Screen, Text, TopBar, useToast } from '@/ui'
@@ -35,6 +36,7 @@ export default function Code() {
     setError(null)
     try {
       signIn(await signInWithCode(email, value))
+      track('Signed In', { method: 'email' })
     } catch (e) {
       haptic.warn()
       setError(say(e))

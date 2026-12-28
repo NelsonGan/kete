@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
 import { takeShared } from '@/features/share-in/useSharedIn'
+import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
@@ -60,6 +61,7 @@ export default function Scan() {
     setRead(null)
     try {
       const { result } = await scan.mutateAsync(await photoForReading(uri))
+      track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
       if (result.kind === 'unclear') {
         haptic.warn()
         setProblem('unclear')
@@ -70,6 +72,8 @@ export default function Scan() {
     } catch (error) {
       haptic.warn()
       const api = error instanceof ApiError ? error : null
+      const why = api?.offline ? 'offline' : api?.status === 402 ? 'limit' : 'failed'
+      track('Photo Read', { outcome: why })
       if (api?.offline) setProblem('offline')
       else if (api?.status === 402) setProblem('limit')
       else {

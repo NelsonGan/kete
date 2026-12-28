@@ -2,12 +2,13 @@ import { FREE, GARAGE_SEATS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
+import { track } from '@/lib/analytics'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
@@ -54,6 +55,12 @@ export default function Pro() {
     meta: { persist: false },
   })
   const pro = account?.pro ?? false
+  const seen = useRef(false)
+  useEffect(() => {
+    if (!account || seen.current) return
+    seen.current = true
+    track('Pro Viewed', { pro: account.pro })
+  }, [account])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -84,11 +91,21 @@ export default function Pro() {
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
+    const plan = pick.packageType
+    const ended = (outcome: 'done' | 'cancelled' | 'unconfirmed' | 'failed') =>
+      track('Purchase Finished', { plan, outcome })
+    track('Purchase Started', { plan })
     try {
       const bought = await buy(id, pick)
-      if (bought === null) return
-      if (await settle()) celebrate()
+      if (bought === null) {
+        ended('cancelled')
+        return
+      }
+      const on = await settle()
+      ended(on ? 'done' : 'unconfirmed')
+      if (on) celebrate()
     } catch (error) {
+      ended('failed')
       reportError(error, { where: 'purchase' })
       toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
     } finally {
