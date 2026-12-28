@@ -128,6 +128,18 @@ test('receipts from before the vehicle was added still have a distance', () => {
   assert.equal(km, 2_500)
 })
 
+test('an odometer left out is guessed from the age, until there is a real reading', () => {
+  const car = { ...myvi, year: 2023, start_km: 0, start_at: at('2026-12-28') }
+  assert.deepEqual(trustedReadings(car, []), [{ at: car.start_at, km: 45_000 }])
+  const real = trustedReadings(car, [fill('2027-01-10', 38_900, 30)])
+  assert.deepEqual(
+    real.map((r) => r.km),
+    [38_900],
+  )
+  const fresh = { ...car, year: 2026 }
+  assert.equal(trustedReadings(fresh, [])[0]?.km, 0)
+})
+
 test('what people say at a pump', () => {
   const said = (text: string) => {
     const result = parseSpoken(text)

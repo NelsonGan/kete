@@ -92,6 +92,11 @@ node scripts/publish-cars.mjs --remote
 Each file is published under a hash of its contents, and the index goes last. A
 look with no model yet falls back to a drawing of its body type.
 
+The other drawings are made by scripts too, and only need running after a change to
+one: `scripts/vehicle-art/build.py` for the body types, `scripts/app-icons/build.mjs`
+for the icon and splash, `scripts/fonts/cut.py` for the text faces and
+`scripts/fonts/plate.py` for the plates.
+
 ### Widgets
 
 The dial, what is next, and the month so far, on both home screens and on the iOS
@@ -150,7 +155,7 @@ each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
 | Where | Name |
 | --- | --- |
 | `kete-api` | `BETTER_AUTH_SECRET`, `REVENUECAT_WEBHOOK_TOKEN`, `REVENUECAT_SECRET_KEY` |
-| `kete-api`, optional | `OPENROUTER_API_KEY` (photos are read by Workers AI without it), `TURNSTILE_SECRET_KEY`, `PRO_ACCOUNTS`, `REVIEW_ACCOUNTS`, `REVIEW_CODE`, `APPLE_*` |
+| `kete-api`, optional | `OPENROUTER_API_KEY` (photos are read by Workers AI without it), `PRO_ACCOUNTS`, `REVIEW_ACCOUNTS`, `REVIEW_CODE`, `APPLE_*` |
 | `kete-jobs` | `JOBS_TOKEN` |
 | `kete-ota` | `FILE_URL_SECRET` |
 | GitHub, repository | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OTA_D1_READ_TOKEN`, `EXPO_TOKEN`, `ASC_APP_ID` |

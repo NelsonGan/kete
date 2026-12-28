@@ -77,10 +77,10 @@ export function monthName(month: MonthString, now = today()): string {
 /** `December 2025`, always with its year, for paper. */
 export const monthYear = (month: MonthString): string =>
   `${names().months[monthIndex(month)]} ${month.slice(0, 4)}`
-export const monthShort = (month: MonthString): string => names().short[monthIndex(month)] as string
+const monthShort = (month: MonthString): string => names().short[monthIndex(month)] as string
 export const monthLetter = (month: MonthString): string => monthShort(month).charAt(0)
 export const dayLetters = (): string[] => names().letters
-export const weekdayName = (date: DateString): string => names().days[weekdayOf(date)] as string
+const weekdayName = (date: DateString): string => names().days[weekdayOf(date)] as string
 export const weekdayShort = (date: DateString): string =>
   names().dayShort[weekdayOf(date)] as string
 

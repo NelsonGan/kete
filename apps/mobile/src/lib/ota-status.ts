@@ -24,7 +24,7 @@ export type OtaStatus =
 let status: OtaStatus = { phase: 'idle' }
 const listeners = new Set<() => void>()
 
-export function getOtaStatus(): OtaStatus {
+function getOtaStatus(): OtaStatus {
   return status
 }
 
@@ -47,9 +47,4 @@ function subscribe(listener: () => void): () => void {
 
 export function useOtaStatus(): OtaStatus {
   return useSyncExternalStore(subscribe, getOtaStatus, getOtaStatus)
-}
-
-/** For tests: back to a fresh session. */
-export function resetOtaStatusForTest(): void {
-  status = { phase: 'idle' }
 }

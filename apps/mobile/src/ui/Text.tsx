@@ -1,5 +1,4 @@
 import { ringgit } from '@kete/shared'
-import type { ReactNode } from 'react'
 import { Text as NativeText, type TextProps as NativeTextProps, type TextStyle } from 'react-native'
 import { fonts, type Role, useTheme } from '@/theme'
 import { useFace } from './face'
@@ -70,7 +69,7 @@ const GROWTH: Partial<Record<TextVariant, number>> = {
   tab: 1.1,
 }
 
-export interface TextProps extends NativeTextProps {
+interface TextProps extends NativeTextProps {
   variant?: TextVariant
   tone?: Tone
   color?: string
@@ -162,10 +161,4 @@ export function Money({
 }: Omit<Parameters<typeof Num>[0], 'value' | 'unit' | 'before'> & { sen: number }) {
   const parts = ringgit(sen)
   return <Num before={`${parts.sign}RM`} value={parts.rm} unit={`.${parts.sen}`} {...props} />
-}
-
-/** Two tones in one sentence: what matters in ink, the rest stepping back. */
-export function Strong({ children }: { children: ReactNode }) {
-  const ink = useToneColor('ink')
-  return <NativeText style={{ color: ink }}>{children}</NativeText>
 }

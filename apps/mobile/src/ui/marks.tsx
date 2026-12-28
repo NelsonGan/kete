@@ -12,7 +12,6 @@ const GROUP_ICON: Record<CostGroup, IconName> = {
   wash: 'drop-fill',
   other: 'tag-fill',
 }
-export const groupIcon = (group: CostGroup) => GROUP_ICON[group]
 
 /** A category's tile, or a quiet one for anything else. */
 export function Tile({
@@ -179,7 +178,7 @@ export function Brand({
   )
 }
 
-export type Telltale = 'red' | 'amber' | 'green' | 'blue'
+type Telltale = 'red' | 'amber' | 'green' | 'blue'
 const TELL: Record<
   Telltale,
   {

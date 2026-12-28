@@ -35,7 +35,7 @@ const NAMED = (Object.entries(PAINTS) as [Paint, string][]).map(([name, hex]) =>
 }))
 
 /** The shape drawings come in ten paints, so any other colour borrows the nearest. */
-export function nearestPaint(hex: string): Paint {
+function nearestPaint(hex: string): Paint {
   const want = rgb(hex)
   let best = NAMED[0] as (typeof NAMED)[number]
   let least = Number.POSITIVE_INFINITY
@@ -49,7 +49,7 @@ export function nearestPaint(hex: string): Paint {
   return best.name
 }
 
-export const aspectOf = (body: Body) => {
+const aspectOf = (body: Body) => {
   const size = vehicleSizes[DRAWING[body]]
   return size.width / size.height
 }
@@ -71,7 +71,7 @@ function Shadow({ width, dark }: { width: number; dark?: boolean }) {
 }
 
 /** What it takes to draw somebody's vehicle. */
-export type Drawn = Pick<Vehicle, 'body' | 'paint'> & Partial<Pick<Vehicle, 'look'>>
+type Drawn = Pick<Vehicle, 'body' | 'paint'> & Partial<Pick<Vehicle, 'look'>>
 
 /**
  * The driver's own vehicle, side on and facing right: the drawing of its own

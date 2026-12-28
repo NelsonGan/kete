@@ -190,7 +190,7 @@ export function useWrite(): (...changes: Change[]) => void {
 
 export const useSync = () => useContextValue().sync
 
-export interface SyncStatus {
+interface SyncStatus {
   waiting: number
   syncing: boolean
   /** False until the server has answered once, so nothing says "empty" too early. */
@@ -202,8 +202,6 @@ export function useSyncStatus(): SyncStatus {
   const ready = useReplica((r) => r.state.syncedAt !== null)
   return { waiting, syncing, ready }
 }
-export const useIsWaiting = (table: TableName, id: string): boolean =>
-  useReplica((r) => r.isWaiting(table, id))
 
 export const useTable = <T extends TableName>(table: T): Record<string, Rows[T]> =>
   useReplica((r) => r.state.tables[table] as Record<string, Rows[T]>)

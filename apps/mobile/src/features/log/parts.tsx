@@ -167,7 +167,7 @@ export function WhenRow({ at, onChange }: { at: number; onChange: (at: number) =
   )
 }
 
-export function WhenSheet({
+function WhenSheet({
   open,
   onClose,
   at,
@@ -689,7 +689,7 @@ export function PhotoRow({
   )
 }
 
-export function PhotoSource({
+function PhotoSource({
   open,
   onClose,
   onPick,

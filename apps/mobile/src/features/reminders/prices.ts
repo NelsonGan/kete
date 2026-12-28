@@ -22,7 +22,7 @@ const store = createJsonStore<string | null>('kete-price-news', (v) =>
 )
 const TOLD = 'told'
 
-export async function lookForPrices(): Promise<void> {
+async function lookForPrices(): Promise<void> {
   if (!getChoices().prices || (await notifyState()) !== 'allowed') return
   const { prices } = await api<{ prices: PriceWeek[] }>('/v1/reference')
   const news = priceNews(prices, dateOf(Date.now()))

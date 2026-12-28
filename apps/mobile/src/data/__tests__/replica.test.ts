@@ -196,7 +196,7 @@ test('closed before it was sent, a change is still there next time', () => {
   const e = newId()
   const { replica } = world({ queue: [{ op: newId(), table: 'entry', put: fill(e, 'v') }] })
   expect(replica.state.tables.entry[e]).toBeDefined()
-  expect(replica.isWaiting('entry', e)).toBe(true)
+  expect(replica.queue).toHaveLength(1)
 })
 
 test('a fill on one car leaves the other car’s list alone', () => {

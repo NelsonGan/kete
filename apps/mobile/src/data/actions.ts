@@ -1,7 +1,6 @@
 import { careJobs } from '@kete/data'
 import {
   type CatalogueEngine,
-  dateOf,
   type Entry,
   newId,
   type Person,
@@ -26,7 +25,7 @@ const WATCHED = {
  * The reminders a new vehicle starts with, so Care is useful before anything has
  * been logged. Intervals are the maker's where the catalogue has them.
  */
-export function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminder[] {
+function firstReminders(vehicle: Vehicle, spec: CatalogueEngine | null): Reminder[] {
   const set =
     vehicle.kind === 'motorcycle'
       ? vehicle.body === 'scooter' && spec?.drive !== 'chain'
@@ -120,5 +119,3 @@ export function blankEntry(vehicle: Vehicle, person: Person | null, at = Date.no
     media: [],
   } satisfies Omit<Entry, 'kind' | 'detail'>
 }
-
-export const isToday = (at: number) => dateOf(at) === dateOf(Date.now())

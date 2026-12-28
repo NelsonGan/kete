@@ -29,9 +29,6 @@ export interface Env {
   APPLE_PRIVATE_KEY?: string
   /** Address sign-in codes come from. Empty: email sign-in is off. */
   EMAIL_FROM?: string
-  TURNSTILE_SECRET_KEY?: string
-  TURNSTILE_ENFORCE?: string
-  TURNSTILE_HOSTNAMES?: string
 
   /**
    * Store reviewers cannot receive a code, so these addresses are never mailed

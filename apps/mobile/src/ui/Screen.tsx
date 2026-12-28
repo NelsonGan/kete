@@ -28,7 +28,7 @@ export function useLeave(): () => void {
   return () => (router.canGoBack() ? router.back() : router.replace('/'))
 }
 
-export interface TopAction {
+interface TopAction {
   icon: IconName
   label: string
   onPress: () => void
@@ -173,7 +173,7 @@ export function Screen({
 }
 
 /** Holds the main action, above the home indicator and above the keyboard. */
-export function Footer({ children }: { children: ReactNode }) {
+function Footer({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets()
   const pad = Math.max(16, insets.bottom + 4)
   return (

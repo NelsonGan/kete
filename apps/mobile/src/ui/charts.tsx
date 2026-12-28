@@ -5,7 +5,7 @@ import { type Role, useTheme } from '@/theme'
 import { Press } from './Press'
 import { Text } from './Text'
 
-export interface DashPoint {
+interface DashPoint {
   key: string
   label: string
   /** Null for a month with nothing to show. */
@@ -126,7 +126,7 @@ export function DashChart({
   )
 }
 
-export interface DayBar {
+interface DayBar {
   key: string
   value: number
   role: Role | null

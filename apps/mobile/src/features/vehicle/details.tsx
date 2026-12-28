@@ -12,9 +12,9 @@ import { View } from 'react-native'
 import { useTheme } from '@/theme'
 import { Grade, Icon, Plug, Press, Text, TileGrid } from '@/ui'
 
-export const CAR_BODIES = BODIES.slice(0, 9) as readonly Body[]
-export const MOTO_BODIES = BODIES.slice(9) as readonly Body[]
-export const bodiesOf = (kind: VehicleKind) => (kind === 'car' ? CAR_BODIES : MOTO_BODIES)
+const CAR_BODIES = BODIES.slice(0, 9) as readonly Body[]
+const MOTO_BODIES = BODIES.slice(9) as readonly Body[]
+const bodiesOf = (kind: VehicleKind) => (kind === 'car' ? CAR_BODIES : MOTO_BODIES)
 
 /** One of a few, each with its mark over its name. */
 function MarkTile({

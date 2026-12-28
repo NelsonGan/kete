@@ -17,7 +17,7 @@ const store = createJsonStore<Position | null>('kete-position', (v) =>
 const KEY = 'last'
 
 /** `off` is the whole phone's location, switched off for every app. */
-export type LocationState = 'unknown' | 'ask' | 'allowed' | 'refused' | 'off'
+type LocationState = 'unknown' | 'ask' | 'allowed' | 'refused' | 'off'
 
 async function permission(): Promise<LocationState> {
   const { granted, canAskAgain, status } = await Location.getForegroundPermissionsAsync()

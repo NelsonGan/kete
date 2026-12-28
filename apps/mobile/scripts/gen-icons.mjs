@@ -7,23 +7,19 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const FILL =
-  `apple-logo briefcase arrow-bend-up-right arrow-fat-up backspace bank battery-charging bell bell-ringing
-calculator calendar-blank calendar-dots camera car car-battery car-profile certificate chart-bar charging-station
-check-circle clock clock-countdown clock-counter-clockwise cloud-check cloud-rain cloud-slash cloud-snow cloud-sun
-coffee coins crown-simple disc drop drop-half-bottom engine envelope-simple fan file-text flag-checkered funnel
-garage gas-can gas-pump gauge gear-six globe-simple hand-coins hand-soap house-simple identification-badge
-identification-card image info key letter-circle-p lightning link lock-simple magnifying-glass map-pin microphone moon-stars
-mosque motorcycle navigation-arrow note-pencil nut paint-brush path pause pencil-simple percent phone piggy-bank play plug-charging
-push-pin qr-code question receipt road-horizon scan scooter seal-check share-network shield-check shower sign-out signpost
-sparkle speaker-high star steering-wheel storefront sun tag tire toilet trash truck user users van wallet warning
-warning-circle warning-octagon whatsapp-logo wind wrench jeep taxi traffic-cone hand-tap speedometer`.split(
-    /\s+/,
-  )
-const BOLD =
-  `arrow-down arrow-left arrow-right arrow-u-down-left arrow-up arrow-up-right arrows-clockwise caret-down caret-left
-caret-right caret-up check copy crosshair-simple dots-three dots-six-vertical export gauge garage google-logo keyboard link magnifying-glass map-pin
-minus plus question receipt scan x`.split(/\s+/)
+const FILL = `apple-logo briefcase backspace bank battery-charging bell bell-ringing calculator
+calendar-dots camera car-battery car-profile certificate chart-bar charging-station
+check-circle clock cloud-rain cloud-slash cloud-snow cloud-sun coffee coins crown-simple disc
+drop drop-half-bottom engine envelope-simple fan file-text funnel garage gas-can gas-pump
+gauge gear-six hand-soap house-simple identification-badge identification-card image info
+letter-circle-p lightning lock-simple map-pin microphone moon-stars mosque motorcycle
+navigation-arrow path pause pencil-simple percent phone piggy-bank play plug-charging
+question receipt road-horizon scan seal-check share-network shield-check shower sign-out
+sparkle star steering-wheel storefront sun tag tire toilet trash users van warning
+warning-circle warning-octagon whatsapp-logo wind wrench hand-tap`.split(/\s+/)
+const BOLD = `arrow-left arrow-up arrow-up-right arrows-clockwise caret-down caret-left caret-right
+caret-up check crosshair-simple export gauge garage google-logo keyboard link
+magnifying-glass map-pin plus receipt scan x`.split(/\s+/)
 /** Drawn for the design board to match: Phosphor has no windscreen wiper. */
 const OWN = {
   'wiper-fill': readFileSync(new URL('../../../design/index.html', import.meta.url), 'utf8').match(

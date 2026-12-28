@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg'
 import { useTheme } from '@/theme'
 import { useFace } from './face'
 
-export interface TickRun {
+interface TickRun {
   count: number
   color: string
 }

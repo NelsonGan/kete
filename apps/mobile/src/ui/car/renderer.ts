@@ -2,7 +2,7 @@ import type { Geometry } from './format'
 
 export type Model = Geometry & { texture: TexImageSource | { localUri: string } }
 /** Angles in radians. Positive yaw reveals the nose. Baseline in pixels from the top. */
-export type Pose = {
+type Pose = {
   yaw: number
   pitch: number
   paint: string

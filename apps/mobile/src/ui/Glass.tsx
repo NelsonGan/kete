@@ -4,7 +4,7 @@ import { View, type ViewStyle } from 'react-native'
 import { useTheme } from '@/theme'
 
 /** Apple's own Liquid Glass, on the phones that have it. */
-export const hasGlass = isGlassEffectAPIAvailable()
+const hasGlass = isGlassEffectAPIAvailable()
 
 const lift: ViewStyle = {
   shadowColor: '#15181D',

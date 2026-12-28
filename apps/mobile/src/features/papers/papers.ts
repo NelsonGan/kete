@@ -1,10 +1,10 @@
-import { type Document, type DocumentType, type EntryOf, newId, type Vehicle } from '@kete/shared'
+import { type Document, type DocumentType, newId, type Vehicle } from '@kete/shared'
 import { useMemo } from 'react'
 import { useDriver, useEntries, useTable } from '@/data'
 import type { IconName } from '@/ui'
 
 /** The four papers a driver is asked for, in the order they stack. */
-export const MAIN = [
+const MAIN = [
   'grant',
   'licence',
   'insurance',
@@ -83,5 +83,3 @@ export const blankDocument = (
   media: [],
   note: null,
 })
-
-export type Care = EntryOf<'care'>

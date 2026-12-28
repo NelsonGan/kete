@@ -42,7 +42,7 @@ const ICONS: Record<string, IconName> = {
 export const jobIcon = (item: string): IconName => ICONS[item] ?? 'wrench-fill'
 
 /** Jobs done in a minute at home, which deserve a button and not a form. */
-export const isQuick = (item: string) => item === 'chain_lube'
+const isQuick = (item: string) => item === 'chain_lube'
 
 /** One thing that is coming up, with how far along it is. */
 export function CareCard({

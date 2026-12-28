@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  affordable,
   applyBands,
   type Band,
   balanceAfter,
@@ -105,7 +104,7 @@ test('flat and effective convert back to each other', () => {
   }
 })
 
-test('the balance reaches nothing at the end, and the budget works backwards', () => {
+test('the balance reaches nothing at the end', () => {
   const result = loan({
     priceSen: 8_000_000,
     depositSen: 800_000,
@@ -115,14 +114,6 @@ test('the balance reaches nothing at the end, and the budget works backwards', (
   })
   assert.equal(balanceAfter(result, 108), 0)
   assert.ok(Math.abs(balanceAfter(result, 0) - result.borrowedSen) < 100)
-  const price = affordable({
-    monthlySen: result.monthlySen,
-    depositSen: 800_000,
-    rate: 4.5,
-    kind: 'effective',
-    months: 108,
-  })
-  assert.ok(Math.abs(price - 8_000_000) < 200)
 })
 
 test('road tax bands: 1,496 cc is RM90, 1,798 cc is progressive', () => {

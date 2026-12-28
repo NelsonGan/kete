@@ -77,11 +77,6 @@ export function weekdayOf(date: DateString): number {
   return (((dayNumber(date) + 3) % 7) + 7) % 7
 }
 
-/** Months from one calendar month to another. */
-export function monthsBetween(from: MonthString, to: MonthString): number {
-  return (+to.slice(0, 4) - +from.slice(0, 4)) * 12 + (+to.slice(5, 7) - +from.slice(5, 7))
-}
-
 /** The weeks a month's calendar shows, Monday first, padded with its neighbours. */
 export function monthGrid(month: MonthString): { date: DateString; inMonth: boolean }[] {
   const first = `${month}-01`

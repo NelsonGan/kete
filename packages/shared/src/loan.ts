@@ -79,18 +79,3 @@ export function balanceAfter(result: LoanResult, paidMonths: number): number {
   if (rate === 0) return Math.round((result.borrowedSen / result.months) * left)
   return Math.round((result.monthlySen * (1 - (1 + rate) ** -left)) / rate)
 }
-
-/** The most a car can cost for a monthly budget. */
-export function affordable(input: {
-  monthlySen: number
-  depositSen: number
-  rate: number
-  kind: RateKind
-  months: number
-}): number {
-  const perUnit =
-    input.kind === 'flat'
-      ? (1 + (input.rate / 100) * (input.months / 12)) / input.months
-      : monthlyPayment(1, input.rate, input.months)
-  return Math.round(input.monthlySen / perUnit) + input.depositSen
-}

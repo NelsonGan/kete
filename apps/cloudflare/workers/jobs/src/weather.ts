@@ -23,7 +23,7 @@ interface MetDay {
 }
 
 /** MET writes a small set of phrases in Malay, in two spellings of "no rain". */
-export function rainFrom(phrase: string): Rain {
+function rainFrom(phrase: string): Rain {
   const text = phrase.toLowerCase()
   if (text.includes('tiada hujan') || text.includes('berjerebu') || !text.trim()) return 'none'
   if (text.includes('ribut petir')) return 'storm'

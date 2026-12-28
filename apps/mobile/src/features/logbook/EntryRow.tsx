@@ -7,7 +7,7 @@ import { listDate } from '@/lib/dates'
 import { useTheme } from '@/theme'
 import { Icon, Press, RowAmount, Text, Tile } from '@/ui'
 
-export const ENTRY_ROW = 88
+const ENTRY_ROW = 88
 
 /** One thing that happened, hung off the odometer at the place it happened. */
 export const EntryRow = memo(function EntryRow({

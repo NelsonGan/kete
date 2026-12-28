@@ -143,7 +143,6 @@ export const more: Words<typeof English> = {
     quotaLeft: 'Baki BUDI95',
     glovebox: 'Laci kereta',
     gloveboxDetail: 'Dokumen, tanpa isyarat pun boleh',
-    cost: 'Kos memiliki',
     trip: 'Balik kampung',
     tripDetail: 'Minyak dan tol sebelum bertolak',
     tools: 'Kalkulator',
@@ -161,7 +160,6 @@ export const more: Words<typeof English> = {
 
   quota: {
     title: 'BUDI95',
-    titleDiesel: 'BUDI diesel',
     of: 'daripada {{litres}} L',
     fills_one: 'Satu isian',
     fills_other: '{{count}} isian',
@@ -183,8 +181,6 @@ export const more: Words<typeof English> = {
     pickup: 'Pikap diesel, {{litres}} L',
     none: 'Kuota belum ditetapkan',
     noneDetail: 'Beritahu siapa ada MyKad dan lesen, Kete kira liternya.',
-    whose: 'Kuota siapa',
-    beforeTitle: 'Sebelum isi',
     beforeLink: 'Sebelum isi',
     beforeLinkDetail: 'Kos tangki penuh hari ini',
   },
@@ -223,7 +219,6 @@ export const more: Words<typeof English> = {
     over: 'Anda log lebih daripada MyKad',
     overDetail: '{{litres}} L mungkin guna MyKad lain, atau dibayar pada harga pasaran.',
     matched: 'Sama',
-    useIt: 'Kira dari baki ini',
   },
 
   prices: {
@@ -241,7 +236,6 @@ export const more: Words<typeof English> = {
     nextDetail: 'Diumumkan sebelah petang, bermula tengah malam',
     tell: 'Beritahu saya bila harga berubah',
     source: 'Harga dari Kementerian Kewangan, melalui data.gov.my.',
-    east: 'Diesel di Sabah, Sarawak dan Labuan',
   },
 
   use: {
@@ -275,7 +269,6 @@ export const more: Words<typeof English> = {
   care: {
     title: 'Penjagaan',
     service: 'Servis {{km}} km',
-    serviceMoto: 'Servis',
     toGo: '{{km}} km lagi',
     or: 'atau {{date}}',
     by: 'sebelum {{date}}',
@@ -298,7 +291,6 @@ export const more: Words<typeof English> = {
     monthsAgo_one: '{{count}} bulan lepas',
     monthsAgo_other: '{{count}} bulan lepas',
     thisMonth: 'Bulan ini',
-    every: 'Setiap',
     everyKm: 'Kilometer',
     everyMonths: 'Bulan',
     remind: 'Ingatkan saya',
@@ -331,9 +323,7 @@ export const more: Words<typeof English> = {
       'Tambah tarikh sekali sahaja. Kami beritahu bila boleh baharui, dan sebelum terlambat.',
     renewed: 'Saya sudah baharui',
     insurer: 'Syarikat insurans',
-    paidLast: 'Bayaran tahun lepas',
     noDate: 'Tambah tarikh',
-    sameDate: 'Tarikh sama dengan insurans',
     needsInsurance: 'Insurans dahulu. Cukai jalan perlukannya.',
     noSticker: 'Pelekat cermin depan tidak lagi diperlukan.',
     official: 'Baharui dengan JPJ atau ejen sah. Kete tidak membaharuinya untuk anda.',
@@ -481,8 +471,6 @@ export const more: Words<typeof English> = {
     noExpiry: 'Tiada tarikh tamat',
     name: 'Nama',
     official: 'Salinan ini membantu, tetapi yang rasmi ialah aplikasi MyJPJ.',
-    pages_one: '{{count}} halaman',
-    pages_other: '{{count}} halaman',
     remove: 'Padam dokumen ini',
   },
 
@@ -513,7 +501,6 @@ export const more: Words<typeof English> = {
     note: 'Tol Kelas 1 dan jarak daripada kadar yang diterbitkan. Jalan anda mungkin berbeza sedikit.',
     split: 'Bahagi dengan kawan',
     hours: '{{hours}} j {{minutes}} min tanpa berhenti',
-    swap: 'Terbalikkan',
     recent: 'Perjalanan yang dibahagi',
   },
   split: {
@@ -531,7 +518,6 @@ export const more: Words<typeof English> = {
     message: '{{trip}}\nPetrol {{energy}}, tol {{toll}}\nSemua sekali {{total}}, seorang {{each}}',
     messageEv:
       '{{trip}}\nMengecas {{energy}}, tol {{toll}}\nSemua sekali {{total}}, seorang {{each}}',
-    free: 'Tidak perlu bayar',
     remove: 'Keluarkan {{name}}',
   },
 
@@ -620,7 +606,6 @@ export const more: Words<typeof English> = {
     really: 'Rata {{flat}}% sebenarnya {{effective}}% setahun',
     same: 'Baki berkurang {{effective}}% sama dengan rata {{flat}}%',
     flatEnds: 'Pinjaman baharu mesti guna baki berkurang selepas {{date}}.',
-    split: 'Anda bayar untuk',
     car: 'Kereta',
     after: 'Baki hutang selepas {{years}}',
     settle: 'Kalau jual atau selesaikan awal',
@@ -719,7 +704,6 @@ export const more: Words<typeof English> = {
     gone: 'Pautan ini tidak lagi berfungsi',
     goneDetail: 'Minta yang baharu.',
     full: 'Garaj itu sudah penuh',
-    already: 'Anda sudah di dalamnya',
     joined: 'Sudah sertai',
   },
 

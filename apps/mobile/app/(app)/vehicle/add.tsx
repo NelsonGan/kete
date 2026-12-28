@@ -2,10 +2,12 @@ import {
   type CatalogueModel,
   type ChargePlace,
   FREE,
+  formatKm,
   formatPlate,
   formatRmShort,
   genIn,
   isPlausiblePlate,
+  kmForAge,
   newId,
   PAINTS,
   PLATE_MAX,
@@ -322,7 +324,8 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
         value={odometer}
         onChangeText={(text) => setOdometer(text.replace(/\D/g, '').slice(0, 7))}
         keyboardType="number-pad"
-        placeholder="0"
+        // Left alone, this is where the car is taken to be until there is a reading.
+        placeholder={formatKm(kmForAge(kind, spec ? year : null, Date.now()))}
         suffix="km"
       />
       {power === 'ev' && spec?.engine.power === 'ev' ? (

@@ -7,7 +7,7 @@ import { Button, Calendar, Card, Chip, ChipWrap, Icon, Row, Sheet } from '@/ui'
 import { MonthSwitch } from './parts'
 
 /** A day that is not now: an expiry, or when something was last done. */
-export function DateSheet({
+function DateSheet({
   open,
   onClose,
   title,

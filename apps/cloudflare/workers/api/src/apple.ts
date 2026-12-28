@@ -9,7 +9,7 @@ import { seal, unseal } from './seal.ts'
  */
 const APPLE = 'https://appleid.apple.com'
 
-export const canRevokeApple = (env: Env) =>
+const canRevokeApple = (env: Env) =>
   Boolean(env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY)
 
 async function post(env: Env, path: string, fields: Record<string, string>): Promise<Response> {

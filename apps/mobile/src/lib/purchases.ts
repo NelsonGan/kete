@@ -9,7 +9,7 @@ import { reportError } from './errors'
  * The app never decides by itself that somebody has Pro. It tells the server a
  * purchase was made, and believes what the server answers.
  */
-export const ENTITLEMENT = 'pro'
+const ENTITLEMENT = 'pro'
 const key = Platform.OS === 'ios' ? env.revenueCatIosKey : env.revenueCatAndroidKey
 export const canSell = key !== null
 

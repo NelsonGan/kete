@@ -15,5 +15,5 @@ void i18next.use(initReactI18next).init({
 })
 onLanguageChange(() => void i18next.changeLanguage(currentLanguage()))
 
-export { chooseLanguage, currentLanguage, LANGUAGES, type Language, useLanguage } from './language'
+export { chooseLanguage, currentLanguage, LANGUAGES, useLanguage } from './language'
 export { i18next }

@@ -14,5 +14,4 @@ export const env = {
   revenueCatAndroidKey: read(process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY),
   /** Set once Kete has its PostHog project. Until then nothing is measured. */
   postHogKey: read(process.env.EXPO_PUBLIC_POSTHOG_KEY),
-  turnstileSiteKey: read(process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY),
 }

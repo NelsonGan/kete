@@ -19,7 +19,7 @@ import {
 export const loadHighways = (): Highways =>
   (require('@kete/data/highways') as { highways: Highways }).highways
 
-export interface TripCost {
+interface TripCost {
   route: Route
   km: number
   hours: number

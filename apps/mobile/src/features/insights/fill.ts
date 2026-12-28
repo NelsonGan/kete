@@ -17,7 +17,7 @@ const store = createJsonStore<FillContext[]>('kete-fill-context', (v) =>
 )
 const KEY = 'all'
 export const saveFillContexts = (contexts: FillContext[]) => store.set(KEY, contexts)
-export const fillContexts = () => store.get(KEY)
+const fillContexts = () => store.get(KEY)
 export const forgetFillContexts = () => store.remove(KEY)
 
 export function fillContextOf(

@@ -28,8 +28,6 @@
     // Needs a domain onboarded to Cloudflare Email Service. Empty: codes are not
     // mailed and the app hides email sign-in.
     "EMAIL_FROM": "",
-    "TURNSTILE_ENFORCE": "false",
-    "TURNSTILE_HOSTNAMES": "",
     "REVENUECAT_ENTITLEMENT_ID": "pro",
     "OPENROUTER_MODEL": "anthropic/claude-haiku-5.5",
     "WORKERS_AI_MODEL": "@cf/qwen/qwen3.8-27b"
@@ -68,5 +66,4 @@
   //   REVENUECAT_SECRET_KEY, REVENUECAT_WEBHOOK_TOKEN
   //   OPENROUTER_API_KEY         optional: photos are read by Workers AI without it
   //   APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY  optional: token revocation
-  //   TURNSTILE_SECRET_KEY       optional
 }

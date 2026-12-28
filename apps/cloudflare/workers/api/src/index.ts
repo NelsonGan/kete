@@ -20,7 +20,6 @@ import { scan } from './scan.ts'
 import { authenticate, SESSION_USER, type User } from './session.ts'
 import { mutate, pull, readCursor } from './sync.ts'
 import { carFile, mapAsset, tile } from './tiles.ts'
-import { passesTurnstile } from './turnstile.ts'
 import { weather } from './weather.ts'
 
 /**
@@ -227,7 +226,6 @@ async function auth(request: Request, env: Env, path: string): Promise<Response>
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
     if (!email || body.type !== 'sign-in') throw new HttpError(400, 'bad_request')
     if (!canMail(env) && !isReviewer(env, email)) throw new HttpError(503, 'email_unavailable')
-    if (!(await passesTurnstile(request, env))) throw new HttpError(403, 'captcha_failed')
     // Per address, whoever is asking, so nobody's inbox can be filled.
     if (env.OTP_LIMITER && !(await env.OTP_LIMITER.limit({ key: email })).success) {
       throw new HttpError(429, 'slow_down')

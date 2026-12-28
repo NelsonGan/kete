@@ -39,7 +39,7 @@ export interface Refusal {
   table: TableName
 }
 
-export interface ReplicaIo {
+interface ReplicaIo {
   push(ops: Mutation[]): Promise<MutationResult[]>
   pull(cursor: string | null): Promise<SyncResponse>
   /** `now` when it has to be on the disk before the queue is: see `#push`. */
@@ -119,10 +119,6 @@ export class Replica {
       const kept = Object.fromEntries(Object.entries(rows).filter(([, r]) => r.vehicle_id !== id))
       if (Object.keys(kept).length !== Object.keys(rows).length) this.#set(child, kept as never)
     }
-  }
-
-  isWaiting(table: TableName, id: string): boolean {
-    return this.queue.some((op) => same(op, table, id))
   }
 
   /** Saves a change here and queues it for the server. Never waits, never fails for want of signal. */

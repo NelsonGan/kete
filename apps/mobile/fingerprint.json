@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "4466777f31a15f59ccc8dfe741056f804c80bea85a0667ff4e1e09a3a0e41149",
+    "hash": "9a4d7b2db9d0d86a72bf936143d804457fa30f6ab057fcb80d6fd5c2e2edd44a",
     "sources": [
       {
         "type": "contents",
@@ -110,15 +110,6 @@
           "native-dependency"
         ],
         "hash": "4c5ed546c050a9831ebe42b583a161d5699c3e08173bee983c72d47dfa7527bd"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-clipboard",
-        "contents": "expo-clipboard@58.0.4",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "06b9bbfb81298ee555e132622a49438743445bfcb06483530bef6476bec4e3b8"
       },
       {
         "type": "contents",
@@ -407,15 +398,6 @@
           "native-dependency"
         ],
         "hash": "8020c0cec9a680e3c02c5e7abe9064fcbb327e4e937cd8c80a0150da91188d74"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-store-review",
-        "contents": "expo-store-review@58.0.3",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "eeaab28669b491cb4742971026318c30e0c68ab5b041471608e496910477ba66"
       },
       {
         "type": "contents",
@@ -986,7 +968,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "90f66a0fd09dc73736077dd1a6a66053339feef5479056b2e69d5d7d47ef6dbb",
+    "hash": "e17d7f5f79ae785eb9a289c0c9af2f9bd01c8a6bc3a775b22ae4eb0282ef5910",
     "sources": [
       {
         "type": "contents",
@@ -1086,15 +1068,6 @@
           "native-dependency"
         ],
         "hash": "4c5ed546c050a9831ebe42b583a161d5699c3e08173bee983c72d47dfa7527bd"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-clipboard",
-        "contents": "expo-clipboard@58.0.4",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "06b9bbfb81298ee555e132622a49438743445bfcb06483530bef6476bec4e3b8"
       },
       {
         "type": "contents",
@@ -1374,15 +1347,6 @@
           "native-dependency"
         ],
         "hash": "8020c0cec9a680e3c02c5e7abe9064fcbb327e4e937cd8c80a0150da91188d74"
-      },
-      {
-        "type": "contents",
-        "id": "dependency:expo-store-review",
-        "contents": "expo-store-review@58.0.3",
-        "reasons": [
-          "native-dependency"
-        ],
-        "hash": "eeaab28669b491cb4742971026318c30e0c68ab5b041471608e496910477ba66"
       },
       {
         "type": "contents",

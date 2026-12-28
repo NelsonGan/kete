@@ -1,6 +1,6 @@
 const safe = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-export interface HistoryPaper {
+interface HistoryPaper {
   plate: string
   vehicle: string
   /** Label and value pairs for the top of the page: odometer, first record, date. */
@@ -63,7 +63,7 @@ export function historyHtml(paper: HistoryPaper): string {
   )
 }
 
-export interface ClaimPaper {
+interface ClaimPaper {
   plate: string
   title: string
   facts: [string, string][]

@@ -47,7 +47,7 @@ const BASE_URL = process.env.EXPO_PUBLIC_HOT_UPDATER_URL || otaOrigin
 const API_KEY = process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY || ''
 
 /** How often coming back to the app may ask again. Launches always ask. */
-export const FOREGROUND_CHECK_INTERVAL_MS = 30 * 60 * 1000
+const FOREGROUND_CHECK_INTERVAL_MS = 30 * 60 * 1000
 const DOWNLOAD_RETRY_MS = 30_000
 
 /**
@@ -55,10 +55,10 @@ const DOWNLOAD_RETRY_MS = 30_000
  * about the time the first check takes, and too short for anybody to have
  * started something they would lose.
  */
-export const FORCED_RELOAD_WINDOW_MS = 10 * 1000
+const FORCED_RELOAD_WINDOW_MS = 10 * 1000
 
 /** When this JavaScript started running: the cold launch, or the last reload. */
-let launchedAt = Date.now()
+const launchedAt = Date.now()
 let hasBackgrounded = AppState.currentState === 'background'
 
 /**
@@ -150,16 +150,16 @@ function createClient() {
   }
 }
 
-export const hotUpdater = createClient()
+const hotUpdater = createClient()
 
 // Checks never run in these builds (`checkForUpdate`), so the Version page says
 // so from the start.
 if (!hotUpdater || !API_KEY || __DEV__) setOtaStatus({ phase: 'unavailable' })
 
 /** The channel store builds are built with. */
-export const PRODUCTION_CHANNEL = 'production'
+const PRODUCTION_CHANNEL = 'production'
 /** The channel a TestFlight install follows instead. */
-export const BETA_CHANNEL = 'beta'
+const BETA_CHANNEL = 'beta'
 
 /**
  * The channel to check: `beta` in a TestFlight install, `production` in any
@@ -171,7 +171,7 @@ export const BETA_CHANNEL = 'beta'
  * cannot tell a Play testing track from production), so it always checks
  * `production`.
  */
-export function updateChannel(
+function updateChannel(
   client: Pick<HotUpdaterSdk.HotUpdaterInstance, 'getDefaultChannel'>,
 ): string | undefined {
   if (client.getDefaultChannel() !== PRODUCTION_CHANNEL) return undefined
@@ -215,7 +215,7 @@ function deferIfInactive(isRetry: boolean): boolean {
  * Asks once, downloads in the background, stages. Never throws, and never
  * runs two at a time. `now` is for tests.
  */
-export function checkForUpdate(
+function checkForUpdate(
   now: number = Date.now(),
   { manual = false }: { manual?: boolean } = {},
 ): Promise<void> {
@@ -345,7 +345,7 @@ export function restartToApplyUpdate(): void {
 }
 
 /** Coming back to the app asks again, at most once per interval. `now` is for tests. */
-export function checkOnForeground(now: number = Date.now()): Promise<void> {
+function checkOnForeground(now: number = Date.now()): Promise<void> {
   if (now < nextCheckAt) return Promise.resolve()
   return checkForUpdate(now)
 }
@@ -380,18 +380,4 @@ export function startUpdateChecks(): void {
     if (state === 'background') hasBackgrounded = true
     if (firstCheckDue && state === 'active') void checkOnForeground()
   })
-}
-
-/** For tests: forget the clock and the listener. */
-export function resetUpdateChecksForTest(now: number = Date.now()): void {
-  started = false
-  nextCheckAt = 0
-  if (retryTimer !== null) clearTimeout(retryTimer)
-  retryTimer = null
-  inFlight = null
-  reportedThisLaunch = false
-  launchedAt = now
-  nextIsRetry = false
-  hasBackgrounded = false
-  staged = false
 }

@@ -94,7 +94,7 @@ export function usePriceWeek(at = Date.now()): PriceWeek {
   return useMemo(() => pricesOn(prices, date) ?? (FALLBACK.prices[0] as PriceWeek), [prices, date])
 }
 
-export interface SignInMethods {
+interface SignInMethods {
   apple: boolean
   google: boolean
   email: boolean
@@ -146,7 +146,7 @@ export function useWeather(at: { lat: number; lon: number } | null) {
   })
 }
 
-export interface Account {
+interface Account {
   user: { id: string; email: string; name: string }
   pro: boolean
   scans: { used: number; limit: number }
@@ -168,11 +168,6 @@ export function useAccount() {
   })
 }
 export const usePro = (): boolean => useAccount().data?.pro ?? false
-
-export function useSetAccount(): (account: Account) => void {
-  const client = useQueryClient()
-  return (account) => client.setQueryData(keys.account(account.user.id), account)
-}
 
 /** Reads a photo. Offline is said at once instead of being queued: the answer is wanted now. */
 export function useScan() {

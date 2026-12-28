@@ -7,7 +7,7 @@ import { Icon, type IconName } from './Icon'
 import { Press } from './Press'
 import { Text } from './Text'
 
-export interface Toast {
+interface Toast {
   title: string
   icon?: IconName
   action?: { title: string; onPress: () => void }

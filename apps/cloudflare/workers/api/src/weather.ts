@@ -7,10 +7,10 @@ import { HttpError, json } from './http.ts'
  * MET Malaysia's seven-day forecast, through data.gov.my, for one question:
  * is it worth washing the car?
  */
-export type Rain = 'none' | 'some' | 'storm'
-export type When = 'morning' | 'afternoon' | 'night'
+type Rain = 'none' | 'some' | 'storm'
+type When = 'morning' | 'afternoon' | 'night'
 
-export interface WeatherDay {
+interface WeatherDay {
   date: string
   rain: Rain
   /** The parts of the day it rains in. */

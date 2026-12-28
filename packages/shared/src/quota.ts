@@ -7,7 +7,6 @@ import {
   type MonthString,
   monthOf,
   shiftMonth,
-  startOfDate,
 } from './time.ts'
 
 /**
@@ -112,6 +111,3 @@ export function quotaState(
 
 /** A difference this small is the pump's rounding, not a missing fill. */
 export const QUOTA_TOLERANCE_ML = 1_500
-
-/** When a quota that is low will be whole again, as a moment to schedule a reminder for. */
-export const quotaResetAt = (state: QuotaState) => startOfDate(state.resetsOn)

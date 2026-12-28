@@ -26,7 +26,6 @@ let onSignedOut: (() => void) | null = null
 export function setToken(next: string | null): void {
   token = next
 }
-export const hasToken = () => token !== null
 export const authHeader = (): Record<string, string> =>
   token ? { authorization: `Bearer ${token}` } : {}
 

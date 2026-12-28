@@ -7,7 +7,7 @@ import { sayDate, today } from '@/lib/dates'
 import { Icon, Notice } from '@/ui'
 import { fillContextOf } from './fill'
 
-export function useFillAdvice(vehicle: Vehicle) {
+function useFillAdvice(vehicle: Vehicle) {
   const { prices } = useReference()
   const summary = useSummary(vehicle)
   const quota = useQuota(useDriver(vehicle))

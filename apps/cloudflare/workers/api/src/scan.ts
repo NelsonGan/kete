@@ -48,7 +48,7 @@ const textOf = (result: ChatResult | null): string => {
 }
 
 /** The JSON object in an answer, with or without words or a code fence around it. */
-export function parseAnswer(text: string): unknown {
+function parseAnswer(text: string): unknown {
   const start = text.indexOf('{')
   const end = text.lastIndexOf('}')
   if (start === -1 || end <= start) return null
@@ -137,7 +137,7 @@ async function askWorkersAi(env: Env, image: string, today: string): Promise<str
   }
 }
 
-export async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<ScanResult> {
+async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<ScanResult> {
   const image = `data:${mime};base64,${toBase64(bytes)}`
   const today = dateOf(Date.now())
   const readers = [

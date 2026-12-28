@@ -40,7 +40,7 @@ function Frame({
 
 type Input = ComponentRef<typeof TextInput>
 
-export interface FieldProps extends Omit<TextInputProps, 'style'> {
+interface FieldProps extends Omit<TextInputProps, 'style'> {
   label: string
   /** What is wrong, said in place of the label. */
   error?: string | null

@@ -139,7 +139,6 @@ export const more = {
     quotaLeft: 'BUDI95 left',
     glovebox: 'Glovebox',
     gloveboxDetail: 'Papers, no signal needed',
-    cost: 'Cost to run',
     trip: 'Balik kampung',
     tripDetail: 'Petrol and toll before you leave',
     tools: 'Calculators',
@@ -157,7 +156,6 @@ export const more = {
 
   quota: {
     title: 'BUDI95',
-    titleDiesel: 'BUDI diesel',
     of: 'of {{litres}} L',
     fills_one: 'One fill',
     fills_other: '{{count}} fills',
@@ -179,8 +177,6 @@ export const more = {
     pickup: 'Diesel pickup, {{litres}} L',
     none: 'No quota set up',
     noneDetail: 'Say who has a MyKad and a licence, and Kete counts their litres.',
-    whose: 'Whose quota',
-    beforeTitle: 'Before you pump',
     beforeLink: 'Before you pump',
     beforeLinkDetail: 'What a full tank costs today',
   },
@@ -219,7 +215,6 @@ export const more = {
     over: 'You logged more than your MyKad shows',
     overDetail: '{{litres}} L may have gone on another MyKad, or was paid at market price.',
     matched: 'It matches',
-    useIt: 'Count from this balance',
   },
 
   prices: {
@@ -237,7 +232,6 @@ export const more = {
     nextDetail: 'Out in the evening, live at midnight',
     tell: 'Tell me when prices change',
     source: 'Prices from the Ministry of Finance, through data.gov.my.',
-    east: 'Diesel in Sabah, Sarawak and Labuan',
   },
 
   use: {
@@ -271,7 +265,6 @@ export const more = {
   care: {
     title: 'Care',
     service: '{{km}} km service',
-    serviceMoto: 'Service',
     toGo: '{{km}} km to go',
     or: 'or {{date}}',
     by: 'by {{date}}',
@@ -294,7 +287,6 @@ export const more = {
     monthsAgo_one: '{{count}} month ago',
     monthsAgo_other: '{{count}} months ago',
     thisMonth: 'This month',
-    every: 'Every',
     everyKm: 'Kilometres',
     everyMonths: 'Months',
     remind: 'Remind me',
@@ -326,9 +318,7 @@ export const more = {
     setDetail: 'Add the dates once. We will tell you when you can renew, and before it is late.',
     renewed: 'I renewed it',
     insurer: 'Insurer',
-    paidLast: 'Paid last year',
     noDate: 'Add the date',
-    sameDate: 'Same day as the insurance',
     needsInsurance: 'Insurance comes first. Road tax needs it.',
     noSticker: 'The windscreen sticker is no longer needed.',
     official: 'Renew with JPJ or an authorised agent. Kete does not renew it for you.',
@@ -476,8 +466,6 @@ export const more = {
     noExpiry: 'Does not run out',
     name: 'Name',
     official: 'A copy helps, but the MyJPJ app is the official one.',
-    pages_one: '{{count}} page',
-    pages_other: '{{count}} pages',
     remove: 'Delete this paper',
   },
 
@@ -508,7 +496,6 @@ export const more = {
     note: 'Class 1 tolls and distances from published rates. Your road may differ a little.',
     split: 'Split with friends',
     hours: '{{hours}} h {{minutes}} min without stops',
-    swap: 'Turn it round',
     recent: 'Trips you split',
   },
   split: {
@@ -525,7 +512,6 @@ export const more = {
     send: 'Send on WhatsApp',
     message: '{{trip}}\nPetrol {{energy}}, toll {{toll}}\n{{total}} in all, {{each}} each',
     messageEv: '{{trip}}\nCharging {{energy}}, toll {{toll}}\n{{total}} in all, {{each}} each',
-    free: 'Pays nothing',
     remove: 'Take {{name}} off',
   },
 
@@ -614,7 +600,6 @@ export const more = {
     really: 'A flat {{flat}}% is really {{effective}}% a year',
     same: 'Reducing {{effective}}% is the same as {{flat}}% flat',
     flatEnds: 'New loans have to be reducing after {{date}}.',
-    split: 'What you pay for',
     car: 'The car',
     after: 'Still owed after {{years}}',
     settle: 'If you sell or settle early',
@@ -713,7 +698,6 @@ export const more = {
     gone: 'This link no longer works',
     goneDetail: 'Ask for a new one.',
     full: 'That garage is full',
-    already: 'You are already in it',
     joined: 'Joined',
   },
 

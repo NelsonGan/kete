@@ -26,7 +26,7 @@ import type { User } from './session.ts'
  * garage and gets every row stamped later than that, plus what was deleted.
  * D1 runs a batch as one transaction, so the count and the rows always agree.
  */
-export type Cursor = Record<string, number>
+type Cursor = Record<string, number>
 
 export function readCursor(value: string | null): Cursor {
   if (!value) return {}
