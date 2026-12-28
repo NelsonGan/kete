@@ -16,14 +16,14 @@ const month = (r: Ride, km: number, supply = suppliesFor(r)[0], plate = r.plate)
 test('a Myvi at the pump, to the sen', () => {
   const myvi = ride('perodua-myvi-3f')
   // The maker says 21.1 km/L, and four fifths of that is what the app expects.
-  assert.equal(myvi.goes, 16.9)
+  assert.ok(Math.abs(myvi.goes - 16.88) < 1e-9)
   const m = month(myvi, 1500)
-  assert.equal(m.units, 88_757)
-  assert.equal(m.energySen, Math.round((88_757 / 1000) * 199))
+  assert.equal(m.units, 88_863)
+  assert.equal(m.energySen, Math.round((88_863 / 1000) * 199))
   assert.equal(m.past, null)
   assert.equal(m.taxYearSen, 9000)
   assert.equal(m.totalSen, m.energySen + m.careSen + m.taxSen)
-  assert.equal(formatRm(month(myvi, 1500, 'market').energySen), 'RM299.11')
+  assert.equal(formatRm(month(myvi, 1500, 'market').energySen), 'RM299.47')
 })
 
 test('litres past the quota are charged at market price', () => {

@@ -179,7 +179,7 @@ ${dial(
 <dl>
 ${line(t('r-fuel'), t('r-fuel-sen'), t('r-at'))}
 ${line(t('r-past'), t('r-past-sen'), t('r-past-at'), ` data-past${month.past ? '' : ' hidden'}`)}
-${line(r.care, t('r-care-sen'), r.careDetail)}
+${line(t('r-care'), t('r-care-sen'), r.careDetail)}
 ${line(r.tax, t('r-tax-sen'), t('r-tax-year'))}
 </dl>
 <dl class="ruled">${line(r.insurance, blank)}${line(r.toll, blank)}${line(r.wash, blank)}</dl>

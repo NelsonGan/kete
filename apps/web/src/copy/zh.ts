@@ -58,7 +58,7 @@ export const zh: Copy = {
 
   receipt: {
     heading: '一个月的费用',
-    body: '油费或电费、零件和路税是按公开的价钱算的。保险、过路费、停车费和洗车费留空，因为这些数字在您手上。记在 Kete 里，就会算出整个月的总数和每公里的费用。',
+    body: '油费或电费、零件和路税是按公开的价钱算的。保险、过路费、停车费和洗车费留空。记在 Kete 里，就会算出整个月的总数和每公里的费用。',
     driven: '每月 {km} km',
     diesel: '柴油',
     fuel: '{grade}，{units} L',
@@ -67,6 +67,7 @@ export const zh: Copy = {
     atKwh: '每 kWh {rate}',
     past: '超出 BUDI95 配额，{units} L',
     care: '轮胎、引擎油和零件',
+    careEv: '轮胎和零件',
     careDetail: '按使用寿命分摊',
     tax: '路税',
     taxDetail: '每年 {amount}，{region}',
@@ -81,7 +82,7 @@ export const zh: Copy = {
     regions: { peninsular: '西马', sabah: '沙巴', sarawak: '砂拉越' },
   },
 
-  say: '记录打油后，Kete 会算出您<i>gauge-fill</i> <b>真正的 km/L</b>，以及 <i>gas-pump-fill</i> <b>BUDI95</b> 大约剩多少。<i>wrench-fill</i> <b>保养</b>、<i>shield-check-fill</i> <b>路税和保险</b>到期时会提醒您。<i>letter-circle-p-fill</i> <b>过路费和停车</b>、<i>drop-fill</i> <b>洗车</b>和<i>charging-station-fill</i> <b>充电</b>都在同一份记录里，<i>file-text-fill</i> <b>证件</b>可以拍照保存。<i>briefcase-fill</i> <b>公务报销</b>可以做成 PDF，<i>road-horizon-fill</i> <b>回乡</b>的油钱和过路费也可以先算好。',
+  say: 'Kete 会按两次打满油之间的里程，算出您<i>gauge-fill</i> <b>真正的 km/L</b>，也会估计 <i>gas-pump-fill</i> <b>BUDI95</b> 还剩多少。<i>wrench-fill</i> <b>保养</b>、<i>shield-check-fill</i> <b>路税和保险</b>到期时会提醒您。<i>letter-circle-p-fill</i> <b>过路费和停车</b>、<i>drop-fill</i> <b>洗车</b>和<i>charging-station-fill</i> <b>充电</b>都在同一份记录里，<i>file-text-fill</i> <b>证件</b>可以拍照保存。<i>briefcase-fill</i> <b>公务报销</b>可以做成 PDF，<i>road-horizon-fill</i> <b>回乡</b>的油钱和过路费也可以先算好。',
 
   shots: {
     heading: '应用画面',
@@ -89,8 +90,8 @@ export const zh: Copy = {
     // Until the app's Chinese screens are taken.
     from: 'en',
     list: [
-      ['dash', '首页', 'BUDI95 剩余，以及到期事项'],
-      ['logbook', '记录', '打油、过路费和洗车，按里程排列'],
+      ['dash', '首页', 'BUDI95 估计剩余，以及到期事项'],
+      ['logbook', '记录', '打油、过路费和洗车，新的在前'],
       ['care', '保养', '哪些部分到期了'],
       ['charge', '充电', '金额、kWh 和电量'],
       ['claims', '公务报销', '一个月的里程和过路费'],
@@ -141,7 +142,7 @@ export const zh: Copy = {
     independent:
       'Kete 是独立应用，与陆路交通局 (JPJ)、财政部或任何政府机构无关，也没有获得它们认可。',
     sources:
-      '车款按 data.gov.my 的 JPJ 注册数量排列。地图 © OpenStreetMap 贡献者。本网站不使用 cookie。',
+      '车款资料来自 data.gov.my 的 JPJ 注册数据。地图 © OpenStreetMap 贡献者。本网站不使用 cookie。',
     privacy: '隐私政策',
     terms: '使用条款',
     help: '帮助',

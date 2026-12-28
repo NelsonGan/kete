@@ -76,7 +76,11 @@ test('store builds require a dispatch, OTA goes through beta and the soak', () =
     if (!file.endsWith('/deploy.yml'))
       assert.doesNotMatch(read(file), /hot-updater(?:\/dist\/index\.mjs)? deploy\b|eas submit\b/)
   // A change to the website is not a change to the app, and must not reach phones.
-  assert.match(deploy, /NON_APP_PATHS: '[^']*\|apps\/web\//)
+  const notApp = new RegExp(/NON_APP_PATHS: '([^']+)'/.exec(deploy)?.[1] ?? '^$')
+  for (const path of ['apps/web/src/copy/en.ts', 'apps/cloudflare/workers/api/src/index.ts'])
+    assert.match(path, notApp)
+  for (const path of ['apps/mobile/src/theme/tokens.ts', 'packages/shared/src/fuel.ts'])
+    assert.doesNotMatch(path, notApp)
   const backend = read('.github/workflows/cloudflare.yml')
   assert.match(backend, /deploy:\s+needs: schema/)
   assert.match(backend, /for worker in jobs ota api;[\s\S]*working-directory: apps\/web/)

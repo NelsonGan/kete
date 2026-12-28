@@ -144,9 +144,17 @@ let car: Promise<Car | null> | null = null
 let shown = ''
 
 function wake(): Promise<Car | null> {
-  car ??= import('./car.ts').then((m) => m.open(canvas, stage, still.matches)).catch(() => null)
+  car ??= import('./car.ts')
+    .then((m) => m.open(canvas, stage, still.matches))
+    .catch(() => {
+      car = null
+      return null
+    })
   return car
 }
+
+/** What is on its way, so that two reasons to fetch one drawing fetch it once. */
+let coming: { look: string; done: Promise<boolean> } | null = null
 
 /** Puts the vehicle on the dial in 3D. Where that fails the picture stays. */
 async function park(greet = false) {
@@ -155,7 +163,12 @@ async function park(greet = false) {
   if (!drawn) return
   try {
     if (shown !== wanted) {
-      if (!(await drawn.load(wanted)) || ride.look !== wanted) return
+      if (coming?.look !== wanted) coming = { look: wanted, done: drawn.load(wanted) }
+      const { done } = coming
+      const ok = await done.finally(() => {
+        if (coming?.done === done) coming = null
+      })
+      if (!ok || ride.look !== wanted || shown === wanted) return
       shown = wanted
       drawn.face(paint, false)
       canvas.hidden = false
@@ -219,8 +232,39 @@ one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
 
 // The drawing is about 240 KB, so it waits for the page, and for anybody saving data
 // or motion it waits until they reach for it.
-for (const type of ['pointerdown', 'focus'] as const)
-  stage.addEventListener(type, () => void park(), { once: true })
+stage.addEventListener('focus', () => {
+  if (!shown) void park()
+})
+// The first drag can begin before there is anything to turn, so it is kept and applied.
+stage.addEventListener('pointerdown', (down) => {
+  if (shown) return
+  let last = down.clientX
+  let moved = 0
+  let ready: Car | null = null
+  const move = (e: PointerEvent) => {
+    if (e.pointerId !== down.pointerId) return
+    moved += e.clientX - last
+    last = e.clientX
+    if (!ready) return
+    ready.slide(moved)
+    moved = 0
+  }
+  const end = (e: PointerEvent) => {
+    if (e.pointerId !== down.pointerId) return
+    removeEventListener('pointermove', move)
+    removeEventListener('pointerup', end)
+    removeEventListener('pointercancel', end)
+  }
+  addEventListener('pointermove', move)
+  addEventListener('pointerup', end)
+  addEventListener('pointercancel', end)
+  void park().then(async () => {
+    if (!shown) return
+    ready = await wake()
+    if (moved) ready?.slide(moved)
+    moved = 0
+  })
+})
 const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 if (!still.matches && !saving) {
   const later = () => setTimeout(() => void park(true), 1200)

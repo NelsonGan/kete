@@ -40,32 +40,53 @@ export function languageOf(header: string | null): (typeof LANGUAGES)[number] {
   return 'en'
 }
 
-/** The week in force, out of the two years the API sends, or null from a reply that is not one. */
+const GRADES = [
+  'ron95',
+  'ron95_budi',
+  'ron97',
+  'diesel',
+  'diesel_budi',
+  'diesel_east',
+] as const satisfies (keyof PriceWeek)[]
+const isPrice = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0
+
+/**
+ * The week in force, out of the two years the API sends. Null when anything the page
+ * works with is missing, because a price that is not there would read as free petrol.
+ */
 export function liveRates(body: unknown, today: string): LiveRates | null {
   const { prices, reference } = (body ?? {}) as {
     prices?: PriceWeek[]
     reference?: {
-      budi95: { quota: LiveRates['quota'] }
-      home: { flatSen: number }
-      publicCharge: { acSen: number; dcSen: number }
+      budi95?: { quota?: LiveRates['quota'] }
+      home?: { flatSen?: number }
+      publicCharge?: { acSen?: number; dcSen?: number }
     }
   }
-  const week = prices?.filter((w) => w.date <= today).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
-  if (!week || !reference) return null
-  return {
-    week,
-    quota: reference.budi95.quota,
-    home: reference.home.flatSen,
-    ac: reference.publicCharge.acSen,
-    dc: reference.publicCharge.dcSen,
-  }
+  if (!Array.isArray(prices)) return null
+  const week = prices.filter((w) => w.date <= today).sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+  const quota = reference?.budi95?.quota
+  const home = reference?.home?.flatSen
+  const ac = reference?.publicCharge?.acSen
+  const dc = reference?.publicCharge?.dcSen
+  if (!week || !GRADES.every((grade) => isPrice(week[grade]))) return null
+  if (!Array.isArray(quota) || !quota.length || !quota.every((q) => q.from && isPrice(q.litres)))
+    return null
+  if (!isPrice(home) || !isPrice(ac) || !isPrice(dc)) return null
+  return { week, quota, home, ac, dc }
 }
 
 const malaysianDay = (now: number) => new Date(now + 8 * 3_600_000).toISOString().slice(0, 10)
 
 async function prices(request: Request, env: Env): Promise<Response> {
-  const reply = await env.API.fetch(new Request(new URL('/v1/reference', request.url)))
-  const rates = reply.ok ? liveRates(await reply.json(), malaysianDay(Date.now())) : null
+  let rates: LiveRates | null = null
+  try {
+    const reply = await env.API.fetch(new Request(new URL('/v1/reference', request.url)))
+    if (reply.ok) rates = liveRates(await reply.json(), malaysianDay(Date.now()))
+  } catch {
+    // The page has the week it was built with.
+  }
   if (!rates) return new Response(null, { status: 502, headers: { 'cache-control': 'no-store' } })
   return Response.json(rates, { headers: { 'cache-control': 'public, max-age=900' } })
 }

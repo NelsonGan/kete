@@ -125,7 +125,7 @@ export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
     make: catalogue.makes.find((m) => m.id === model.make)?.name ?? '',
     engine: engine.label,
     kind: model.kind,
-    goes: Number((ev ? summary.kmPerKwh.value : summary.kmPerL.value).toFixed(1)),
+    goes: ev ? summary.kmPerKwh.value : summary.kmPerL.value,
     grade: ev ? null : (engine.grade ?? '95'),
     face: ev
       ? 'malam'

@@ -60,6 +60,9 @@ test('prices are the week in force, not the one announced for tomorrow', () => {
   assert.equal(liveRates({ prices, reference }, '2026-12-31')?.week.date, '2026-12-31')
   assert.equal(liveRates({ prices: [], reference }, '2026-12-31'), null)
   assert.equal(liveRates(null, '2026-12-31'), null)
+  const { ron95_budi: _, ...partial } = week('2026-12-24')
+  assert.equal(liveRates({ prices: [partial], reference }, '2026-12-31'), null)
+  assert.equal(liveRates({ prices, reference: { ...reference, home: {} } }, '2026-12-31'), null)
 })
 
 test('prices are trimmed and kept a while, and a failure is not kept', async () => {
@@ -72,6 +75,8 @@ test('prices are trimmed and kept a while, and a failure is not kept', async () 
     env(() => new Response('', { status: 500 })).it,
   )
   assert.equal(bad.status, 502)
+  const garbled = await worker.fetch(get('/prices.json'), env(() => new Response('<html>')).it)
+  assert.equal(garbled.status, 502)
   assert.equal(bad.headers.get('cache-control'), 'no-store')
 })
 

@@ -59,7 +59,7 @@ export const ms: Copy = {
 
   receipt: {
     heading: 'Jumlah kos sebulan',
-    body: 'Bahan api, alat ganti dan cukai jalan di sini dikira daripada harga yang diterbitkan. Insurans, tol, parkir dan cucian dibiarkan kosong kerana angkanya ada pada anda. Log semuanya dalam Kete untuk jumlah sebulan dan kos setiap kilometer.',
+    body: 'Bahan api, alat ganti dan cukai jalan di sini dikira daripada harga yang diterbitkan. Insurans, tol, parkir dan cucian dibiarkan kosong. Log semuanya dalam Kete untuk melihat jumlah sebulan dan kos setiap kilometer.',
     driven: '{km} km sebulan',
     diesel: 'Diesel',
     fuel: '{grade}, {units} L',
@@ -68,6 +68,7 @@ export const ms: Copy = {
     atKwh: 'Pada {rate}',
     past: 'Melebihi had BUDI95, {units} L',
     care: 'Tayar, minyak hitam, alat ganti',
+    careEv: 'Tayar dan alat ganti',
     careDetail: 'Purata mengikut jangka hayat',
     tax: 'Cukai jalan',
     taxDetail: '{amount} setahun, {region}',
@@ -82,14 +83,14 @@ export const ms: Copy = {
     regions: { peninsular: 'Semenanjung', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Log isian minyak dan Kete kira <i>gauge-fill</i> <b>km/L sebenar</b> anda serta anggaran baki <i>gas-pump-fill</i> <b>BUDI95</b>. Ia ingatkan anda apabila tiba masa <i>wrench-fill</i> <b>servis</b>, <i>shield-check-fill</i> <b>cukai jalan dan insurans</b>. Ia simpan <i>letter-circle-p-fill</i> <b>tol dan parkir</b>, <i>drop-fill</i> <b>cucian</b> dan <i>charging-station-fill</i> <b>cas</b> dalam satu log, bersama foto <i>file-text-fill</i> <b>dokumen</b> anda. Ia sediakan PDF <i>briefcase-fill</i> <b>tuntutan kerja</b>, dan kira minyak serta tol untuk <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  say: 'Kete kira <i>gauge-fill</i> <b>km/L sebenar</b> anda dari satu tangki penuh ke tangki penuh berikutnya, serta anggaran baki <i>gas-pump-fill</i> <b>BUDI95</b>. Ia ingatkan anda apabila tiba masa <i>wrench-fill</i> <b>servis</b>, <i>shield-check-fill</i> <b>cukai jalan dan insurans</b>. Ia simpan <i>letter-circle-p-fill</i> <b>tol dan parkir</b>, <i>drop-fill</i> <b>cucian</b> dan <i>charging-station-fill</i> <b>cas</b> dalam satu log, bersama foto <i>file-text-fill</i> <b>dokumen</b> anda. Ia sediakan PDF <i>briefcase-fill</i> <b>tuntutan kerja</b>, dan kira minyak serta tol untuk <i>road-horizon-fill</i> <b>balik kampung</b>.',
 
   shots: {
     heading: 'Skrin aplikasi',
     body: 'Kenderaan dan jumlah di dalamnya ialah contoh.',
     from: 'ms',
     list: [
-      ['dash', 'Utama', 'Baki BUDI95, dan apa yang perlu dibuat'],
+      ['dash', 'Utama', 'Anggaran baki BUDI95, dan apa yang perlu dibuat'],
       ['care', 'Penjagaan', 'Bahagian yang perlu diservis'],
       ['month', 'Sebulan', 'Belanja mengikut hari dan jenis'],
       ['nearby', 'Sekitar', 'Stesen minyak, cuci dan bengkel'],
@@ -144,7 +145,7 @@ export const ms: Copy = {
     independent:
       'Kete ialah aplikasi bebas. Ia tidak bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
     sources:
-      'Kenderaan mengikut pendaftaran JPJ di data.gov.my. Peta © penyumbang OpenStreetMap. Laman ini tidak menggunakan kuki.',
+      'Senarai kenderaan daripada pendaftaran JPJ di data.gov.my. Peta © penyumbang OpenStreetMap. Laman ini tidak menggunakan kuki.',
     privacy: 'Privasi',
     terms: 'Terma',
     help: 'Bantuan',

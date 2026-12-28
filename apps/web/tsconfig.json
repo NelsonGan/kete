@@ -12,6 +12,8 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
+    // For the app's own files, whose packages CI does not install to check a website.
+    "paths": { "@kete/shared": ["./node_modules/@kete/shared/src/index.ts"] },
     "skipLibCheck": true
   },
   "include": ["src", "scripts", "test"]

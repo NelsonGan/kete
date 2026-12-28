@@ -78,6 +78,7 @@ export function wordsFor(
     'r-past': past ? fill(receipt.past, { units: units(past.ml) }) : '',
     'r-past-sen': past ? formatAmount(past.sen) : '',
     'r-past-at': past ? fill(receipt.at, { rate: formatRm(past.rate) }) : '',
+    'r-care': ev ? receipt.careEv : receipt.care,
     'r-care-sen': formatAmount(month.careSen),
     'r-tax-sen': formatAmount(month.taxSen),
     'r-tax-year': fill(receipt.taxDetail, {

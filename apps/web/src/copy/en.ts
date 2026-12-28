@@ -61,7 +61,7 @@ export const en = {
 
   receipt: {
     heading: 'What the month adds up to',
-    body: 'Fuel, parts and road tax are worked out here from published prices. Insurance, tolls, parking and washes are blank, because those figures are yours. Log them in Kete and it totals the month and the cost of each kilometre.',
+    body: 'Fuel, parts and road tax are worked out here from published prices. Insurance, tolls, parking and washes are blank. Log them in Kete and it totals the month and the cost of each kilometre.',
     driven: '{km} km a month',
     diesel: 'Diesel',
     fuel: '{grade}, {units} L',
@@ -70,6 +70,7 @@ export const en = {
     atKwh: 'At {rate}',
     past: 'Past the BUDI95 limit, {units} L',
     care: 'Tyres, oil and parts',
+    careEv: 'Tyres and parts',
     careDetail: 'Averaged over how long they last',
     tax: 'Road tax',
     taxDetail: '{amount} a year, {region}',
@@ -84,7 +85,7 @@ export const en = {
     regions: { peninsular: 'Peninsular', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Log a fill and Kete works out your <i>gauge-fill</i> <b>real km/L</b> and about how much <i>gas-pump-fill</i> <b>BUDI95</b> is left. It reminds you when <i>wrench-fill</i> <b>service</b>, <i>shield-check-fill</i> <b>road tax and insurance</b> are due. It keeps <i>letter-circle-p-fill</i> <b>toll and parking</b>, <i>drop-fill</i> <b>washes</b> and <i>charging-station-fill</i> <b>charges</b> in one logbook, with photos of your <i>file-text-fill</i> <b>papers</b>. It makes a PDF of your <i>briefcase-fill</i> <b>work claims</b>, and works out petrol and toll for <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  say: 'Kete works out your <i>gauge-fill</i> <b>real km/L</b> from one full tank to the next, and about how much <i>gas-pump-fill</i> <b>BUDI95</b> is left. It reminds you when <i>wrench-fill</i> <b>service</b>, <i>shield-check-fill</i> <b>road tax and insurance</b> are due. It keeps <i>letter-circle-p-fill</i> <b>toll and parking</b>, <i>drop-fill</i> <b>washes</b> and <i>charging-station-fill</i> <b>charges</b> in one logbook, with photos of your <i>file-text-fill</i> <b>papers</b>. It makes a PDF of your <i>briefcase-fill</i> <b>work claims</b>, and works out petrol and toll for <i>road-horizon-fill</i> <b>balik kampung</b>.',
 
   shots: {
     heading: 'Screens from the app',
@@ -92,8 +93,8 @@ export const en = {
     /** Whose screens they are. */
     from: 'en' as Language,
     list: [
-      ['dash', 'Dash', 'BUDI95 left, and what is due'],
-      ['logbook', 'Logbook', 'Fills, tolls and washes, by odometer'],
+      ['dash', 'Dash', 'Estimated BUDI95 left, and what is due'],
+      ['logbook', 'Logbook', 'Fills, tolls and washes, newest first'],
       ['care', 'Care', 'Which parts are due'],
       ['charge', 'Charging', 'Amount, kWh and battery'],
       ['claims', 'Work claims', 'Mileage and toll for the month'],
@@ -147,7 +148,7 @@ export const en = {
     independent:
       'Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Ministry of Finance or any government agency.',
     sources:
-      'Vehicles by JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies.',
+      'Vehicle list from JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies.',
     privacy: 'Privacy',
     terms: 'Terms',
     help: 'Help',

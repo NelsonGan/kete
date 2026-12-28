@@ -1,11 +1,13 @@
 import { load } from '../../../mobile/src/ui/car/format.ts'
-import { create } from '../../../mobile/src/ui/car/renderer.ts'
+import { create, type Model } from '../../../mobile/src/ui/car/renderer.ts'
 
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
   /** False when another was asked for before this one had arrived. */
   load(look: string): Promise<boolean>
   face(paint: string, fade: boolean): void
+  /** Turns it by a drag of so many pixels that began before it was here. */
+  slide(pixels: number): void
   /** Turns a little and back, to show that it can. */
   nod(): void
 }
@@ -26,7 +28,11 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   /** Counts what is moving it, so a new touch puts an end to whatever ran before. */
   let turn = 0
   let asked = false
-  let wanted = ''
+  /** Counts what is asked for, so that only the last to be asked is ever drawn. */
+  let request = 0
+  let fading = 0
+  let model: Model | null = null
+  let held: number | null = null
 
   const draw = () => {
     asked = false
@@ -73,13 +79,15 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   }
 
   stage.addEventListener('pointerdown', (down) => {
-    if (down.button) return
+    if (down.button || held !== null) return
+    held = down.pointerId
     turn += 1
     speed = 0
     const from = yaw
     let last = { x: down.clientX, at: down.timeStamp }
     stage.setPointerCapture(down.pointerId)
     const move = (e: PointerEvent) => {
+      if (e.pointerId !== held) return
       const width = stage.clientWidth
       set(from - ((e.clientX - down.clientX) * Math.PI) / width)
       const ms = e.timeStamp - last.at
@@ -87,10 +95,13 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       last = { x: e.clientX, at: e.timeStamp }
     }
     const end = (e: PointerEvent) => {
+      if (e.pointerId !== held) return
+      held = null
       stage.removeEventListener('pointermove', move)
       stage.removeEventListener('pointerup', end)
-      stage.removeEventListener('pointercancel', end)
-      if (e.type === 'pointerup' && Math.abs(e.clientX - down.clientX) < 4) sideOn()
+      stage.removeEventListener('lostpointercapture', end)
+      if (e.type !== 'pointerup') return
+      if (Math.abs(e.clientX - down.clientX) < 4) sideOn()
       else if (!reduced && e.timeStamp - last.at < 60) {
         turn += 1
         const mine = turn
@@ -108,7 +119,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     }
     stage.addEventListener('pointermove', move)
     stage.addEventListener('pointerup', end)
-    stage.addEventListener('pointercancel', end)
+    stage.addEventListener('lostpointercapture', end)
   })
   stage.addEventListener('keydown', (e) => {
     const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]
@@ -120,17 +131,36 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     e.preventDefault()
   })
   new ResizeObserver(ask).observe(stage)
-  canvas.addEventListener('webglcontextlost', () => {
+  // A phone short of memory takes the drawing away, and may give it back.
+  const picture = stage.querySelector('img')
+  const swap = (drawn: boolean) => {
+    canvas.hidden = !drawn
+    if (picture) picture.style.visibility = drawn ? 'hidden' : ''
+  }
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
     drawing = null
-    canvas.hidden = true
-    const picture = stage.querySelector('img')
-    if (picture) picture.style.visibility = ''
+    swap(false)
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (!model) return
+    drawing = create(gl, model)
+    draw()
+    swap(true)
   })
 
   return {
     async load(look) {
-      wanted = look
-      index ??= fetch('/cars/index.json').then((r) => r.json())
+      request += 1
+      const mine = request
+      index ??= fetch('/cars/index.json').then((r) => {
+        if (!r.ok) throw new Error(`${r.status}`)
+        return r.json()
+      })
+      // A failure is tried again the next time, and not kept as the answer.
+      index.catch(() => {
+        index = null
+      })
       const version = (await index)[look]
       if (!version) throw new Error(`Not drawn: ${look}`)
       const file = async (ext: string) => {
@@ -147,16 +177,20 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
             createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
           ),
       ])
-      if (wanted !== look) return false
+      if (mine !== request) return false
+      fading += 1
       drawing?.dispose()
       const geometry = load(mesh)
-      drawing = create(gl, { ...geometry, texture })
+      model = { ...geometry, texture }
+      drawing = create(gl, model)
       limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
       return true
     },
     face(next, fade) {
+      fading += 1
+      const mine = fading
       const from = rgb(paint)
       const to = rgb(next)
       if (!fade) {
@@ -166,12 +200,17 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       }
       const start = performance.now()
       const tick = (now: number) => {
+        if (mine !== fading) return
         const at = Math.min(1, Math.max(0, (now - start) / 260))
         paint = hex(from.map((f, i) => f + ((to[i] ?? 0) - f) * at))
         ask()
         if (at < 1) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
+    },
+    slide(pixels) {
+      turn += 1
+      set(yaw - (pixels * Math.PI) / stage.clientWidth)
     },
     nod() {
       run(2200, (at) => set(Math.sin(at * Math.PI) ** 2 * 0.62))
