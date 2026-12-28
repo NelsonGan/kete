@@ -1,8 +1,11 @@
 import { DAY_MS, monthOf, shiftMonth } from '@kete/shared'
+import { erasePage } from '../../erase.ts'
 import type { Env } from './env.ts'
 
 /** Long enough for a phone that was away to send the entry a photo belongs to. */
 const ORPHAN_DAYS = 30
+const PAGE = 500
+const MINUTE = 60_000
 
 /**
  * Photos no entry or paper mentions: taken off one, or left when it was deleted.
@@ -17,7 +20,7 @@ async function orphans({ DB, MEDIA }: Env, now: number): Promise<number> {
      )
      SELECT media.id, media.garage_id FROM media
      LEFT JOIN used ON used.garage_id = media.garage_id AND used.id = media.id
-     WHERE used.id IS NULL AND media.created_at < ?1 LIMIT 500`,
+     WHERE used.id IS NULL AND media.created_at < ?1 ORDER BY media.created_at LIMIT ${PAGE}`,
   )
     .bind(now - ORPHAN_DAYS * DAY_MS)
     .all<{ id: string; garage_id: string }>()
@@ -31,6 +34,8 @@ async function orphans({ DB, MEDIA }: Env, now: number): Promise<number> {
 
 export async function cleanup(env: Env, now = Date.now()) {
   const { DB } = env
+  // Leave room in the 15-minute cron window for a slow last page.
+  const deadline = Date.now() + 12 * MINUTE
   // Better Auth dates can be ISO strings or epoch milliseconds.
   const expired = `CASE WHEN typeof(expiresAt) = 'text' THEN julianday(expiresAt) <= julianday(?1)
     ELSE expiresAt <= ?2 END`
@@ -42,7 +47,28 @@ export async function cleanup(env: Env, now = Date.now()) {
     DB.prepare('DELETE FROM garage_invite WHERE expires_at <= ?').bind(now),
     DB.prepare('DELETE FROM usage_counter WHERE period < ?').bind(shiftMonth(monthOf(now), -13)),
   ])
-  // Reads every entry with a photo, so once a week is enough.
-  const photos = new Date(now).getUTCDay() === 0 ? await orphans(env, now) : 0
+  // Wait an hour for any uploads that had already passed the membership check.
+  let photos = 0
+  let moreFiles = true
+  let moreGarages = true
+  while ((moreFiles || moreGarages) && Date.now() < deadline) {
+    if (moreGarages) {
+      const { results } = await DB.prepare(
+        'SELECT garage_id FROM erase_garage WHERE queued_at < ?1 ORDER BY queued_at LIMIT 1',
+      )
+        .bind(now - 60 * MINUTE)
+        .all<{ garage_id: string }>()
+      const garage = results[0]?.garage_id
+      if (!garage) moreGarages = false
+      else if (await erasePage(env.MEDIA, garage)) {
+        await DB.prepare('DELETE FROM erase_garage WHERE garage_id = ?1').bind(garage).run()
+      }
+    }
+    if (moreFiles && Date.now() < deadline) {
+      const count = await orphans(env, now)
+      photos += count
+      moreFiles = count === PAGE
+    }
+  }
   return { deleted: result.reduce((sum, r) => sum + r.meta.changes, 0), photos }
 }

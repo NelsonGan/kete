@@ -184,6 +184,12 @@ picks, and a receipt of what a month costs that ends where only they know the re
 What is common can be fetched again from its source, so it has a schema and no
 migrations. What drivers log cannot, so it has migrations, and they only add.
 
+Receipt and paper ids are immutable. A retry must send the same bytes.
+Deleting an account removes access and queues its garage for erasure in one
+D1 transaction. The API erases the first page, then the daily cleanup finishes
+the job and checks for late uploads. It also drains unreferenced files over
+30 days old, oldest first, for up to 12 minutes per run.
+
 A job can be run by hand with `POST /run/<job>` and the `JOBS_TOKEN`. The jobs
 Worker has no public address, so use `wrangler dev --remote` or a temporary route.
 

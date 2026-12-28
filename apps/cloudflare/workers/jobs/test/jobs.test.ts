@@ -267,7 +267,7 @@ test('cleanup respects ISO and numeric expiry, MYT months and tombstones', async
     assert.equal(env.sql.prepare(`select count(*) n from ${table}`).get()?.n, 1)
 })
 
-test('photos nothing refers to go after a month, once a week, and no others', async () => {
+test('photos nothing refers to go after a month, and no others', async () => {
   const env = database()
   const sunday = Date.parse('2026-12-27T19:45:00Z')
   const old = sunday - 40 * 86_400_000
@@ -280,8 +280,8 @@ test('photos nothing refers to go after a month, once a week, and no others', as
  INSERT INTO document (id, garage_id, type, media, rev, updated_at) VALUES ('d','g','grant','["paper"]',1,0);
  INSERT INTO media VALUES ('kept','g','image/jpeg',1,'u',${old}),('paper','g','application/pdf',1,'u',${old}),
    ('gone','g','image/jpeg',1,'u',${old}),('new','g','image/jpeg',1,'u',${sunday});`)
-  assert.equal((await cleanup(env, sunday - 86_400_000)).photos, 0)
-  assert.equal((await cleanup(env, sunday)).photos, 1)
+  assert.equal((await cleanup(env, sunday - 86_400_000)).photos, 1)
+  assert.equal((await cleanup(env, sunday)).photos, 0)
   assert.deepEqual(env.erased, ['g/g/gone'])
   assert.equal(env.sql.prepare('select count(*) n from media').get()?.n, 3)
 })
@@ -323,4 +323,16 @@ test('the forecast is replaced whole, and an outage leaves the last one alone', 
   answer = rows(3, '2026-12-30')
   await assert.rejects(forecast(env), /only 3 areas/)
   assert.deepEqual(dates(), ['2026-12-29'])
+})
+
+test('a weekday cleanup drains multiple pages of orphaned files', async () => {
+  const env = database()
+  env.sql.exec(`INSERT INTO user VALUES ('u','a','a',1,null,0,0);
+    INSERT INTO garage VALUES ('g','u','a',0,0);
+    WITH RECURSIVE ids(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM ids WHERE n<1250)
+    INSERT INTO media SELECT 'paper'||n,'g','application/pdf',1,'u',0 FROM ids;`)
+  const monday = Date.parse('2026-12-28T19:45:00Z')
+  assert.equal((await cleanup(env, monday)).photos, 1250)
+  assert.equal(new Set(env.erased).size, 1250)
+  assert.equal(env.sql.prepare('SELECT COUNT(*) n FROM media').get()?.n, 0)
 })

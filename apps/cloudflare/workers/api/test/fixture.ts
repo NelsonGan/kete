@@ -86,12 +86,24 @@ export function world(t: TestContext, overrides: Partial<Env> = {}) {
     DB: d1(app),
     COMMON: d1(common),
     MEDIA: {
-      async put(key: string, bytes: Uint8Array, o?: { httpMetadata?: { contentType?: string } }) {
+      async put(
+        key: string,
+        bytes: Uint8Array,
+        o?: { onlyIf?: Headers; httpMetadata?: { contentType?: string } },
+      ) {
+        if (o?.onlyIf?.get('If-None-Match') === '*' && files.has(key)) return null
         files.set(key, { bytes, type: o?.httpMetadata?.contentType })
+        return { key }
       },
       async get(key: string) {
         const file = files.get(key)
-        return file ? { body: file.bytes, httpMetadata: { contentType: file.type } } : null
+        return file
+          ? {
+              body: file.bytes,
+              arrayBuffer: async () => file.bytes.slice().buffer,
+              httpMetadata: { contentType: file.type },
+            }
+          : null
       },
       async delete(keys: string[]) {
         for (const key of keys) files.delete(key)

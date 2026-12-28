@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { weatherAreas } from '@kete/data'
 import { addDays, cellOf, dateOf, FREE, newId } from '@kete/shared'
+import { cleanup } from '../../jobs/src/cleanup.ts'
 import { FREE_MISSES } from '../src/billing.ts'
 import { bearerToken } from '../src/session.ts'
 import { fill, put, REVIEWER, vehicle, world } from './fixture.ts'
@@ -377,4 +378,47 @@ test('rates and prices are public and cached; pages say what they must', async (
   assert.match(join.html, /kete:\/\/join\/abcdefghij0123456789/)
   assert.match(join.csp ?? '', /script-src 'nonce-/)
   assert.equal((await text('/join/%3Cscript%3E')).status, 404)
+})
+
+test('concurrent uploads cannot replace a paper under its immutable URL', async (t) => {
+  const { signIn, call } = world(t)
+  const { garage, token } = await signIn()
+  const path = `/v1/media/${garage}/${newId()}`
+  const send = async (body: Uint8Array) => (await call('PUT', path, { token, body })).status
+  const other = Uint8Array.of(...JPEG, 9)
+  const results = await Promise.all([send(JPEG), send(other)])
+  const winner = results[0] === 200 ? JPEG : other
+  assert.deepEqual(results.sort(), [200, 409])
+  assert.equal(await send(winner), 200)
+  assert.deepEqual(new Uint8Array((await call('GET', path, { token })).body), winner)
+})
+
+test('a failed account deletion leaves every file and the sign-in intact', async (t) => {
+  const { signIn, app, call } = world(t)
+  const { garage, token } = await signIn()
+  const path = `/v1/media/${garage}/${newId()}`
+  await call('PUT', path, { token, body: JPEG })
+  app.exec("CREATE TRIGGER stop BEFORE DELETE ON user BEGIN SELECT RAISE(ABORT,'rollback'); END")
+  await assert.rejects(call('DELETE', '/v1/account', { token }), /rollback/)
+  assert.equal((await call('GET', path, { token })).status, 200)
+  assert.equal(app.prepare('SELECT count(*) n FROM erase_garage').get()?.n, 0)
+})
+
+test('after account deletion the jobs Worker retries a failed R2 erase', async (t) => {
+  const { signIn, app, call, env, files } = world(t)
+  const { garage, token } = await signIn()
+  const path = `/v1/media/${garage}/${newId()}`
+  await call('PUT', path, { token, body: JPEG })
+  const erase = env.MEDIA.delete
+  env.MEDIA.delete = async () => {
+    throw new Error('unavailable')
+  }
+  assert.equal((await call('DELETE', '/v1/account', { token })).status, 200)
+  assert.equal((await call('GET', path, { token })).status, 401)
+  assert.equal(files.size, 1)
+  assert.equal(app.prepare('SELECT garage_id FROM erase_garage').get()?.garage_id, garage)
+  env.MEDIA.delete = erase
+  await cleanup(env, Date.now() + 86400000)
+  assert.equal(files.size, 0)
+  assert.equal(app.prepare('SELECT count(*) n FROM erase_garage').get()?.n, 0)
 })
