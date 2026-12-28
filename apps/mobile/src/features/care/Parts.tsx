@@ -12,32 +12,33 @@ import { CarFromAbove, Press, Text, useFace, VehicleArt } from '@/ui'
  * side, with the labels over and under it.
  */
 const ON_CAR: Record<string, { x: number; y: number; side: 'left' | 'right' }> = {
-  service: { x: 0.5, y: 0.16, side: 'right' },
-  engine_oil: { x: 0.5, y: 0.16, side: 'right' },
-  battery: { x: 0.34, y: 0.29, side: 'left' },
+  service: { x: 0.5, y: 0.1, side: 'right' },
+  engine_oil: { x: 0.5, y: 0.1, side: 'right' },
+  battery: { x: 0.3, y: 0.15, side: 'left' },
   coolant: { x: 0.5, y: 0.08, side: 'left' },
   ev_coolant: { x: 0.5, y: 0.5, side: 'left' },
-  cabin_filter: { x: 0.5, y: 0.41, side: 'right' },
+  cabin_filter: { x: 0.5, y: 0.35, side: 'right' },
   aircon: { x: 0.62, y: 0.33, side: 'right' },
-  brake_fluid: { x: 0.12, y: 0.6, side: 'left' },
-  brake_pads: { x: 0.12, y: 0.24, side: 'left' },
-  tyres: { x: 0.89, y: 0.81, side: 'right' },
-  tyre_rotation: { x: 0.89, y: 0.24, side: 'right' },
-  alignment: { x: 0.11, y: 0.81, side: 'left' },
+  brake_fluid: { x: 0.7, y: 0.2, side: 'right' },
+  brake_pads: { x: 0.07, y: 0.2, side: 'left' },
+  tyres: { x: 0.93, y: 0.81, side: 'right' },
+  tyre_rotation: { x: 0.93, y: 0.2, side: 'right' },
+  alignment: { x: 0.07, y: 0.81, side: 'left' },
   wipers: { x: 0.42, y: 0.33, side: 'left' },
   transmission: { x: 0.5, y: 0.25, side: 'left' },
 }
-const ON_MOTO: Record<string, { x: number; y: number; row: 'top' | 'bottom' }> = {
-  chain_lube: { x: 0.32, y: 0.66, row: 'top' },
-  chain_set: { x: 0.32, y: 0.66, row: 'top' },
-  engine_oil: { x: 0.5, y: 0.62, row: 'top' },
-  gear_oil: { x: 0.24, y: 0.72, row: 'bottom' },
-  cvt_belt: { x: 0.38, y: 0.72, row: 'bottom' },
-  battery: { x: 0.42, y: 0.4, row: 'bottom' },
-  brake_pads_front: { x: 0.83, y: 0.7, row: 'top' },
-  tyre_front: { x: 0.86, y: 0.88, row: 'bottom' },
-  tyre_rear: { x: 0.17, y: 0.82, row: 'bottom' },
-  brake_pads_rear: { x: 0.17, y: 0.7, row: 'bottom' },
+/** `up` is the height above the ground. Both are shares of the motorcycle's length. */
+const ON_MOTO: Record<string, { x: number; up: number; row: 'top' | 'bottom' }> = {
+  chain_lube: { x: 0.34, up: 0.14, row: 'top' },
+  chain_set: { x: 0.34, up: 0.14, row: 'top' },
+  engine_oil: { x: 0.51, up: 0.16, row: 'top' },
+  gear_oil: { x: 0.25, up: 0.16, row: 'bottom' },
+  cvt_belt: { x: 0.36, up: 0.15, row: 'bottom' },
+  battery: { x: 0.42, up: 0.33, row: 'bottom' },
+  brake_pads_front: { x: 0.8, up: 0.15, row: 'top' },
+  tyre_front: { x: 0.96, up: 0.15, row: 'bottom' },
+  tyre_rear: { x: 0.07, up: 0.15, row: 'bottom' },
+  brake_pads_rear: { x: 0.2, up: 0.16, row: 'bottom' },
 }
 const GAP = 58
 
@@ -95,6 +96,40 @@ function Label({
   )
 }
 
+/** The line from a part to its label, edged so it shows on any paint and any glass. */
+function Lead({ d }: { d: string }) {
+  const face = useFace()
+  const { color, scheme } = useTheme()
+  return (
+    <>
+      <Path
+        d={d}
+        fill="none"
+        stroke={scheme === 'dark' ? INK : '#FFFFFF'}
+        strokeOpacity={0.55}
+        strokeWidth={4}
+      />
+      <Path d={d} fill="none" stroke={face?.ink2 ?? color.ink3} strokeWidth={1.4} />
+    </>
+  )
+}
+
+function Pin({ x, y, due }: { x: number; y: number; due: boolean }) {
+  return (
+    <>
+      <Circle cx={x} cy={y} r={11.4} fill={due ? '#FFFFFF' : INK} fillOpacity={0.45} />
+      <Circle
+        cx={x}
+        cy={y}
+        r={8.5}
+        fill={due ? YELLOW : INK}
+        stroke={due ? INK : '#FFFFFF'}
+        strokeWidth={4}
+      />
+    </>
+  )
+}
+
 function OnCar({
   vehicle,
   care,
@@ -104,8 +139,6 @@ function OnCar({
   care: readonly CareStatus[]
   onPick: (s: CareStatus) => void
 }) {
-  const face = useFace()
-  const { color } = useTheme()
   const [width, setWidth] = useState(340)
   const height = 372
   const carHeight = 352
@@ -136,25 +169,10 @@ function OnCar({
       <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
         {labels.map(({ status, side, x, y, at }) => {
           const end = side === 'left' ? column + 2 : width - column - 2
-          return (
-            <Path
-              key={status.reminder.id}
-              d={`M${x} ${y}L${end} ${at + 20}`}
-              stroke={face?.ink2 ?? color.ink3}
-              strokeWidth={1.4}
-            />
-          )
+          return <Lead key={status.reminder.id} d={`M${x} ${y}L${end} ${at + 20}`} />
         })}
         {labels.map(({ status, x, y }) => (
-          <Circle
-            key={status.reminder.id}
-            cx={x}
-            cy={y}
-            r={8.5}
-            fill={status.urgency === 'later' ? INK : YELLOW}
-            stroke={status.urgency === 'later' ? '#FFFFFF' : INK}
-            strokeWidth={4}
-          />
+          <Pin key={status.reminder.id} x={x} y={y} due={status.urgency !== 'later'} />
         ))}
       </Svg>
       {labels.map(({ status, side, at }) => (
@@ -187,14 +205,16 @@ function OnMoto({
   care: readonly CareStatus[]
   onPick: (s: CareStatus) => void
 }) {
-  const face = useFace()
-  const { color, scheme } = useTheme()
+  const { scheme } = useTheme()
   const window = useWindowDimensions()
   const [width, setWidth] = useState(Math.min(window.width, 520) - 36)
   const art = Math.min(330, width - 16)
   const artHeight = art / 1.48
   const top = 78
   const height = top + artHeight + 66
+  // The picture stands on the bottom of its box, a little shadow under the tyres.
+  const ground = top + artHeight - art * 0.03
+  const long = art * 0.96
   const left = (width - art) / 2
   const row = (which: 'top' | 'bottom') => {
     const list = care
@@ -206,8 +226,8 @@ function OnMoto({
     return list.map(({ status, spot }, i) => ({
       status,
       which,
-      x: left + (spot?.x ?? 0) * art,
-      y: top + (spot?.y ?? 0) * artHeight,
+      x: left + (art - long) / 2 + (spot?.x ?? 0) * long,
+      y: ground - (spot?.up ?? 0) * long,
       label: slot * i,
       slot,
     }))
@@ -215,7 +235,7 @@ function OnMoto({
   const labels = [...row('top'), ...row('bottom')]
   return (
     <View style={{ height }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      <View style={{ position: 'absolute', left, top }}>
+      <View style={{ position: 'absolute', left, bottom: height - top - artHeight }}>
         <VehicleArt vehicle={vehicle} width={art} dark={scheme === 'dark'} />
       </View>
       <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
@@ -223,26 +243,10 @@ function OnMoto({
           const from = label + slot / 2
           const edge = which === 'top' ? 46 : height - 44
           const bend = which === 'top' ? top - 8 : top + artHeight + 10
-          return (
-            <Path
-              key={status.reminder.id}
-              d={`M${from} ${edge}V${bend}H${x}V${y}`}
-              fill="none"
-              stroke={face?.ink2 ?? color.ink3}
-              strokeWidth={1.4}
-            />
-          )
+          return <Lead key={status.reminder.id} d={`M${from} ${edge}V${bend}H${x}V${y}`} />
         })}
         {labels.map(({ status, x, y }) => (
-          <Circle
-            key={status.reminder.id}
-            cx={x}
-            cy={y}
-            r={8.5}
-            fill={status.urgency === 'later' ? INK : YELLOW}
-            stroke={status.urgency === 'later' ? '#FFFFFF' : INK}
-            strokeWidth={4}
-          />
+          <Pin key={status.reminder.id} x={x} y={y} due={status.urgency !== 'later'} />
         ))}
       </Svg>
       {labels.map(({ status, which, label, slot }) => (

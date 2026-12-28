@@ -67,12 +67,11 @@ see-through needs a `void` shape behind it.
 Beside the picture goes `<look>.paint.png`, white where it is painted and black elsewhere.
 """
 
-import json
 import math
 import sys
 from pathlib import Path
 
-from kit import GREEN, along, crisp, curve, merge, read
+from kit import GREEN, along, crisp, curve, read
 
 # Pixels in the drawing for one unit. The picture is twice as big again.
 S = 10

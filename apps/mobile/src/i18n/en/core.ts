@@ -202,10 +202,10 @@ export const core = {
   dash: {
     quota: 'BUDI95 left',
     quotaDiesel: 'BUDI diesel left',
-    until: 'about, until {{day}}',
+    until: 'until {{day}}, estimated',
     battery: 'Battery',
-    batterySince: 'about, since {{day}}’s charge',
-    batteryFull: 'about, until you log a charge',
+    batterySince: 'since {{day}}’s charge, estimated',
+    batteryFull: 'estimated until you log a charge',
     tank: 'In the tank',
     alerts: 'What is due',
     economy: 'Your {{name}} is doing <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',

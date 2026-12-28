@@ -4,7 +4,8 @@
 //
 // Reads `.car-models/code/` (made by scripts/car-models) and writes each file under
 // its own version, then the list of them last, so the app never hears of a
-// drawing before it is there. Files already published are left alone.
+// drawing before it is there. Files already published are left alone, and a run
+// that was cut short carries on where it stopped.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -42,6 +43,19 @@ for (const { look } of JSON.parse(readFileSync(join(models, 'index.json'), 'utf8
   if (existsSync(thumb)) upload.push({ key: `cars/${look}-thumb.${version}.webp`, file: thumb })
 }
 
+async function missing(files) {
+  const lacking = []
+  const queue = [...files]
+  const ask = async () => {
+    for (let one = queue.pop(); one; one = queue.pop()) {
+      const reply = await fetch(`https://api.kete.my/${one.key}?${Date.now()}`, { method: 'HEAD' })
+      if (reply.status !== 200) lacking.push(one)
+    }
+  }
+  await Promise.all(Array.from({ length: 24 }, ask))
+  return lacking
+}
+
 const work = mkdtempSync(join(tmpdir(), 'kete-cars-'))
 const put = (list) => {
   const manifest = join(work, 'files.json')
@@ -55,7 +69,14 @@ const put = (list) => {
     },
   )
 }
-if (upload.length) put(upload)
+// Each file is named after what is in it, so one that is there needs no sending.
+const waiting = where === '--local' ? upload : await missing(upload)
+// Cloudflare takes 1,200 calls in five minutes, and stalls whoever sends more.
+const PART = 1000
+for (let at = 0; at < waiting.length; at += PART) {
+  if (at && where === '--remote') await new Promise((go) => setTimeout(go, 300_000))
+  put(waiting.slice(at, at + PART))
+}
 const list = join(work, 'index.json')
 writeFileSync(list, JSON.stringify(index))
 put([{ key: 'cars/index.json', file: list }])

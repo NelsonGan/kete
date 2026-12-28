@@ -261,7 +261,7 @@ def taillamp(v, spec):
     g = [f'<path d="{d}" fill="{"#2a1013" if spec.get("dark") else "url(#red)"}"/><g clip-path="url(#{clip})">']
     for part in spec.get("clear", []):
         g.append(f'<path d="{v.shape(part, 3)}" fill="#c9ced2" stroke="#5e1016" stroke-width="2.5"/>')
-    for part in spec.get("amber", []):
+    for part in spec.get("amber") or []:
         g.append(f'<path d="{v.shape(part, 3)}" fill="#e08a2a" stroke="#5e1016" stroke-width="2"/>')
     for x, y, r in spec.get("round", []) if isinstance(spec.get("round"), list) else []:
         at = f'cx="{v.x + x * v.sx:.1f}" cy="{v.y - y * v.sy:.1f}"'
@@ -322,6 +322,7 @@ def glazing(car):
     length, and `out`, how much of the half width at that height is glass."""
     s = car["side"]
     found = {
+        "size": car["size"],
         "mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100],
         "plates": [car["front"].get("plate"), car["rear"].get("plate")],
         "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
@@ -362,7 +363,6 @@ def draw_side(s, L, H, tyre, screens):
     v.y = 40 + H * scale
     r = tyre * scale
     ground = v.y
-    paint = s.get("roof")
     top = s["outline"]
     rear, front = s["wheels"]
     sill = s.get("sill", 13)
@@ -377,7 +377,7 @@ def draw_side(s, L, H, tyre, screens):
     for cx in (rx, fx):
         v.add(f'<path d="M{cx - drop(cx) - 1:.1f} {sy:.1f}A{arch + 1:.1f} {arch + 1:.1f} 0 1 1 {cx + drop(cx) + 1:.1f} {sy:.1f}Z" fill="#111214"/>')
     v.add(f'<rect x="{rx:.0f}" y="{sy - 6:.0f}" width="{fx - rx:.0f}" height="12" fill="#17181a"/>')
-    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb3" stroke-width="1"/>')
+    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb2" stroke-width="1"/>')
     clip = v.clip(d)
     for c in s.get("creases", []):
         v.add(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
@@ -411,7 +411,7 @@ def draw_side(s, L, H, tyre, screens):
         if black:
             v.add(f'<rect x="{x - 28:.1f}" y="{y - 7:.1f}" width="56" height="14" rx="4" fill="#1d1f21"/>')
             continue
-        v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d5"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfb" stroke="#8f959b" stroke-width="1.1"/>')
+        v.add(f'<ellipse cx="{x:.1f}" cy="{y + 1:.1f}" rx="24" ry="8.5" fill="#cdd1d4"/><rect x="{x - 33:.1f}" y="{y - 5:.1f}" width="66" height="10" rx="5" fill="#fbfbfa" stroke="#8f959a" stroke-width="1.1"/>')
     for p in s.get("panels", []):
         v.add(f'<g clip-path="url(#{clip})">{panel(v, p)}</g>')
     if s.get("lamp"):
@@ -436,7 +436,7 @@ def draw_end(s, W, H, cx, top, rear=False, tyre=300):
     v.add(f'<rect x="{v.x - 76 * v.sx:.0f}" y="{ground - (foot + 4) * v.sy:.0f}" width="{152 * v.sx:.0f}" height="{(foot - 2) * v.sy * 0.8:.0f}" fill="#141517"/>')
     d = v.path(full)
     v.both(mirror_end(v, s["mirror"], s.get("blackMirror") or rear))
-    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb3" stroke-width="1"/>')
+    v.add(f'<path d="{d}" fill="url(#paint)" stroke="#a9aeb2" stroke-width="1"/>')
     clip = v.clip(d)
     for c in s.get("creases", []):
         v.both(crease(v, clip, v.path(c["at"], False), c.get("strong", 1)))
@@ -476,6 +476,16 @@ def draw_end(s, W, H, cx, top, rear=False, tyre=300):
     return v
 
 
+def wide_at(end, height):
+    """How far out an end's outline is at a height, at its widest from there up."""
+    line = end["outline"]
+    wide = max((p[0] for p in line if p[1] >= height), default=96)
+    for a, b in zip(line, line[1:]):
+        if a[1] >= height > b[1]:
+            wide = max(wide, a[0] + (b[0] - a[0]) * (a[1] - height) / (a[1] - b[1]))
+    return wide
+
+
 def plan_of(car):
     """The overhead view follows from the other two."""
     s, front = car["side"], car["front"]
@@ -491,9 +501,13 @@ def plan_of(car):
     xs = [p[0] for p in s["windows"]]
     first, last = min(xs), max(xs)
     roof = top_half + 3
+    # The side glass reaches no further out than the body is wide at its foot, or its
+    # colour lands on the shoulders below it.
+    sill = wide_at(front, min(p[1] for p in s["windows"]))
+    back = wide_at(front, min(p[1] for p in s["windows"] if p[0] < first + 12))
     plan = {
         "outline": line,
-        "windows": [[first + 1, shoulder - 14], [first + 8, shoulder - 6], [40, 96], [last - 8, shoulder - 6], [last, shoulder - 8], [wt + 1, roof + 4], [40, roof + 7], [first + 8, roof + 5]],
+        "windows": [[first + 1, min(shoulder - 14, back - 5)], [first + 8, min(shoulder - 6, back)], [40, min(96, sill)], [last - 8, min(shoulder - 6, sill)], [last, min(shoulder - 8, sill - 2)], [wt + 1, min(roof + 4, sill - 7)], [40, min(roof + 7, sill - 5)], [first + 8, min(roof + 5, back - 6)]],
         "screen": [[wt + 1.5, 0], [wt + 1, top_half * 0.6], [wt, top_half], [wb - 4, foot_half - 1], [wb - 0.5, foot_half - 7], [wb + 0.8, foot_half * 0.5], [wb + 1.4, 0]],
         "creases": [[[wb + 6, 40], [96, 34]]],
         "gaps": [[[wb + 1, foot_half + 3], [90, shoulder - 12], [95, 100 * nose], [98, 20], [98.4, 0]]],
@@ -524,9 +538,8 @@ def draw_top(car, L, W, top):
     line = plan["outline"]
     full = [*line, *[[p[0], -p[1], *p[2:]] for p in line[::-1] if p[1] > 0.01]]
     d = v.path(full, True)
-    v.add(f'<path d="{d}" fill="url(#plan)" stroke="#a9aeb3" stroke-width="1"/>')
+    v.add(f'<path d="{d}" fill="url(#plan)" stroke="#a9aeb2" stroke-width="1"/>')
     clip = v.clip(d)
-    both = lambda f: [f(1), f(-1)]
     flip = lambda pts, k: [[p[0], p[1] * k, *p[2:]] for p in pts]
     for k in (1, -1):
         for lamp, make in ((plan.get("lamp"), "url(#lens)"), (plan.get("tail"), "url(#red)")):
@@ -570,10 +583,15 @@ def merge(base, change):
     return change
 
 
-def read(path):
+def read(path, below=()):
     """A description, on top of the one it says it is `like`."""
-    car = json.loads(Path(path).read_text())
-    return merge(read(Path(path).with_name(car.pop("like") + ".json")), car) if "like" in car else car
+    path = Path(path)
+    if path.stem in below:
+        raise ValueError(f"{path.stem} is `like` itself, by way of {below[-1]}")
+    car = json.loads(path.read_text())
+    if "like" not in car:
+        return car
+    return merge(read(path.with_name(car.pop("like") + ".json"), (*below, path.stem)), car)
 
 
 def paint_map(car):
@@ -582,7 +600,7 @@ def paint_map(car):
     svg, height = sheet(car)
     Paint.only = False
     defs, shapes = svg.split("</defs>", 1)
-    for colour in ("#fbfbfb", "#cdd1d5", "#a9aeb3", "#8f959b"):
+    for colour in ("#fbfbfa", "#cdd1d4", "#a9aeb2", "#8f959a"):
         shapes = shapes.replace(colour, "PAINT")
     shapes = re.sub(r"#[0-9a-fA-F]{6}", "#000000", shapes)
     shapes = re.sub(r'(fill|stroke)="url\(#(paint|plan)\)"', r'\1="PAINT"', shapes)
