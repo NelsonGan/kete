@@ -94,12 +94,21 @@ function letGo<R extends object>(row: R, table: TableName, gone: TableName, id: 
     : row
 }
 const targetOf = (op: Mutation) => ('put' in op ? op.put.id : op.del.id)
+const rowKey = (op: Mutation) => `${op.table}:${targetOf(op)}`
 const same = (op: Mutation, table: TableName, id: string) =>
   op.table === table && targetOf(op) === id
 
 export const garageOf = (op: Mutation) => ('put' in op ? op.put : op.del).garage_id
-const childOf = (op: Mutation, id: string) =>
-  'put' in op && 'vehicle_id' in op.put && op.put.vehicle_id === id
+// Keep a moved record's whole history. An earlier request may be its
+// creation, an Undo, or an edit whose answer the phone never received.
+function withoutChildren(queue: Pending[], vehicle: string): Pending[] {
+  const children = new Set<string>()
+  for (const q of queue) {
+    if ('put' in q && 'vehicle_id' in q.put && q.put.vehicle_id === vehicle) children.add(rowKey(q))
+    else children.delete(rowKey(q))
+  }
+  return queue.filter((q) => !children.has(rowKey(q)))
+}
 
 // An answer may have been lost for a whole batch. Its operations stay ahead of
 // later edits, even on restart. A definitive refusal made no change on D1.
@@ -111,7 +120,7 @@ function ordered(queue: Pending[]): Pending[] {
       frozen.push(op)
       continue
     }
-    const key = 'del' in op || op.undo ? op.op : `${op.table}:${op.put.id}`
+    const key = 'del' in op || op.undo ? op.op : rowKey(op)
     const before = rows.get(key)
     if (before && 'put' in before && 'put' in op) {
       // A refused edit may be hidden. Only take the values the driver
@@ -248,7 +257,7 @@ export class Replica {
         // Deleting the vehicle supersedes even uncertain creates. If they made
         // it to D1, the delete cascades. Otherwise its tombstone stops them.
         if (op.table === 'vehicle') {
-          queue = queue.filter((q) => !here(q) && !childOf(q, id))
+          queue = withoutChildren(queue, id).filter((q) => !here(q))
         } else {
           op.beforeDelete = queue.filter((q) => here(q) && !q.phase && 'put' in q)
           queue = queue.filter((q) => !here(q) || q.phase)
@@ -299,11 +308,25 @@ export class Replica {
     if (this.syncing) return
     const target = this.queue.find((q) => q.op === opId && q.refused)
     if (!target) return
-    const queue = this.queue.filter((q) => {
-      if (target.refused === 'not_member') return garageOf(q) !== garageOf(target)
-      if (q === target) return false
-      return !(target.table === 'vehicle' && !target.baseRev && childOf(q, targetOf(target)))
-    })
+    let queue = this.queue.filter((q) =>
+      target.refused === 'not_member' ? garageOf(q) !== garageOf(target) : q !== target,
+    )
+    if (target.refused !== 'not_member' && target.table === 'vehicle' && !target.baseRev)
+      queue = withoutChildren(queue, targetOf(target))
+    this.#replaceQueue(queue)
+  }
+
+  retryRefused(garage: string): void {
+    this.#replaceQueue(
+      this.queue.map((q) =>
+        garageOf(q) === garage && q.refused && q.refused !== 'not_member'
+          ? { ...q, refused: undefined }
+          : q,
+      ),
+    )
+  }
+
+  #replaceQueue(queue: Pending[]): void {
     this.#io.saveQueue(queue)
     this.queue = queue
     this.state = this.#confirmed
@@ -353,7 +376,7 @@ export class Replica {
 
   // Don't cascade a vehicle delete until moves out of it have actually
   // succeeded. Even an earlier put in the same batch could be refused.
-  #ready(tried: Set<string>): Pending[] {
+  #ready(): Pending[] {
     const moving = new Set<string>()
     const full = new Set(
       this.queue.flatMap((q) => (q.refused === 'vehicle_limit' ? [targetOf(q)] : [])),
@@ -381,9 +404,14 @@ export class Replica {
       }
       this.queue = [...this.queue.slice(0, index), archive, ...this.queue.slice(index)]
     }
+    // An edit typed after a failed pull must wait for the earlier request
+    // to be released by the invitation, even if the new edit has no refusal.
+    const away = new Set(this.queue.filter((q) => q.refused === 'not_member').map(garageOf))
+    const blocked = new Set<string>()
     const ready: Pending[] = []
     for (const q of this.queue) {
-      if (q.refused === 'not_member' || tried.has(q.op)) continue
+      if (q.refused) blocked.add(rowKey(q))
+      if (away.has(garageOf(q)) || blocked.has(rowKey(q))) continue
       if (q.table === 'vehicle' && 'del' in q && moving.has(q.del.id)) {
         // Finish earlier moves before the delete and anything after it.
         // If one was refused, let unrelated work continue this time.
@@ -396,9 +424,8 @@ export class Replica {
   }
 
   async #push(): Promise<void> {
-    const tried = new Set<string>()
     for (;;) {
-      const pending = this.#ready(tried)
+      const pending = this.#ready()
       if (!pending.length) return
       const retry = pending.filter((q) => q.phase === 'sent')
       const batch = (retry.length ? retry : pending).slice(0, BATCH)
@@ -425,32 +452,13 @@ export class Replica {
       for (const op of batch) {
         const result = answered.get(op.op)
         if (!result || (result.ok && !result.rev)) throw new Error('Incomplete sync response')
-        tried.add(op.op)
         if (!result.ok && !op.refused) this.onRefused?.({ code: result.code, table: op.table })
       }
-      this.#acknowledge(request, answered, tried)
-      // A later archive or delete may have made room. Give the waiting
-      // vehicle and its history another try without moving the delete earlier.
-      for (const op of request) {
-        const result = answered.get(op.op)
-        if (op.table !== 'vehicle' || !result?.ok || !result.changed) continue
-        if ('put' in op && !('archived_at' in op.put && op.put.archived_at != null)) continue
-        for (const q of this.queue) {
-          if (
-            garageOf(q) === garageOf(op) &&
-            (q.refused === 'vehicle_limit' || q.refused === 'missing_parent')
-          )
-            tried.delete(q.op)
-        }
-      }
+      this.#acknowledge(request, answered)
     }
   }
 
-  #acknowledge(
-    request: Mutation[],
-    answered: Map<string, MutationResult>,
-    tried: Set<string>,
-  ): void {
+  #acknowledge(request: Mutation[], answered: Map<string, MutationResult>): void {
     const visible = this.state
     this.state = this.#confirmed
     const revisions = { ...this.state.revisions }
@@ -496,7 +504,6 @@ export class Replica {
       // D1 remembers definitive refusals. Only a new attempt may succeed
       // later. A duplicate of the old request must still be refused.
       const pending = result ? { ...op, op: newId(), phase: undefined, refused: result.code } : op
-      if (result) tried.add(pending.op)
       // A second edit may have been typed while its create was on the wire.
       const rev = revisions[`${op.table}:${targetOf(op)}`]
       waiting.push(
@@ -506,7 +513,35 @@ export class Replica {
     this.#commit(snapshot, ordered(waiting))
   }
 
-  #commit(snapshot: ReplicaState, queue: Pending[]): void {
+  #commit(snapshot: ReplicaState, queue: Pending[], pulled = false): void {
+    // A refusal has a permanent receipt. Start a new attempt only when
+    // something relevant changed, whether we learned it by push or pull.
+    const before = this.#confirmed
+    const appeared = (table: TableName, id: string | null) =>
+      id && !before.tables[table][id] && snapshot.tables[table][id]
+    const room = new Set<string>()
+    if (queue.some((q) => q.refused === 'vehicle_limit')) {
+      for (const g of snapshot.garages)
+        if (g.pro && !before.garages.find((old) => old.id === g.id)?.pro) room.add(g.id)
+      for (const v of Object.values(before.tables.vehicle)) {
+        const next = snapshot.tables.vehicle[v.id]
+        if (v.archived_at === null && (!next || next.archived_at !== null)) room.add(v.garage_id)
+      }
+    }
+    queue = queue.map((q) => {
+      if (!q.refused || !('put' in q)) return q
+      const row = q.put
+      const resume =
+        (q.refused === 'vehicle_limit' && room.has(garageOf(q))) ||
+        (q.refused === 'conflict' && appeared(q.table, row.id)) ||
+        (q.refused === 'missing_parent' &&
+          (('vehicle_id' in row && appeared('vehicle', row.vehicle_id)) ||
+            ('entry_id' in row && appeared('entry', row.entry_id)) ||
+            ('person_id' in row && appeared('person', row.person_id))))
+      if (!resume) return q
+      if (pulled && this.syncing) this.#again = true
+      return { ...q, refused: undefined }
+    })
     // A crash between these writes leaves the original request safe to retry.
     this.#io.saveState(snapshot)
     this.#io.saveQueue(queue)
@@ -568,7 +603,7 @@ export class Replica {
       if (this.syncing) this.#again = true
       return { ...q, refused: undefined }
     })
-    this.#commit(snapshot, remaining)
+    this.#commit(snapshot, remaining, true)
   }
 }
 

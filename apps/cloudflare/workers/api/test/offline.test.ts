@@ -14,7 +14,10 @@ function history(seed: number) {
     assert(value !== undefined)
     return value
   }
-  const scenario = (['limit', 'move', 'conflict', 'undo'] as const)[seed % 4]
+  const scenario =
+    (seed - 1) % 16 < 12
+      ? (['limit', 'move', 'conflict', 'undo'] as const)[seed % 4]
+      : (['lost edit', 'restore', 'guest edit', 'quiet'] as const)[(seed - 1) % 4]
   assert(scenario)
   const guest = pick([true, false, true, false, false])
   const steps: string[] = []
@@ -25,7 +28,21 @@ function history(seed: number) {
     }
   }
   if (pick([true, false, false])) add('lose next reply')
-  if (scenario === 'move') {
+  if (scenario === 'lost edit') {
+    add('edit amount', 'lose request', 'move fill', 'delete car')
+  } else if (scenario === 'restore') {
+    add('delete fill', 'sync delete', 'undo', 'move fill', 'delete car')
+  } else if (scenario === 'guest edit') {
+    add('first note', 'remove guest', 'refusal then lost pull', 'second note', 'invite back')
+  } else if (scenario === 'quiet') {
+    add(
+      'add car',
+      'log new fill',
+      'refusal then lost pull',
+      'sync unchanged',
+      pick(['free slot', 'get Pro']),
+    )
+  } else if (scenario === 'move') {
     const moves = ['move fill', 'move reminder', 'make licence']
     if (pick([true, false, false])) add('add replacement')
     // Rotate the first move, then vary which other records move with it.
@@ -59,7 +76,7 @@ function history(seed: number) {
   // Interleave writes on the other phones, including edits on the very
   // records that the offline driver is transferring to a different car.
   const actions = ['rename car', 'add another fill', 'restart']
-  if (steps.includes('move fill')) actions.push('annotate fill')
+  if (steps.includes('move fill') && scenario !== 'restore') actions.push('annotate fill')
   if (steps.includes('move reminder')) actions.push('rename reminder')
   if (steps.includes('make licence')) actions.push('rename paper')
   for (let i = pick([1, 2, 3]); i > 0; i--) {
@@ -67,7 +84,7 @@ function history(seed: number) {
     actions.splice(actions.indexOf(action), 1)
     steps.splice(steps.indexOf(pick(steps)), 0, action)
   }
-  return { scenario, guest: guest || scenario === 'undo', steps }
+  return { scenario, guest: guest || scenario === 'undo' || scenario === 'guest edit', steps }
 }
 
 async function replay(t: TestContext, seed: number, steps: string[]) {
@@ -93,6 +110,18 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
       did('owner deletes fill') &&
       did('owner restores fill') &&
       did('refusal then lost pull')
+    )
+  )
+    return
+  if (scenario === 'restore' && !(did('delete fill') && did('sync delete') && did('undo'))) return
+  if (
+    scenario === 'guest edit' &&
+    !(
+      did('first note') &&
+      did('remove guest') &&
+      did('refusal then lost pull') &&
+      did('second note') &&
+      did('invite back')
     )
   )
     return
@@ -148,12 +177,14 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
   function phone(account = owner) {
     let saved = emptyState()
     let queue: Pending[] = []
+    let lost = false
     let fail = false
     let drop = false
     const open = () =>
       new Replica(
         {
           push: async (ops) => {
+            if (lost) throw offline
             const answer = await account.mutate(...ops)
             if (drop) {
               drop = false
@@ -177,6 +208,11 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
       )
     return {
       r: open(),
+      async loseRequest() {
+        lost = true
+        await assert.rejects(this.r.sync(), offline)
+        lost = false
+      },
       loseReply() {
         drop = true
       },
@@ -215,6 +251,36 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
   for (const step of steps) {
     const r = driver.r
     switch (step) {
+      case 'lose request':
+        await driver.loseRequest()
+        break
+      case 'sync delete':
+        await driver.deliver()
+        await r.sync()
+        break
+      case 'first note':
+      case 'second note':
+        r.write([{ table: 'entry', put: { ...e, note: step } }])
+        break
+      case 'sync unchanged': {
+        const refusals = () =>
+          w.app.prepare('SELECT COUNT(*) AS n FROM applied WHERE refused IS NOT NULL').get()?.n
+        const before = refusals()
+        if (shrinking && !before) return
+        await r.sync()
+        driver.restart()
+        await driver.r.sync()
+        assert.equal(refusals(), before, 'repeat refusals')
+        break
+      }
+      case 'free slot':
+        await owner.mutate(del('vehicle', a.id, garage))
+        break
+      case 'get Pro':
+        w.app
+          .prepare('INSERT INTO subscription (user_id, is_pro, checked_at) VALUES (?, 1, ?)')
+          .run(owner.userId, Date.now())
+        break
       case 'restart':
         driver.restart()
         break
@@ -242,7 +308,12 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
         await other.sync()
         break
       case 'move fill':
-        r.write([{ table: 'entry', put: { ...e, vehicle_id: destination.id } }])
+        r.write([
+          {
+            table: 'entry',
+            put: { ...(r.state.tables.entry[e.id] ?? e), vehicle_id: destination.id },
+          },
+        ])
         break
       case 'move reminder':
         r.write([{ table: 'reminder', put: { ...job, vehicle_id: destination.id } }])
@@ -321,6 +392,16 @@ async function replay(t: TestContext, seed: number, steps: string[]) {
   await driver.r.sync()
   for (const p of phones) await p.settle()
   const rows = phones[0].r.state.tables
+  if (scenario === 'lost edit' && did('edit amount') && did('move fill'))
+    assert.equal(rows.entry[e.id]?.amount_sen, 7000 + seed, 'amount before move')
+  if (scenario === 'guest edit') assert.equal(rows.entry[e.id]?.note, 'second note', 'guest note')
+  if (
+    scenario === 'quiet' &&
+    did('log new fill') &&
+    did('add car') &&
+    (did('free slot') || did('get Pro'))
+  )
+    assert.deepEqual(rows.entry[extra.id], extra, 'resumed fill')
   if (did('rename car')) assert.equal(rows.vehicle[b.id]?.name, 'Merah', 'car name')
   if (did('add another fill')) assert.deepEqual(rows.entry[another.id], another, 'other fill')
   if (did('rename reminder') && did('move reminder'))
@@ -357,7 +438,7 @@ function* subsets(steps: string[], length: number): Generator<string[]> {
     }
 }
 const first = Number(process.env.KETE_FIRST_SEED ?? 1)
-const count = Number(process.env.KETE_SEEDS ?? 12)
+const count = Number(process.env.KETE_SEEDS ?? 16)
 for (let seed = first; seed < first + count; seed++) {
   test(`offline history ${seed}`, async (t) => {
     const { guest, steps } = history(seed)
@@ -482,4 +563,34 @@ test('a refused move keeps the original car on D1 until its destination exists',
   await phone.sync()
   assert.equal(phone.state.tables.entry[e.id]?.vehicle_id, b.id)
   assert.deepEqual(phone.queue, [])
+})
+
+test('100 background syncs keep just the original 12 refusals until the driver retries', async (t) => {
+  const w = world(t)
+  const a = await w.signIn()
+  await a.mutate(put('vehicle', vehicle(a.garage)), put('vehicle', vehicle(a.garage)))
+  const phone = new Replica(
+    {
+      push: (ops) => a.mutate(...ops),
+      pull: async (cursor) => (await a.sync(cursor ?? undefined)).body,
+      saveState() {},
+      saveQueue() {},
+    },
+    emptyState(),
+    [],
+  )
+  await phone.sync()
+  const v = vehicle(a.garage)
+  phone.write([
+    { table: 'vehicle', put: v },
+    ...Array.from({ length: 11 }, () => ({ table: 'entry' as const, put: fill(v) })),
+  ])
+  const count = () =>
+    w.app.prepare('SELECT COUNT(*) AS n FROM applied WHERE refused IS NOT NULL').get()?.n
+  for (let i = 0; i < 100; i++) await phone.sync()
+  assert.equal(count(), 12)
+  assert.equal(phone.queue.length, 12)
+  phone.retryRefused(a.garage)
+  await phone.sync()
+  assert.equal(count(), 24)
 })

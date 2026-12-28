@@ -30,6 +30,7 @@ import {
   type Change,
   emptyState,
   emptyTables,
+  garageOf,
   groupEntries,
   type Pending,
   type Refusal,
@@ -192,7 +193,10 @@ export function useRefusal() {
     pending,
     queue,
     busy,
-    sync,
+    sync: () => {
+      if (pending && isOnline()) replica.retryRefused(garageOf(pending))
+      return sync()
+    },
     discard: () => {
       if (pending) replica.discard(pending.op)
     },
