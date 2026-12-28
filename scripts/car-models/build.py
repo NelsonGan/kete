@@ -399,8 +399,12 @@ def across_screen(levels, sliver, pillar, floor=0.6):
     at = levels[good]
     back = np.interp(levels, at, nd.gaussian_filter1d(sliver[good], 1))
     out = 1 - np.interp(levels, at, nd.gaussian_filter1d(pillar[good], 1.5))
+    # The black panel under the wipers looks like more glass. It is not.
+    back = np.minimum(back, 1.15 * np.median(back[(levels > at[0]) & (levels < 0.95)]))
+    # In over two heights, so the foot of the pillar lands on the body.
     # The strip over the glass goes on as the glass left off.
-    return back, out, ((levels >= at[0] - 1e-6) & (levels > floor)).astype(float)
+    step = levels - max(at[0], floor)
+    return back, out, np.clip(0.5 + step / 0.06, 0, 1) * (step > -0.01)
 
 
 def plate_place(view, limits, levels, L, H, W, front):

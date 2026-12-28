@@ -19149,7 +19149,8 @@
     {
       "name": "",
       "source": [
-        "https://www.carbase.my/byd/dolphin/mk1/dynamic-standard-range-2023"
+        "https://www.carbase.my/byd/dolphin/mk1/dynamic-standard-range-2023",
+        "https://www.carbase.my/byd/dolphin/mk1/premium-extended-range-2023"
       ],
       "body": "hatch",
       "engines": [
@@ -19162,23 +19163,7 @@
           "ac": 7,
           "dc": 60,
           "saloon": true
-        }
-      ],
-      "dims": [
-        4290,
-        1770,
-        1570
-      ],
-      "from": 2023,
-      "to": 2025
-    },
-    {
-      "name": "",
-      "source": [
-        "https://www.carbase.my/byd/dolphin/mk1/premium-extended-range-2023"
-      ],
-      "body": "hatch",
-      "engines": [
+        },
         {
           "label": "Extended 60 kWh",
           "power": "ev",
