@@ -3,11 +3,19 @@ import {
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition'
 import { useCallback, useState } from 'react'
+import { Platform } from 'react-native'
 import { currentLanguage, type Language } from '@/i18n'
 import { reportError } from '@/lib/errors'
 
-/** Neither phone knows Malaysian Mandarin, so Chinese borrows the nearest there is. */
-const VOICES: Record<Language, string> = { en: 'en-MY', ms: 'ms-MY', zh: 'zh-CN' }
+/**
+ * Neither phone knows Malaysian Mandarin, and an iPhone refuses to listen in Malaysian
+ * English, so those borrow the nearest there is.
+ */
+const VOICES: Record<Language, string> = {
+  en: Platform.OS === 'ios' ? 'en-SG' : 'en-MY',
+  ms: 'ms-MY',
+  zh: 'zh-CN',
+}
 
 /**
  * What the driver says, as words. The phone's own recogniser does it, so there is
