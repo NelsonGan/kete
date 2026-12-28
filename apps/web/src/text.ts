@@ -20,6 +20,10 @@ export const fill = (text: string, values: Record<string, string>): string =>
 const perUnit = (sen: number, word: string) =>
   sen < 100 ? `${decimal(sen, 1).replace(/\.0$/, '')} ${word}` : formatRm(sen)
 
+/** A line on the receipt for the visitor to fill in. */
+export const blank = (spoken: string): string =>
+  `<span class="blank" aria-hidden="true"></span><span class="sr">${spoken}</span>`
+
 const units = (thousandths: number) => decimal(thousandths / 1000, 1)
 
 /** `24 Dec`, `24 Dis`, or `12月24日`. */
@@ -45,7 +49,8 @@ export function wordsFor(
   const amount = ringgit(month.energySen)
   const rate = perUnit(month.rate, sen)
   const grade =
-    (ride.grade === 'diesel' ? receipt.diesel : 'RON95') + (state.supply === 'budi' ? ' BUDI' : '')
+    (ride.grade === 'diesel' ? receipt.diesel : `RON${ride.grade}`) +
+    (state.supply === 'budi' ? ' BUDI' : '')
   const past = month.past
   const within = month.energySen - (past?.sen ?? 0)
   return {
@@ -80,11 +85,14 @@ export function wordsFor(
     'r-past-at': past ? fill(receipt.at, { rate: formatRm(past.rate) }) : '',
     'r-care': ev ? receipt.careEv : receipt.care,
     'r-care-sen': formatAmount(month.careSen),
-    'r-tax-sen': formatAmount(month.taxSen),
-    'r-tax-year': fill(receipt.taxDetail, {
-      amount: formatRmShort(month.taxYearSen),
-      region: receipt.regions[month.region],
-    }),
+    'r-tax-sen': month.taxSen === null ? blank(receipt.yours) : formatAmount(month.taxSen),
+    'r-tax-year':
+      month.taxYearSen === null
+        ? ''
+        : fill(receipt.taxDetail, {
+            amount: formatRmShort(month.taxYearSen),
+            region: receipt.regions[month.region],
+          }),
     'r-total': formatRm(month.totalSen),
     'r-each': fill(receipt.senKm, { sen: decimal(month.senPerKm, 1) }),
   }

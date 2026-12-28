@@ -55,26 +55,3 @@ export function barcode(seed: string): string {
   }
   return `<svg class="barcode" viewBox="0 0 ${x} 50" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`
 }
-
-/** As in the app: the colour of a tile is the colour of what it names. */
-const TILES: Record<string, string> = {
-  'gauge-fill': 'fuel',
-  'gas-pump-fill': 'fuel',
-  'charging-station-fill': 'fuel',
-  'road-horizon-fill': 'toll',
-  'letter-circle-p-fill': 'toll',
-  'wrench-fill': 'care',
-  'drop-fill': 'wash',
-  'shield-check-fill': 'cover',
-  'file-text-fill': 'other',
-  'briefcase-fill': 'other',
-}
-
-/** `<i>name</i> <b>word</b>`: the tile and its word never part at the end of a line. */
-export const say = (text: string): string =>
-  text
-    .replace(/<i>(.*?)<\/i> <b>([^\s<]+)/g, (_, name: string, word: string) => {
-      const tile = `<span class="tile ${TILES[name] ?? 'other'}">${icon(name)}</span>`
-      return `<b><span class="keep">${tile}\u00a0${word}</span>`
-    })
-    .replaceAll('/L', '/\u2060L')

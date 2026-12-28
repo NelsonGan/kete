@@ -1,4 +1,4 @@
-import { colors, facePalette, groupTile } from '../../../mobile/src/theme/tokens.ts'
+import { colors, facePalette } from '../../../mobile/src/theme/tokens.ts'
 
 const FACES = ['kuning', 'malam', 'perak', 'jalan'] as const
 
@@ -16,9 +16,6 @@ const faces = (scheme: 'light' | 'dark') =>
 /** The app's own colours, by day and by night, straight out of its tokens. */
 export const themeCss = (): string =>
   `:root{color-scheme:light dark;${roles('light')}}${faces('light')}` +
-  `@media(prefers-color-scheme:dark){:root{${roles('dark')}}${faces('dark')}}` +
-  Object.entries(groupTile)
-    .map(([group, t]) => `.tile.${group}{background:${t.background};color:${t.ink}}`)
-    .join('')
+  `@media(prefers-color-scheme:dark){:root{${roles('dark')}}${faces('dark')}}`
 
 export const panelColor = (scheme: 'light' | 'dark') => facePalette('kuning', scheme).panel

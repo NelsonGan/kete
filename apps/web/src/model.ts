@@ -16,6 +16,10 @@ import {
  * Every figure comes out of `packages/shared`, the same functions the app calls, so
  * the page and the app cannot disagree. What is here only puts a day into a month.
  */
+/** The drawings the app falls back to, one for each sort of body. */
+export type Shape =
+  'hatch' | 'sedan' | 'suv' | 'mpv' | 'pickup' | 'crossover' | 'kapcai' | 'scooter' | 'sport'
+
 export interface Ride {
   look: string
   name: string
@@ -30,11 +34,12 @@ export interface Ride {
   face: 'kuning' | 'malam' | 'perak' | 'jalan'
   paint: string
   plate: string
-  /** A year of road tax in sen, by where it is registered. */
-  tax: Record<'peninsular' | 'sabah' | 'sarawak', number>
+  /** A year of road tax in sen, by where it is registered. Null without an engine size. */
+  tax: Record<'peninsular' | 'sabah' | 'sarawak', number | null>
   /** What its owner is reminded of from the first day, which is what wears out. */
   wears: Pick<Reminder, 'item' | 'every_km' | 'every_months'>[]
-  /** Length over height, for a drawing that has not loaded. */
+  drawing: Shape
+  /** Length over height, of whichever drawing stands in until the 3D one is here. */
   aspect: number
   /** Share of the dial's width. */
   width: number
@@ -51,7 +56,8 @@ export interface Rates {
 
 export type Supply = 'budi' | 'market' | 'home' | 'ac' | 'dc'
 export const suppliesFor = (ride: Pick<Ride, 'grade'>): Supply[] =>
-  ride.grade ? ['budi', 'market'] : ['home', 'ac', 'dc']
+  // There is no quota for RON97, so there is nothing to choose.
+  ride.grade === '97' ? ['market'] : ride.grade ? ['budi', 'market'] : ['home', 'ac', 'dc']
 
 export interface Month {
   /** Fuel or charging, all of it. */
@@ -63,8 +69,8 @@ export interface Month {
   /** Litres past the BUDI95 quota, and what one of those costs. */
   past: { ml: number; sen: number; rate: number } | null
   careSen: number
-  taxSen: number
-  taxYearSen: number
+  taxSen: number | null
+  taxYearSen: number | null
   region: keyof Ride['tax']
   totalSen: number
   senPerKm: number
@@ -111,8 +117,8 @@ export function monthOfDriving(
   })
   const careSen = Math.round(asideSen * DAYS)
   const taxYearSen = ride.tax[region]
-  const taxSen = Math.round(taxYearSen / 12)
-  const totalSen = energySen + careSen + taxSen
+  const taxSen = taxYearSen === null ? null : Math.round(taxYearSen / 12)
+  const totalSen = energySen + careSen + (taxSen ?? 0)
   return {
     energySen,
     units,

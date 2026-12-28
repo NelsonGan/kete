@@ -4,6 +4,8 @@ import {
   type Body,
   type CareJob,
   type CatalogueEngine,
+  type CatalogueModel,
+  genIn,
   monthOf,
   PAINTS,
   quotaLitres,
@@ -14,30 +16,43 @@ import {
   type Vehicle,
   type VehicleKind,
 } from '@kete/shared'
+import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
-import type { Rates, Ride } from './model.ts'
+import type { Rates, Ride, Shape } from './model.ts'
 import week from './prices.json' with { type: 'json' }
 
-/**
- * The vehicles to try, commonest first with an electric one and a motorcycle near
- * the front, because the first three are all a phone shows before it is scrolled.
- */
+/** One tap away, commonest first with an electric one and a motorcycle near the front. */
 const CHOSEN: [look: string, plate: string][] = [
   ['perodua-myvi-3f', 'VJY 4827'],
   ['proton-e-mas-5-1', 'VQC 5021'],
   ['yamaha-y15zr-1', 'VFK 308'],
   ['proton-saga-3f3', 'JXA 2208'],
   ['perodua-axia-2', 'PQR 619'],
-  ['tesla-model-y-2', 'VQK 88'],
   ['honda-ex5-2', 'KEK 7314'],
-  ['honda-city-10', 'WC 3046 T'],
-  ['toyota-hilux-7', 'QAB 5170'],
-  ['byd-atto-3-2', 'VPL 933'],
-  ['perodua-bezza-1f', 'AMJ 1502'],
-  ['yamaha-lc135-3', 'NDL 451'],
 ]
+/** What a vehicle picked from the whole list wears until its owner types theirs. */
+const PLATE = 'VJY 4827'
 
-/** As `WATCHED` in the app's `src/data/actions.ts`. A test holds the two together. */
+/** As `DRAWING` in the app's `src/ui/VehicleArt.tsx`: the shape for a model not drawn yet. */
+export const DRAWING: Record<Body, Shape> = {
+  hatch: 'hatch',
+  wagon: 'hatch',
+  sedan: 'sedan',
+  coupe: 'sedan',
+  suv: 'suv',
+  mpv: 'mpv',
+  van: 'mpv',
+  pickup: 'pickup',
+  crossover: 'crossover',
+  kapcai: 'kapcai',
+  scooter: 'scooter',
+  sport: 'sport',
+  naked: 'sport',
+  adventure: 'sport',
+  cruiser: 'sport',
+}
+
+/** As `WATCHED` in the app's `src/data/actions.ts`. Tests hold both to the app's. */
 export const WATCHED = {
   car: ['service', 'tyres', 'battery', 'brake_fluid', 'cabin_filter'],
   ev: ['tyre_rotation', 'tyres', 'cabin_filter', 'brake_fluid', 'battery'],
@@ -68,13 +83,17 @@ function wearsOf(kind: VehicleKind, body: Body, engine: CatalogueEngine): Ride['
   })
 }
 
-export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
-  const model = catalogue.models.find((m) => m.gens.some((g) => g.look === look))
-  const gen = model?.gens.find((g) => g.look === look)
-  const engine = gen?.engines[0]
-  if (!model || !gen || !engine) throw new Error(`Not in the catalogue: ${look}`)
+/**
+ * A model as it is sold now, or was last: its newest shape with the engine most of
+ * them have. As the app sets one up before anything about it is changed.
+ */
+export function rideOf(model: CatalogueModel, plate = PLATE): Ride {
+  const gen = genIn(model, 2100)
+  const engine = gen.engines[0] as CatalogueEngine
+  const { look } = gen
   const ev = engine.power === 'ev'
   const [length = 4000] = gen.dims ?? []
+  const drawing = DRAWING[gen.body]
   const vehicle = (region: Region): Vehicle => ({
     id: look,
     garage_id: '',
@@ -118,7 +137,7 @@ export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
     now: startOfDate(week.date),
     claimed: { kmPerL: engine.kmPerL, rangeKm: engine.range },
   })
-  const tax = (region: Region) => roadTaxSen(vehicle(region), reference.roadTax) ?? 0
+  const tax = (region: Region) => roadTaxSen(vehicle(region), reference.roadTax)
   return {
     look,
     name: model.name,
@@ -126,7 +145,7 @@ export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
     engine: engine.label,
     kind: model.kind,
     goes: ev ? summary.kmPerKwh.value : summary.kmPerL.value,
-    grade: ev ? null : (engine.grade ?? '95'),
+    grade: ev ? null : (engine.grade ?? (engine.power === 'diesel' ? 'diesel' : '95')),
     face: ev
       ? 'malam'
       : model.kind === 'motorcycle'
@@ -138,18 +157,31 @@ export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
     plate,
     tax: { peninsular: tax('peninsular'), sabah: tax('sabah'), sarawak: tax('sarawak') },
     wears: wearsOf(model.kind, gen.body, engine),
-    aspect: (aspects as Record<string, number>)[look] ?? 2.6,
+    drawing,
+    aspect:
+      (aspects as Record<string, number>)[look] ?? sizes[drawing].width / sizes[drawing].height,
     // A longer car takes a little more of the dial, and a motorcycle a good deal less.
     width:
       model.kind === 'motorcycle'
         ? 0.54
-        : Number((0.7 + Math.max(0, length - 3800) / 16_000).toFixed(3)),
+        : Number((0.7 + Math.min(1800, Math.max(0, length - 3800)) / 16_000).toFixed(3)),
   }
+}
+
+export const rides: Ride[] = CHOSEN.map(([look, plate]) => {
+  const model = catalogue.models.find((m) => genIn(m, 2100).look === look)
+  if (!model) throw new Error(`Not in the catalogue: ${look}`)
+  return rideOf(model, plate)
 })
 
-/** Only the jobs these vehicles need, so the page does not carry the whole list. */
+/** Every model there is, commonest first, for the picker. */
+export const everyModel = (): { model: CatalogueModel; ride: Ride }[] =>
+  catalogue.models.map((model) => ({ model, ride: rideOf(model) }))
+export const makes = catalogue.makes
+
+/** Only the jobs that are watched, so the page does not carry the whole list. */
 export const jobs: CareJob[] = careJobs.filter(
-  (job) => job.id === 'engine_oil' || rides.some((r) => r.wears.some((w) => w.item === job.id)),
+  (job) => job.id === 'engine_oil' || Object.values(WATCHED).flat().includes(job.id),
 )
 
 /** What the page is built with. The visitor's browser asks for this week's. */

@@ -15,20 +15,26 @@ import {
 import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import type { LiveRates } from '../worker.ts'
 import type { Car } from './car.ts'
+import { type List, openPicker, type Words } from './picker.ts'
 
-type Shown = Ride & { still: [small: string, large: string] }
+/** `still` is a picture of this very model. Without one its shape stands in. */
+type Shown = Ride & { still?: [small: string, large: string] }
 interface Data {
   rides: Shown[]
   jobs: CareJob[]
   rates: Rates
   spoken: Spoken
   legends: { pump: string; plug: string }
+  picker: Words
+  list: string
 }
 
 const one = <T extends Element>(selector: string) => document.querySelector(selector) as T
 const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)]
 
-const { rides, jobs, rates, spoken, legends } = JSON.parse(one('#data').textContent ?? '') as Data
+const { rides, jobs, rates, spoken, legends, picker, list } = JSON.parse(
+  one('#data').textContent ?? '',
+) as Data
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 document.documentElement.classList.add('js')
 
@@ -154,7 +160,7 @@ function wake(): Promise<Car | null> {
 }
 
 /** What is on its way, so that two reasons to fetch one drawing fetch it once. */
-let coming: { look: string; done: Promise<boolean> } | null = null
+let coming: { look: string; done: Promise<number | null> } | null = null
 
 /** Puts the vehicle on the dial in 3D. Where that fails the picture stays. */
 async function park(greet = false) {
@@ -165,12 +171,14 @@ async function park(greet = false) {
     if (shown !== wanted) {
       if (coming?.look !== wanted) coming = { look: wanted, done: drawn.load(wanted) }
       const { done } = coming
-      const ok = await done.finally(() => {
+      const aspect = await done.finally(() => {
         if (coming?.done === done) coming = null
       })
-      if (!ok || ride.look !== wanted || shown === wanted) return
+      if (!aspect || ride.look !== wanted || shown === wanted) return
       shown = wanted
+      stage.style.setProperty('--a', String(aspect))
       drawn.face(paint, false)
+      turns(true)
       canvas.hidden = false
       picture.style.visibility = 'hidden'
       if (greet && !still.matches) drawn.nod()
@@ -182,18 +190,46 @@ async function park(greet = false) {
   }
 }
 
+/** Whether there is anything to turn, for the hand, the hint and a screen reader. */
+function turns(can: boolean) {
+  gauge.classList.toggle('flat', !can)
+  stage.tabIndex = can ? 0 : -1
+  stage.setAttribute('role', can ? 'slider' : 'presentation')
+}
+
+/** Puts the still picture in place: its own, or its shape in the nearest colour. */
+function dress() {
+  const shape = every?.shapes[ride.drawing]
+  const [small, large] = ride.still ?? shape?.paints[nearest(paint, shape.paints)] ?? ['', '']
+  const last = one<HTMLImageElement>('.end img')
+  for (const img of [picture, last]) {
+    img.removeAttribute('srcset')
+    img.src = ride.still && img === picture ? large : ride.still ? small : large
+    img.height = Math.round(1000 / ROOM / ride.aspect / 0.94)
+    img.classList.toggle('shape', !ride.still)
+    img.style.setProperty('--w', String(ride.width))
+    img.style.setProperty('--a', String(ride.aspect))
+  }
+}
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+/** The shapes come in ten paints, so any other colour borrows the nearest. */
+function nearest(hex: string, paints: Record<string, unknown>): string {
+  const want = rgb(hex)
+  const away = (other: string) =>
+    rgb(other).reduce((sum, c, i) => sum + (c - (want[i] ?? 0)) ** 2, 0)
+  return Object.keys(paints).reduce((a, b) => (away(b) < away(a) ? b : a))
+}
+
 function pick(next: Shown) {
   ride = next
   paint = next.paint
   canvas.hidden = true
   shown = ''
   picture.style.visibility = ''
-  picture.src = next.still[0]
-  picture.srcset = `${next.still[0]} 640w, ${next.still[1]} 1000w`
-  const last = one<HTMLImageElement>('.end img')
-  last.src = next.still[0]
-  last.height = Math.round(1000 / ROOM / next.aspect / 0.94)
-  last.style.setProperty('--w', String(next.width))
+  dress()
+  // A model with a picture of its own has a drawing to turn. The rest say so by turning.
+  turns(Boolean(next.still))
   stage.style.setProperty('--w', String(next.width))
   stage.style.setProperty('--a', String(next.aspect))
   for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = next.face
@@ -209,6 +245,10 @@ function pick(next: Shown) {
     ;(input.parentElement as HTMLElement).hidden = !supplies.includes(input.value as Supply)
     input.checked = input.value === state.supply
   }
+  one('[data-chosen]').textContent = `${next.make} ${next.name}`
+  for (const [i, input] of all<HTMLInputElement>('[name=ride]').entries())
+    input.checked = rides[i]?.look === next.look
+  one<HTMLElement>('.supply').hidden = supplies.length < 2
   one('[data-supply]').textContent = next.grade ? legends.pump : legends.plug
   for (const input of all<HTMLInputElement>('[name=paint]')) input.checked = input.value === paint
   show()
@@ -226,8 +266,18 @@ one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
     paint = input.value
     if (input.name === 'any')
       for (const other of all<HTMLInputElement>('[name=paint]')) other.checked = false
+    if (!ride.still) dress()
     void park()
   }
+})
+
+/** The whole catalogue, once somebody has asked for it. */
+let every: List | null = null
+one('.field').addEventListener('click', () => {
+  openPicker(list, picker, ride, (chosen, opened) => {
+    every = opened
+    pick(rides.find((r) => r.look === chosen.look) ?? chosen)
+  })
 })
 
 // The drawing is about 240 KB, so it waits for the page, and for anybody saving data

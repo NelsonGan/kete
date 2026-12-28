@@ -3,8 +3,8 @@ import { create, type Model } from '../../../mobile/src/ui/car/renderer.ts'
 
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
-  /** False when another was asked for before this one had arrived. */
-  load(look: string): Promise<boolean>
+  /** Its length over its height, or null when another was asked for before it arrived. */
+  load(look: string): Promise<number | null>
   face(paint: string, fade: boolean): void
   /** Turns it by a drag of so many pixels that began before it was here. */
   slide(pixels: number): void
@@ -177,7 +177,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
             createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
           ),
       ])
-      if (mine !== request) return false
+      if (mine !== request) return null
       fading += 1
       drawing?.dispose()
       const geometry = load(mesh)
@@ -186,7 +186,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       limit = geometry.kind === 'card' ? Math.PI / 6 : Number.POSITIVE_INFINITY
       turn += 1
       yaw = 0
-      return true
+      return geometry.length / geometry.height
     },
     face(next, fade) {
       fading += 1

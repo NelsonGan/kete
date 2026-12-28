@@ -2,11 +2,16 @@
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
+import { PAINTS } from '@kete/shared'
 import { build, transform } from 'esbuild'
+import sharp from 'sharp'
+import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
 import { copies } from '../src/copy/index.ts'
+import { type Packed, type Picture, pack } from '../src/list.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { appIcon } from '../src/page/parts.ts'
 import { themeCss } from '../src/page/theme.ts'
+import { DRAWING, everyModel, makes } from '../src/rides.ts'
 import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
 
 const root = join(import.meta.dirname, '..')
@@ -21,10 +26,10 @@ const put = (path: string, content: string | Uint8Array) => {
 
 /** A file is served under a hash of what is in it, so it can be kept for good. */
 const urls = new Map<string, string>()
-const url = (path: string): string => {
+const url = (path: string, made?: string | Uint8Array): string => {
   const known = urls.get(path)
   if (known) return known
-  const content = readFileSync(join(root, 'public', path))
+  const content = made ?? readFileSync(join(root, 'public', path))
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 8)
   const ext = extname(path)
   const name = `/_a/${path.replaceAll('/', '-').slice(0, -ext.length)}.${hash}${ext}`
@@ -49,6 +54,25 @@ const { metafile } = await build({
 const script = Object.entries(metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('main.ts'))
 if (!script) throw new Error('No script was built')
 
+// The drawings the app falls back to for a model with no 3D one, from the app's own files.
+const shapes = {} as Packed['shapes']
+await Promise.all(
+  [...new Set(Object.values(DRAWING))].map(async (shape) => {
+    const paints: Record<string, Picture> = {}
+    shapes[shape] = { aspect: sizes[shape].width / sizes[shape].height, paints }
+    await Promise.all(
+      Object.entries(PAINTS).map(async ([paint, hex]) => {
+        const file = readFileSync(join(root, '../mobile/assets/vehicles', shape, `${paint}.webp`))
+        const small = await sharp(file).resize({ width: 176 }).webp({ quality: 72 }).toBuffer()
+        paints[hex] = [
+          url(`shape/${shape}-${paint}-s.webp`, small),
+          url(`shape/${shape}-${paint}.webp`, file),
+        ]
+      }),
+    )
+  }),
+)
+
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8').replace(
   /url\((fonts\/[^)]+)\)/g,
   (_, path: string) => `url(${url(path)})`,
@@ -57,6 +81,7 @@ const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
   script: script[0].replace(/^dist/, ''),
+  list: url('vehicles.json', JSON.stringify(pack(everyModel(), makes, shapes))),
 }
 
 for (const language of LANGUAGES)

@@ -11,7 +11,7 @@ export const en = {
   skip: 'Skip to the page',
   languages: 'Language',
   heading: 'See what your vehicle costs a month',
-  lede: 'Kete is an app for logging petrol, charging, service, road tax, washes and tolls. It works for cars, motorcycles and EVs in Malaysia.',
+  lede: 'An app for cars, motorcycles and EVs in Malaysia.',
   soon: 'Coming to iPhone and Android',
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -59,9 +59,22 @@ export const en = {
     },
   },
 
+  picker: {
+    field: 'Brand and model',
+    title: 'Choose a vehicle',
+    search: 'Search',
+    placeholder: 'Myvi, Vios, Y15ZR',
+    car: 'Car',
+    motorcycle: 'Motorcycle',
+    all: 'All brands',
+    none: 'Nothing matches',
+    close: 'Close',
+    failed: 'The list did not load. Try again.',
+  },
+
   receipt: {
     heading: 'What the month adds up to',
-    body: 'Fuel, parts and road tax are worked out here from published prices. Insurance, tolls, parking and washes are blank. Log them in Kete and it totals the month and the cost of each kilometre.',
+    body: 'The blank lines are the ones you log in the app.',
     driven: '{km} km a month',
     diesel: 'Diesel',
     fuel: '{grade}, {units} L',
@@ -85,11 +98,24 @@ export const en = {
     regions: { peninsular: 'Peninsular', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Kete works out your <i>gauge-fill</i> <b>real km/L</b> from one full tank to the next, and about how much <i>gas-pump-fill</i> <b>BUDI95</b> is left. It reminds you when <i>wrench-fill</i> <b>service</b>, <i>shield-check-fill</i> <b>road tax and insurance</b> are due. It keeps <i>letter-circle-p-fill</i> <b>toll and parking</b>, <i>drop-fill</i> <b>washes</b> and <i>charging-station-fill</i> <b>charges</b> in one logbook, with photos of your <i>file-text-fill</i> <b>papers</b>. It makes a PDF of your <i>briefcase-fill</i> <b>work claims</b>, and works out petrol and toll for <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  logs: {
+    heading: 'What you can log',
+    body: 'Kete works out your km/L, the cost of a kilometre and about how much BUDI95 is left.',
+    tiles: {
+      fuel: 'Petrol',
+      charge: 'Charging',
+      care: 'Service',
+      cover: 'Road tax and insurance',
+      toll: 'Toll and parking',
+      wash: 'Washes',
+      papers: 'Papers',
+      work: 'Work claims',
+    },
+  },
 
   shots: {
     heading: 'Screens from the app',
-    body: 'The vehicles and amounts in them are made up.',
+    body: 'Vehicles and amounts are examples.',
     /** Whose screens they are. */
     from: 'en' as Language,
     list: [
@@ -118,30 +144,23 @@ export const en = {
     list: [
       [
         'What does it cost?',
-        'Logging by hand, reminders and every calculator are free. Kete Pro is a subscription for more photo reading, more vehicles, sharing a garage and exports.',
+        'Logging, reminders and calculators are free. Kete Pro is a subscription for more photo reading, vehicles, sharing and exports.',
       ],
-      [
-        'Which vehicles are in it?',
-        'Cars, motorcycles and EVs registered in Malaysia. A model that is not listed can be typed in.',
-      ],
-      [
-        'Can it read a receipt?',
-        'Yes. Take a photo of the pump, the odometer or a receipt, then check what it read. You can also say “full tank, RM60”. If you leave out the odometer, Kete estimates it and marks it as an estimate.',
-      ],
+      ['Can it read a receipt?', 'Yes, from a photo of the receipt, the pump or the odometer.'],
       [
         'Can it renew my roadtax?',
-        'No. It reminds you when you can renew, two months before the date, and again before it runs out. Renewal is with JPJ or an authorised agent.',
+        'No, it reminds you. Renewal is with JPJ or an authorised agent.',
       ],
       [
         'Is the BUDI95 figure official?',
-        'No. It is an estimate from the fills you log. The official balance is on the <a>BUDI Madani portal</a>.',
+        'No, it is an estimate. The official balance is on the <a>BUDI Madani portal</a>.',
       ],
     ] as [string, string][],
   },
 
   end: {
     heading: 'Coming to iPhone and Android',
-    body: 'It is not in the stores yet. The links will be on this page.',
+    body: 'The store links will be on this page.',
     top: 'Change the vehicle',
   },
   foot: {

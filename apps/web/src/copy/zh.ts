@@ -8,7 +8,7 @@ export const zh: Copy = {
   skip: '跳到内容',
   languages: '语言',
   heading: '查看每月养车费用',
-  lede: 'Kete 是一个养车记录应用，可以记录打油、充电、保养、路税、洗车和过路费，适用于马来西亚的汽车、摩托车和电动车。',
+  lede: '适用于马来西亚的汽车、摩托车和电动车。',
   soon: '即将登陆 iPhone 和 Android',
   date: '{month}{day}日',
   months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
@@ -56,9 +56,22 @@ export const zh: Copy = {
     },
   },
 
+  picker: {
+    field: '品牌和车款',
+    title: '选择车辆',
+    search: '搜索',
+    placeholder: 'Myvi, Vios, Y15ZR',
+    car: '汽车',
+    motorcycle: '摩托车',
+    all: '所有品牌',
+    none: '找不到',
+    close: '关闭',
+    failed: '列表加载失败，请再试一次。',
+  },
+
   receipt: {
     heading: '一个月的费用',
-    body: '油费或电费、零件和路税是按公开的价钱算的。保险、过路费、停车费和洗车费留空。记在 Kete 里，就会算出整个月的总数和每公里的费用。',
+    body: '空白的几行，由您在应用里记录。',
     driven: '每月 {km} km',
     diesel: '柴油',
     fuel: '{grade}，{units} L',
@@ -82,11 +95,24 @@ export const zh: Copy = {
     regions: { peninsular: '西马', sabah: '沙巴', sarawak: '砂拉越' },
   },
 
-  say: 'Kete 会按两次打满油之间的里程，算出您<i>gauge-fill</i> <b>真正的 km/L</b>，也会估计 <i>gas-pump-fill</i> <b>BUDI95</b> 还剩多少。<i>wrench-fill</i> <b>保养</b>、<i>shield-check-fill</i> <b>路税和保险</b>到期时会提醒您。<i>letter-circle-p-fill</i> <b>过路费和停车</b>、<i>drop-fill</i> <b>洗车</b>和<i>charging-station-fill</i> <b>充电</b>都在同一份记录里，<i>file-text-fill</i> <b>证件</b>可以拍照保存。<i>briefcase-fill</i> <b>公务报销</b>可以做成 PDF，<i>road-horizon-fill</i> <b>回乡</b>的油钱和过路费也可以先算好。',
+  logs: {
+    heading: '可以记录什么',
+    body: 'Kete 会算出 km/L、每公里费用和 BUDI95 大约剩多少。',
+    tiles: {
+      fuel: '打油',
+      charge: '充电',
+      care: '保养',
+      cover: '路税和保险',
+      toll: '过路费和停车',
+      wash: '洗车',
+      papers: '证件',
+      work: '公务报销',
+    },
+  },
 
   shots: {
     heading: '应用画面',
-    body: '以下是英文版画面，车辆和金额只是例子。',
+    body: '英文版画面，车辆和金额只是例子。',
     // Until the app's Chinese screens are taken.
     from: 'en',
     list: [
@@ -115,27 +141,17 @@ export const zh: Copy = {
     list: [
       [
         '要付费吗？',
-        '手动记录、提醒和所有计算器都免费。Kete Pro 是订阅，可以读取更多照片、添加更多车辆、共用车库和导出记录。',
+        '记录、提醒和计算器免费。Kete Pro 是订阅，可以读取更多照片、添加更多车辆、共用车库和导出。',
       ],
-      ['有哪些车款？', '在马来西亚注册的汽车、摩托车和电动车。找不到的车款可以自己输入。'],
-      [
-        '可以读取收据吗？',
-        '可以。拍下油泵、里程表或收据，再检查读到的数字。也可以说“打满油，60 块”。里程表没填的话，Kete 会估计，并标明是估计。',
-      ],
-      [
-        '可以更新路税吗？',
-        '不可以。到期前两个月可以更新时会提醒您，快到期时再提醒一次。更新要通过陆路交通局 (JPJ) 或授权代理。',
-      ],
-      [
-        'BUDI95 的数字是官方的吗？',
-        '不是。这是按您记录的打油估计的。官方余额在 <a>BUDI Madani 网站</a>。',
-      ],
+      ['可以读取收据吗？', '可以，拍下收据、油泵或里程表就行。'],
+      ['可以更新路税吗？', '不可以，只会提醒。更新要通过陆路交通局 (JPJ) 或授权代理。'],
+      ['BUDI95 的数字是官方的吗？', '不是，是估计的。官方余额在 <a>BUDI Madani 网站</a>。'],
     ],
   },
 
   end: {
     heading: '即将登陆 iPhone 和 Android',
-    body: '目前还没有上架。上架后，下载链接会在这一页。',
+    body: '下载链接会放在这一页。',
     top: '换一辆车',
   },
   foot: {

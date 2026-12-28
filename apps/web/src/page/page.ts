@@ -4,8 +4,8 @@ import type { Copy } from '../copy/en.ts'
 import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
 import { builtRates, jobs, rides } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
-import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
-import { attribute, barcode, dial, icon, logo, plate, say } from './parts.ts'
+import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
+import { attribute, barcode, dial, icon, logo, plate } from './parts.ts'
 import { panelColor } from './theme.ts'
 
 export interface Assets {
@@ -13,6 +13,8 @@ export interface Assets {
   url(path: string): string
   css: string
   script: string
+  /** Every model there is, fetched when the picker is opened. */
+  list: string
 }
 
 const DATA_GOV = 'https://data.gov.my/data-catalogue/fuelprice'
@@ -76,7 +78,7 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
 
   const line = (title: string, value: string, detail = '', attrs = '') =>
     `<div${attrs}><dt>${title}${detail && `<small>${detail}</small>`}</dt><dd>${value}</dd></div>`
-  const blank = `<span class="blank" aria-hidden="true"></span><span class="sr">${r.yours}</span>`
+  const empty = blank(r.yours)
 
   return `<!doctype html>
 <html lang="${NAMES[language].tag}">
@@ -144,6 +146,7 @@ ${dial(
 </section>
 <form class="rig" autocomplete="off">
 <fieldset><legend>${rig.which}</legend>
+<button class="field" type="button" aria-haspopup="dialog"><span><small>${copy.picker.field}</small><b data-chosen>${ride.make} ${ride.name}</b></span>${icon('caret-down-bold')}</button>
 <div class="garage">${rides
     .map(
       (v, i) =>
@@ -159,7 +162,7 @@ ${dial(
     .join(
       '',
     )}<label class="any" title="${rig.any}"><input type="color" name="any" value="#2fb6a8" aria-label="${rig.any}"><span></span></label></div></fieldset>
-<fieldset><legend data-supply>${rig.pump}</legend>
+<fieldset class="supply"><legend data-supply>${rig.pump}</legend>
 <div class="switch">${(['budi', 'market', 'home', 'ac', 'dc'] as const)
     .map(
       (s) =>
@@ -182,14 +185,17 @@ ${line(t('r-past'), t('r-past-sen'), t('r-past-at'), ` data-past${month.past ? '
 ${line(t('r-care'), t('r-care-sen'), r.careDetail)}
 ${line(r.tax, t('r-tax-sen'), t('r-tax-year'))}
 </dl>
-<dl class="ruled">${line(r.insurance, blank)}${line(r.toll, blank)}${line(r.wash, blank)}</dl>
+<dl class="ruled">${line(r.insurance, empty)}${line(r.toll, empty)}${line(r.wash, empty)}</dl>
 <dl class="ruled">${line(r.total, t('r-total'), '', ' class="total"')}${line(r.each, t('r-each'))}</dl>
 <p>${r.estimate}</p>
 ${barcode(ride.plate)}
 </div></div></div></div>
 </section>
 
-<section class="wrap"><p class="say">${say(copy.say)}</p></section>
+<section class="wrap logs" aria-labelledby="logs">
+<h2 id="logs">${copy.logs.heading}</h2><p>${copy.logs.body}</p>
+<ul>${TILES.map(([id, name]) => `<li class="${id}">${icon(name)}<span>${copy.logs.tiles[id]}</span></li>`).join('')}</ul>
+</section>
 
 <section class="shots" aria-labelledby="shots">
 <div class="wrap"><h2 id="shots">${copy.shots.heading}</h2><p>${copy.shots.body}</p></div>
@@ -226,6 +232,17 @@ ${barcode(ride.plate)}
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
 
+<dialog class="picker" aria-labelledby="picker">
+<header><h2 id="picker">${copy.picker.title}</h2><button type="button" class="close" aria-label="${copy.picker.close}">${icon('x-bold')}</button></header>
+<div class="tools">
+<div class="switch">${(['car', 'motorcycle'] as const).map((kind) => `<label><input type="radio" name="kind" value="${kind}"${kind === 'car' ? ' checked' : ''}><span>${copy.picker[kind]}</span></label>`).join('')}</div>
+<label class="search">${icon('magnifying-glass-bold')}<span class="sr">${copy.picker.search}</span><input type="search" placeholder="${copy.picker.placeholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+</div>
+<div class="makes" role="group" aria-label="${copy.picker.field}"></div>
+<ul class="models"></ul>
+<p class="none" role="status"></p>
+</dialog>
+
 <footer class="wrap">
 <p>${copy.foot.independent}</p>
 <p>${copy.foot.sources}</p>
@@ -237,11 +254,25 @@ ${barcode(ride.plate)}
     rates: builtRates,
     spoken,
     legends: { pump: rig.pump, plug: rig.plug },
+    picker: { all: copy.picker.all, none: copy.picker.none, failed: copy.picker.failed },
+    list: assets.list,
   })}</script>
 <script type="module" src="${assets.script}"></script>
 </body>
 </html>`
 }
+
+/** In the colours the app gives each of them. */
+const TILES: [id: keyof Copy['logs']['tiles'], icon: string][] = [
+  ['fuel', 'gas-pump-fill'],
+  ['charge', 'charging-station-fill'],
+  ['care', 'wrench-fill'],
+  ['cover', 'shield-check-fill'],
+  ['toll', 'letter-circle-p-fill'],
+  ['wash', 'drop-fill'],
+  ['papers', 'file-text-fill'],
+  ['work', 'briefcase-fill'],
+]
 
 /** How tall a drawing a thousand wide is: the vehicle, and its shadow under it. */
 const high = (ride: Ride) => Math.round(1000 / ROOM / ride.aspect / 0.94)

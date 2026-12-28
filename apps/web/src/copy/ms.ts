@@ -8,7 +8,7 @@ export const ms: Copy = {
   skip: 'Terus ke halaman',
   languages: 'Bahasa',
   heading: 'Lihat kos kenderaan anda sebulan',
-  lede: 'Kete ialah aplikasi untuk log minyak, cas, servis, cukai jalan, cucian dan tol. Boleh digunakan untuk kereta, motor dan EV di Malaysia.',
+  lede: 'Aplikasi untuk kereta, motor dan EV di Malaysia.',
   soon: 'Akan datang ke iPhone dan Android',
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
@@ -57,9 +57,22 @@ export const ms: Copy = {
     },
   },
 
+  picker: {
+    field: 'Jenama dan model',
+    title: 'Pilih kenderaan',
+    search: 'Cari',
+    placeholder: 'Myvi, Vios, Y15ZR',
+    car: 'Kereta',
+    motorcycle: 'Motosikal',
+    all: 'Semua jenama',
+    none: 'Tiada yang sepadan',
+    close: 'Tutup',
+    failed: 'Senarai tidak dapat dimuatkan. Cuba lagi.',
+  },
+
   receipt: {
     heading: 'Jumlah kos sebulan',
-    body: 'Bahan api, alat ganti dan cukai jalan di sini dikira daripada harga yang diterbitkan. Insurans, tol, parkir dan cucian dibiarkan kosong. Log semuanya dalam Kete untuk melihat jumlah sebulan dan kos setiap kilometer.',
+    body: 'Baris kosong ialah yang anda log dalam aplikasi.',
     driven: '{km} km sebulan',
     diesel: 'Diesel',
     fuel: '{grade}, {units} L',
@@ -83,11 +96,24 @@ export const ms: Copy = {
     regions: { peninsular: 'Semenanjung', sabah: 'Sabah', sarawak: 'Sarawak' },
   },
 
-  say: 'Kete kira <i>gauge-fill</i> <b>km/L sebenar</b> anda dari satu tangki penuh ke tangki penuh berikutnya, serta anggaran baki <i>gas-pump-fill</i> <b>BUDI95</b>. Ia ingatkan anda apabila tiba masa <i>wrench-fill</i> <b>servis</b>, <i>shield-check-fill</i> <b>cukai jalan dan insurans</b>. Ia simpan <i>letter-circle-p-fill</i> <b>tol dan parkir</b>, <i>drop-fill</i> <b>cucian</b> dan <i>charging-station-fill</i> <b>cas</b> dalam satu log, bersama foto <i>file-text-fill</i> <b>dokumen</b> anda. Ia sediakan PDF <i>briefcase-fill</i> <b>tuntutan kerja</b>, dan kira minyak serta tol untuk <i>road-horizon-fill</i> <b>balik kampung</b>.',
+  logs: {
+    heading: 'Apa yang boleh dilog',
+    body: 'Kete kira km/L, kos sekilometer dan anggaran baki BUDI95 anda.',
+    tiles: {
+      fuel: 'Minyak',
+      charge: 'Cas',
+      care: 'Servis',
+      cover: 'Cukai jalan dan insurans',
+      toll: 'Tol dan parkir',
+      wash: 'Cucian',
+      papers: 'Dokumen',
+      work: 'Tuntutan kerja',
+    },
+  },
 
   shots: {
     heading: 'Skrin aplikasi',
-    body: 'Kenderaan dan jumlah di dalamnya ialah contoh.',
+    body: 'Kenderaan dan jumlah ialah contoh.',
     from: 'ms',
     list: [
       ['dash', 'Utama', 'Anggaran baki BUDI95, dan apa yang perlu dibuat'],
@@ -115,30 +141,23 @@ export const ms: Copy = {
     list: [
       [
         'Berapa harganya?',
-        'Log secara manual, peringatan dan semua kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, lebih banyak kenderaan, berkongsi garaj dan eksport.',
+        'Log, peringatan dan kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, kenderaan, perkongsian dan eksport.',
       ],
-      [
-        'Kenderaan apa yang ada?',
-        'Kereta, motosikal dan EV yang didaftarkan di Malaysia. Model yang tiada dalam senarai boleh ditaip sendiri.',
-      ],
-      [
-        'Boleh baca resit?',
-        'Boleh. Ambil foto pam, odometer atau resit, kemudian semak bacaannya. Anda juga boleh sebut “isi penuh, RM60”. Jika odometer tidak diisi, Kete membuat anggaran dan menandakannya sebagai anggaran.',
-      ],
+      ['Boleh baca resit?', 'Boleh, daripada foto resit, pam atau odometer.'],
       [
         'Boleh baharui roadtax?',
-        'Tidak. Ia ingatkan anda dua bulan sebelum tarikh tamat, iaitu apabila roadtax sudah boleh dibaharui, dan sekali lagi sebelum tamat. Pembaharuan dibuat dengan JPJ atau ejen yang sah.',
+        'Tidak, ia hanya mengingatkan. Pembaharuan dibuat dengan JPJ atau ejen yang sah.',
       ],
       [
         'Adakah angka BUDI95 itu rasmi?',
-        'Tidak. Ia anggaran daripada isian yang anda log. Baki rasmi ada di <a>portal BUDI Madani</a>.',
+        'Tidak, ia anggaran. Baki rasmi ada di <a>portal BUDI Madani</a>.',
       ],
     ],
   },
 
   end: {
     heading: 'Akan datang ke iPhone dan Android',
-    body: 'Belum ada di App Store dan Google Play. Pautannya akan ada di halaman ini.',
+    body: 'Pautan muat turun akan ada di halaman ini.',
     top: 'Tukar kenderaan',
   },
   foot: {

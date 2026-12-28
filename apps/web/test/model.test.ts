@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { formatRm, regionOfPlate } from '@kete/shared'
+import { formatRm, regionOfPlate, searchModels } from '@kete/shared'
+import { type Packed, pack, unpack } from '../src/list.ts'
 import { KM, monthOfDriving, needleAt, type Ride, suppliesFor } from '../src/model.ts'
-import { builtRates, jobs, rides, WATCHED } from '../src/rides.ts'
+import { builtRates, DRAWING, everyModel, jobs, makes, rides, WATCHED } from '../src/rides.ts'
 
 const ride = (look: string): Ride => {
-  const found = rides.find((r) => r.look === look)
+  const found = everyModel().find(({ ride }) => ride.look === look)
   assert.ok(found, look)
-  return found
+  return found.ride
 }
 const month = (r: Ride, km: number, supply = suppliesFor(r)[0], plate = r.plate) =>
   monthOfDriving(r, { km, supply: supply ?? 'budi', plate }, builtRates, jobs)
@@ -22,7 +23,7 @@ test('a Myvi at the pump, to the sen', () => {
   assert.equal(m.energySen, Math.round((88_863 / 1000) * 199))
   assert.equal(m.past, null)
   assert.equal(m.taxYearSen, 9000)
-  assert.equal(m.totalSen, m.energySen + m.careSen + m.taxSen)
+  assert.equal(m.totalSen, m.energySen + m.careSen + (m.taxSen ?? 0))
   assert.equal(formatRm(month(myvi, 1500, 'market').energySen), 'RM299.47')
 })
 
@@ -52,11 +53,13 @@ test('the first letter of a plate picks the road tax table', () => {
   assert.equal(month(myvi, 1500, 'budi', '').region, 'peninsular')
 })
 
-test('every vehicle has figures, a plate of its own and a needle on the scale', () => {
+test('every model in the catalogue has figures and a needle on the scale', () => {
   assert.equal(new Set(rides.map((r) => r.plate)).size, rides.length)
-  for (const r of rides) {
-    assert.ok(r.goes > 4 && r.goes < 60, r.look)
-    assert.ok(r.tax.peninsular > 0, r.look)
+  assert.ok(everyModel().length > 1000)
+  for (const { ride: r } of everyModel()) {
+    assert.ok(r.goes > 2 && r.goes < 90, `${r.look} ${r.goes}`)
+    assert.ok(r.tax.peninsular === null || r.tax.peninsular > 0, r.look)
+    assert.equal(r.tax.sabah, r.tax.sarawak)
     assert.ok(regionOfPlate(r.plate), r.look)
     for (const supply of suppliesFor(r))
       for (const km of [KM.min, KM.start, KM.max]) {
@@ -65,6 +68,14 @@ test('every vehicle has figures, a plate of its own and a needle on the scale', 
         assert.ok(at > 0 && at <= 1 && Number.isFinite(m.senPerKm), `${r.look} ${supply} ${km}`)
       }
   }
+})
+
+test('a model with no engine size leaves its road tax blank', () => {
+  const unknown = everyModel().filter(({ ride: r }) => r.tax.peninsular === null)
+  assert.ok(unknown.length > 0)
+  const m = month((unknown[0] as { ride: Ride }).ride, 1500)
+  assert.equal(m.taxSen, null)
+  assert.equal(m.totalSen, m.energySen + m.careSen)
 })
 
 test('what wears out is what the app watches from the first day', () => {
@@ -77,4 +88,27 @@ test('what wears out is what the app watches from the first day', () => {
     ]),
   )
   assert.deepEqual(app, WATCHED)
+})
+
+test('a shape stands in for the same bodies as in the app', () => {
+  const source = readFileSync(
+    new URL('../../mobile/src/ui/VehicleArt.tsx', import.meta.url),
+    'utf8',
+  )
+  const block = /const DRAWING[^{]*\{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
+  const app = Object.fromEntries([...block.matchAll(/(\w+): '(\w+)'/g)].map(([, k, v]) => [k, v]))
+  assert.deepEqual(app, DRAWING)
+})
+
+test('the packed list opens to what was put in, and can be searched', () => {
+  const every = everyModel()
+  const packed = pack(every, makes, {} as Packed['shapes'])
+  const list = unpack(JSON.parse(JSON.stringify(packed)), 'VJY 4827')
+  for (const { model, ride: r } of every) {
+    const opened = list.rideOf(model.id)
+    assert.ok(Math.abs(opened.goes - r.goes) < 1e-4)
+    assert.deepEqual({ ...opened, goes: 0, aspect: 0 }, { ...r, goes: 0, aspect: 0 })
+  }
+  assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
+  assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')
 })

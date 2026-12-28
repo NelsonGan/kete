@@ -125,7 +125,12 @@ picks, and a receipt of what a month costs that ends where only they know the re
   runs it before a deploy.
 - **It takes the look and the sums from the app and copies neither**: the colours
   (`theme/tokens.ts`), the icons, the 3D renderer, and every figure from
-  `packages/shared`. A test holds what wears out to what the app watches.
+  `packages/shared`. Tests hold what wears out,
+  and which shape stands in, to the app's.
+- **Any model in the catalogue can be picked**, by brand or by name with the app's own
+  search. The build works out every model's figures into one file (`src/list.ts`), which
+  is fetched when the picker is opened. A look with no 3D drawing shows the shape the
+  app falls back to.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion.

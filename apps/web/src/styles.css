@@ -669,6 +669,215 @@ legend {
   }
 }
 
+/* The button that opens the whole list, and the list. */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 20px;
+  background: var(--inset);
+  color: inherit;
+  padding: 11px 18px;
+  margin-bottom: 10px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.field small {
+  display: block;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+.field b {
+  font-size: 18px;
+  line-height: 24px;
+}
+.field .icon {
+  width: 18px;
+  height: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  .field {
+    background: var(--card);
+  }
+}
+.picker {
+  width: min(860px, 100vw);
+  max-width: none;
+  height: min(740px, 92dvh);
+  max-height: none;
+  border: 0;
+  border-radius: 30px;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  overflow: hidden;
+  margin: auto;
+}
+.picker[open] {
+  display: grid;
+  grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.picker::backdrop {
+  background: rgb(10 12 16 / 0.55);
+}
+.picker header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 18px 12px 22px;
+}
+.picker h2 {
+  font-size: 25px;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  color: inherit;
+  cursor: pointer;
+}
+.tools {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 12px;
+}
+.picker .switch input {
+  position: absolute;
+  opacity: 0;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 0 16px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.search:focus-within,
+.picker .switch label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.makes {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 18px 12px;
+  scrollbar-width: none;
+}
+.makes button {
+  flex: none;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  color: inherit;
+  padding: 11px 16px;
+  font:
+    600 15px / 22px Text,
+    var(--cjk, sans-serif),
+    sans-serif;
+  cursor: pointer;
+}
+.makes [aria-pressed="true"] {
+  background: var(--cta);
+  color: var(--on-cta);
+}
+.models {
+  overflow-y: auto;
+  padding: 0 18px 24px;
+  grid-area: 4 / 1;
+}
+.models li + li {
+  margin-top: 6px;
+}
+.models button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  color: inherit;
+  padding: 10px 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.models img {
+  object-fit: contain;
+  flex: none;
+}
+.models b,
+.models small {
+  display: block;
+}
+.models small {
+  font-size: 14px;
+  color: var(--ink2);
+}
+.none {
+  grid-area: 4 / 1;
+  place-self: start center;
+  padding-top: 30px;
+  color: var(--ink2);
+  pointer-events: none;
+}
+.picker :is(.models, .makes) button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* A shape stands on the same line as a drawing, with a shadow of its own. */
+.stage img.shape {
+  inset: auto;
+  left: 8.33%;
+  bottom: 5%;
+  width: 83.33%;
+  height: auto;
+  aspect-ratio: var(--a);
+}
+.end img.shape {
+  width: calc(var(--w) * 100%);
+  bottom: 4%;
+}
+.stage:has(.shape)::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 1%;
+  height: 9%;
+  background: radial-gradient(closest-side, rgb(10 12 16 / 0.42), #0000);
+}
+.stage:has(canvas:not([hidden]))::before {
+  display: none;
+}
+.flat .stage {
+  cursor: default;
+}
+.flat .turn {
+  visibility: hidden;
+}
+
 /* The receipt, fed out of its slot when it is scrolled to. */
 .printed {
   display: grid;
@@ -774,38 +983,79 @@ legend {
   fill: var(--paper-ink);
 }
 
-/* Everything it does, said once. */
-.say {
-  padding: 96px 0;
-  font:
-    clamp(27px, 4.5vw, 58px) / 1.24 Wide,
-    WideStandIn,
-    sans-serif;
-  letter-spacing: -0.042em;
-  color: var(--ink3);
+/* What can be logged, in the colours the app gives each of them. */
+.logs {
+  padding-top: 90px;
+}
+.logs > p {
+  margin-top: 14px;
+  color: var(--ink2);
+  max-width: 52ch;
   text-wrap: pretty;
 }
-.say b {
-  font-weight: 400;
-  color: var(--ink);
+.logs ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 26px;
 }
-.keep {
-  white-space: nowrap;
+.logs li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  min-height: 132px;
+  border-radius: 30px;
+  padding: 18px;
+  font:
+    clamp(19px, 5.2vw, 28px) / 1.08 Wide,
+    WideStandIn,
+    sans-serif;
+  letter-spacing: -0.04em;
 }
-.tile {
-  display: inline-grid;
-  place-items: center;
-  width: 1.06em;
-  height: 1.06em;
-  border-radius: 0.33em;
-  vertical-align: -0.13em;
+.logs .icon {
+  width: 34px;
+  height: 34px;
 }
-.tile .icon {
-  width: 0.66em;
-  height: 0.66em;
+.fuel {
+  background: #ffcb05;
+  color: #15181d;
+}
+.charge {
+  background: #15181d;
+  color: #ffcb05;
+}
+.care {
+  background: #f0562b;
+  color: #15181d;
+}
+.cover {
+  background: #7a4fe0;
+  color: #fff;
+}
+.toll {
+  background: #008055;
+  color: #fff;
+}
+.wash {
+  background: #1763e0;
+  color: #fff;
+}
+.papers {
+  background: #cdd2d9;
+  color: #15181d;
+}
+.work {
+  background: var(--card);
+}
+@media (prefers-color-scheme: dark) {
+  .logs .charge {
+    background: var(--fill);
+  }
 }
 
 .shots {
+  padding-top: 90px;
   --side: 20px;
 }
 .shots ul {
@@ -1029,18 +1279,12 @@ footer nav a {
 body:lang(zh) {
   font-family: Text, var(--cjk), sans-serif;
 }
-:is(h1, h2, .say):lang(zh) {
+:is(h1, h2, .logs li):lang(zh) {
   font-family: Wide, var(--cjk), sans-serif;
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.22;
   text-wrap: pretty;
-}
-.say:lang(zh) {
-  line-height: 1.5;
-}
-.say:lang(zh) b {
-  font-weight: 700;
 }
 .paper:lang(zh) {
   font-family: Narrow, var(--cjk), sans-serif;
@@ -1050,6 +1294,31 @@ h1:lang(zh) {
 }
 
 @media (min-width: 760px) {
+  .tools {
+    grid-template-columns: 260px 1fr;
+    align-items: center;
+  }
+  .picker[open] {
+    grid-template: auto auto minmax(0, 1fr) / 230px minmax(0, 1fr);
+  }
+  .picker :is(header, .tools) {
+    grid-column: 1 / 3;
+  }
+  .makes {
+    grid-area: 3 / 1;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .makes button {
+    text-align: left;
+    background: none;
+  }
+  .models,
+  .none {
+    grid-area: 3 / 2;
+  }
   .wrap,
   .top,
   .ride {
@@ -1156,9 +1425,7 @@ h1:lang(zh) {
   .printed .words p {
     font-size: 20px;
   }
-  .say {
-    padding: 150px 0;
-  }
+  .shots,
   .pump,
   .answers {
     padding-top: 130px;
@@ -1170,6 +1437,25 @@ h1:lang(zh) {
   .end {
     padding-top: 76px;
     margin-top: 130px;
+  }
+  .logs {
+    padding-top: 130px;
+  }
+  .logs ul {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .logs li {
+    min-height: 190px;
+    padding: 24px;
+  }
+  .logs .icon {
+    width: 44px;
+    height: 44px;
+  }
+  .logs > p {
+    font-size: 20px;
   }
   .plate {
     --h: 52px;
