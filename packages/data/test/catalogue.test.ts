@@ -76,7 +76,7 @@ test('car and motorcycle ranks are independent and reflect surviving registratio
   assert.ok(model('perodua-alza').n < model('toyota-vios').n)
   assert.equal(cars[0]?.n, 1_611_803)
   assert.equal(bikes[0]?.make, 'yamaha')
-  assert.equal(bikes.flatMap((m) => m.gens).length, 130)
+  assert.equal(bikes.flatMap((m) => m.gens).length, 131)
   assert.ok(bikes.every((m) => m.n === 0))
 })
 
@@ -117,7 +117,20 @@ test('top 200 generation dimensions and powertrains, tracking unresolved tank ev
       }
     }
   }
-  assert.deepEqual([...missing], ['toyota-unser', 'isuzu-invader', 'chery-eastar', 'foton-view'])
+  assert.deepEqual(
+    [...missing],
+    [
+      'toyota-hilux',
+      'toyota-hiace',
+      'toyota-unser',
+      'honda-odyssey',
+      'nissan-urvan',
+      'isuzu-invader',
+      'chery-eastar',
+      'honda-stepwgn',
+      'foton-view',
+    ],
+  )
 })
 
 test('researched generations have source pages and the next 200 have engine sizes where available', () => {

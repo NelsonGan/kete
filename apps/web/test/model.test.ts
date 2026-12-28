@@ -30,7 +30,7 @@ test('a Myvi at the pump, to the sen', () => {
 })
 
 test('litres past the quota are charged at market price', () => {
-  const hilux = ride('toyota-hilux-7')
+  const hilux = ride('toyota-hilux-8')
   const m = monthOfDriving(
     hilux,
     { km: 3000, supply: 'budi', plate: hilux.plate },

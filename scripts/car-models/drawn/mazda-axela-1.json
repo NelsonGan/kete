@@ -1,6 +1,10 @@
 {
   "like": "mazda-3-1",
   "side": {
-    "wheel": {"style": "plain","spokes": 10}
+    "wheel": {"style":"plain","spokes":10},
+    "lamp": {"amber":[]}
+  },
+  "front": {
+    "lamp": {"amber":[]}
   }
 }

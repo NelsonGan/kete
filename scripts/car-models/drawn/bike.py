@@ -37,7 +37,8 @@ wheel   at, r    hub and outside radius.   tyre  height of the rubber, 3
         style    straight, y, twin (pairs), swirl, blade, solid or wire.   spokes  how many
         lean     degrees a spoke leans.   look  of the rim: black, metal, gold, paint or a #colour
         disc     its radius.   slots  true for a disc with long slots
-        drum     radius of a drum brake.   block  true for a chunky tread
+        thin     how thick the spokes are against the usual, 1 up to eight of them
+        drum     radius of a drum brake, and its look in drumLook.   block  true for a chunky tread
 engine  at, r    middle and radius of its round cover.   look  metal or dark
         case     outline of the crankcase, or left out for the usual one
         barrels  [x, y, degrees, width, length, fins], from the foot of the cylinder. 90
@@ -406,8 +407,10 @@ def wheel(g, spec):
             # Leaning spokes leave the hub off its middle, as a wheel's do.
             wide = {"swirl": (0.12, 0.07), "blade": (0.26, 0.2)}.get(style, (0.2, 0.13))
             rays = [(polar(c, hub * 0.8, i * step + 90 - lean * 1.5), polar(c, lip * 1.02, i * step + 90 + lean * 0.35), *wide) for i in range(n)]
+        # The more of them there are, the thinner each one is cast.
+        thin = spec.get("thin", min(1, 8 / n))
         for p, q, wa, wb in rays:
-            spoke(g, p, q, wa * lip, wb * lip, base, light, dark, paint, style == "swirl")
+            spoke(g, p, q, wa * lip * thin, wb * lip * thin, base, light, dark, paint, style == "swirl")
 
     # The rim goes over the ends of the spokes, and the tyre over the rim.
     g.add(f'<path {paint}d="{circle(bead + 2)}{circle(lip)}" fill="{base if pale else "#191b1d"}" fill-rule="evenodd"/>')
@@ -419,7 +422,7 @@ def wheel(g, spec):
     drum = spec.get("drum")
     if drum:
         d = drum * S
-        g.disc(c, d, "metal")
+        g.disc(c, d, spec.get("drumLook", "metal"))
         g.ring(c, d * 0.93, "#6d7175", 1.4, 0.8)
         g.ring(c, d * 0.74, "#85898d", 1.6, 0.8)
         g.ring((c[0], c[1] + 1.6), d * 0.74, "#ffffff", 1.6, 0.8)

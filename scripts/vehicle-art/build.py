@@ -40,7 +40,7 @@ LOOKS = {
     'sedan': 'honda-city-8',
     'suv': 'proton-x70-4',
     'mpv': 'perodua-alza-2',
-    'pickup': 'toyota-hilux-6',
+    'pickup': 'toyota-hilux-7',
     'crossover': 'proton-e-mas-5-1',
     'kapcai': 'yamaha-y15zr-1',
     'sport': 'yamaha-yzf-r25-1',

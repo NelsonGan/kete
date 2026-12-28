@@ -2184,12 +2184,12 @@
     "source": "https://www.zigwheels.my/new-motorcycles/suzuki/v-strom-250-sx/specifications"
   },
   {
-    "id": "benelli-tnt-25n-2018",
+    "id": "benelli-tnt-25n-2023",
     "make": "Benelli",
     "model": "TNT 25N",
     "gen": null,
     "label": "250",
-    "yearFrom": 2018,
+    "yearFrom": 2023,
     "yearTo": null,
     "power": "petrol",
     "body": "naked",
@@ -2205,7 +2205,7 @@
     "drive": "chain",
     "popularity": 2,
     "confidence": "medium",
-    "source": "https://www.zigwheels.my/new-motorcycles/benelli/tnt25n/specifications"
+    "source": "https://paultan.org/2023/04/07/2023-benelli-tnt25n-for-malaysia-rm12998/"
   },
   {
     "id": "benelli-leoncino-500-2018",
@@ -2523,10 +2523,10 @@
     "id": "ktm-250-duke-2017",
     "make": "KTM",
     "model": "250 Duke",
-    "gen": null,
+    "gen": "First generation",
     "label": "250",
     "yearFrom": 2017,
-    "yearTo": null,
+    "yearTo": 2023,
     "power": "petrol",
     "body": "naked",
     "cc": 249,
@@ -2542,6 +2542,30 @@
     "popularity": 2,
     "confidence": "medium",
     "source": "https://www.zigwheels.my/new-motorcycles/ktm/250-duke/specifications"
+  },
+  {
+    "id": "ktm-250-duke-2024",
+    "make": "KTM",
+    "model": "250 Duke",
+    "gen": "Second generation",
+    "label": "250",
+    "yearFrom": 2024,
+    "yearTo": null,
+    "power": "petrol",
+    "body": "naked",
+    "cc": 249,
+    "motorKw": null,
+    "tankL": 13.4,
+    "batteryKwh": null,
+    "rangeKm": null,
+    "grade": "95",
+    "kmPerL": null,
+    "oilL": null,
+    "oilKm": null,
+    "drive": "chain",
+    "popularity": 2,
+    "confidence": "medium",
+    "source": "https://en.wikipedia.org/wiki/KTM_390_series"
   },
   {
     "id": "ktm-390-duke-2017",
