@@ -29,26 +29,24 @@ canvas.width=880
 canvas.height=Math.ceil(880*Math.max(.50,model.height/model.length+.07))
 const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true})
 if(!gl)throw Error('No WebGL context')
-const car=create(gl,{...model,texture:image})
+let car=create(gl,{...model,texture:image})
+// A crack is a hole in the body. Daylight between a mirror and its door is not one,
+// so the outlines that are checked for holes are drawn without the mirrors.
+const kinds=new DataView(model.vertices.buffer,model.vertices.byteOffset)
+const body=[]
+for(let i=0;i<model.indices.length;i+=3)if(kinds.getUint8(model.indices[i]*16+9)!==4)body.push(...model.indices.slice(i,i+3))
 try {
  const angles=[0,.85,-.85,Math.PI/2,-Math.PI/2]
  if (model.kind==='solid') for(let i=1;i<16;i++) if(i!==4&&i!==12)angles.push(i*Math.PI/8)
- return angles.map((yaw,i)=>{
+ const shot=(yaw,i)=>{
    car.draw({yaw,pitch:i===1||i===2?.105:0,paint:['#a1a9b0','#cb152d','#f5f5f4','#e5e5e5','#e5e5e5'][i]??'#a1a9b0',width:canvas.width,height:canvas.height,shadow:false})
    if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw failed')
-   if(i>=5){
-     const mask=document.createElement('canvas')
-     mask.width=canvas.width
-     mask.height=canvas.height
-     const ctx=mask.getContext('2d')
-     ctx.drawImage(canvas,0,0)
-     ctx.globalCompositeOperation='source-in'
-     ctx.fillStyle='#000'
-     ctx.fillRect(0,0,mask.width,mask.height)
-     return mask.toDataURL().split(',')[1]
-   }
    return canvas.toDataURL().split(',')[1]
- })
+ }
+ const whole=angles.slice(0,5).map(shot)
+ car.dispose()
+ car=create(gl,{...model,indices:new Uint16Array(body),texture:image})
+ return [whole,angles.map(shot)]
 }finally{car.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext()}
 }
 """
@@ -125,11 +123,10 @@ def check_wheels(mesh, side, card):
             raise ValueError("wheel contact missing")
 
 
-def validate(mesh, webp, views, mask, card):
+def validate(mesh, webp, views, bodies, mask, card):
     if len(mesh) + len(webp) >= 260000:
         raise ValueError("over 260 KB")
-    sides = [np.asarray(view)[:, :, 3] > 127 for view in views]
-    side = crop(sides[0])
+    side = crop(np.asarray(views[0])[:, :, 3] > 127)
     source = (
         cv2.resize(
             crop(mask).astype("float32"),
@@ -142,11 +139,11 @@ def validate(mesh, webp, views, mask, card):
     holes = []
     # Adjacent silhouettes (mirror and A-pillar) leave diagonal exterior
     # pixels. Flood from all eight neighbours, preserving enclosed holes.
-    for silhouette in sides:
+    for view in bodies:
+        silhouette = np.asarray(view)[:, :, 3] > 127
         gaps = nd.binary_fill_holes(silhouette, structure=np.ones((3, 3))) & ~silhouette
         holes.append(int(gaps.sum()))
-    # A pixel or two of daylight between a mirror and its door is no crack.
-    if not card and max(holes) > 2:
+    if not card and max(holes) > 0:
         raise ValueError(f"holes {holes}")
     if iou < (0.97 if card else 0.936):
         raise ValueError(f"side overlap {iou:.4f}")
@@ -216,9 +213,12 @@ def run(rows, root, write, rebuild, target):
                 mesh, webp = [
                     path.with_suffix(ext).read_bytes() for ext in (".kcar", ".webp")
                 ]
-                views = [
-                    Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
-                    for data in page.evaluate(
+                views, bodies = [
+                    [
+                        Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
+                        for data in shots
+                    ]
+                    for shots in page.evaluate(
                         JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
                     )
                 ]
@@ -231,7 +231,7 @@ def run(rows, root, write, rebuild, target):
                     ends.paste(im, (880 * i, 0), im)
                 ends.save(review / (name + "-ends.png"))
                 card = row["body"] in BIKES
-                iou = validate(mesh, webp, views, mask, card)
+                iou = validate(mesh, webp, views, bodies, mask, card)
                 entries[name] = {
                     "look": name,
                     "version": hashlib.sha256(mesh + webp).hexdigest(),

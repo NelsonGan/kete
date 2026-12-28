@@ -1,54 +1,70 @@
-// Draws the app icon, splash and notification icon.
+// Puts the car (car.webp) on every icon and splash the app and the web pages need.
 //   node scripts/app-icons/build.mjs
+import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const OUT = new URL('../../apps/mobile/assets/icons/', import.meta.url)
-const INK = '#15181D'
+const BRAND = new URL('../../apps/cloudflare/workers/api/src/icon.generated.ts', import.meta.url)
+const CAR = fileURLToPath(new URL('car.webp', import.meta.url))
 const YELLOW = '#FFCB05'
-const NIGHT = '#1B1F25'
+const { width: W, height: H } = await sharp(CAR).metadata()
 
-const NEEDLE = '#F0562B'
-
-/**
- * The k of the wordmark with a gauge needle for its arm, in a 100-unit square.
- * `apps/cloudflare/workers/api/src/brand.ts` has the same paths.
- */
-const mark = ({ letter, needle, eye }) => `
-  <path fill="${needle}" d="M37.8 48.6 77.3 17.7A2.1 2.1 0 0 1 80.2 20.600L49.8 60Z"/>
-  <path fill="${letter}" d="M22.5 15H34.500A4 4 0 0 1 38.5 19V43.500A13 13 0 0 1 55.2 58.300L69.6 73.700A4 4 0 0 1 69.4 79.400L60.2 88A4 4 0 0 1 54.5 87.800L38.5 70.700V85A4 4 0 0 1 34.5 89H22.500A4 4 0 0 1 18.5 85V19A4 4 0 0 1 22.5 15Z"/>
-  <circle cx="42.5" cy="56" r="4.6" fill="${eye}"/>`
-
-const day = mark({ letter: INK, needle: NEEDLE, eye: YELLOW })
-const night = mark({ letter: YELLOW, needle: NEEDLE, eye: NIGHT })
-const mono = (color, eye) => mark({ letter: color, needle: color.replace('1)', '.6)'), eye })
-
-const square = (size, background, inner, scale = 1) => {
-  // Scaled about the drawing's own middle, which sits left of the hub.
-  const shift = 50 - 50 * scale
-  return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">${
-      background ? `<rect width="100" height="100" fill="${background}"/>` : ''
-    }<g transform="translate(${shift} ${shift}) scale(${scale})">${inner}</g></svg>`,
+/** The car in the middle of a square, `share` of it wide, with its shadow if asked. */
+async function square(size, share, { background, shadow, car = CAR } = {}) {
+  const width = Math.round(size * share)
+  const height = Math.round((width * H) / W)
+  const left = Math.round((size - width) / 2)
+  const top = Math.round((size - height) / 2)
+  const ground = top + height * 0.9
+  const base = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${
+      background ? `<rect width="100%" height="100%" fill="${background}"/>` : ''
+    }${
+      shadow
+        ? `<ellipse cx="${size / 2}" cy="${ground}" rx="${width * 0.5}" ry="${height * 0.12}" fill="${shadow}"/>`
+        : ''
+    }</svg>`,
   )
+  const image = sharp(base).composite([
+    { input: await sharp(car).resize(width, height, { fit: 'fill' }).png().toBuffer(), left, top },
+  ])
+  return background ? sharp(await image.png().toBuffer()).removeAlpha() : image
 }
-const write = (name, svg, size, flat = false) => {
-  const image = sharp(svg, { density: 300 }).resize(size, size)
-  return (flat ? image.flatten().removeAlpha() : image)
+/** One colour: what is light on the car stays, and what is dark is cut out of it. */
+async function stencil() {
+  const { data } = await sharp(CAR).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  for (let i = 0; i < data.length; i += 4) {
+    const light = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255
+    data[i + 3] = Math.round(data[i + 3] * Math.min(1, light * 1.1))
+    data[i] = data[i + 1] = data[i + 2] = 255
+  }
+  return sharp(data, { raw: { width: W, height: H, channels: 4 } })
     .png()
-    .toFile(fileURLToPath(new URL(name, OUT)))
+    .toBuffer()
 }
+const write = async (name, image) =>
+  (await image).png({ compressionLevel: 9 }).toFile(fileURLToPath(new URL(name, OUT)))
 
-const white = 'rgba(255,255,255,1)'
+const gray = await sharp(CAR).grayscale().png().toBuffer()
+const plain = await stencil()
+const day = { shadow: '#DDAB00' }
 await Promise.all([
-  write('icon.png', square(1024, YELLOW, day, 0.9), 1024, true),
-  write('icon-dark.png', square(1024, null, night, 0.9), 1024),
-  write('icon-tinted.png', square(1024, null, mono(white, '#000'), 0.9), 1024),
+  write('icon.png', square(1024, 0.84, { ...day, background: YELLOW })),
+  write('icon-dark.png', square(1024, 0.84)),
+  write('icon-tinted.png', square(1024, 0.84, { car: gray })),
   // Android crops an adaptive icon to its middle two thirds.
-  write('android-foreground.png', square(1024, null, day, 0.66), 1024),
-  write('android-monochrome.png', square(1024, null, mono(white, 'rgba(0,0,0,0)'), 0.66), 1024),
-  write('splash.png', square(1024, null, day, 0.8), 1024),
-  write('splash-dark.png', square(1024, null, night, 0.8), 1024),
-  write('notification.png', square(96, null, mono(white, 'rgba(0,0,0,0)')), 96),
+  write('android-foreground.png', square(1024, 0.57, day)),
+  write('android-monochrome.png', square(1024, 0.57, { car: plain })),
+  write('splash.png', square(1024, 0.8, day)),
+  write('splash-dark.png', square(1024, 0.8)),
+  write('notification.png', square(96, 0.98, { car: plain })),
 ])
-console.log('icons written')
+const small = await (await square(256, 0.84, { ...day, background: YELLOW }))
+  .webp({ quality: 88 })
+  .toBuffer()
+writeFileSync(
+  BRAND,
+  `// Written by scripts/app-icons/build.mjs. The app icon, 256 px square, as WebP.\nexport const ICON =\n  '${small.toString('base64')}'\n`,
+)
+console.log(`icons written, ${small.length} bytes for the web pages`)
