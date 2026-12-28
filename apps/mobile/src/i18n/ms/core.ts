@@ -271,7 +271,7 @@ export const core: Core = {
     speak: 'Sebut',
     listening: 'Mendengar',
     notUnderstood: 'Cuba “isi penuh RM60” atau “cuci snow 25”.',
-    noMic: 'Kete perlukan mikrofon untuk dengar anda.',
+    noMic: 'Benarkan mikrofon dan pengecaman pertuturan dalam tetapan telefon anda.',
   },
 
   log: {
