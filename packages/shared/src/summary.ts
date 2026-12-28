@@ -15,7 +15,7 @@ import type { Entry, Reminder, Vehicle } from './schema.ts'
 import { dateOf, type MonthString, monthOf } from './time.ts'
 
 /** A figure and how much to believe it. */
-export interface Economy {
+interface Economy {
   value: number
   /**
    * `measured` from this vehicle's own tanks. `claimed` from the maker, less what
@@ -50,7 +50,7 @@ export interface VehicleSummary {
   month: MonthSummary
 }
 
-export interface SummaryInput {
+interface SummaryInput {
   vehicle: Vehicle
   /** This vehicle's entries, in any order. */
   entries: readonly Entry[]

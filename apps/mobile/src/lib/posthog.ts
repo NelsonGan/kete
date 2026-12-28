@@ -14,7 +14,7 @@ const WINDOW = 5 * 60_000
 const recent = new Map<string, number>()
 
 /** A failing render can throw the same thing a hundred times a minute. Once in a while will do. */
-export function worthSending(key: string, now = Date.now()): boolean {
+function worthSending(key: string, now = Date.now()): boolean {
   for (const [seen, at] of recent) if (now - at >= WINDOW) recent.delete(seen)
   if (recent.has(key) || recent.size >= 25) return false
   recent.set(key, now)

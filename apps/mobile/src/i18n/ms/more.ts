@@ -1,6 +1,5 @@
+import type { Words } from '../en'
 import type { more as English } from '../en/more'
-
-type Words<T> = { [K in keyof T]: T[K] extends string ? string : Words<T[K]> }
 
 export const more: Words<typeof English> = {
   photo: { camera: 'Ambil foto', library: 'Pilih foto', pdf: 'Pilih PDF' },
@@ -32,7 +31,6 @@ export const more: Words<typeof English> = {
     use: 'Guna ini',
     again: 'Ambil semula',
     byHand: 'Taip sendiri',
-    left_one: 'Tinggal {{count}} imbasan percuma bulan ini',
     left_other: 'Tinggal {{count}} imbasan percuma bulan ini',
     limitTitle: 'Imbasan percuma bulan ini sudah habis',
     limitDetail: 'Kete Pro baca sebanyak mana pun. Menaip sentiasa percuma.',
@@ -137,7 +135,6 @@ export const more: Words<typeof English> = {
   },
   station: {
     open24: 'Buka 24 jam',
-    here_one: 'Anda pernah ke sini sekali',
     here_other: 'Anda pernah ke sini {{count}} kali',
     spent: '{{amount}} sejak {{month}}',
     share: '{{count}} daripada {{total}} pada {{year}}',
@@ -147,9 +144,7 @@ export const more: Words<typeof English> = {
     logCare: 'Log penjagaan di sini',
     unknown: 'Belum ada butiran',
     source: 'Tempat dari OpenStreetMap. Sesiapa boleh membetulkannya di sana.',
-    slow_one: '{{count}} pengecas biasa',
     slow_other: '{{count}} pengecas biasa',
-    fast_one: '{{count}} pengecas pantas',
     fast_other: '{{count}} pengecas pantas',
     call: 'Telefon',
   },
@@ -178,7 +173,6 @@ export const more: Words<typeof English> = {
   quota: {
     title: 'BUDI95',
     of: 'daripada {{litres}} L',
-    fills_one: 'Satu isian',
     fills_other: '{{count}} isian',
     pace: '{{fills}}. Dijangka {{litres}} L pada hujung bulan.',
     noFills: 'Belum ada isian bulan ini.',
@@ -303,7 +297,6 @@ export const more: Words<typeof English> = {
     lastAsk: 'Bila kali terakhir dibuat?',
     lastAskDetail: 'Bulan lebih kurang pun boleh.',
     notSure: 'Tidak pasti',
-    monthsAgo_one: '{{count}} bulan lepas',
     monthsAgo_other: '{{count}} bulan lepas',
     thisMonth: 'Bulan ini',
     everyKm: 'Kilometer',
@@ -347,7 +340,6 @@ export const more: Words<typeof English> = {
   wash: {
     title: 'Cucian',
     since: 'Sejak cucian terakhir',
-    dayWord_one: 'hari',
     dayWord_other: 'hari',
     neverTitle: 'Belum ada cucian',
     waitFor: 'Tunggu {{day}}',
@@ -360,7 +352,6 @@ export const more: Words<typeof English> = {
     morning: 'pagi',
     afternoon: 'petang',
     night: 'malam',
-    year_one: '{{count}} cucian tahun ini',
     year_other: '{{count}} cucian tahun ini',
     myself: 'Cuci sendiri',
     myselfDetail: 'Langkah demi langkah, dengan masa',
@@ -391,17 +382,11 @@ export const more: Words<typeof English> = {
     each: '{{sen}} sen untuk setiap kilometer',
     empty: 'Tiada belanja pada {{month}}',
     count: {
-      fuel_one: '{{count}} isian',
       fuel_other: '{{count}} isian',
-      toll_one: '{{count}} kali',
       toll_other: '{{count}} kali',
-      care_one: '{{count}} kerja',
       care_other: '{{count}} kerja',
-      wash_one: '{{count}} cucian',
       wash_other: '{{count}} cucian',
-      cover_one: '{{count}} pembaharuan',
       cover_other: '{{count}} pembaharuan',
-      other_one: '{{count}} perkara',
       other_other: '{{count}} perkara',
     },
   },
@@ -414,7 +399,6 @@ export const more: Words<typeof English> = {
     sharePdf: 'Kongsi sebagai PDF',
     done: 'Apa yang dibuat',
     recorded: 'Direkod oleh pemiliknya dalam Kete. Jarak bertanda “lebih kurang” ialah anggaran.',
-    records_one: '{{count}} rekod',
     records_other: '{{count}} rekod',
     latest: '{{shown}} terkini daripada {{count}}. Semuanya ada dalam PDF.',
     empty: 'Log beberapa perkara, dan kos sekilometer keluar di sini.',
@@ -440,7 +424,6 @@ export const more: Words<typeof English> = {
     extrasOf: '{{amount}} tol dan parkir',
     line: '{{km}} km untuk kerja',
     trip: 'Perjalanan',
-    trips_one: '{{count}} perjalanan',
     trips_other: '{{count}} perjalanan',
     noRate: 'Ada perjalanan tanpa kadar, jadi hanya tol dan parkir dikira.',
     empty: 'Tiada perjalanan kerja bulan ini',
@@ -475,9 +458,7 @@ export const more: Words<typeof English> = {
     roadblock: 'Ada sekatan jalan?',
     roadblockDetail: 'Cukai jalan dan lesen, skrin penuh',
     show: 'Tunjuk',
-    receipts_one: '{{count}} resit',
     receipts_other: '{{count}} resit',
-    warranties_one: '{{count}} waranti',
     warranties_other: '{{count}} waranti',
     add: 'Tambah dokumen',
     addDetail: 'Foto atau PDF. Hanya orang dalam garaj anda boleh membukanya.',
@@ -503,7 +484,6 @@ export const more: Words<typeof English> = {
     towards: '{{place}} ke',
     search: 'Bandar',
     oneTank: 'Satu tangki sudah cukup',
-    stops_one: 'Perlu isi minyak sekali di jalan',
     stops_other: 'Perlu isi minyak {{count}} kali di jalan',
     usesQuota: 'Guna {{litres}} L daripada kuota anda',
     usesLitres: 'Lebih kurang {{litres}} L',
@@ -628,7 +608,6 @@ export const more: Words<typeof English> = {
     settle: 'Kalau jual atau selesaikan awal',
     estimate: 'Anggaran sahaja. Tawaran bank anda yang sebenar.',
     depositPercent: '{{percent}}% daripada harga',
-    yearsCount_one: '{{count}} tahun',
     yearsCount_other: '{{count}} tahun',
   },
 
@@ -668,9 +647,7 @@ export const more: Words<typeof English> = {
     signOut: 'Log keluar',
     signOutTitle: 'Log keluar?',
     signOutDetail: 'Semuanya kekal dalam akaun anda.',
-    photosStuck_one: '{{count}} gambar tidak dihantar',
     photosStuck_other: '{{count}} gambar tidak dihantar',
-    signOutWaiting_one: '{{count}} perubahan belum dihantar dan akan hilang.',
     signOutWaiting_other: '{{count}} perubahan belum dihantar dan akan hilang.',
     delete: 'Padam akaun saya',
     deleteTitle: 'Padam semuanya?',
@@ -717,7 +694,6 @@ export const more: Words<typeof English> = {
   },
   join: {
     title: '{{name}} kongsi garaj dengan anda',
-    detail_one: 'Satu kenderaan, dengan log dan dokumennya.',
     detail_other: '{{count}} kenderaan, dengan log dan dokumennya.',
     accept: 'Sertai',
     gone: 'Pautan ini tidak lagi berfungsi',

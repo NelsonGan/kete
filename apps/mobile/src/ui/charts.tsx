@@ -28,13 +28,12 @@ export function DashChart({
   points,
   format,
   better = 'high',
-  height = 190,
 }: {
   points: readonly DashPoint[]
   format: (value: number) => string
   better?: 'high' | 'low'
-  height?: number
 }) {
+  const height = 190
   const { color } = useTheme()
   const [picked, setPicked] = useState<string | null>(null)
   const [width, setWidth] = useState(300)
@@ -137,15 +136,14 @@ interface DayBar {
 export function DayBars({
   days,
   labels,
-  height = 150,
   onPick,
 }: {
   days: readonly DayBar[]
   /** Under these positions, counted from 0. */
   labels: readonly { at: number; text: string }[]
-  height?: number
   onPick?: (key: string) => void
 }) {
+  const height = 150
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
   const most = Math.max(1, ...days.map((d) => d.value))
@@ -212,15 +210,14 @@ export function StepChart({
   format,
   from,
   to,
-  height = 130,
 }: {
   values: readonly number[]
   role: Role
   format: (value: number) => string
   from: string
   to: string
-  height?: number
 }) {
+  const height = 130
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
   if (values.length < 2) return null

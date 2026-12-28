@@ -8,7 +8,7 @@ import { DAY_MS } from './time.ts'
  * own terms and offers the number they most likely meant.
  */
 
-export type FillCheck = { kind: 'too_much'; tanks: number; suggestSen: number | null } | null
+type FillCheck = { kind: 'too_much'; tanks: number; suggestSen: number | null } | null
 
 /** RM600 into a 36 L tank is a missing decimal point. */
 export function checkFill(litresMl: number, amountSen: number, tankMl: number | null): FillCheck {
@@ -19,7 +19,7 @@ export function checkFill(litresMl: number, amountSen: number, tankMl: number | 
   return { kind: 'too_much', tanks: Math.max(2, tanks), suggestSen: plausible ? tenth : null }
 }
 
-export type OdometerCheck =
+type OdometerCheck =
   | { kind: 'backwards'; lastKm: number; suggestKm: number | null }
   | { kind: 'jump'; km: number; days: number }
   | null

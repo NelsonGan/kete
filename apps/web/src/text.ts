@@ -27,7 +27,7 @@ export const blank = (spoken: string): string =>
 const units = (thousandths: number) => decimal(thousandths / 1000, 1)
 
 /** `24 Dec`, `24 Dis`, or `12月24日`. */
-export const dayText = (date: string, { months, date: shape }: Spoken): string =>
+const dayText = (date: string, { months, date: shape }: Spoken): string =>
   fill(shape, {
     day: String(Number(date.slice(8, 10))),
     month: months[Number(date.slice(5, 7)) - 1] ?? '',

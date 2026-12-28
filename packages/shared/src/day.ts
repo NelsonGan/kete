@@ -8,7 +8,7 @@ import { DAY_MS } from './time.ts'
  * work. Fuel is paid today. Tyres, oil and a chain are paid later, so their share
  * of today is worked out from how far each one lasts.
  */
-export interface DayCost {
+interface DayCost {
   parts: { group: CostGroup; sen: number }[]
   totalSen: number
   /** To put aside each day, so the next set of tyres is already paid for. */

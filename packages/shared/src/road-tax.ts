@@ -64,10 +64,10 @@ export function roadTaxSen(vehicle: Taxed, tables: RoadTaxTables): number | null
   return portion(rate, island[kind].percent)
 }
 
-export const regionTable = (region: Region): 'peninsular' | 'eastMalaysia' =>
+const regionTable = (region: Region): 'peninsular' | 'eastMalaysia' =>
   region === 'peninsular' || region === 'langkawi' ? 'peninsular' : 'eastMalaysia'
 
-export interface CoverState {
+interface CoverState {
   until: DateString
   daysLeft: number
   /** The first day it can be renewed without losing any of what is left. */

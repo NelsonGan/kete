@@ -1,4 +1,4 @@
-import { cellsAround, POI_KINDS, type Poi, type PoiKind } from '@kete/shared'
+import { cellCentre, cellsAround, POI_KINDS, type Poi, type PoiKind } from '@kete/shared'
 import type { Env } from './env.ts'
 import { HttpError, json } from './http.ts'
 
@@ -9,7 +9,7 @@ import { HttpError, json } from './http.ts'
  * distances itself. So this server never learns where anybody is more closely
  * than that, and everyone in a square shares one cached answer.
  */
-const CELL = /^(-?\d{1,4}):(-?\d{1,5})$/
+
 /** Kampung roads can be far from anything, so the search widens until it finds some. */
 const REACHES = [1, 3, 8]
 const ENOUGH = 6
@@ -31,12 +31,11 @@ const COLUMNS = 'id, kind, brand, name, lat, lon, street, city, tags'
 const CACHE = { 'cache-control': 'public, max-age=43200, stale-while-revalidate=604800' }
 
 export async function nearby(env: Env, kind: string, cell: string): Promise<Response> {
-  const match = CELL.exec(cell)
-  if (!match || !(POI_KINDS as readonly string[]).includes(kind)) {
+  const centre = cellCentre(cell)
+  if (!centre || !(POI_KINDS as readonly string[]).includes(kind)) {
     throw new HttpError(404, 'not_found')
   }
-  const lat = (Number(match[1]) + 0.5) / 20
-  const lon = (Number(match[2]) + 0.5) / 20
+  const { lat, lon } = centre
   // Nothing is kept outside the country, and asking would search three times over.
   if (lat < 0 || lat > 8.5 || lon < 98.5 || lon > 120.5) {
     return json({ places: [], reach: REACHES[0] }, 200, CACHE)

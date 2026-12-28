@@ -222,7 +222,7 @@ class Mesh:
                 c, d = start + at[below, i], start + at[below, i + 1]
                 self.indices.extend([a, b, c, b, d, c])
 
-    def write(self, path, dims, wheels, atlas, plates=(), cycle=False):
+    def write(self, path, dims, wheels, atlas, plates, cycle=False):
         header = struct.pack(
             "<4sBB5H8H",
             b"KCAR",

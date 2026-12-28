@@ -16,7 +16,7 @@ import { Text } from './Text'
 const TOOTH = 7
 
 /** Receipt paper: a clean top, a torn bottom, and narrow figures. */
-export function Paper({ children, className }: { children: ReactNode; className?: string }) {
+export function Paper({ children }: { children: ReactNode }) {
   const { color } = useTheme()
   const [width, setWidth] = useState(0)
   const teeth = Math.max(1, Math.round(width / (TOOTH * 2)))
@@ -27,7 +27,7 @@ export function Paper({ children, className }: { children: ReactNode; className?
   return (
     <OffFace>
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <View className={className ?? 'px-6 pt-6 pb-5'} style={{ backgroundColor: color.paper }}>
+        <View className="px-6 pt-6 pb-5" style={{ backgroundColor: color.paper }}>
           {children}
         </View>
         {width ? (
@@ -94,7 +94,8 @@ export function PaperLine({
 }
 
 /** Bars from an id, so every receipt has its own. Decoration: nothing reads it. */
-export function Barcode({ seed, height = 50 }: { seed: string; height?: number }) {
+export function Barcode({ seed }: { seed: string }) {
+  const height = 50
   const { color } = useTheme()
   let x = 0
   let d = ''

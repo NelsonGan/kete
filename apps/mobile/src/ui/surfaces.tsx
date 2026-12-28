@@ -1,5 +1,5 @@
 import { Children, Fragment, type ReactNode } from 'react'
-import { View, type ViewStyle } from 'react-native'
+import { View } from 'react-native'
 import { useTheme } from '@/theme'
 import { cn } from './cn'
 import { OffFace } from './face'
@@ -11,27 +11,21 @@ import { Text, type Tone } from './Text'
 export function Card({
   children,
   className,
-  style,
   onPress,
   label,
 }: {
   children: ReactNode
   className?: string
-  style?: ViewStyle
   onPress?: () => void
   label?: string
 }) {
   const classes = cn('rounded-card bg-card p-[18px]', className)
   const body = <OffFace>{children}</OffFace>
   if (!onPress) {
-    return (
-      <View className={classes} style={style}>
-        {body}
-      </View>
-    )
+    return <View className={classes}>{body}</View>
   }
   return (
-    <Press onPress={onPress} className={classes} style={style} accessibilityLabel={label}>
+    <Press onPress={onPress} className={classes} accessibilityLabel={label}>
       {body}
     </Press>
   )
@@ -69,7 +63,6 @@ export function Row({
   end,
   onPress,
   chevron,
-  label,
   titleLines = 1,
   detailLines = 2,
 }: {
@@ -80,7 +73,6 @@ export function Row({
   end?: ReactNode
   onPress?: () => void
   chevron?: boolean
-  label?: string
   titleLines?: number
   detailLines?: number
 }) {
@@ -109,7 +101,7 @@ export function Row({
   )
   const classes = 'min-h-[64px] flex-row items-center gap-3 py-2.5'
   return onPress ? (
-    <Press onPress={onPress} className={classes} accessibilityLabel={label}>
+    <Press onPress={onPress} className={classes}>
       {body}
     </Press>
   ) : (

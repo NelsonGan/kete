@@ -22,21 +22,14 @@ export function Glass({
   children,
   style,
   tint,
-  solid,
 }: {
   children: ReactNode
   style?: ViewStyle
   tint?: string
-  /** What it is made of without glass. */
-  solid?: string
 }) {
   const { color, scheme } = useTheme()
   if (!hasGlass) {
-    return (
-      <View style={[{ backgroundColor: solid ?? tint ?? color.card }, lift, style]}>
-        {children}
-      </View>
-    )
+    return <View style={[{ backgroundColor: tint ?? color.card }, lift, style]}>{children}</View>
   }
   return (
     <GlassView

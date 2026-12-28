@@ -2,7 +2,7 @@ import { reference } from '@kete/data'
 import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
 import { pack, unpack, usualYear } from '../list.ts'
-import { KM, monthOfDriving, needleAt, type Ride, ROOM, scaleOf, suppliesFor } from '../model.ts'
+import { KM, monthOfDriving, needleAt, scaleOf, suppliesFor, vehicleHeight } from '../model.ts'
 import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
@@ -163,7 +163,7 @@ ${dial(
   [1, 2].map((n) => `RM${(scaleOf(ride.kind) * n) / 300}`),
 )}
 <div class="stage" style="--w:${ride.width};--a:${ride.aspect}" tabindex="0" role="slider" aria-label="${d.turn}" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
-<img src="${car(ride.look, '640')}" srcset="${car(ride.look, '640')} 640w, ${car(ride.look, '1000')} 1000w" sizes="(min-width:1000px) 530px, 78vw" width="1000" height="${high(ride)}" alt="" fetchpriority="high">
+<img src="${car(ride.look, '640')}" srcset="${car(ride.look, '640')} 640w, ${car(ride.look, '1000')} 1000w" sizes="(min-width:1000px) 530px, 78vw" width="1000" height="${vehicleHeight(ride)}" alt="" fetchpriority="high">
 <canvas hidden></canvas>
 </div>
 </div>
@@ -262,7 +262,7 @@ ${barcode(ride.plate)}
 <section class="wrap"><div class="end" data-face="kuning">
 <img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
-<div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${high(ride)}" alt="" loading="lazy" decoding="async"></div>
+<div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${vehicleHeight(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
 
 <dialog class="picker" aria-labelledby="picker">
@@ -314,9 +314,6 @@ const TILES: [id: keyof Copy['logs']['tiles'], icon: string][] = [
   ['papers', 'file-text-fill'],
   ['work', 'briefcase-fill'],
 ]
-
-/** How tall a drawing a thousand wide is: the vehicle, and its shadow under it. */
-const high = (ride: Ride) => Math.round(1000 / ROOM / ride.aspect / 0.94)
 
 /** Sixty steps of fifty kilometres, a long one at every five hundred. */
 function ruler(): string {

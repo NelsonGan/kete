@@ -33,7 +33,7 @@ interface Events {
   'Purchase Finished': { plan: string; outcome: 'done' | 'cancelled' | 'unconfirmed' | 'failed' }
 }
 
-export interface Sink {
+interface Sink {
   track(event: string, properties: Record<string, unknown>): void
   identify(userId: string): void
   forget(): void

@@ -24,7 +24,7 @@ export interface WidgetSnapshot {
   nothingDue: string
 }
 
-export interface WidgetVehicle {
+interface WidgetVehicle {
   id: string
   name: string
   plate: string
@@ -32,7 +32,7 @@ export interface WidgetVehicle {
   days: WidgetDay[]
 }
 
-export interface WidgetDay {
+interface WidgetDay {
   /** Midnight in Malaysia, when this page takes over. */
   from: number
   dial: WidgetDial
@@ -40,7 +40,7 @@ export interface WidgetDay {
   month: WidgetMonth
 }
 
-export interface WidgetDial {
+interface WidgetDial {
   label: string
   value: string
   unit: string
@@ -51,7 +51,7 @@ export interface WidgetDial {
   longLine: string
 }
 
-export interface WidgetNext {
+interface WidgetNext {
   kind: 'care' | 'cover'
   title: string
   /** `17 days`, `1,370 km`. */
@@ -62,7 +62,7 @@ export interface WidgetNext {
   total: number
 }
 
-export interface WidgetMonth {
+interface WidgetMonth {
   title: string
   rm: string
   sen: string
@@ -101,7 +101,7 @@ const YEAR_DAYS = 365
 export const widgetMoments = (now: number): number[] =>
   Array.from({ length: PAGES }, (_, i) => now + i * DAY_MS)
 
-export interface WidgetInput {
+interface WidgetInput {
   current: string | null
   vehicles: {
     vehicle: Vehicle

@@ -24,7 +24,6 @@ export function PlaceMap({
   pins,
   zoom = 14,
   camera,
-  bottom = 0,
   still,
 }: {
   centre: { lat: number; lon: number }
@@ -32,8 +31,6 @@ export function PlaceMap({
   pins: readonly Pin[]
   zoom?: number
   camera?: React.Ref<CameraRef>
-  /** Covered by a sheet, so the middle of what can be seen is higher up. */
-  bottom?: number
   still?: boolean
 }) {
   const { scheme, color } = useTheme()
@@ -52,7 +49,7 @@ export function PlaceMap({
         touchRotate={false}
         dragPan={!still}
         touchZoom={!still}
-        contentInset={{ top: 0, left: 0, right: 0, bottom }}
+        contentInset={{ top: 0, left: 0, right: 0, bottom: 0 }}
       >
         <Camera ref={camera} initialViewState={start.current} minZoom={5} maxZoom={17.5} />
         {me ? (
@@ -79,7 +76,7 @@ export function PlaceMap({
           </Marker>
         ))}
       </MapView>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 14, bottom: bottom + 10 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 14, bottom: 10 }}>
         <Text variant="caption" tone="ink2" style={{ fontSize: 11 }}>
           © OpenStreetMap
         </Text>

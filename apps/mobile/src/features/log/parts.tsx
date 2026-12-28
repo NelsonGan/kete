@@ -285,18 +285,16 @@ export function MonthSwitch({
   month,
   onChange,
   max,
-  min,
 }: {
   month: string
   onChange: (month: string) => void
   max?: string
-  min?: string
 }) {
   const { t } = useTranslation()
   const step = (by: number) => onChange(shiftMonth(month, by))
   const canGo = (by: number) => {
     const next = shiftMonth(month, by)
-    return !((max && next > max) || (min && next < min))
+    return !(max && next > max)
   }
   return (
     <View className="flex-row items-center justify-between pb-2">

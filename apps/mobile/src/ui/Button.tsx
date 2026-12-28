@@ -48,7 +48,6 @@ export function Button({
   busy,
   disabled,
   className,
-  accessibilityHint,
 }: {
   title: string
   onPress: () => void
@@ -60,7 +59,6 @@ export function Button({
   busy?: boolean
   disabled?: boolean
   className?: string
-  accessibilityHint?: string
 }) {
   const { color } = useTheme()
   const { background, ink, border } = useLook(look)
@@ -71,7 +69,6 @@ export function Button({
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityLabel={badge ? `${title}. ${badge}` : title}
-      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
       className={cn(
         'flex-row items-center justify-center gap-2',

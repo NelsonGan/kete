@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import {
   averageKmPerKwh,
   batteryLevel,
+  cellCentre,
+  cellOf,
   chargedTo,
   chargeMinutes,
   chargeShares,
@@ -17,6 +19,13 @@ import {
   splitEvenly,
 } from '../src/index.ts'
 import { at, entry } from './helpers.ts'
+
+test('places and weather use the centre of the same map cell', () => {
+  assert.deepEqual(cellCentre(cellOf(3.14, 101.68)), { lat: 3.125, lon: 101.675 })
+  assert.deepEqual(cellCentre('-1:-2'), { lat: -0.025, lon: -0.075 })
+  for (const cell of ['', '1:2:3', '1.5:2', '12345:2', '0:123456'])
+    assert.equal(cellCentre(cell), null)
+})
 
 const charge = (
   date: string,

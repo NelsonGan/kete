@@ -115,7 +115,7 @@ export interface WeatherArea {
   lon: number
 }
 
-export interface Allowance {
+interface Allowance {
   vehicles: number
   scansPerMonth: number
 }

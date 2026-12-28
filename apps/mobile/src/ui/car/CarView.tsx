@@ -21,12 +21,10 @@ type Props = {
   /** Worn front and back. */
   plate?: Plate | null
   style?: StyleProp<ViewStyle>
-  shadow?: boolean
-  pitch?: number
   /** The first frame is on screen, so whatever stood in for it can go. */
   onReady?: () => void
 }
-export function CarView({ model, paint, plate, style, shadow = true, pitch = 0, onReady }: Props) {
+export function CarView({ model, paint, plate, style, onReady }: Props) {
   const [gl, setGL] = useState<ExpoWebGLRenderingContext>()
   const renderer = useRef<ReturnType<typeof create> | null>(null)
   const yaw = useSharedValue(0)
@@ -41,18 +39,18 @@ export function CarView({ model, paint, plate, style, shadow = true, pitch = 0, 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       renderer.current.draw({
         yaw: angle,
-        pitch,
+        pitch: 0,
         paint,
         width: gl.drawingBufferWidth,
         height: gl.drawingBufferHeight,
-        shadow,
+        shadow: true,
       })
       gl.endFrameEXP()
       // Waits for the frame. Without it a slow phone queues every angle of a drag
       // and shows them long after the finger has stopped.
       gl.getError()
     },
-    [gl, paint, shadow, pitch],
+    [gl, paint],
   )
   useEffect(() => {
     if (!gl) return

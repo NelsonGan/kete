@@ -13,7 +13,6 @@ function DateSheet({
   title,
   value,
   onChange,
-  min,
   max,
   quick = [],
   clear,
@@ -23,7 +22,6 @@ function DateSheet({
   title: string
   value: DateString | null
   onChange: (date: DateString | null) => void
-  min?: DateString
   max?: DateString
   quick?: readonly { title: string; date: DateString }[]
   /** Words for having no date at all, when that is an answer. */
@@ -56,20 +54,8 @@ function DateSheet({
         </ChipWrap>
       ) : null}
       <Card>
-        <MonthSwitch
-          month={month}
-          onChange={setMonth}
-          min={min?.slice(0, 7)}
-          max={max?.slice(0, 7)}
-        />
-        <Calendar
-          month={month}
-          today={today()}
-          selected={value}
-          min={min}
-          max={max}
-          onPick={pick}
-        />
+        <MonthSwitch month={month} onChange={setMonth} max={max?.slice(0, 7)} />
+        <Calendar month={month} today={today()} selected={value} max={max} onPick={pick} />
       </Card>
     </Sheet>
   )
@@ -79,7 +65,6 @@ export function DateRow({
   title,
   value,
   onChange,
-  min,
   max,
   quick,
   clear,
@@ -88,7 +73,6 @@ export function DateRow({
   title: string
   value: DateString | null
   onChange: (date: DateString | null) => void
-  min?: DateString
   max?: DateString
   quick?: readonly { title: string; date: DateString }[]
   clear?: string
@@ -114,7 +98,6 @@ export function DateRow({
         title={title}
         value={value}
         onChange={onChange}
-        min={min}
         max={max}
         quick={quick}
         clear={clear}

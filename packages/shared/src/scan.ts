@@ -1,15 +1,23 @@
 import { pumpAddsUp } from './checks.ts'
-import type { ChargePlace, DocumentType, EntryKind, Grade } from './schema.ts'
+import {
+  CHARGE_PLACES,
+  type ChargePlace,
+  DOCUMENT_TYPES,
+  type DocumentType,
+  type EntryKind,
+  GRADES,
+  type Grade,
+} from './schema.ts'
 import { isDateString } from './time.ts'
 
 /**
  * What a photo turned out to be. One button takes any of them, so the driver
  * never has to say first what they are pointing at.
  */
-export const SCAN_KINDS = ['pump', 'odometer', 'charger', 'receipt', 'document', 'unclear'] as const
-export type ScanKind = (typeof SCAN_KINDS)[number]
+const SCAN_KINDS = ['pump', 'odometer', 'charger', 'receipt', 'document', 'unclear'] as const
+type ScanKind = (typeof SCAN_KINDS)[number]
 
-export interface ScanLine {
+interface ScanLine {
   name: string
   item: string | null
   cost_sen: number | null
@@ -102,13 +110,13 @@ export function normaliseScan(raw: unknown): ScanResult {
     amount_sen: scaled(r.amount_rm, 100, 100_000_000),
     litres_ml: scaled(r.litres, 1000, 1_000_000),
     price_sen: scaled(r.price_per_litre_rm, 100, 10_000),
-    grade: among(String(r.grade ?? ''), ['95', '97', 'diesel'] as const),
+    grade: among(String(r.grade ?? ''), GRADES),
     odometer_km: scaled(r.odometer_km, 1, 2_000_000),
     energy_wh: scaled(r.energy_kwh, 1000, 1_000_000),
     soc_from: scaled(r.battery_from_percent, 1, 100),
     soc_to: scaled(r.battery_to_percent, 1, 100),
     minutes: scaled(r.minutes, 1, 100_000),
-    charge_place: among(r.charge_type, ['home', 'ac', 'dc'] as const),
+    charge_place: among(r.charge_type, CHARGE_PLACES),
     entry_kind: among(r.entry_kind, [
       'fuel',
       'charge',
@@ -122,15 +130,7 @@ export function normaliseScan(raw: unknown): ScanResult {
     merchant: word(r.merchant, 120),
     brand: word(r.brand, 40)?.toLowerCase() ?? null,
     date: isDateString(r.date) ? r.date : null,
-    document_type: among(r.document_type, [
-      'grant',
-      'licence',
-      'insurance',
-      'road_tax',
-      'receipt',
-      'warranty',
-      'other',
-    ] as const),
+    document_type: among(r.document_type, DOCUMENT_TYPES),
     until: isDateString(r.expiry_date) ? r.expiry_date : null,
     plate: word(r.plate, 14),
     insurer: word(r.insurer, 80),

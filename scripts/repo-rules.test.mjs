@@ -170,8 +170,14 @@ test('copy has matching files and nested keys in every language', () => {
     }
     return result.sort()
   }
-  assert.deepEqual(keys('en'), keys('ms'))
-  assert.deepEqual(keys('en'), keys('zh'))
+  const english = keys('en')
+  for (const key of english) {
+    if (key.endsWith('_other')) assert.ok(english.includes(key.replace(/_other$/, '_one')), key)
+    if (key.endsWith('_one')) assert.ok(english.includes(key.replace(/_one$/, '_other')), key)
+  }
+  const translated = english.filter((key) => !key.endsWith('_one'))
+  assert.deepEqual(translated, keys('ms'))
+  assert.deepEqual(translated, keys('zh'))
 })
 
 test('README analytics tables match literal app events', () => {

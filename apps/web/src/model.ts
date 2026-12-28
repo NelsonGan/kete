@@ -148,6 +148,9 @@ export function monthOfDriving(
 /** A drawing is this much wider than its vehicle, which leaves room for the shadow. */
 export const ROOM = 1.2
 
+/** How tall a drawing a thousand wide is: the vehicle, and its shadow under it. */
+export const vehicleHeight = (ride: Ride) => Math.round(1000 / ROOM / ride.aspect / 0.94)
+
 /** The ruler, in kilometres a month. */
 export const KM = { min: 100, max: 3000, step: 50, start: 1500 } as const
 

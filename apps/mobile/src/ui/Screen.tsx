@@ -101,7 +101,6 @@ export function Screen({
   hero,
   children,
   footer,
-  scroll = true,
   tabs,
   className,
   keyboard,
@@ -111,7 +110,6 @@ export function Screen({
   hero?: ReactNode
   children?: ReactNode
   footer?: ReactNode
-  scroll?: boolean
   /** Inside the tab bar: leaves room for it under the last thing. */
   tabs?: boolean
   className?: string
@@ -150,23 +148,19 @@ export function Screen({
     <View className="flex-1 bg-canvas">
       <StatusBar style={dark ? 'light' : 'dark'} />
       {face ? null : top}
-      {scroll ? (
-        <Scroller
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: bottom }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          showsVerticalScrollIndicator={false}
-          // A panel's colour must reach the top when pulled, not show the canvas.
-          bounces={!face}
-          overScrollMode={face ? 'never' : 'auto'}
-          {...(keyboard ? { bottomOffset: 96 } : {})}
-        >
-          {body}
-        </Scroller>
-      ) : (
-        <View className="flex-1">{body}</View>
-      )}
+      <Scroller
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: bottom }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        showsVerticalScrollIndicator={false}
+        // A panel's colour must reach the top when pulled, not show the canvas.
+        bounces={!face}
+        overScrollMode={face ? 'never' : 'auto'}
+        {...(keyboard ? { bottomOffset: 96 } : {})}
+      >
+        {body}
+      </Scroller>
       {footer ? <Footer>{footer}</Footer> : null}
     </View>
   )

@@ -193,8 +193,6 @@ export function QuarterDial({
   long = 12,
   labels = [],
   marker,
-  animate = true,
-  spoken,
 }: {
   value: number
   size: number
@@ -204,8 +202,6 @@ export function QuarterDial({
   labels?: readonly DialLabel[]
   /** A mark outside the scale, such as where the trip ends. */
   marker?: number | null
-  animate?: boolean
-  spoken?: string
 }) {
   const face = useFace()
   const { face: paletteOf } = useTheme()
@@ -230,15 +226,10 @@ export function QuarterDial({
       }),
     [c, radius, ticks, clamped, long, size],
   )
-  const needle = useNeedle(clamped, 0, 90, animate)
+  const needle = useNeedle(clamped, 0, 90, true)
   const reach = radius - size * 0.17
   return (
-    <View
-      style={{ width: size, height: size }}
-      accessible={Boolean(spoken)}
-      accessibilityRole={spoken ? 'image' : undefined}
-      accessibilityLabel={spoken}
-    >
+    <View style={{ width: size, height: size }} accessible={false}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Path d={off} stroke={palette.off} strokeWidth={3.4} strokeLinecap="round" />
         <Path d={on} stroke={palette.on} strokeWidth={3.4} strokeLinecap="round" />

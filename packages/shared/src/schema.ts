@@ -47,7 +47,7 @@ export const PAINTS = {
 export const FACES = ['kuning', 'malam', 'laut', 'perak', 'merah', 'jalan'] as const
 export const REGIONS = ['peninsular', 'sabah', 'sarawak', 'labuan', 'langkawi'] as const
 export const CHARGE_PLACES = ['home', 'ac', 'dc'] as const
-export const ENTRY_KINDS = [
+const ENTRY_KINDS = [
   'fuel',
   'charge',
   'care',
@@ -59,7 +59,7 @@ export const ENTRY_KINDS = [
   'odometer',
   'work',
 ] as const
-export const ODO_SOURCES = ['typed', 'scan', 'guess'] as const
+const ODO_SOURCES = ['typed', 'scan', 'guess'] as const
 export const WASH_TYPES = ['hand', 'snow', 'machine', 'jet', 'mobile', 'detailing', 'home'] as const
 export const DOCUMENT_TYPES = [
   'grant',
@@ -103,7 +103,7 @@ export type WashType = (typeof WASH_TYPES)[number]
 export type DocumentType = (typeof DOCUMENT_TYPES)[number]
 
 /** What the server stamps on every synced row. The phone reads it and never sends it. */
-export interface Stamped {
+interface Stamped {
   /** The garage's revision when the row last changed. Drives incremental sync. */
   rev: number
   updated_at: number
@@ -174,7 +174,7 @@ export interface Vehicle {
   archived_at: number | null
 }
 
-export interface FuelDetail {
+interface FuelDetail {
   litres_ml: number
   grade: Grade
   /** Litres that drew on a BUDI quota. All of them, some of them, or none. */
@@ -187,7 +187,7 @@ export interface FuelDetail {
   missed_before?: boolean
 }
 
-export interface ChargeDetail {
+interface ChargeDetail {
   energy_wh: number
   place: ChargePlace
   /** Sen per kWh. Tariffs have decimals. */
@@ -205,7 +205,7 @@ export interface CareItem {
   note?: string
 }
 
-export interface CareDetail {
+interface CareDetail {
   items: CareItem[]
   by: 'workshop' | 'me'
   labour_sen?: number
@@ -213,24 +213,24 @@ export interface CareDetail {
   service_km?: number
 }
 
-export interface WashDetail {
+interface WashDetail {
   type: WashType
   by: 'someone' | 'me'
   extras: string[]
   minutes?: number
 }
 
-export interface TollDetail {
+interface TollDetail {
   from?: string
   to?: string
   highway?: string
 }
 
-export interface ParkingDetail {
+interface ParkingDetail {
   minutes?: number
 }
 
-export interface CoverDetail {
+interface CoverDetail {
   type: 'road_tax' | 'insurance'
   until: string
   insurer?: string
@@ -242,10 +242,10 @@ export interface OtherDetail {
   label?: string
 }
 
-export type OdometerDetail = Record<string, never>
+type OdometerDetail = Record<string, never>
 
 /** A drive somebody else pays for. Not a cost: the petrol was already logged. */
-export interface WorkDetail {
+interface WorkDetail {
   from?: string
   to?: string
   km: number
@@ -256,7 +256,7 @@ export interface WorkDetail {
   purpose?: string
 }
 
-export interface EntryDetails {
+interface EntryDetails {
   fuel: FuelDetail
   charge: ChargeDetail
   care: CareDetail
@@ -630,8 +630,7 @@ export const SPECS: Specs = {
   },
 }
 
-export type Validated<T extends TableName> =
-  { ok: true; row: Rows[T] } | { ok: false; field: string }
+type Validated<T extends TableName> = { ok: true; row: Rows[T] } | { ok: false; field: string }
 
 const MAX_JSON_CHARS = 16_000
 

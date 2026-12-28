@@ -26,7 +26,7 @@ import {
  * - Refused changes stay in the queue. Confirmed rows stay separate so that
  *   discarding a local edit never sends a delete to the server.
  */
-export type Tables = { [T in TableName]: Record<string, Rows[T]> }
+type Tables = { [T in TableName]: Record<string, Rows[T]> }
 
 export interface ReplicaState {
   tables: Tables

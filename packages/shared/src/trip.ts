@@ -16,14 +16,14 @@ export interface Place {
   aliases?: string[]
 }
 
-export interface RoadNode {
+interface RoadNode {
   id: string
   name: string
   lat: number
   lon: number
 }
 
-export interface Edge {
+interface Edge {
   from: string
   to: string
   highway: string
@@ -33,7 +33,7 @@ export interface Edge {
   oneWay?: boolean
 }
 
-export interface RestStop {
+interface RestStop {
   id: string
   name: string
   highway: string
@@ -56,7 +56,7 @@ export interface Highways {
   stops: RestStop[]
 }
 
-export interface RouteStop {
+interface RouteStop {
   stop: RestStop
   /** Distance from the start of the trip. */
   atKm: number
@@ -77,7 +77,7 @@ export interface Route {
 const isExpressway = (edge: Edge) => /^E\d/.test(edge.highway)
 const hours = (edge: Edge) => edge.km / (isExpressway(edge) ? 100 : 65)
 
-const toRad = (deg: number) => (deg * Math.PI) / 180
+export const toRad = (deg: number) => (deg * Math.PI) / 180
 
 export function distanceKm(
   a: { lat: number; lon: number },

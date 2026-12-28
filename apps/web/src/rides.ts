@@ -16,10 +16,14 @@ import {
   type Vehicle,
 } from '@kete/shared'
 import sizes from '../../mobile/assets/vehicles/sizes.json' with { type: 'json' }
+import prices from '../../mobile/src/data/prices.json' with { type: 'json' }
 import aspects from './aspects.json' with { type: 'json' }
 import { type Entry, pack, unpack, usualYear } from './list.ts'
 import { isBorrowed, type Rates, type Ride, shapeOf } from './model.ts'
-import week from './prices.json' with { type: 'json' }
+
+const [week] = prices
+if (!week) throw new Error('Missing bundled pump prices')
+const weekStart = startOfDate(week.date)
 
 /** Length over height of each picture `scripts/art.ts` drew, by look or by shape. */
 const known: Record<string, number> = aspects
@@ -82,7 +86,7 @@ function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngin
     vehicle: vehicle('peninsular'),
     entries: [],
     reminders: [],
-    now: startOfDate(week.date),
+    now: weekStart,
     claimed: { kmPerL: engine.kmPerL, rangeKm: engine.range },
   })
   const economy = ev ? summary.kmPerKwh : summary.kmPerL
@@ -154,7 +158,7 @@ export const jobs: CareJob[] = careJobs.filter(
 /** What the page is built with. The visitor's browser asks for this week's. */
 export const builtRates: Rates = {
   week,
-  quotaLitres: quotaLitres(reference.budi95.quota, monthOf(startOfDate(week.date))),
+  quotaLitres: quotaLitres(reference.budi95.quota, monthOf(weekStart)),
   home: reference.home.flatSen,
   ac: reference.publicCharge.acSen,
   dc: reference.publicCharge.dcSen,
