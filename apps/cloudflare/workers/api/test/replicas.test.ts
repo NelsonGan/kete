@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Entry, Mutation, Vehicle } from '@kete/shared'
+import {
+  type Entry,
+  type Mutation,
+  type SyncResponse,
+  TABLE_NAMES,
+  type Vehicle,
+} from '@kete/shared'
 import { emptyState, type Pending, Replica } from '../../../../mobile/src/data/replica.ts'
 import { fill, put, vehicle, world } from './fixture.ts'
 
@@ -36,7 +42,9 @@ for (const seed of seeds) {
     // This model sees the driver's actions and the order of delivery only.
     // It never reads the replica's queue, field masks, requests or receipts.
     const vehicles: Record<string, Vehicle> = { [car.id]: car }
-    const entries: Record<string, Entry> = Object.fromEntries(fills.map((e) => [e.id, e]))
+    const entries: Record<string, Entry> = Object.fromEntries(
+      fills.map((e) => [e.id, structuredClone(e)]),
+    )
     const offline = new Error('connection lost')
     type Loss = 'request' | 'answer' | 'pull'
     let serial = 0
@@ -81,6 +89,27 @@ for (const seed of seeds) {
       return {
         get replica() {
           return r
+        },
+        async checkConfirmed() {
+          const server: SyncResponse = (await account.sync()).body
+          for (const table of TABLE_NAMES) {
+            const rows = (server.rows[table] ?? []).map(({ rev, updated_at: _at, ...row }) => {
+              assert.equal(saved.revisions[`${table}:${row.id}`], rev, `${table} revision`)
+              return [row.id, row]
+            })
+            assert.deepEqual(saved.tables[table], Object.fromEntries(rows), `confirmed ${table}`)
+          }
+          // The model records the last intent per field in delivery order. At
+          // settlement every one must have landed, with no outstanding refusals.
+          assert.deepEqual(r.queue, [])
+          assert.deepEqual(r.state.tables.entry, entries)
+          assert.deepEqual(r.state.tables.vehicle, vehicles)
+        },
+        async removed() {
+          loss = undefined
+          await r.sync()
+          assert(r.queue.length)
+          assert(r.queue.every((q) => q.refused === 'not_member'))
         },
         restart() {
           const before = r.state.tables
@@ -206,30 +235,60 @@ for (const seed of seeds) {
         for (const p of phones) await p.sync()
       }
       if (round === 5) {
+        const action = pick(['correct', 'edit again', 'delete'] as const)
+        guest.edit(id, 'amount_sen')
+        await guest.sync('answer')
+        guest.restart()
+        if (action === 'edit again') guest.edit(id, 'note')
         const away = await w.call(
           'DELETE',
           `/v1/garages/${owner.garage}/members/${member.userId}`,
           { token: owner.token },
         )
         assert.equal(away.status, 200)
-        guest.edit(id)
-        await guest.replica.sync()
+        await guest.removed()
         guest.restart()
         assert(!guest.replica.state.tables.vehicle[car.id])
+        const host = pick(phones.slice(1))
+        if (action === 'delete') {
+          host.replica.write([{ table: 'entry', del: { id, garage_id: owner.garage } }])
+          fills.splice(
+            fills.findIndex((e) => e.id === id),
+            1,
+          )
+          delete entries[id]
+        } else host.edit(id, 'amount_sen')
+        await host.sync()
         await invite()
         await guest.sync()
         assert.deepEqual(guest.replica.queue, [])
       }
+      if (round === 2 || round === 8) {
+        // Edit, delete, undo with no successful sync between the three taps.
+        const prior = entries[id]
+        assert(prior)
+        const edit = { ...prior, amount_sen: 7000 + ++serial }
+        a.replica.write([{ table: 'entry', put: edit }])
+        const editLoss = pick(['offline', 'request', 'answer'] as const)
+        if (editLoss !== 'offline') await a.sync(editLoss)
+        a.replica.write([{ table: 'entry', del: { id, garage_id: owner.garage } }])
+        const deleteLoss = pick(['offline', ...outages] as const)
+        if (deleteLoss !== 'offline') await a.sync(deleteLoss)
+        a.restart()
+        a.replica.write([{ table: 'entry', put: edit, undo: true }])
+        entries[id] = structuredClone(edit)
+        if (round === 8) a.edit(id, 'amount_sen')
+        await a.sync(pick(outages))
+        a.restart()
+        await a.sync()
+      }
       // Check before another edit can accidentally hide a lost change.
+      for (const p of phones) await p.sync()
       await checkServer()
-    }
-    for (const p of phones) await p.sync()
-    await checkServer()
-    for (const p of phones) {
-      p.restart()
-      assert.deepEqual(p.replica.queue, [])
-      assert.deepEqual(p.replica.state.tables.entry, entries)
-      assert.deepEqual(p.replica.state.tables.vehicle, vehicles)
+      for (const p of phones) {
+        p.restart()
+        await p.checkConfirmed()
+      }
     }
   })
 }
@@ -311,9 +370,9 @@ test('a lost receipt gives the original revision again after a crash and a later
   const first = put('vehicle', v)
   const [result] = await a.mutate(first)
   const rev = (await a.sync()).body.rows.vehicle[0].rev
-  assert.deepEqual(result, { op: first.op, ok: true, rev })
+  assert.deepEqual(result, { op: first.op, ok: true, rev, changed: true, row: v })
   await a.mutate(put('vehicle', { ...v, name: 'Biru' }))
-  assert.deepEqual(await a.mutate(first), [result])
+  assert.deepEqual(await a.mutate(first), [{ op: first.op, ok: true, rev, changed: true }])
   assert.equal((await a.sync()).body.rows.vehicle[0].name, 'Biru')
 })
 
@@ -363,3 +422,138 @@ for (const crash of ['snapshot', 'queue']) {
     assert.deepEqual(restarted.queue, [])
   })
 }
+
+test('a live Undo remembers it did nothing, then sends the edit that preceded the lost delete', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  const e = fill(v)
+  await a.mutate(put('vehicle', v), put('entry', e))
+  let saved = emptyState()
+  let queue: Pending[] = []
+  const sends: Mutation[][] = []
+  const open = () =>
+    new Replica(
+      {
+        push: async (ops) => {
+          sends.push(ops)
+          if (sends.length === 1) throw new Error('lost delete')
+          const answer = await a.mutate(...ops)
+          if (sends.length === 2) throw new Error('lost undo answer')
+          return answer
+        },
+        pull: async (cursor) => (await a.sync(cursor ?? undefined)).body,
+        saveState: (s) => {
+          saved = structuredClone(s)
+        },
+        saveQueue: (q) => {
+          queue = structuredClone(q)
+        },
+      },
+      saved,
+      queue,
+    )
+  const phone = open()
+  await phone.sync()
+  const edited = { ...e, amount_sen: 7000 }
+  phone.write([
+    { table: 'entry', put: edited },
+    { table: 'entry', del: { id: e.id, garage_id: a.garage } },
+  ])
+  await assert.rejects(phone.sync(), /lost delete/)
+  await a.mutate(put('entry', { ...e, note: 'corrected' }))
+  const next = open()
+  next.write([{ table: 'entry', put: edited, undo: true }])
+  await assert.rejects(next.sync(), /lost undo answer/)
+  await open().sync()
+  const expected = { ...edited, note: 'corrected' }
+  assert.equal((await a.sync()).body.rows.entry[0].amount_sen, 7000)
+  assert.deepEqual(saved.tables.entry[e.id], expected)
+  assert.deepEqual(queue, [])
+  assert.deepEqual(sends[2], sends[1])
+  assert.deepEqual(sends[3]?.[0]?.fields, ['amount_sen'])
+})
+
+test('a receipt from the deployment gap with revision zero releases the queue and pulls', async (t) => {
+  const w = world(t)
+  const a = await w.signIn()
+  const v = vehicle(a.garage)
+  const first = put('vehicle', v)
+  await a.mutate(first)
+  w.app.prepare('UPDATE applied SET rev = 0 WHERE op = ?').run(first.op)
+  await a.mutate(put('vehicle', { ...v, name: 'Biru' }))
+  const phone = new Replica(
+    {
+      push: (ops) => a.mutate(...ops),
+      pull: async (cursor) => (await a.sync(cursor ?? undefined)).body,
+      saveState() {},
+      saveQueue() {},
+    },
+    emptyState(),
+    [{ ...first, table: 'vehicle', put: v, phase: 'sent' }],
+  )
+  await phone.sync()
+  assert.deepEqual(phone.queue, [])
+  assert.equal(phone.state.tables.vehicle[v.id]?.name, 'Biru')
+})
+
+test('a failed pull leaves only D1’s merged values in the confirmed snapshot', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  const e = fill(v)
+  await a.mutate(put('vehicle', v), put('entry', e))
+  let saved = emptyState()
+  const phone = new Replica(
+    {
+      push: (ops) => a.mutate(...ops),
+      pull: async () => {
+        throw new Error('offline')
+      },
+      saveState: (s) => {
+        saved = s
+      },
+      saveQueue() {},
+    },
+    emptyState(),
+    [],
+  )
+  phone.apply((await a.sync()).body)
+  await a.mutate(put('entry', { ...e, note: 'other phone' }))
+  phone.write([{ table: 'entry', put: { ...e, amount_sen: 7000 } }])
+  await assert.rejects(phone.sync(), /offline/)
+  assert.deepEqual(saved.tables.entry[e.id], { ...e, amount_sen: 7000, note: 'other phone' })
+})
+
+test('a later edit queued behind Undo wins over the pre-delete edit', async (t) => {
+  const a = await world(t).signIn()
+  const v = vehicle(a.garage)
+  const e = fill(v)
+  await a.mutate(put('vehicle', v), put('entry', e))
+  let lose = true
+  const phone = new Replica(
+    {
+      push: async (ops) => {
+        if (lose) throw new Error('lost delete')
+        return a.mutate(...ops)
+      },
+      pull: async (cursor) => (await a.sync(cursor ?? undefined)).body,
+      saveState() {},
+      saveQueue() {},
+    },
+    emptyState(),
+    [],
+  )
+  await phone.sync()
+  const edit = { ...e, amount_sen: 7000, note: 'before' }
+  phone.write([
+    { table: 'entry', put: edit },
+    { table: 'entry', del: { id: e.id, garage_id: a.garage } },
+  ])
+  await assert.rejects(phone.sync(), /lost delete/)
+  phone.write([{ table: 'entry', put: edit, undo: true }])
+  const later = { ...edit, amount_sen: 8000 }
+  phone.write([{ table: 'entry', put: later }])
+  lose = false
+  await phone.sync()
+  assert.deepEqual(phone.state.tables.entry[e.id], later)
+  assert.deepEqual(phone.queue, [])
+})

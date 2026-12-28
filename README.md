@@ -53,20 +53,24 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   empty. A paper that belongs to a missing vehicle stays on the phone.
   Undo cancels an unsent delete locally. On the server it can restore a deleted
   row and leaves a live one alone. If the delete is still in flight, Undo
-  carries its id so a late delivery cannot delete the row again.
+  carries its id so a late delivery cannot delete the row again. If the row
+  was still there, the phone sends any edits waiting before the delete with
+  just the fields the driver changed.
 - **The phone combines edits only before sending.** It saves the exact request
   before sending and retries it under the same id if the answer is lost.
-  `POST /v1/mutate` answers each accepted change with its revision. The phone
-  saves the change and revision together before clearing it from the queue.
-  Only a pull moves the cursor, so the next one still brings other drivers’
-  changes. The garage keeps operation ids and revisions until it is deleted.
-  Even a very late retry gets the same answer and cannot undo a correction.
+  `POST /v1/mutate` answers with the revision, whether the operation changed
+  anything and the merged row if it is still at that revision. The phone saves
+  a new result before clearing the request. Only a pull moves the cursor.
+  The phone ignores receipts covered by a pull or a newer saved row, even
+  after leaving and rejoining a garage. The garage keeps operation ids,
+  revisions and whether a change took effect until the garage is deleted.
 - **A refused change stays on the phone.** The dash offers retry or discard.
   When the garage is full, a driver can archive a vehicle already there or the
   owner can get Pro. If access ends, the phone stops sending that garage’s
   changes and offers to discard them together. If invited back, the phone
-  sends any changes still waiting. Until the first pull succeeds, the app shows
-  a loading or retry screen. Automatic retries back off to once a minute.
+  retries each unanswered request under its original id before sending later
+  edits. Until the first pull succeeds, the app shows a loading or retry
+  screen. Automatic retries back off to once a minute.
 - **A garage owns the data, not a person.** Everybody in a garage sees the same
   vehicles. A row carries its `garage_id`, and the API checks membership for each.
   The phone keeps pending changes and files by account across an expired session.

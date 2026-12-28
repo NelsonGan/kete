@@ -32,6 +32,8 @@ export interface ReplicaState {
   tables: Tables
   revisions: Record<string, number>
   garages: GarageSummary[]
+  /** A full pull also covers rows that are absent because they were deleted. */
+  through: Record<string, number>
   cursor: string | null
   /** When the server last answered. Null until it has once. */
   syncedAt: number | null
@@ -45,7 +47,7 @@ export interface Refusal {
 export type Pending = Mutation & {
   phase?: 'sent'
   refused?: MutationError
-  /** A delete can be cancelled until its first send. */
+  /** Keep unsent edits until we know whether Undo actually restored the row. */
   beforeDelete?: Pending[]
 }
 export type Change =
@@ -72,6 +74,7 @@ export const emptyState = (): ReplicaState => ({
   tables: emptyTables(),
   revisions: {},
   garages: [],
+  through: {},
   cursor: null,
   syncedAt: null,
 })
@@ -259,6 +262,7 @@ export class Replica {
         if (cancelled?.phase) {
           // The delete might still arrive. Cancel it in the same transaction as Undo.
           op.cancelDelete = cancelled.op
+          op.beforeDelete = cancelled.beforeDelete
         } else if (cancelled) {
           if (cancelled.beforeDelete) queue.push(...cancelled.beforeDelete)
           this.state = this.#confirmed
@@ -353,6 +357,10 @@ export class Replica {
       if (!pending.length) return
       const retry = pending.filter((q) => q.phase === 'sent')
       const batch = (retry.length ? retry : pending).slice(0, BATCH)
+      // Undo may put earlier edits back at the front of this row's queue.
+      // Resolve it before sending a correction made after the driver tapped Undo.
+      const undo = batch.findIndex((q) => 'put' in q && q.undo && q.beforeDelete?.length)
+      if (undo >= 0) batch.length = undo + 1
       const sending = new Set(batch.map((q) => q.op))
       const deletes = batch.filter((op) => 'del' in op)
       const frozen = this.queue.map((q): Pending => {
@@ -360,7 +368,7 @@ export class Replica {
           const put = deletes.reduce((row, op) => letGo(row, q.table, op.table, op.del.id), q.put)
           if (put !== q.put) q = { ...q, put }
         }
-        return sending.has(q.op) ? { ...q, phase: 'sent', beforeDelete: undefined } : q
+        return sending.has(q.op) ? { ...q, phase: 'sent' } : q
       })
       this.#io.saveQueue(frozen)
       this.queue = frozen
@@ -387,10 +395,19 @@ export class Replica {
     for (const op of request) {
       const result = answered.get(op.op)
       if (result?.ok) {
-        this.#show(op)
         const key = `${op.table}:${targetOf(op)}`
-        if ('put' in op) revisions[key] = result.rev
-        else delete revisions[key]
+        const pulled = this.state.through[garageOf(op)] ?? 0
+        // A retry after rejoining may predate a correction, or even the
+        // deletion of this row. Only D1's newly confirmed values belong here.
+        if (!result.changed || result.rev <= Math.max(pulled, revisions[key] ?? 0)) continue
+        if ('put' in op) {
+          if (!result.row) continue
+          this.#show({ table: op.table, op: op.op, put: result.row })
+          revisions[key] = result.rev
+        } else {
+          this.#hide(op.table, op.del.id)
+          delete revisions[key]
+        }
       } else if (result?.code === 'not_member') departed.add(garageOf(op))
     }
     const snapshot = { ...this.state, revisions }
@@ -398,9 +415,22 @@ export class Replica {
     const waiting: Pending[] = []
     for (const op of this.queue) {
       const result = answered.get(op.op)
-      if (result?.ok) continue
-      const refused = departed.has(garageOf(op)) ? 'not_member' : result?.code
-      const pending = refused ? { ...op, phase: undefined, refused } : op
+      if (result?.ok) {
+        // A live row made Undo a no-op. The edits hidden by its delete
+        // still need to be sent separately, with their original field masks.
+        if (!result.changed && 'put' in op && op.undo && op.beforeDelete) {
+          const rev = revisions[`${op.table}:${op.put.id}`] ?? result.rev
+          for (const edit of op.beforeDelete) waiting.push({ ...edit, baseRev: rev })
+        }
+        continue
+      }
+      if (departed.has(garageOf(op))) {
+        // A previous attempt might already have succeeded. An invitation
+        // back must retry that same id before sending any later correction.
+        waiting.push({ ...op, refused: 'not_member' })
+        continue
+      }
+      const pending = result ? { ...op, phase: undefined, refused: result.code } : op
       // A second edit may have been typed while its create was on the wire.
       const rev = revisions[`${op.table}:${targetOf(op)}`]
       waiting.push(
@@ -460,6 +490,7 @@ export class Replica {
       revisions,
       garages: answer.garages,
       cursor: answer.cursor,
+      through: answer.through ?? {},
       syncedAt: Date.now(),
     }
     const snapshot = this.state

@@ -32,6 +32,14 @@ const answer = (extra: Partial<SyncResponse> = {}): SyncResponse => ({
   ...extra,
 })
 
+const acceptedResult = (q: Mutation, rev: number): MutationResult => ({
+  op: q.op,
+  ok: true,
+  changed: true,
+  row: 'put' in q ? q.put : undefined,
+  rev,
+})
+
 function world(
   options: {
     state?: ReturnType<typeof emptyState>
@@ -53,7 +61,7 @@ function world(
           (op): MutationResult =>
             options.refuse?.(op)
               ? { op: op.op, ok: false, code: 'invalid' }
-              : { op: op.op, ok: true, rev: 3 },
+              : acceptedResult(op, 3),
         )
       },
       pull: async (cursor) => {
@@ -380,7 +388,7 @@ test('an accepted fill stays on disk through a failed pull until its snapshot is
   const e = fill(newId(), 'v')
   const replica = new Replica(
     {
-      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: 3 })),
+      push: async (ops) => ops.map((q) => acceptedResult(q, 3)),
       pull: async () => {
         throw new Error('down')
       },
@@ -502,7 +510,7 @@ test('a long pull outage keeps one confirmed row, no queue and the old cursor', 
   let queue: Mutation[] = []
   const replica = new Replica(
     {
-      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: ++revision })),
+      push: async (ops) => ops.map((q) => acceptedResult(q, ++revision)),
       pull: async () => {
         throw new Error('down')
       },
@@ -545,8 +553,8 @@ test('discarding a refused unarchive before the first pull keeps the vehicle’s
   const replica = new Replica(
     {
       push: async (ops) =>
-        ops.map(({ op }) =>
-          accepted ? { op, ok: true, rev: 9 } : { op, ok: false, code: 'vehicle_limit' },
+        ops.map((q) =>
+          accepted ? acceptedResult(q, 9) : { op: q.op, ok: false, code: 'vehicle_limit' },
         ),
       pull: async () => {
         throw new Error('down')
@@ -589,7 +597,7 @@ test('an edit after acceptance during a failed pull hides on deletion and overla
   const v = car(newId())
   const replica = new Replica(
     {
-      push: async (ops) => ops.map(({ op }) => ({ op, ok: true, rev: 7 })),
+      push: async (ops) => ops.map((q) => acceptedResult(q, 7)),
       pull: async () => {
         throw new Error('down')
       },
@@ -607,4 +615,73 @@ test('an edit after acceptance during a failed pull hides on deletion and overla
   expect(replica.state.tables.vehicle[v.id]).toMatchObject({ name: 'Biru', sort: 4 })
   replica.apply(answer({ gone: [{ table: 'vehicle', id: v.id, garage_id: G }] }))
   expect(replica.state.tables.vehicle[v.id]).toBeUndefined()
+})
+
+test.each(['later pull', 'later row'] as const)(
+  'an older receipt cannot replace a %s',
+  async (later) => {
+    const e = fill(newId(), 'v', 7000)
+    const corrected = { ...e, amount_sen: 8000 }
+    const state = emptyState()
+    state.garages = [garage]
+    state.syncedAt = 1
+    state.through = { [G]: later === 'later pull' ? 7 : 2 }
+    if (later === 'later row') {
+      state.tables.entry[e.id] = corrected
+      state.revisions[`entry:${e.id}`] = 7
+    }
+    const pending = {
+      table: 'entry' as const,
+      put: e,
+      phase: 'sent' as const,
+      op: newId(),
+      baseRev: 2,
+    }
+    const replica = new Replica(
+      {
+        push: async () => [{ op: pending.op, ok: true, rev: 5, changed: true, row: e }],
+        pull: async () => {
+          throw new Error('down')
+        },
+        saveState() {},
+        saveQueue() {},
+      },
+      state,
+      [pending],
+    )
+    await expect(replica.sync()).rejects.toThrow('down')
+    expect(replica.queue).toEqual([])
+    expect(replica.state.tables.entry[e.id]).toEqual(later === 'later row' ? corrected : undefined)
+  },
+)
+
+test('a lost delete receipt cannot hide a row restored before rejoining', async () => {
+  const e = fill(newId(), 'v', 7000)
+  const state = emptyState()
+  state.garages = [garage]
+  state.syncedAt = 1
+  state.through = { [G]: 10 }
+  state.tables.entry[e.id] = e
+  state.revisions[`entry:${e.id}`] = 8
+  const pending = {
+    table: 'entry' as const,
+    del: { id: e.id, garage_id: G },
+    phase: 'sent' as const,
+    op: newId(),
+  }
+  const replica = new Replica(
+    {
+      push: async () => [{ op: pending.op, ok: true, rev: 5, changed: true }],
+      pull: async () => {
+        throw new Error('down')
+      },
+      saveState() {},
+      saveQueue() {},
+    },
+    state,
+    [pending],
+  )
+  await expect(replica.sync()).rejects.toThrow('down')
+  expect(replica.queue).toEqual([])
+  expect(replica.state.tables.entry[e.id]).toEqual(e)
 })
