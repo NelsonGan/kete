@@ -88,6 +88,7 @@ def main():
     # A change to one of the kits is no reason to make the others' vehicles again.
     shared = (here / "build.py").read_bytes()
     kits = {bikes: (drawn / name).read_bytes() for bikes, name in KITS.items()}
+    kits[True] += (here / "motorcycle.py").read_bytes()
 
     def stamp(look):
         spec = read(look)

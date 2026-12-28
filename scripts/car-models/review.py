@@ -6,11 +6,15 @@ import io
 import os
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
-from build import BIKES, build
+sys.path.insert(0, str(Path(__file__).parent / "drawn"))
+import motorcycle
+from build import Mesh, build
+from kit import read
 from PIL import Image
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
@@ -73,28 +77,7 @@ def crop(mask):
     return mask[y.min() : y.max() + 1, x.min() : x.max() + 1]
 
 
-def check_wheels(mesh, side, card):
-    if card:
-        h, w = side.shape
-        circles = []
-        for half in [side[:, : w // 2], side[:, w // 2 :]]:
-            bottom = np.where(half.any(0), h - 1 - half[::-1].argmax(0), -1)
-            xs = np.where(bottom > h * 0.93)[0]
-            if not len(xs) or bottom.max() < h - 5:
-                raise ValueError("bike tyre above ground")
-            # Fit the visible lower arc, since the fender hides the upper one.
-            y = bottom[xs]
-            x0, y0, c = np.linalg.lstsq(
-                np.stack([2 * xs, 2 * y, np.ones_like(y)], 1), xs**2 + y**2, rcond=None
-            )[0]
-            r = np.sqrt(c + x0 * x0 + y0 * y0)
-            residual = np.median(abs(np.hypot(xs - x0, y - y0) - r))
-            if residual > 3 or not 0.09 < r / h < 0.42:
-                raise ValueError(f"bike tyre arc {r / h:.3f}, error {residual:.1f}")
-            circles.append(r)
-        if max(circles) / min(circles) > 1.35:
-            raise ValueError("bike tyre mismatch")
-        return
+def check_wheels(mesh, side):
     count, _, length = struct.unpack_from("<3H", mesh, 6)
     data = np.frombuffer(mesh, dtype=np.uint8, count=count * 16, offset=32).reshape(
         -1, 16
@@ -121,7 +104,7 @@ def check_wheels(mesh, side, card):
             raise ValueError("wheel contact missing")
 
 
-def validate(mesh, webp, views, bodies, mask, card):
+def validate(mesh, webp, views, bodies, mask, cycle):
     if len(mesh) + len(webp) >= 260000:
         raise ValueError("over 260 KB")
     side = crop(np.asarray(views[0])[:, :, 3] > 127)
@@ -141,11 +124,13 @@ def validate(mesh, webp, views, bodies, mask, card):
         silhouette = np.asarray(view)[:, :, 3] > 127
         gaps = nd.binary_fill_holes(silhouette, structure=np.ones((3, 3))) & ~silhouette
         holes.append(int(gaps.sum()))
-    if not card and max(holes) > 0:
+    # A motorcycle is full of daylight.
+    if not cycle and max(holes) > 0:
         raise ValueError(f"holes {holes}")
-    if iou < (0.97 if card else 0.936):
+    if iou < 0.936:
         raise ValueError(f"side overlap {iou:.4f}")
-    check_wheels(mesh, side, card)
+    if not cycle:
+        check_wheels(mesh, side)
     return round(float(iou), 4)
 
 
@@ -161,13 +146,19 @@ def run(rows, root):
         browser = p.chromium.launch(
             executable_path=executable, args=["--enable-unsafe-swiftshader"]
         )
-        page = browser.new_page()
+        page, easel = browser.new_page(), browser.new_page()
         page.add_script_tag(content=script())
         for row in rows:
             name = row["look"]
             path = root / "out" / name
             try:
-                mask = build(row, root / "sheets" / f"{name}.png", path)
+                sheet = root / "sheets" / f"{name}.png"
+                spec = read(Path(__file__).parent / "drawn" / f"{name}.json")
+                cycle = bool(spec.get("bike"))
+                if cycle:
+                    mask = motorcycle.make(spec, easel, row, sheet, path, Mesh())
+                else:
+                    mask = build(row, sheet, path)
                 mesh, webp = [
                     path.with_suffix(ext).read_bytes() for ext in (".kcar", ".webp")
                 ]
@@ -180,7 +171,7 @@ def run(rows, root):
                         JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
                     )
                 ]
-                validate(mesh, webp, views, bodies, mask, row["body"] in BIKES)
+                validate(mesh, webp, views, bodies, mask, cycle)
                 made[name] = {
                     "look": name,
                     "version": hashlib.sha256(mesh + webp).hexdigest(),

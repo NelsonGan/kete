@@ -29,18 +29,21 @@ const ON_CAR: Record<string, { x: number; y: number; side: 'left' | 'right' }> =
 }
 /** `up` is the height above the ground. Both are shares of the motorcycle's length. */
 const ON_MOTO: Record<string, { x: number; up: number; row: 'top' | 'bottom' }> = {
-  chain_lube: { x: 0.34, up: 0.14, row: 'top' },
-  chain_set: { x: 0.34, up: 0.14, row: 'top' },
+  chain_lube: { x: 0.37, up: 0.11, row: 'top' },
+  chain_set: { x: 0.37, up: 0.11, row: 'top' },
   engine_oil: { x: 0.51, up: 0.16, row: 'top' },
-  gear_oil: { x: 0.25, up: 0.16, row: 'bottom' },
-  cvt_belt: { x: 0.36, up: 0.15, row: 'bottom' },
+  gear_oil: { x: 0.27, up: 0.18, row: 'bottom' },
+  cvt_belt: { x: 0.36, up: 0.15, row: 'top' },
   battery: { x: 0.42, up: 0.33, row: 'bottom' },
   brake_pads_front: { x: 0.8, up: 0.15, row: 'top' },
   tyre_front: { x: 0.96, up: 0.15, row: 'bottom' },
   tyre_rear: { x: 0.07, up: 0.15, row: 'bottom' },
-  brake_pads_rear: { x: 0.2, up: 0.16, row: 'bottom' },
+  brake_pads_rear: { x: 0.17, up: 0.1, row: 'bottom' },
 }
 const GAP = 58
+const RANK = { overdue: 0, soon: 1, later: 2 }
+/** With more parts than there is room for, the ones that are due stay. */
+const mostDue = (a: CareStatus, b: CareStatus) => RANK[a.urgency] - RANK[b.urgency]
 
 /** The parts being watched, where they are on the vehicle. Yellow is due, black can wait. */
 export function Parts({
@@ -151,8 +154,9 @@ function OnCar({
     return care
       .map((status) => ({ status, spot: ON_CAR[status.reminder.item] }))
       .filter((x) => x.spot?.side === side)
-      .sort((a, b) => (a.spot?.y ?? 0) - (b.spot?.y ?? 0))
+      .sort((a, b) => mostDue(a.status, b.status))
       .slice(0, 5)
+      .sort((a, b) => (a.spot?.y ?? 0) - (b.spot?.y ?? 0))
       .map(({ status, spot }) => {
         const y = (spot?.y ?? 0) * carHeight + 10
         const at = Math.min(height - 44, Math.max(floor, y - 20))
@@ -213,22 +217,23 @@ function OnMoto({
   const top = 78
   const height = top + artHeight + 66
   // The picture stands on the bottom of its box, a little shadow under the tyres.
-  const ground = top + artHeight - art * 0.03
-  const long = art * 0.96
+  const ground = top + artHeight - art * 0.04
   const left = (width - art) / 2
   const row = (which: 'top' | 'bottom') => {
     const list = care
       .map((status) => ({ status, spot: ON_MOTO[status.reminder.item] }))
       .filter((x) => x.spot?.row === which)
-      .sort((a, b) => (a.spot?.x ?? 0) - (b.spot?.x ?? 0))
+      .sort((a, b) => mostDue(a.status, b.status))
       .slice(0, 3)
+      .sort((a, b) => (a.spot?.x ?? 0) - (b.spot?.x ?? 0))
     const slot = width / Math.max(1, list.length)
     return list.map(({ status, spot }, i) => ({
       status,
       which,
-      x: left + (art - long) / 2 + (spot?.x ?? 0) * long,
-      y: ground - (spot?.up ?? 0) * long,
+      x: left + (spot?.x ?? 0) * art,
+      y: ground - (spot?.up ?? 0) * art,
       label: slot * i,
+      last: i === 2,
       slot,
     }))
   }
@@ -239,10 +244,13 @@ function OnMoto({
         <VehicleArt vehicle={vehicle} width={art} dark={scheme === 'dark'} />
       </View>
       <Svg width={width} height={height} style={{ position: 'absolute' }} pointerEvents="none">
-        {labels.map(({ status, which, x, y, label, slot }) => {
-          const from = label + slot / 2
+        {labels.map(({ status, which, x, y, label, slot, last }) => {
+          const middle = label + slot / 2
+          // A step too small to see is drawn straight.
+          const from = Math.abs(middle - x) < 6 ? x : middle
           const edge = which === 'top' ? 46 : height - 44
-          const bend = which === 'top' ? top - 8 : top + artHeight + 10
+          // The last line turns higher, so it never runs along its neighbour's.
+          const bend = which === 'top' ? top - 8 : top + artHeight + (last ? 0 : 11)
           return <Lead key={status.reminder.id} d={`M${from} ${edge}V${bend}H${x}V${y}`} />
         })}
         {labels.map(({ status, x, y }) => (

@@ -78,7 +78,8 @@ void main(){
    vec2 q=p.xy/vec2(.57*(abs(camera.x)+abs(camera.y)*ratio),.04+abs(camera.w)*(.55*abs(camera.x)*ratio+.55*abs(camera.y)));
    float d=dot(q,q);
    float a=.37*exp(-2.4*d)*(1.-smoothstep(.7,1.,d));
-   float z=.42*ratio;
+   // A motorcycle stands on the middle of its width.
+   float z=axles.w<0.?0.:.42*ratio;
    float x=axles.x/size.x;
    float y=axles.z/size.x;
    if(axles.y>0.) a+=.52*max(max(contact(p.xy,x,z),contact(p.xy,x,-z)),max(contact(p.xy,y,z),contact(p.xy,y,-z)));
@@ -88,7 +89,7 @@ void main(){
  vec3 N=normalize(n);
  vec4 tex;
  if(kind>3.5){
-   tex=mix(vec4(.90,.90,.90,.251),vec4(.095,.10,.12,1.),max(weights.x,weights.y));
+   tex=mix(vec4(.90,.90,.90,.251),vec4(.095,.10,.12,1.),smoothstep(.42,.58,max(weights.x,weights.y)));
  } else if(kind>2.5){
    tex=texture2D(atlas,st);
    if(tex.a<.21) discard;
@@ -105,7 +106,7 @@ void main(){
      vec4 roof=texture2D(atlas,vec2(st.x,(2.5+z)/3.));
      // Let the nearest orthographic view carry the fine panel edges.
      float end=smoothstep(.28,.74,weights.x)*smoothstep(.0,.54,abs(camera.y)+abs(camera.w));
-     float top=smoothstep(.12,.86,weights.y);
+     float top=smoothstep(.4,.56,weights.y);
      tex=mix(tex,mix(face,roof,top),max(end,top*weights.x*smoothstep(.02,.2,abs(camera.w))));
      if(arch<1.105 || p.y<.22*size.y && abs(z)<.33 && abs(p.x)<size.x*.42) tex=vec4(.045,.046,.05,1.);
    } else {
@@ -168,7 +169,7 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     wheels[0]?.x ?? 0,
     wheels[0]?.radius ?? 0,
     wheels[1]?.x ?? 0,
-    wheels[1]?.radius ?? 0,
+    (wheels[1]?.radius ?? 0) * (model.kind === 'cycle' ? -1 : 1),
   )
   const vertices = gl.createBuffer(),
     indices = gl.createBuffer(),
@@ -212,7 +213,7 @@ export function create(gl: WebGLRenderingContext, model: Model) {
   let worn: { program: WebGLProgram; buffer: WebGLBuffer; count: number } | null = null
   /** Puts a number plate on both ends, or takes it off. */
   function wear(plate: Plate | null) {
-    const mesh = plate ? plateMesh(plate, model.plates) : null
+    const mesh = plate ? plateMesh(plate, model.plates, model.kind === 'cycle' ? 0.62 : 1) : null
     if (!mesh?.length) {
       if (worn) worn.count = 0
       return
@@ -249,10 +250,8 @@ export function create(gl: WebGLRenderingContext, model: Model) {
   function draw(pose: Pose) {
     const { width, height, shadow, pitch, baseline = height * 0.94 } = pose
     if (width <= 0 || height <= 0) return
-    const yaw =
-      model.kind === 'card' ? Math.min(Math.PI / 6, Math.max(-Math.PI / 6, pose.yaw)) : pose.yaw
-    const c = Math.cos(yaw),
-      s = Math.sin(yaw),
+    const c = Math.cos(pose.yaw),
+      s = Math.sin(pose.yaw),
       d = Math.cos(pitch),
       u = Math.sin(pitch)
     const depth = (Math.abs(c) * W + Math.abs(s) * L) * Math.abs(u)

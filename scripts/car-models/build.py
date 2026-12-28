@@ -13,7 +13,6 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
-BIKES = {"adventure", "cruiser", "kapcai", "naked", "scooter", "sport"}
 
 
 def glass(image):
@@ -166,16 +165,62 @@ class Mesh:
                 k = start + j * w + i
                 self.indices.extend([k - w - 1, k - w, k, k, k - 1, k - w - 1])
 
-    def write(self, path, dims, wheels, atlas, plates=()):
+    # A motorcycle is made of these. Each takes its colour straight from its picture.
+    def points(self, p, uv, normals):
+        start = len(self.vertices)
+        for xyz, st, n in zip(p, uv, normals):
+            self.vertices.append(
+                struct.pack(
+                    "<3h3bB2H2B",
+                    *np.rint(10 * xyz).astype(int),
+                    *np.rint(127 * n).astype(int),
+                    3,
+                    *np.rint(65535 * np.clip(st, 0, 1)).astype(int),
+                    0,
+                    0,
+                )
+            )
+        return start
+
+    def free(self, p, uv, normals, triangles, front):
+        start = self.points(p, uv, normals)
+        self.indices.extend((start + triangles[:, :: 1 if front else -1]).ravel())
+
+    def sheet(self, p, uv, normals):
+        h, w = p.shape[:2]
+        start = self.points(*(np.reshape(v, (h * w, -1)) for v in (p, uv, normals)))
+        for j, i in np.ndindex(h - 1, w - 1):
+            k = start + j * w + i
+            self.indices.extend([k, k + 1, k + w, k + 1, k + w + 1, k + w])
+
+    def wall(self, rows, uv, normals, seen):
+        n = len(uv)
+        used = np.flatnonzero(seen[:-1] | seen[1:])
+        if not len(used):
+            return
+        keep = np.unique(np.concatenate([used, used + 1]))
+        at = np.full(n, -1)
+        at[keep] = np.arange(len(keep))
+        start = self.points(
+            np.concatenate([rows[0][keep], rows[1][keep]]),
+            np.concatenate([uv[keep], uv[keep]]),
+            np.concatenate([normals[keep], normals[keep]]),
+        )
+        m = len(keep)
+        for i in used:
+            a, b = start + at[i], start + at[i + 1]
+            self.indices.extend([a, b, a + m, b, b + m, a + m])
+
+    def write(self, path, dims, wheels, atlas, plates=(), cycle=False):
         header = struct.pack(
             "<4sBB5H8H",
             b"KCAR",
             1,
-            int(not wheels),
+            int(cycle),
             len(self.vertices),
             len(self.indices),
             *dims,
-            *(np.rint(wheels).astype(int).flatten() if wheels else [0] * 8),
+            *np.rint(wheels).astype(int).flatten(),
         )
         blob = (
             header
@@ -358,8 +403,6 @@ def smoothstep(a, b, x):
 
 
 def build(row, sheet, path):
-    if row["body"] in BIKES:
-        return card(row, sheet, path)
     s, f, b, t = crop(sheet)
     t, tm = t
     # The kit says what is paint and where the glass is, so nothing is guessed.
@@ -581,133 +624,4 @@ def build(row, sheet, path):
         plate_place(b_, limits, levels, floor, L, H, W, False, told["plates"][1]),
     ]
     mesh.write(path, (L, H, W), wheels, atlas, plates)
-    return mask
-
-
-def tread_arcs(mask):
-    h, w = mask.shape
-    circles = []
-    for a, b in [(0, w // 2), (w // 2, w)]:
-        # Find the continuous dark tread as it reaches the lower edge.
-        section = mask[:, a:b]
-        xs = np.where(section[-2])[0]
-        run = max(np.split(xs, np.where(np.diff(xs) > 1)[0] + 1), key=len)
-        if len(run) < 0.027 * w:
-            return []
-        center = run.mean()
-        bottom = h - 1 - section[::-1].argmax(0)
-        keep = (
-            section.any(0)
-            & (bottom < h - 3)
-            & (bottom > 0.865 * h)
-            & (abs(np.arange(b - a) - center) < w * 0.145)
-        )
-        xs = np.where(keep)[0]
-        for _ in range(3):
-            y = bottom[xs]
-            if len(y) < 20:
-                return []
-            cx, cy, c = np.linalg.lstsq(
-                np.stack([2 * xs, 2 * y, np.ones_like(y)], 1), xs**2 + y**2, rcond=None
-            )[0]
-            radius = np.sqrt(c + cx * cx + cy * cy)
-            xs = xs[abs(np.hypot(xs - cx, y - cy) - radius) < 4]
-        circles.append((a + cx, cy, radius))
-    return circles
-
-
-def complete_tread(rgb, mask):
-    # Some side elevations end just above the contact patch. Extend only
-    # black rubber, using each lower arc and the last visible tread colour.
-    h, w = mask.shape
-    circles = tread_arcs(mask)
-    if not circles:
-        return rgb, mask
-    ends = [cy + r for _, cy, r in circles]
-    if (
-        any(not 0.14 * h < r < 0.4 * h for _, _, r in circles)
-        or max(ends) - min(ends) > 0.035 * h
-        or max(ends) > 1.075 * h
-    ):
-        raise ValueError("inconsistent tyre arcs")
-    ground = max(h, round(np.mean(ends)))
-    rgb = np.pad(rgb, ((0, ground - h), (0, 0), (0, 0)), mode="edge")
-    mask = np.pad(mask, ((0, ground - h), (0, 0)))
-    yy, xx = np.mgrid[:ground, :w]
-    for cx, cy, r in circles:
-        band = (yy > h - 0.065 * h) & (abs(xx - cx) < r)
-        distance = np.hypot(xx - cx, yy - cy)
-        # Ease the measured arc into the common baseline. Switching
-        # radius at a fixed row leaves a step on the sides of the tyre.
-        blend = np.clip((yy - (h - 0.064 * h)) / (0.06 * h), 0, 1)
-        radius = r + (ground - 1 - cy - r) * blend**2 * (3 - 2 * blend)
-        mask[band & (distance > radius)] = False
-        tread = band & (distance <= radius) & (distance > radius * 0.9)
-        missing = tread & ~mask
-        mask[tread] = True
-        rgb[missing] = np.clip(14 + (0.98 - distance[missing] / r) * 95, 9, 28)[:, None]
-    return rgb, mask
-
-
-def card(row, sheet, path):
-    rgba = np.array(Image.open(sheet).convert("RGBA"))
-    r, g, b, a = rgba.astype(float).transpose(2, 0, 1)
-    foreground = (a > 128) & (g - np.maximum(r, b) < 24)
-    labels, _n = nd.label(foreground)
-    keep = np.bincount(labels.ravel()) > foreground.size * 0.00035
-    keep[0] = False
-    foreground = keep[labels]
-    known = np.array(Image.open(Path(sheet).with_suffix(".paint.png")).convert("L"))
-    ys, xs = np.where(foreground)
-    box = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
-    rgb = rgba[box][:, :, :3].copy()
-    mask = foreground[box]
-    old_height = mask.shape[0]
-    rgb, mask = complete_tread(rgb, mask)
-    h, w = mask.shape
-    rgb_float = rgb.astype(float)
-    key = np.minimum(rgb_float[:, :, 0], rgb_float[:, :, 2]) - rgb_float[:, :, 1]
-    key[old_height:] = 0
-    paint = np.zeros(mask.shape)
-    paint[:old_height] = known[box] / 255
-    if ((paint > 0.6) & mask).mean() < 0.025:
-        raise ValueError("missing magenta panels")
-    tone = np.clip(80 + 0.59 * rgb_float[:, :, 0] + 0.22 * rgb_float[:, :, 1], 60, 255)
-    # Where paint meets something else, take the magenta out of that something.
-    rest = np.where(
-        ((paint > 0) & (key > 12))[:, :, None], rgb_float[:, :, 1:2] + 12, rgb_float
-    )
-    rgb = tone[:, :, None] * paint[:, :, None] + rest * (1 - paint[:, :, None])
-    # Dilate interior colours into the transparent border, avoiding a green fringe.
-    inside = nd.binary_erosion(mask)
-    rgb = rgb[
-        tuple(
-            nd.distance_transform_edt(
-                ~inside, return_indices=True, return_distances=False
-            )
-        )
-    ]
-    im = np.dstack([rgb, np.where(mask, 255 - 191 * paint, 0)]).astype("uint8")
-    L = int(row["lengthMm"] or 2000)
-    H = int(row["heightMm"] or round(L * h / w))
-    W = int(row["widthMm"] or 600)
-    mesh = Mesh()
-    v, u = np.mgrid[0:1:13j, 0:1:22j]
-    mesh.grid(
-        np.stack(
-            [
-                (u - 0.5) * L,
-                (1 - v) * H,
-                85 * np.sin(u * np.pi) * np.sin(v * np.pi),
-            ],
-            axis=2,
-        ),
-        np.stack([u, v], axis=2),
-        3,
-        normals=np.stack(
-            [-0.14 * np.cos(u * np.pi), 0.21 * np.cos(v * np.pi), np.ones_like(v)],
-            axis=2,
-        ),
-    )
-    mesh.write(path, (L, H, W), [], im)
     return mask
