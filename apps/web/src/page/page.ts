@@ -225,7 +225,7 @@ ${barcode(ride.plate)}
 <ul tabindex="0" aria-labelledby="shots">${copy.shots.list
     .map(
       ([id, title, detail]) =>
-        `<li><h3>${title}</h3><p>${detail}</p><img src="${assets.url(`shots/${copy.shots.from}-${id}.webp`)}" width="603" height="1311" alt="" loading="lazy" decoding="async"></li>`,
+        `<li><h3>${title}</h3><p>${detail}</p><img src="${assets.url(`shots/${language}-${id}.webp`)}" width="603" height="1311" alt="" loading="lazy" decoding="async"></li>`,
     )
     .join('')}</ul>
 </section>

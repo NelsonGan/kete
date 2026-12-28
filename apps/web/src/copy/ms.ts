@@ -121,7 +121,6 @@ export const ms: Copy = {
   shots: {
     heading: 'Skrin aplikasi',
     body: 'Kenderaan dan jumlah ialah contoh.',
-    from: 'ms',
     list: [
       ['dash', 'Utama', 'Anggaran baki BUDI95 dan servis'],
       ['care', 'Penjagaan', 'Bahagian yang perlu diservis'],
