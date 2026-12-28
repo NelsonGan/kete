@@ -45,8 +45,11 @@ coverage
 /packages/data/.cache/
 *.pmtiles
 
-# PR screenshots go up as GitHub attachments and are never committed.
+# PR screenshots go up as GitHub attachments and are never committed. Recording a
+# simulator leaves these where it was started.
 .github/pr-assets/
+/*.mp4
+/recording-*.json
 
 .DS_Store
 .idea/
