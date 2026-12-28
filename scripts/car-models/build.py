@@ -353,6 +353,9 @@ def gutter(rgb, mask):
         painted = ~dark[top[x] + 2 : top[x] + int(h * 0.15), x]
         edges = np.flatnonzero(np.diff(np.r_[0, painted, 0]))
         starts, ends = edges[::2], edges[1::2]
+        # Paint that starts further down is the body under a black roof.
+        near = starts < h * 0.05
+        starts, ends = starts[near], ends[near]
         if len(starts) and max(ends - starts) > 2:
             i = np.argmax(ends - starts)
             rows[x] += starts[i] + min((ends[i] - starts[i]) * 0.45, h * 0.02)
@@ -639,6 +642,10 @@ def build(row, sheet, path):
         flat *= 1 - smoothstep(rim - 0.07, rim - 0.01, across) * (
             (p[:, :, 1] / H > 0.8) & (p[:, :, 1] / H < 0.975)
         )
+        # Below the top of a side window it is glass, however round the cabin is.
+        glazed = np.interp(p[:, :, 0] / L + 0.5, np.linspace(0, 1, 101), told["windows"]) / 100
+        clear = smoothstep(glazed - 0.004, glazed + 0.01, p[:, :, 1] / H)
+        flat *= clear
         flat *= 1 - ring[:, :, 7]
         ring[:, :, 5] = np.maximum(ring[:, :, 5], flat)
         ring[:, :, 6] = np.maximum(ring[:, :, 6], flat)
@@ -656,7 +663,7 @@ def build(row, sheet, path):
         ring[:, :, 6] = np.maximum(ring[:, :, 6], cowl)
         # The edge of the roof is lower in the side drawing than the roof is, among the
         # window seals. It takes the paint over them.
-        lift = smoothstep(0.45, 0.75, normal[:, :, 1]) * smoothstep(0.84, 0.9, tall)
+        lift = smoothstep(0.45, 0.75, normal[:, :, 1]) * smoothstep(0.84, 0.9, tall) * clear
         lift *= 1 - np.maximum(ring[:, :, 5], ring[:, :, 6])
         strip = np.interp(ring[:, :, 3], np.linspace(0, 1, w), over)
         ring[:, :, 4] += (strip - ring[:, :, 4]) * lift
