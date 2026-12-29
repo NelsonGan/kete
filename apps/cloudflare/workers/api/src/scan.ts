@@ -42,7 +42,9 @@ interface ChatResult {
 }
 
 const textOf = (result: ChatResult | null): string => {
-  const content = result?.choices?.[0]?.message?.content ?? result?.response
+  const message = result?.choices?.[0]?.message
+  if (!message && result?.response === undefined) throw new Error('no answer')
+  const content = message?.content ?? result?.response
   if (typeof content === 'string') return content
   return content && typeof content === 'object' ? JSON.stringify(content) : ''
 }
@@ -137,25 +139,33 @@ async function askWorkersAi(env: Env, image: string, today: string): Promise<str
   }
 }
 
-async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<ScanResult> {
+/** `result` is null when nothing could be made of the photo, `answered` when a model did reply. */
+async function readPhoto(
+  env: Env,
+  bytes: Uint8Array,
+  mime: string,
+): Promise<{ result: ScanResult | null; answered: boolean }> {
   const image = `data:${mime};base64,${toBase64(bytes)}`
   const today = dateOf(Date.now())
   const readers = [
     ...(env.OPENROUTER_API_KEY ? [askOpenRouter] : []),
     ...(env.AI ? [askWorkersAi] : []),
   ]
+  let answered = false
   for (const ask of readers) {
     try {
-      const raw = parseAnswer(await ask(env, image, today))
+      const text = await ask(env, image, today)
+      answered = true
+      const raw = parseAnswer(text)
       if (raw === null) throw new Error('no JSON in the answer')
       // "I cannot read this" is an answer. Only a reader that fails is asked round.
-      return normaliseScan(raw)
+      return { result: normaliseScan(raw), answered }
     } catch (error) {
       // Never the answer itself: it can hold somebody's name or plate.
       console.error('[kete-api] photo reader failed', error instanceof Error ? error.message : '?')
     }
   }
-  throw new HttpError(503, 'reader_unavailable')
+  return { result: null, answered }
 }
 
 export async function scan(
@@ -170,12 +180,11 @@ export async function scan(
   const mime = sniffMime(bytes)
   if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
   const { period, ...scans } = await takeScan(env, user)
-  let result: ScanResult
-  try {
-    result = await readPhoto(env, bytes, mime)
-  } catch (error) {
-    await returnScan(env, user, period, false)
-    throw error
+  const { result, answered } = await readPhoto(env, bytes, mime)
+  if (!result) {
+    // An answer nobody can use is a miss, like an unclear photo. An outage is free.
+    await returnScan(env, user, period, answered)
+    throw new HttpError(503, 'reader_unavailable')
   }
   if (result.kind === 'unclear' && (await returnScan(env, user, period, true))) scans.used -= 1
   return { result, scans }
