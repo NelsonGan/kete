@@ -2,6 +2,7 @@
   "like": "audi-rs3-1",
   "size": [4469,1796,1392],
   "tyre": 320,
+  "flare": null,
   "side": {
     "wheels": [21.9,80.8],
     "blackMirror": false,
