@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  adjustCare,
   type CareContext,
   careList,
   careStatus,
   firstCare,
+  missingCare,
   newId,
   type Reminder,
   remindersOf,
@@ -178,9 +178,8 @@ test('a petrol car corrected to an EV gains its jobs, and hides the others witho
   const before = firstCare(car, null, [])
   const after = firstCare(ev, null, [])
   const all = before.map((w) => reminder({ ...w }))
-  const { add, change } = adjustCare(all, before, after)
+  const add = missingCare(all, before, after)
   assert.deepEqual(items(add), ['tyre_rotation'])
-  assert.deepEqual(change, [])
   const told = [
     ...all.map((r) => (r.item === 'service' ? { ...r, last_on: '2026-07-14' } : r)),
     ...add.map((w) => reminder({ ...w })),
@@ -197,11 +196,11 @@ test('a chain motorcycle corrected to a scooter is not told to lube a chain', ()
   const before = firstCare(chain, null, [])
   const after = firstCare(scooter, null, [])
   const all = before.map((w) => reminder({ ...w }))
-  const { add } = adjustCare(all, before, after)
+  const add = missingCare(all, before, after)
   const now = [...all, ...add.map((w) => reminder({ ...w }))]
   assert.deepEqual(items(remindersOf(scooter, now)), items(after))
-  // One of the few with a chain keeps it.
-  assert.ok(items(remindersOf(scooter, all)).includes('chain_lube'))
+  const electric = { ...scooter, power: 'ev' as const }
+  assert.deepEqual(items(remindersOf(electric, now)), items(firstCare(electric, null, [])))
 })
 
 test('two phones that added the same job show it once, and agree on which', () => {
@@ -213,11 +212,4 @@ test('two phones that added the same job show it once, and agree on which', () =
   assert.deepEqual(remindersOf(ev, [two, off]), [off])
   const own = [1, 2].map(() => reminder({ item: 'other', title: 'Dashcam' }))
   assert.equal(remindersOf(ev, own).length, 2)
-})
-
-test('another maker’s interval moves a default one and leaves one the driver chose', () => {
-  const before = [{ item: 'service', every_km: 10_000, every_months: 6 }]
-  const after = [{ item: 'service', every_km: 15_000, every_months: 12 }]
-  assert.equal(adjustCare([reminder({})], before, after).change[0]?.every_km, 15_000)
-  assert.deepEqual(adjustCare([reminder({ every_km: 5_000 })], before, after).change, [])
 })

@@ -1,6 +1,6 @@
 import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
-import type { Entry, EntryOf, Reminder, Vehicle } from './schema.ts'
+import type { Entry, EntryOf, Power, Reminder, Vehicle } from './schema.ts'
 import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
 
 /**
@@ -194,32 +194,37 @@ export const PETROL_ONLY = [
   'cvt_belt',
 ]
 
-const ENGINE_ONLY = [
-  SERVICE,
-  ...PETROL_ONLY,
-  'transmission',
-  'timing_belt',
-  'drive_belt',
-  'fuel_filter',
-  'hybrid_filter',
-]
-const EV_ONLY = ['ev_coolant', 'ev_gear_oil']
-const CHAIN_ONLY = ['chain_lube', 'chain_set']
-const BELT_ONLY = ['cvt_belt', 'gear_oil']
+const EV_PARTS = ['ev_coolant', 'ev_gear_oil']
+const HYBRID_HAS_NO = ['spark_plugs', 'transmission', 'timing_belt', ...EV_PARTS]
+/** What `careJobs` says each kind of car has none of. packages/data tests that they agree. */
+const NOT_ON_CAR: Record<Power, readonly string[]> = {
+  petrol: ['hybrid_filter', ...EV_PARTS],
+  hybrid: HYBRID_HAS_NO,
+  phev: HYBRID_HAS_NO,
+  diesel: ['spark_plugs', 'hybrid_filter', ...EV_PARTS],
+  ev: [
+    SERVICE,
+    'engine_oil',
+    'oil_filter',
+    'air_filter',
+    'spark_plugs',
+    'coolant',
+    'transmission',
+    'timing_belt',
+    'drive_belt',
+    'fuel_filter',
+    'hybrid_filter',
+  ],
+}
 
 type Kind = Pick<Vehicle, 'id' | 'kind' | 'power' | 'body'>
 
 /** Jobs there is no such part for on this vehicle. */
-export function notOn(vehicle: Kind, reminders: readonly Reminder[]): Set<string> {
-  const bike = vehicle.kind === 'motorcycle'
-  // A few scooters have a chain. The ones with a belt are watched for it.
-  const belt =
-    vehicle.body === 'scooter' &&
-    reminders.some((r) => r.vehicle_id === vehicle.id && r.item === 'cvt_belt')
+export function notOn({ kind, power, body }: Omit<Kind, 'id'>): Set<string> {
+  if (kind === 'car') return new Set(NOT_ON_CAR[power])
   return new Set([
-    ...(vehicle.power === 'ev' ? ENGINE_ONLY : EV_ONLY),
-    ...(bike && belt ? CHAIN_ONLY : []),
-    ...(bike && vehicle.body !== 'scooter' ? BELT_ONLY : []),
+    ...(power === 'ev' ? PETROL_ONLY : []),
+    ...(body === 'scooter' ? ['chain_lube', 'chain_set'] : ['cvt_belt', 'gear_oil']),
   ])
 }
 
@@ -232,7 +237,7 @@ export function notOn(vehicle: Kind, reminders: readonly Reminder[]): Set<string
  * job settle on the older one.
  */
 export function remindersOf(vehicle: Kind, reminders: readonly Reminder[]): Reminder[] {
-  const wrong = notOn(vehicle, reminders)
+  const wrong = notOn(vehicle)
   const one = new Map<string, Reminder>()
   for (const r of reminders) {
     if (r.vehicle_id !== vehicle.id) continue
@@ -293,31 +298,18 @@ export function firstCare(
 type Watched = ReturnType<typeof firstCare>[number]
 
 /**
- * What to write when a vehicle turns out to be another one: jobs it did not have before,
- * and the new maker's interval where nobody has touched the old one. `remindersOf` hides
- * the jobs it no longer has.
+ * The reminders a vehicle is missing once it turns out to be another one. Those it has are
+ * never written to: `remindersOf` hides what no longer applies, and an interval may
+ * be one somebody else in the garage has just set on a phone with no signal.
  */
-export function adjustCare(
+export function missingCare(
   reminders: readonly Reminder[],
   before: readonly Watched[],
   after: readonly Watched[],
-): { add: Watched[]; change: Reminder[] } {
-  const find = (list: readonly Watched[], item: string) => list.find((w) => w.item === item)
-  return {
-    add: after.filter(
-      (w) => !find(before, w.item) && !reminders.some((r) => r.title === null && r.item === w.item),
-    ),
-    change: reminders.flatMap((r) => {
-      const was = find(before, r.item)
-      const now = find(after, r.item)
-      const theirs =
-        r.title !== null ||
-        was?.every_km !== r.every_km ||
-        was?.every_months !== r.every_months ||
-        (now?.every_km === r.every_km && now?.every_months === r.every_months)
-      return now && !theirs
-        ? [{ ...r, every_km: now.every_km, every_months: now.every_months }]
-        : []
-    }),
-  }
+): Watched[] {
+  return after.filter(
+    (w) =>
+      !before.some((b) => b.item === w.item) &&
+      !reminders.some((r) => r.title === null && r.item === w.item),
+  )
 }

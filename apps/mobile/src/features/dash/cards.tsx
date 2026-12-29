@@ -149,7 +149,7 @@ export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: 
   const { t } = useTranslation()
   const router = useRouter()
   const words = useWords()
-  const known = words.odometer(vehicle, summary.odo)
+  const known = words.odometer(vehicle, summary)
   return (
     <Press
       className={`${HALF} bg-card`}
@@ -174,7 +174,11 @@ export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: 
           unit={known ? 'km' : undefined}
         />
         <Text variant="support" tone="ink2" numberOfLines={2}>
-          {!known ? t('dash.never') : summary.odo.exact ? sayDate(today()) : t('dash.estimated')}
+          {!known
+            ? t('dash.never')
+            : summary.odo.exact
+              ? sayDate(dateOf(summary.readings.at(-1)?.at ?? Date.now()))
+              : t('dash.estimated')}
         </Text>
       </View>
     </Press>

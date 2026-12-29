@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findRoute, quotaLitres, roadTaxSen, type Vehicle } from '@kete/shared'
+import { findRoute, notOn, quotaLitres, roadTaxSen, type Vehicle } from '@kete/shared'
 import { highways } from '../src/highways.ts'
 import { careJobs, cityTolls, reference, servicePrices, weatherAreas } from '../src/index.ts'
 
@@ -95,5 +95,14 @@ test('island rates keep small engines at the base rate and halve larger engines 
     const mainland = region === 'langkawi' ? 'peninsular' : 'sabah'
     const bike = { kind: 'motorcycle', cc: 151 } as const
     assert.equal(tax({ ...bike, region }), Number(tax({ ...bike, region: mainland })) / 2)
+  }
+})
+
+test('reminders are hidden for exactly the parts a kind of car does not have', () => {
+  for (const power of ['petrol', 'hybrid', 'phev', 'diesel', 'ev'] as const) {
+    const none = notOn({ kind: 'car', power, body: 'hatch' })
+    none.delete('service')
+    const without = careJobs.filter((j) => j.car && !j.car.powers.includes(power)).map((j) => j.id)
+    assert.deepEqual([...none].sort(), without.sort(), power)
   }
 })

@@ -25,9 +25,8 @@ function Watch({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const words = useWords()
   const { write } = useActions()
-  const all = Object.values(useTable('reminder'))
-  const mine = remindersOf(vehicle, all)
-  const none = notOn(vehicle, all)
+  const mine = remindersOf(vehicle, Object.values(useTable('reminder')))
+  const none = notOn(vehicle)
   const jobs = [
     ...(vehicle.power === 'ev' || vehicle.kind === 'motorcycle' ? [] : [SERVICE]),
     ...jobsFor(vehicle).map((j) => j.id),

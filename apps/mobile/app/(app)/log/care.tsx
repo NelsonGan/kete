@@ -7,6 +7,7 @@ import {
   formatRm,
   formatRmShort,
   newId,
+  notOn,
   type Reminder,
   remindersOf,
   SERVICE,
@@ -103,7 +104,12 @@ function CareForm({
   const finish = useFinish(existing !== null)
   const form = useLogForm({ vehicle, existing, draft, poi: 'workshop', kinds: ['care'] })
   const reminders = useTable('reminder')
-  const jobs = useMemo(() => jobsFor(vehicle).map((j) => j.id), [vehicle])
+  const jobs = useMemo(() => {
+    const none = notOn(vehicle)
+    return jobsFor(vehicle)
+      .map((j) => j.id)
+      .filter((id) => !none.has(id))
+  }, [vehicle])
   const first =
     FIRST[vehicle.kind === 'motorcycle' ? 'motorcycle' : vehicle.power === 'ev' ? 'ev' : 'car']
 
@@ -147,6 +153,7 @@ function CareForm({
   const toWatch = items
     .filter(
       (i) =>
+        jobs.includes(i.id) &&
         !mine.some((r) => r.item === i.id) &&
         !(oil && service && ['engine_oil', 'oil_filter'].includes(i.id)),
     )

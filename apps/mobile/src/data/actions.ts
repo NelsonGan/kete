@@ -1,10 +1,10 @@
 import { careJobs } from '@kete/data'
 import {
-  adjustCare,
   type CatalogueEngine,
   type Entry,
   findSpec,
   firstCare,
+  missingCare,
   newId,
   type Person,
   type Reminder,
@@ -60,23 +60,20 @@ export function useActions() {
     [write, tables],
   )
 
-  /** Saves a vehicle, and brings its reminders with it when it turned out to be another one. */
+  /** Saves a vehicle, and adds the reminders it lacks when it turned out to be another one. */
   const saveVehicle = useCallback(
     (was: Vehicle, next: Vehicle) => {
       const specs = [was, next].map((v) =>
         v.catalogue_id ? (findSpec(loadCatalogue(), v.catalogue_id)?.engine ?? null) : null,
       )
-      const { add, change } = adjustCare(
+      const add = missingCare(
         Object.values(tables().reminder).filter((r) => r.vehicle_id === was.id),
         firstCare(was, specs[0] ?? null, careJobs),
         firstCare(next, specs[1] ?? null, careJobs),
       )
       write(
         { table: 'vehicle', put: next },
-        ...[...change, ...add.map((w) => asReminder(next, w))].map((put) => ({
-          table: 'reminder' as const,
-          put,
-        })),
+        ...add.map((w) => ({ table: 'reminder' as const, put: asReminder(next, w) })),
       )
     },
     [write, tables],

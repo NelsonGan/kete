@@ -124,7 +124,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 group={null}
                 icon="gauge-fill"
                 title={t('log.odometerTitle')}
-                detail={words.odometer(vehicle, summary.odo) ?? t('dash.never')}
+                detail={words.odometer(vehicle, summary) ?? t('dash.never')}
                 onPress={() => go('/log/odometer')}
               />
             </View>

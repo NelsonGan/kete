@@ -222,7 +222,7 @@ function CarCard({ vehicle }: { vehicle: Vehicle }) {
             {words.vehicle(vehicle)}
           </Text>
           <Text variant="support" tone="ink2">
-            {words.odometer(vehicle, summary.odo) ?? ''}
+            {words.odometer(vehicle, summary) ?? ''}
           </Text>
         </View>
       </FacePanel>
