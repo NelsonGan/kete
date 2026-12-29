@@ -173,7 +173,6 @@ export const zh: Copy = {
     message: '内容',
     placeholder: '发生了什么，您原本以为会怎样',
     send: '在邮件应用中打开',
-    note: '表格会帮您写好一封邮件，由您发送。本网站不保存您输入的内容。',
     opened: '请在邮件应用中发送。如果没有打开，请写信到 <a>support@kete.my</a>。',
     mail: '邮件',
     chat: 'Discord',
@@ -185,10 +184,6 @@ export const zh: Copy = {
     top: '换一辆车',
   },
   foot: {
-    independent:
-      'Kete 是独立应用，与陆路交通局 (JPJ)、财政部或任何政府机构无关，也没有获得它们认可。',
-    sources:
-      '车款资料来自 data.gov.my 的 JPJ 注册数据。地图 © OpenStreetMap 贡献者。本网站不使用 cookie。您选择的车辆和输入的车牌只保存在此浏览器中。',
     privacy: '隐私政策',
     terms: '使用条款',
   },

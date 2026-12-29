@@ -208,7 +208,7 @@ Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax a
 ## Staying out of trouble
 
 - No JPJ, MyJPJ, BUDI95 or "official" in the app name, icon or developer name.
-- Keep the "independent app" line in both store descriptions, inside the app and on the website.
+- Keep the "independent app" line in both store descriptions and inside the app.
 - Never ask for a government portal login.
 - Call the quota an estimate wherever Kete calculates it.
 - Recheck fuel prices, quotas and road tax rates before each release. They change.

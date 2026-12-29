@@ -65,8 +65,6 @@ export const top = (language: Language, copy: Copy, assets: Assets, path = ''): 
 
 export const foot = (language: Language, copy: Copy, path = ''): string =>
   `<footer class="wrap">
-<p>${copy.foot.independent}</p>
-<p>${copy.foot.sources}</p>
 <nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="/${language}/contact/">${copy.write.title}</a><a href="${DISCORD_INVITE}" rel="noopener">Discord</a>${others(
     language,
   )

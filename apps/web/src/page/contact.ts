@@ -37,7 +37,7 @@ ${top(language, copy, assets, PATH)}
 <label>${w.name}<input name="name" type="text" autocomplete="name" maxlength="80" required></label>
 <label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
 <label class="wide">${w.message}<textarea name="message" rows="7" maxlength="3000" placeholder="${attribute(w.placeholder)}" required></textarea></label>
-<div class="wide"><button type="submit" disabled>${w.send}</button><p class="source">${w.note}</p><p class="opened" role="status" data-opened="${attribute(linked(w.opened, mail))}"></p></div>
+<div class="wide"><button type="submit" disabled>${w.send}</button><p class="opened" role="status" data-opened="${attribute(linked(w.opened, mail))}"></p></div>
 </form>
 <aside>
 <h2>${w.mail}</h2><p><a href="${mail}">${SUPPORT}</a></p>

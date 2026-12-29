@@ -186,7 +186,6 @@ export const en = {
     message: 'Message',
     placeholder: 'What happened, and what you expected',
     send: 'Open in your mail app',
-    note: 'This fills in an email for you to send. The site keeps nothing you type.',
     opened: 'Send it from your mail app. If nothing opened, write to <a>support@kete.my</a>.',
     mail: 'Email',
     chat: 'Discord',
@@ -198,10 +197,6 @@ export const en = {
     top: 'Change the vehicle',
   },
   foot: {
-    independent:
-      'Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Ministry of Finance or any government agency.',
-    sources:
-      'Vehicle list from JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies. The vehicle you choose and the plate you type are kept only in this browser.',
     privacy: 'Privacy',
     terms: 'Terms',
   },
