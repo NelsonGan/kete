@@ -10,6 +10,7 @@ export const zh: Copy = {
   heading: '查看每月养车费用',
   lede: '适用于马来西亚的汽车、摩托车和电动车。',
   soon: '即将登陆 iPhone 和 Android',
+  storeBadge: '即将推出',
   date: '{month}{day}日',
   months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
   sen: '仙',
@@ -155,8 +156,7 @@ export const zh: Copy = {
   },
 
   end: {
-    heading: '即将登陆 iPhone 和 Android',
-    body: '下载链接会放在这一页。',
+    heading: 'Kete iPhone 和 Android 版',
     top: '换一辆车',
   },
   foot: {

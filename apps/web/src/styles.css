@@ -236,16 +236,42 @@ h1 {
   color: var(--p-ink2);
   text-wrap: pretty;
 }
-.soon {
-  display: inline-block;
-  margin-top: 16px;
-  border-radius: 24px;
-  padding: 9px 18px;
+/* Black on every panel, as the stores draw their own. The badge sits on the corner. */
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 12px;
+  margin-top: 30px;
+}
+.stores li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 18px 0 16px;
+  border-radius: 16px;
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.24);
+  font-size: 18px;
+  white-space: nowrap;
+}
+.stores svg {
+  width: 24px;
+  height: 26px;
+}
+.stores span {
+  position: absolute;
+  right: -5px;
+  top: -13px;
+  border-radius: 12px;
+  padding: 2px 9px;
+  background: #f0562b;
+  color: #15181d;
   font-weight: 600;
-  font-size: 15px;
-  background: var(--p-ink);
-  color: var(--panel);
-  transition: inherit;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 /* A number plate, as the app draws it: everything is a share of its height. */
@@ -1259,9 +1285,9 @@ details p {
   padding: 44px 26px 0;
   text-align: center;
 }
-.end p {
-  margin: 14px 0 24px;
-  color: var(--p-ink2);
+.end .stores {
+  justify-content: center;
+  margin-bottom: 26px;
 }
 .end .needle {
   display: none;

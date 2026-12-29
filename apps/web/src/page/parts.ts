@@ -17,6 +17,18 @@ export const icon = (name: string): string => {
 export const logo = (): string =>
   `<span class="logo"><span>kete</span><svg viewBox="2 -1.2 95 41.7" aria-hidden="true"><g transform="translate(84 17.5)">${[-78, -45, -12].map((turn) => `<path transform="rotate(${turn})" d="M7.5 0h5.5"/>`).join('')}</g></svg></span>`
 
+const APPLE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`
+const PLAY = `<svg viewBox="36 8 216 240" aria-hidden="true"><path fill="#4285F4" d="M52 21Q48 25 48 32v192q0 7 4 11l107-107Z"/><path fill="#EA4335" d="M52 21q8-9 20-3l125 72-38 38Z"/><path fill="#34A853" d="M52 235q8 9 20 3l125-72-38-38Z"/><path fill="#FBBC04" d="m197 90 43 24q16 14 0 28l-43 24-38-38Z"/></svg>`
+
+/** Both stores, each with a badge. Not links until there is a page to open. */
+export const stores = (badge: string): string =>
+  `<ul class="stores">${[
+    [APPLE, 'App Store'],
+    [PLAY, 'Google Play'],
+  ]
+    .map(([mark, name]) => `<li>${mark}<b lang="en">${name}</b> <span>${badge}</span></li>`)
+    .join('')}</ul>`
+
 /** kete.my on the long number plate, for the top of a page. */
 export const titlePlate = (day: string, night: string): string =>
   `<picture><source srcset="${night}" media="(prefers-color-scheme:dark)"><img class="title-plate" src="${day}" width="1080" height="256" alt="kete.my"></picture>`
