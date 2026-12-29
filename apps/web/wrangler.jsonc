@@ -19,7 +19,7 @@
     // without it. Everything else is a file and runs no code, or is missing, and then
     // comes to the Worker too. A `!` pattern would keep a missing file from it.
     "not_found_handling": "none",
-    "run_worker_first": ["/", "/en/*", "/ms/*", "/zh/*"]
+    "run_worker_first": ["/", "/contact", "/contact/", "/en/*", "/ms/*", "/zh/*"]
   },
   // Prices, the two documents and the 3D drawings come from here.
   "services": [{ "binding": "API", "service": "kete-api" }]

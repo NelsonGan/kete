@@ -9,8 +9,10 @@ import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
 import { copies } from '../src/copy/index.ts'
 import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { BORROWED, isBorrowed } from '../src/model.ts'
+import { contactPage } from '../src/page/contact.ts'
+import { FAVICONS } from '../src/page/frame.ts'
 import { hold } from '../src/page/hold.ts'
-import { type Assets, FAVICONS, lost, page } from '../src/page/page.ts'
+import { type Assets, lost, page } from '../src/page/page.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
 import { LANGUAGES, NAMES, ORIGIN } from '../src/site.ts'
@@ -40,7 +42,7 @@ const url = (path: string, made?: string | Uint8Array): string => {
 }
 
 const { metafile } = await build({
-  entryPoints: [join(root, 'src/client/main.ts')],
+  entryPoints: ['main', 'contact'].map((name) => join(root, `src/client/${name}.ts`)),
   bundle: true,
   splitting: true,
   minify: true,
@@ -52,8 +54,13 @@ const { metafile } = await build({
   absWorkingDir: root,
   metafile: true,
 })
-const script = Object.entries(metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('main.ts'))
-if (!script) throw new Error('No script was built')
+const scriptOf = (name: string): string => {
+  const made = Object.entries(metafile.outputs).find(([, o]) =>
+    o.entryPoint?.endsWith(`client/${name}.ts`),
+  )
+  if (!made) throw new Error(`No ${name} script was built`)
+  return made[0].replace(/^dist/, '')
+}
 
 /** The app icon, from the app. */
 const icon = sharp(join(root, '../mobile/assets/icons/icon.png'))
@@ -88,14 +95,17 @@ const css = readFileSync(join(root, 'src/styles.css'), 'utf8').replace(
 const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
-  script: script[0].replace(/^dist/, ''),
+  script: scriptOf('main'),
   title: [brand('title.webp'), brand('title-night.webp')],
   icon: url('icon.webp', await icon.clone().resize(264).webp({ quality: 88 }).toBuffer()),
   list: url('vehicles.json', JSON.stringify({ ...pack(everyModel, makes), shapes })),
 }
 
-for (const language of LANGUAGES)
-  put(`${language}/index.html`, page(language, copies[language], assets))
+for (const language of LANGUAGES) {
+  const copy = copies[language]
+  put(`${language}/index.html`, page(language, copy, assets))
+  put(`${language}/contact/index.html`, contactPage(language, copy, assets, scriptOf('contact')))
+}
 put('404.html', lost(assets))
 // The two documents come from the API Worker and ask for it by this name.
 put('icon.svg', iconSvg(100))
@@ -105,12 +115,19 @@ for (const size of FAVICONS)
 // Search engines and old links know it by this name.
 put('favicon.png', readFileSync(join(root, 'public/favicon-96.png')))
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
-const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
-  .map(([tag, path]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${ORIGIN}${path}"/>`)
-  .join('')
+const PATHS = ['', 'contact/']
+const entries = PATHS.flatMap((path) => {
+  const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
+    .map(
+      ([tag, start]) =>
+        `<xhtml:link rel="alternate" hreflang="${tag}" href="${ORIGIN}${start}${path}"/>`,
+    )
+    .join('')
+  return LANGUAGES.map((l) => `<url><loc>${ORIGIN}/${l}/${path}</loc>${links}</url>`)
+})
 put(
   'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${LANGUAGES.map((l) => `<url><loc>${ORIGIN}/${l}/</loc>${links}</url>`).join('')}</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.join('')}</urlset>\n`,
 )
 const held = createHash('sha256').update(hold(assets.script)).digest('base64')
 put(

@@ -160,7 +160,24 @@ export const zh: Copy = {
     heading: '报告问题或提功能建议',
     body: '我们在 Discord 服务器上回答问题，也在那里决定接下来做什么。',
     discord: '打开 Discord',
-    email: '账号或付款的问题，请写信到 <a>support@kete.my</a>。',
+    email: '账号或付款的问题，请用<a>联系表格</a>。',
+  },
+
+  write: {
+    title: '联系我们',
+    pageTitle: '联系 Kete',
+    description: '问题、功能建议、账号、付款或隐私，都可以通过表格、邮件或 Discord 联系 Kete。',
+    lede: '问题、功能建议、账号、付款或隐私。',
+    name: '名字',
+    email: '邮箱',
+    message: '内容',
+    placeholder: '发生了什么，您原本以为会怎样',
+    send: '在邮件应用中打开',
+    note: '表格会帮您写好一封邮件，由您发送。本网站不保存您输入的内容。',
+    opened: '请在邮件应用中发送。如果没有打开，请写信到 <a>support@kete.my</a>。',
+    mail: '邮件',
+    chat: 'Discord',
+    chatBody: '报告问题、提功能建议或提问。',
   },
 
   end: {
@@ -174,6 +191,5 @@ export const zh: Copy = {
       '车款资料来自 data.gov.my 的 JPJ 注册数据。地图 © OpenStreetMap 贡献者。本网站不使用 cookie。您选择的车辆和输入的车牌只保存在此浏览器中。',
     privacy: '隐私政策',
     terms: '使用条款',
-    help: '帮助',
   },
 }

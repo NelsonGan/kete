@@ -116,11 +116,13 @@ export default {
     const url = new URL(request.url)
     if (url.hostname.startsWith('www.'))
       return Response.redirect(`${ORIGIN}${url.pathname}${url.search}`, 301)
-    if (url.pathname === '/')
+    // Neither has a page of its own: they lead to the visitor's language.
+    const path = { '/': '', '/contact': 'contact/', '/contact/': 'contact/' }[url.pathname]
+    if (path !== undefined)
       return new Response(null, {
         status: 302,
         headers: {
-          location: `/${languageOf(request.headers.get('accept-language'))}/`,
+          location: `/${languageOf(request.headers.get('accept-language'))}/${path}`,
           vary: 'accept-language',
           'cache-control': 'private, no-store',
         },

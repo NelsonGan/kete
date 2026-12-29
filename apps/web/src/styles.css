@@ -1340,6 +1340,89 @@ details p {
   fill: currentColor;
 }
 
+.write-head h1 {
+  padding-top: 40px;
+}
+.write-head .lede {
+  padding-bottom: 44px;
+}
+.write {
+  padding-top: 44px;
+  padding-bottom: 40px;
+  display: grid;
+  gap: 48px;
+}
+.write form {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.write label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.write :is(input, textarea) {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: inherit;
+  padding: 14px 18px;
+  font: inherit;
+  font-weight: 400;
+}
+.write textarea {
+  resize: vertical;
+  min-height: 180px;
+}
+.write ::placeholder {
+  color: var(--ink3);
+  opacity: 1;
+}
+.write button {
+  border: 0;
+  border-radius: 29px;
+  padding: 16px 28px;
+  background: var(--cta);
+  color: var(--on-cta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.write button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.opened:not(:empty) {
+  margin-top: 14px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px 18px;
+}
+.write h2 {
+  font-size: 24px;
+}
+.write aside p {
+  margin-top: 8px;
+  color: var(--ink2);
+}
+.write aside p + h2 {
+  margin-top: 34px;
+}
+@media (min-width: 1000px) {
+  .write {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 80px;
+  }
+  .write form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .write .wide {
+    grid-column: 1 / -1;
+  }
+}
+
 .end {
   position: relative;
   overflow: hidden;
