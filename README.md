@@ -300,8 +300,7 @@ with a default, and never rename, narrow or require one.
 
 A merge that touches the app also builds iOS and Android, submits them and registers them
 for updates, so a native change needs nothing by hand. iOS goes to TestFlight. Google Play
-puts the build on the internal track as a draft, which someone rolls out in the Play
-Console. Neither is a public release. A merge that changes only the website, the Workers,
+rolls it out to the internal testers. Neither is a public release. A merge that changes only the website, the Workers,
 `scripts/`, `.github/` or a Markdown file builds nothing (`NON_APP_PATHS` in `deploy.yml`).
 
 GitHub drops a build that finds no free Mac within 15 minutes.
