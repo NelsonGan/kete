@@ -11,6 +11,8 @@ export const core = {
   save: '保存',
   next: '下一步',
   cancel: '取消',
+  copy: '复制',
+  copied: '已复制',
   delete: '删除',
   edit: '编辑',
   view: '查看',

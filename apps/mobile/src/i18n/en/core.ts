@@ -6,6 +6,8 @@ export const core = {
   save: 'Save',
   next: 'Next',
   cancel: 'Cancel',
+  copy: 'Copy',
+  copied: 'Copied',
   delete: 'Delete',
   edit: 'Edit',
   view: 'View',

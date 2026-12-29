@@ -14,7 +14,7 @@ export {
 export { DashChart, DayBars, Stairs, StepChart } from './charts'
 export { DatePicker, MonthSwitch } from './DatePicker'
 export { Dial, type DialLabel, QuarterDial } from './Dial'
-export { Field, PickField } from './Field'
+export { Field, PickField, ReadField } from './Field'
 export { FacePanel, OffFace, useFace } from './face'
 export { Icon, type IconName } from './Icon'
 export { Keypad } from './Keypad'
