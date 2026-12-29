@@ -196,6 +196,9 @@ never written here. Joining a Pro garage shares the allowance (`pro`). Only
 the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
 and confirms a purchase or restore.
 
+A photo no model answered about is not counted. One that was answered but could not
+be read is free 20 times a month, and counts after that.
+
 ## The website
 
 `apps/web` is kete.my: a home page and a contact form in each language, under `/en/`, `/ms/`
@@ -279,6 +282,13 @@ Three ways, none with a password: Apple, Google, and a code by email. The app as
 | Email | Nothing more: codes come from `EMAIL_FROM`, on a domain onboarded to Cloudflare Email Service |
 | Google | `GOOGLE_CLIENT_IDS` on the API, `EXPO_PUBLIC_GOOGLE_*` and `GOOGLE_IOS_URL_SCHEME` in EAS |
 | Apple | The Sign in with Apple capability on the App ID. The `APPLE_*` secrets revoke tokens on deletion |
+
+An address can be sent 10 codes and enter 20 wrong ones in a Malaysian day, across
+all its codes. Only a code that was mailed counts as sent, and only one that was compared
+and did not match counts as wrong. Reviewers are never mailed, so only their wrong codes count. The counts are in D1
+under a keyed hash of the address, and the daily cleanup clears earlier days. Past
+either limit the answer is `429 slow_down`, as it is for the limits per minute. Limits
+by network count an IPv6 /64 as one.
 
 ### Secrets
 

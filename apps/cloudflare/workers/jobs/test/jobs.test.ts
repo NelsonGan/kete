@@ -260,11 +260,12 @@ test('cleanup respects ISO and numeric expiry, MYT months and tombstones', async
  INSERT INTO session VALUES ('s','2026-12-31T16:00:00.000Z','t',0,0,null,null,'u');
  INSERT INTO verification VALUES ('v','a','a',${now - 1},0,0),('keep','b','a','2027-01-01T00:00:00Z',0,0);
  INSERT INTO rateLimit VALUES ('r','a',1,${now - 86400001}),('keep','b',1,${now - 86400000});
+ INSERT INTO sign_in_limit VALUES ('a','code_sent','2026-12-31',1),('a','code_sent','2027-01-01',1);
  INSERT INTO garage_invite VALUES ('g','a','b',${now});
  INSERT INTO usage_counter VALUES ('u','scan','2025-11',1),('u','scan','2025-12',1);
  INSERT INTO tombstone VALUES ('g','entry','a',1);`)
-  assert.deepEqual(await cleanup(env, now), { deleted: 5, photos: 0 })
-  for (const table of ['verification', 'rateLimit', 'usage_counter', 'tombstone'])
+  assert.deepEqual(await cleanup(env, now), { deleted: 6, photos: 0 })
+  for (const table of ['verification', 'rateLimit', 'sign_in_limit', 'usage_counter', 'tombstone'])
     assert.equal(env.sql.prepare(`select count(*) n from ${table}`).get()?.n, 1)
 })
 
