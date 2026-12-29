@@ -295,7 +295,8 @@ h1 {
   background: #0b0c0e;
   color: #fff;
   border: 1px solid rgb(255 255 255 / 0.2);
-  overflow: hidden;
+  /* Not hidden, which typing in it would scroll sideways. */
+  overflow: clip;
   font:
     calc(var(--h) * 0.8) / 1 Plate,
     sans-serif;
@@ -371,6 +372,25 @@ h1 {
   gap: 12px;
   cursor: text;
   border-radius: 10px;
+}
+/* On a narrow phone the words beside a plate take two lines, or go under a long one. */
+.tag {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.tag .plate {
+  flex: none;
+  max-width: 100%;
+}
+.tag .hint {
+  flex: 1 1 90px;
+  white-space: normal;
+  line-height: 1.25;
+}
+@media (max-width: 340px) {
+  .tag .plate {
+    --h: 38px;
+  }
 }
 .tag:focus-within .plate {
   outline: 3px solid var(--p-ink);

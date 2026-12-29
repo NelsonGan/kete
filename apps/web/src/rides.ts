@@ -29,17 +29,20 @@ const weekStart = startOfDate(week.date)
 /** Length over height of each picture `scripts/art.ts` drew, by look or by shape. */
 const known: Record<string, number> = aspects
 
-/** One tap away, commonest first with an electric one and a motorcycle near the front. */
+/**
+ * One tap away, commonest first with an electric one and a motorcycle near the front.
+ * No plate is anybody's: JPJ issues no number that begins with a nought.
+ */
 const CHOSEN: [id: string, plate: string][] = [
-  ['perodua-myvi', 'VJY 4827'],
-  ['proton-e-mas-5', 'VQC 5021'],
-  ['yamaha-y15zr', 'VFK 308'],
-  ['proton-saga', 'JXA 2208'],
-  ['perodua-axia', 'PQR 619'],
-  ['honda-ex5', 'KEK 7314'],
+  ['perodua-myvi', 'KETE 048'],
+  ['proton-e-mas-5', 'KETE 052'],
+  ['yamaha-y15zr', 'KETE 030'],
+  ['proton-saga', 'KETE 022'],
+  ['perodua-axia', 'KETE 061'],
+  ['honda-ex5', 'KETE 073'],
 ]
 /** What a vehicle picked from the whole list wears until its owner types theirs. */
-const PLATE = 'VJY 4827'
+const PLATE = 'KETE 012'
 
 function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngine): Ride {
   const look = lookOf(gen, engine)

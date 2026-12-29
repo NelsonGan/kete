@@ -216,12 +216,17 @@ picks, and a receipt of what a month costs that ends where only they know the re
   (`stores` in `src/page/parts.ts`), until the app is in the stores.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
-  who saves data or asks for less motion.
+  who saves data or asks for less motion. A car kept from the last visit that has no
+  still of its own loads its drawing at once, except for a visitor who saves data.
 - `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
   over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
   the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
+- The vehicle, its year, engine and paint, and a typed plate stay in the browser's
+  `localStorage` (`src/client/saved.ts`) and are there on the next visit. They are never
+  sent. Until a plate is typed the page shows a made-up one, `KETE 0` and two digits:
+  JPJ issues no number that begins with a nought, so it is never somebody's.
 - No cookies, no analytics, and nothing loaded from another address. A configuration
   rule on the zone keeps Cloudflare from adding its own analytics script.
 
