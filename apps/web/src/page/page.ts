@@ -6,7 +6,7 @@ import { KM, monthOfDriving, needleAt, scaleOf, suppliesFor, vehicleHeight } fro
 import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
-import { attribute, barcode, dial, icon, logo, plate, titlePlate } from './parts.ts'
+import { attribute, barcode, dial, icon, logo, plate, stores, titlePlate } from './parts.ts'
 import { panelColor } from './theme.ts'
 
 /** With only their own brands, or the page would carry the names of all of them. */
@@ -151,7 +151,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <div class="words">
 <h1>${copy.heading}</h1>
 <p class="lede">${copy.lede}</p>
-<p class="soon">${copy.soon}</p>
+${stores(copy.storeLines, copy.storeBadge)}
 </div>
 <section class="gauge" aria-label="${attribute(copy.heading)}">
 <label class="tag">${plate(`<span class="letters"><span data-plate>${ride.plate}</span><input id="plate" type="text" value="${ride.plate}" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="${d.plate}"></span>`)}<span class="hint">${icon('pencil-simple-fill')}${d.plateHint}</span></label>
@@ -261,7 +261,7 @@ ${barcode(ride.plate)}
 
 <section class="wrap"><div class="end" data-face="kuning">
 <img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
-<h2>${copy.end.heading}</h2><p>${copy.end.body}</p><a class="button" href="#main">${copy.end.top}</a>
+<h2>${copy.end.heading}</h2>${stores(copy.storeLines, copy.storeBadge)}<a class="button" href="#main">${copy.end.top}</a>
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${vehicleHeight(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
 

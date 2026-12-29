@@ -10,6 +10,8 @@ export const ms: Copy = {
   heading: 'Lihat kos kenderaan anda sebulan',
   lede: 'Aplikasi untuk kereta, motor dan EV di Malaysia.',
   soon: 'Akan datang ke iPhone dan Android',
+  storeBadge: 'Akan datang',
+  storeLines: ['Muat turun di', 'Dapatkan di'],
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
   sen: 'sen',
@@ -162,8 +164,7 @@ export const ms: Copy = {
   },
 
   end: {
-    heading: 'Akan datang ke iPhone dan Android',
-    body: 'Pautan muat turun akan ada di halaman ini.',
+    heading: 'Kete untuk iPhone dan Android',
     top: 'Tukar kenderaan',
   },
   foot: {

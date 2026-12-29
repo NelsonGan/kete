@@ -72,6 +72,16 @@ test('no placeholder is left unfilled, and nothing links to a store', () => {
   }
 })
 
+test('both stores are shown twice, each with its badge', () => {
+  for (const { copy, html } of pages)
+    for (const store of ['App Store', 'Google Play'])
+      assert.equal(
+        html.split(`${store}</b></div> <span>${copy.storeBadge}</span>`).length,
+        3,
+        store,
+      )
+})
+
 test('nothing is loaded from anywhere else', () => {
   for (const { html } of pages)
     for (const [, url] of html.matchAll(/(?:src|srcset)="([^"]+)"/g))

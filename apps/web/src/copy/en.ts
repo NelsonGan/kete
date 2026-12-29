@@ -10,7 +10,12 @@ export const en = {
   languages: 'Language',
   heading: 'See what your vehicle costs a month',
   lede: 'An app for cars, motorcycles and EVs in Malaysia.',
+  /** On the picture a shared link shows. The page has the two stores instead. */
   soon: 'Coming to iPhone and Android',
+  /** The badge on each store. */
+  storeBadge: 'Coming soon',
+  /** Above the name of each store. */
+  storeLines: ['Download on the', 'Get it on'] as [apple: string, google: string],
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   sen: 'sen',
@@ -163,8 +168,7 @@ export const en = {
   },
 
   end: {
-    heading: 'Coming to iPhone and Android',
-    body: 'The store links will be on this page.',
+    heading: 'Kete for iPhone and Android',
     top: 'Change the vehicle',
   },
   foot: {
