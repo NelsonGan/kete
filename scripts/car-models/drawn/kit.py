@@ -17,6 +17,10 @@ through their points. Everything else is straight edges with rounded corners. A 
 value "c" makes a point a sharp corner, and a number is that corner's radius in pixels.
 
     size        [length, width without mirrors, height] in mm.   tyre  its radius in mm
+    open        a car with its roof down: rail, the height its cabin is cut off at, belt, a
+                line along the tops of the doors, hood and dash, where the folded roof
+                ends and the dashboard starts, seat [x, share of the half width], hoop
+                its height. The outline still has the roof, which holds the windscreen
     bed         a pickup's load bed, [x of its tail end, x of the back of the cab]
     wrap        how far round the sides the front and rear glass curve, [2.6, 1] percent
     nose, tail  how square the car is from above, 0.5 round to 0.95 a box
@@ -342,6 +346,7 @@ def glazing(car):
         "size": car["size"],
         "mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100],
         "plates": [car["front"].get("plate"), car["rear"].get("plate")],
+        **({"open": car["open"]} if "open" in car else {}),
         "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
     }
     # How high the side windows reach all along the car, with the seal round them.

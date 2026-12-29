@@ -464,6 +464,122 @@ def load_bed(mesh, edge, cab, rail, top, sign):
             lay([[[back(z0), floor + y0, z0], [front, floor + y0, z0]], [[back(z1), floor + y1, z1], [front, floor + y1, z1]]], [0, 1, 1.6 * lean], True)
 
 
+# Where in the picture the colour of an open car's seats is kept.
+SWATCH = (0.36, 5 / 6)
+
+
+def rail_start(limits, levels, rail):
+    """How far from the tail an open car's cockpit begins, as a share of its length."""
+    return float(np.interp(rail, levels, limits[:, 0]))
+
+
+def shut(shape, opened, limits, levels):
+    """The part of a side view that an open car does not have: its roof and the side
+    windows, as far as the back of the windscreen pillar."""
+    h, w = shape
+    high = 1 - np.arange(h)[:, None] / h
+    x = np.arange(w)[None] / w
+    belt = np.interp(x * 100, *np.transpose(opened["belt"])) / 100
+    glass = np.interp(high, levels, limits[:, 1]) - 0.045
+    return (high > belt + 0.01) & (x > rail_start(limits, levels, opened["rail"] / 100)) & (x < glass) | (high > 0.965)
+
+
+def cockpit(mesh, edge, header, spec, L, H, sign, swatch):
+    """What is inside an open car: the roof folded behind the seats, a dark tub with the
+    dashboard at its front, a seat with its hoop, and the frame over the windscreen.
+
+    `edge` runs along the top of the body from the middle of the tail to the windscreen
+    pillar, and `header` along the top of the glass out to that pillar.
+    """
+    at = lambda share: (share / 100 - 0.5) * L
+    hood, dash = at(spec["hood"]), at(spec["dash"])
+
+    def lay(p, dark=1.0, kind=4, uv=None):
+        p = np.array(p, float)
+        p[..., 2] *= sign
+        dy, dx = np.gradient(p, axis=(0, 1))
+        normals = np.cross(dx, dy)
+        normals *= np.where(normals[..., 1:2] < 0, -1, 1)
+        normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-6)
+        uv = np.zeros((*p.shape[:2], 2)) + (0 if uv is None else uv)
+        mesh.grid(p, uv, kind, dark, 0, normals)
+
+    # Across the car at every point of the edge, and wherever the floor changes height.
+    along = np.maximum.accumulate(edge[:, 0])
+    steps = [hood - 1, hood + 1, dash - 90, dash, dash + 60]
+    more = [x for x in steps if along[0] < x < along[-1]]
+    rows = np.array(
+        [*edge, *[[x, *(np.interp(x, along, edge[:, i]) for i in (1, 2))] for x in more]]
+    )
+    rows = rows[np.argsort(np.maximum(rows[:, 0], along[0]), kind="stable")]
+    out = []
+    for x, y, z in rows:
+        if x < hood:
+            floor = y + 14
+        else:
+            floor = np.interp(x, [dash - 90, dash, dash + 60], [0.36 * H, y - 60, y + 4])
+        lip = max(z - 45, 0)
+        out.append([[x, floor, lip * t] for t in (0, 0.5, 0.94, 1)] + [[x, y + 5, lip], [x, y, z]])
+    lay(out)
+
+    # A seat: a cushioned back that narrows into its headrest.
+    middle, turn = spec["seat"][1] / 100, np.linspace(0, 2 * np.pi, 15)
+    high = np.array([0.36, 0.5, 0.66, 0.73, 0.79, 0.84, 0.885, 0.91, 0.915]) * H
+    wide = np.array([225, 240, 235, 205, 150, 128, 118, 80, 0])
+    deep = np.array([85, 80, 70, 62, 52, 48, 44, 28, 0])
+    round_ = lambda v: np.sign(v) * abs(v) ** 0.62
+    centre = middle * edge[:, 2].max()
+    lean = at(spec["seat"][0]) - 0.2 * (high - high[0])
+    lay(
+        np.stack(
+            [
+                lean[:, None] + deep[:, None] * round_(np.cos(turn)),
+                np.repeat(high[:, None], len(turn), 1),
+                centre + wide[:, None] * round_(np.sin(turn)),
+            ],
+            axis=2,
+        ),
+        0,
+        3,
+        swatch,
+    )
+
+    def tube(path, thick, across):
+        """A bar along a path. `across` is the way its first side faces."""
+        path = np.array(path, float)
+        run = np.gradient(path, axis=0)
+        run /= np.maximum(np.linalg.norm(run, axis=1, keepdims=True), 1e-6)
+        second = np.cross(run, across)
+        a = np.linspace(0, 2 * np.pi, 7)[None, :, None]
+        lay(path[:, None] + thick * (np.cos(a) * np.array(across) + np.sin(a) * second[:, None]))
+
+    arch = np.linspace(0, np.pi, 11)
+    hoop = at(spec["seat"][0]) - 0.2 * 0.5 * H - 75
+    foot = np.interp(hoop, along, edge[:, 1])
+    tube(
+        np.c_[
+            np.full(11, hoop),
+            foot + (spec["hoop"] / 100 * H - foot) * np.sin(arch) ** 0.5,
+            centre - 165 * np.cos(arch),
+        ],
+        20,
+        [1, 0, 0],
+    )
+    tube(header, 17, [1, 0, 0])
+    # Malaysian cars are driven from the right, which is the side with a positive z.
+    if sign > 0:
+        ring = np.linspace(0, 2 * np.pi, 15)
+        tube(
+            np.c_[
+                dash - 130 - 60 * np.cos(ring),
+                0.715 * H + 165 * np.cos(ring),
+                centre + 178 * np.sin(ring),
+            ],
+            13,
+            [0.94, 0.34, 0],
+        )
+
+
 def build(row, sheet, path):
     s, f, b, t = crop(sheet)
     t, tm = t
@@ -512,6 +628,11 @@ def build(row, sheet, path):
         levels = np.unique(
             np.r_[levels, rail + np.array([-0.022, -0.004, 0.002, 0.006, 0.019, 0.021, 0.034])]
         )
+    opened = told.get("open")
+    if opened:
+        # Everything over the doors comes off at this height but the windscreen.
+        rail = opened["rail"] / 100
+        levels = np.unique(np.r_[levels, rail - 0.001, rail])
     limits = nd.gaussian_filter1d(bounds(mask).astype(float), h * 0.008, axis=0)
     limits = limits[np.clip(((1 - levels) * h).astype(int), 2, h - 3)] / w
     if pickup:
@@ -674,6 +795,35 @@ def build(row, sheet, path):
         strip = np.interp(ring[:, :, 3], np.linspace(0, 1, w), over)
         ring[:, :, 4] += (strip - ring[:, :, 4]) * lift
         gap = None
+        if opened:
+            belt = np.interp(p[:, :, 0] / L * 100 + 50, *np.transpose(opened["belt"])) / 100
+            last = np.searchsorted(levels, rail) + 1
+            # The front part of the ring runs from the doors round to the middle of the
+            # nose. The windscreen is from the pillar on.
+            pillar = p.shape[1] - 10
+            low = np.arange(len(p))[:, None] <= last
+            body = low & (np.arange(p.shape[1]) < pillar)
+            sunk = body & (tall > belt)
+            p[:, :, 1] = np.where(sunk, belt * H, p[:, :, 1])
+            # The tops of the doors are paint, whatever stands there on a closed car.
+            ring[:, :, 4] = np.where(sunk, 1 - belt + 0.045, ring[:, :, 4])
+            for i in (5, 6):
+                ring[:, :, i] = np.where(sunk & (p[:, :, 0] > (rail_start(limits, levels, rail) - 0.5) * L), 0, ring[:, :, i])
+            normal = np.where(sunk[..., None], [0, 1, 0], normal)
+            gap = np.zeros((len(p) - 1, p.shape[1] - 1), bool)
+            gap[last:, : pillar] = True
+            top_row = np.searchsorted(levels, 0.951)
+            gap[top_row:] = True
+            cockpit(
+                mesh,
+                p[last, : pillar + 1] * [1, 1, sign],
+                p[top_row, pillar:] * [1, 1, sign],
+                opened,
+                L,
+                H,
+                sign,
+                SWATCH,
+            )
         if pickup:
             # From the body up to the cab there is nothing but the bed.
             gap = np.zeros((len(p) - 1, p.shape[1] - 1), bool)
@@ -703,6 +853,11 @@ def build(row, sheet, path):
 
     pt = pt[rows[0] : rows[-1] + 1]
     atlas = material(lay(rgb, f, b, t), lay(ps, pf, pb, pt).mean(2) / 255)
+    if opened:
+        # Under the roof that is not there, overhead has room for the colour of the seats.
+        y, x = int(SWATCH[1] * len(atlas)), int(SWATCH[0] * atlas.shape[1])
+        atlas[y - 14 : y + 15, x - 14 : x + 15] = (74, 76, 80, 255)
+        mask = mask & ~shut(mask.shape, opened, limits, levels)
     plates = [
         plate_place(f_, limits, levels, floor, L, H, W, True, told["plates"][0]),
         plate_place(b_, limits, levels, floor, L, H, W, False, told["plates"][1]),

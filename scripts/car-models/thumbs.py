@@ -41,7 +41,7 @@ import {readFileSync} from 'node:fs'
 import {PAINTS} from './packages/shared/src/schema.ts'
 const out={}
 for(const m of JSON.parse(readFileSync('packages/data/src/catalogue.json','utf8')).models)
- for(const g of m.gens)out[g.look]??=PAINTS[m.paint]
+ for(const g of m.gens)for(const {look} of [g,...g.engines])if(look)out[look]??=PAINTS[m.paint]
 console.log(JSON.stringify(out))
 """
 WIDE = 288

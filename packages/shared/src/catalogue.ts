@@ -216,7 +216,12 @@ export function corrected<
   const model = was?.model.id === next.model.id
   const fuel = model && burns(was.engine.power) === burns(next.engine.power)
   const power = model && was.engine.power === next.engine.power
-  const engine = power && was.engine.label === next.engine.label
+  // Another roof is not another engine.
+  const roof =
+    was?.gen.look === next.gen.look &&
+    lookOf(was.gen, was.engine) !== lookOf(next.gen, next.engine) &&
+    was.engine.cc === next.engine.cc
+  const engine = power && (roof || was.engine.label === next.engine.label)
   const pick = <K extends 'grade' | 'tank_ml' | 'saloon' | 'cc' | 'motor_kw' | 'battery_wh'>(
     key: K,
     same: boolean,
