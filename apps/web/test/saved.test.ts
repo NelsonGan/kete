@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { keep, recall } from '../src/client/saved.ts'
+import { keep, keepShown, recall, recallShown } from '../src/client/saved.ts'
+import { pack, unpack } from '../src/list.ts'
+import { everyModel, makes } from '../src/rides.ts'
 
 function browser(value?: string) {
   const items = new Map(value === undefined ? [] : [['kete.vehicle', value]])
@@ -37,4 +39,44 @@ test('a browser that refuses storage still gets the page', () => {
   }
   assert.deepEqual(recall(refuse), {})
   keep({ car }, refuse)
+})
+
+test('a kept car brings its own figures and picture, and only its own', () => {
+  const all = unpack(pack(everyModel, makes))
+  const mine = { ...car, id: 'mazda-mx-5', year: 2020, engine: '2.0 soft top' }
+  const drawn = { of: 'it', aspect: 3, src: 'data:image/webp;base64,AA' }
+  const at = browser()
+  assert.equal(recallShown(mine, at), null)
+  keepShown({ list: '/a.json', packed: all.only(mine.id), drawn }, at)
+  const back = recallShown(mine, at)
+  assert.equal(back?.list, '/a.json')
+  assert.deepEqual(back?.drawn, drawn)
+  assert.deepEqual(
+    back?.from.ride(mine.id, mine.year, mine.engine),
+    all.ride(mine.id, mine.year, mine.engine),
+  )
+  assert.equal(recallShown(car, at), null)
+  keepShown(
+    { list: '/a.json', packed: all.only(mine.id), drawn: { ...drawn, src: 'https://a.b/c' } },
+    at,
+  )
+  assert.equal(recallShown(mine, at)?.drawn, undefined)
+})
+
+test('figures that are not as they were written are left out', () => {
+  for (const bad of [
+    '',
+    'null',
+    '[]',
+    '{',
+    '{"packed":{}}',
+    '{"packed":{"models":[["proton-saga"]]}}',
+  ]) {
+    const items = { getItem: () => bad } as unknown as Storage
+    assert.equal(
+      recallShown(car, () => items),
+      null,
+      bad,
+    )
+  }
 })

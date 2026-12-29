@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { copies } from '../src/copy/index.ts'
+import { hold } from '../src/page/hold.ts'
 import { page } from '../src/page/page.ts'
 import { rides } from '../src/rides.ts'
 import { LANGUAGES, NAMES } from '../src/site.ts'
@@ -92,4 +93,13 @@ test('every vehicle on the page has its three pictures', () => {
   for (const { look } of rides)
     for (const size of ['1000', '640', 'thumb'])
       assert.ok(readFileSync(file(`cars/${look}-${size}.webp`)).length > 500, look)
+})
+
+test('the first paint is held before the body, for the script the page runs', () => {
+  for (const { html } of pages) {
+    const at = html.indexOf(`<script>${hold(assets.script)}</script>`)
+    assert.ok(at > 0 && at < html.indexOf('<body>'))
+    // Written whole, it would end the script it is in.
+    assert.equal(hold(assets.script).includes('</script>'), false)
+  }
 })

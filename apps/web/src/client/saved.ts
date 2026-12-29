@@ -1,4 +1,6 @@
 import { formatPlate } from '@kete/shared'
+import { type Listed, type Packed, unpack } from '../list.ts'
+import { KEPT } from '../page/hold.ts'
 
 /** The vehicle a visitor chose, and what they chose about it. */
 export interface SavedCar {
@@ -13,7 +15,9 @@ export interface Saved {
   plate?: string
 }
 
-const KEY = 'kete.vehicle'
+const KEY = KEPT
+/** Apart from the choice, so that a full storage loses only this. */
+const SHOWN = 'kete.shown'
 
 function carOf(value: unknown): SavedCar | undefined {
   const { id, year, engine, paint } = (value ?? {}) as Partial<Record<keyof SavedCar, unknown>>
@@ -39,5 +43,46 @@ export function keep(part: Saved, at: () => Storage = () => localStorage) {
     at().setItem(KEY, JSON.stringify({ ...recall(at), ...part }))
   } catch {
     // Storage is off or full. The page works without it.
+  }
+}
+
+/** The vehicle as it was last drawn, side on. */
+export interface Drawn {
+  /** All that was chosen, the plate too: for anything else it is the wrong picture. */
+  of: string
+  aspect: number
+  src: string
+}
+/** What puts the kept car on the page at once, before anything is fetched. */
+export interface Shown {
+  /** The list its figures came from, which has another address when they change. */
+  list: string
+  packed: Packed
+  drawn?: Drawn
+}
+
+/** The car's own figures and picture. Nothing when they are not of this car, or not sound. */
+export function recallShown(
+  car: SavedCar,
+  from: () => Storage = () => localStorage,
+): (Omit<Shown, 'packed'> & { from: Listed }) | null {
+  try {
+    const { list, packed, drawn } = JSON.parse(from().getItem(SHOWN) ?? 'null') as Shown
+    const listed = unpack(packed)
+    const { goes, width } = listed.ride(car.id, car.year, car.engine)
+    if (!(goes > 0 && width > 0)) return null
+    const sound =
+      typeof drawn?.of === 'string' && drawn.aspect > 0 && /^data:image\//.test(drawn.src)
+    return { list: String(list), from: listed, drawn: sound ? drawn : undefined }
+  } catch {
+    return null
+  }
+}
+
+export function keepShown(shown: Shown, at: () => Storage = () => localStorage) {
+  try {
+    at().setItem(SHOWN, JSON.stringify(shown))
+  } catch {
+    // The car comes back all the same, only later.
   }
 }
