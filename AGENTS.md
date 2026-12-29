@@ -36,7 +36,7 @@ Biome, the repo rules in `scripts/repo-rules.test.mjs` and the native fingerprin
   to `main` does all three, and one that touches the app also submits it to TestFlight
   and Play's internal testers, so never merge or push to `main` unasked.
 - **Never push an over-the-air update unasked**, and never dispatch `deploy.yml` with
-  `ota` or `production`, or `ota.yml`.
+  `ota` or `production`, `ota.yml` or `ota-promote.yml`.
 - **Kete is not a government app.** No JPJ, MyJPJ or BUDI95 in the name or icon, no
   official logos, and never ask for a government login. The BUDI figure is an estimate
   wherever it is shown.
