@@ -92,13 +92,73 @@ export interface CareJob {
   motorcycle?: { km?: number; months?: number; price?: [number, number] }
 }
 
+/**
+ * What a maker publishes for servicing one of its cars, visit by visit, packed
+ * small. `serviceSheet` in services.ts opens one up.
+ */
 export interface ServicePriceList {
   make: string
-  model?: string
+  model: string
+  /** Which version, as the maker words it. Empty when there is only one. */
+  name: string
   from?: number
-  everyKm?: number
+  to?: number
+  cc?: number
+  power?: Power
+  /** Left out for a car. */
+  kind?: 'motorcycle'
+  /** Only where a maker charges more across the sea. */
+  region?: 'peninsular' | 'east'
+  /** Jobs that are charged on top of these totals when they fall due. */
+  extra?: string[]
+  /** The maker has a sheet for another version of it that could not be read. */
+  unsure?: true
+  /** The day the maker says the prices are from. */
   date?: string
-  visits: { km: number; sen: number; items?: string[] }[]
+  /** The prices leave service tax out, or do not say. */
+  noTax?: true
+  source: string
+  /** Name, the app's own job for it, and price in sen when the maker prints one. */
+  parts: [string, string | null, number | null][]
+  /** Total, which parts, then labour, tax and package discount in sen. */
+  bills: [number, number[], number?, number?, number?][]
+  /** Kilometres, months, and which bill. */
+  visits: [number, number | null, number][]
+}
+
+/** Servicing sold for some years at one price, from makers that print no price a visit. */
+export interface ServicePlan {
+  make: string
+  model: string
+  name: string
+  sen: number
+  /** How many services, where the maker says. */
+  services?: number
+  /** It covers from here, for a plan that follows the free years. */
+  fromKm?: number
+  toKm?: number
+  /** The age of the car, or of the plan, when it ends. Whichever comes first. */
+  months?: number
+  from?: number
+  to?: number
+  cc?: number
+  power?: Power
+  /** `mainland` leaves Langkawi out. */
+  region?: 'peninsular' | 'east' | 'mainland'
+  /** Who may buy it: before the free years end, or only while the car is new. */
+  only?: 'beforeFreeEnds' | 'new'
+  /** The app's own jobs for what is replaced. */
+  jobs?: string[]
+  noTax?: true
+  date?: string
+  source: string
+}
+
+export interface ServicePrices {
+  /** The day the lists were last read off the makers' sites. */
+  checked: string
+  lists: ServicePriceList[]
+  plans: ServicePlan[]
 }
 
 export interface CityToll {

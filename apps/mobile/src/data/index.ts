@@ -38,6 +38,7 @@ export {
   claimedFor,
   jobsFor,
   loadCatalogue,
+  loadServicePrices,
   useDriver,
   useGauge,
   useQuota,

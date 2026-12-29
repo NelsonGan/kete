@@ -1,4 +1,3 @@
-import { servicePrices } from '@kete/data'
 import {
   dateOf,
   type Entry,
@@ -10,6 +9,7 @@ import {
   formatRm,
   formatSen,
   marketCost,
+  officialService,
   tripClaim,
   type Vehicle,
 } from '@kete/shared'
@@ -18,7 +18,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, View } from 'react-native'
-import { useEntry, useMediaUri, usePeople, useQuota, useSummary, useVehicle } from '@/data'
+import {
+  loadServicePrices,
+  useEntry,
+  useMediaUri,
+  usePeople,
+  useQuota,
+  useSummary,
+  useVehicle,
+} from '@/data'
 import { FORM } from '@/features/log/draft'
 import { ReminderOffer } from '@/features/reminders/Offer'
 import { useWords } from '@/features/words'
@@ -286,7 +294,11 @@ function Record({ entry, vehicle }: { entry: Entry; vehicle: Vehicle }) {
   const { title, detail } = words.entry(entry)
   const date = dateOf(entry.at)
   const care = entry.kind === 'care' ? entry.detail : null
-  const list = care?.service_km ? listPrice(vehicle, care.service_km) : null
+  const official = care?.service_km
+    ? officialService(vehicle, care.service_km, loadServicePrices().lists)
+    : null
+  // A bill has tax in it. Against a price without, an honest one would look dear.
+  const list = official && !official.noTax ? official.sen : null
   const gap = list !== null ? entry.amount_sen - list : 0
   return (
     <Screen
@@ -431,23 +443,6 @@ function Claimed({ trip }: { trip: EntryOf<'work'> }) {
       ) : null}
     </>
   )
-}
-
-/** What the maker says this service costs, for a model whose list we have. */
-function listPrice(vehicle: Vehicle, km: number): number | null {
-  const lists = servicePrices.filter(
-    (s) =>
-      s.make === vehicle.make &&
-      (!s.model ||
-        (vehicle.model ?? '')
-          .toLowerCase()
-          .startsWith((s.model.split(' ')[0] ?? '').toLowerCase())) &&
-      (!s.from || !vehicle.year || vehicle.year >= s.from),
-  )
-  const litres = vehicle.cc ? (vehicle.cc / 1000).toFixed(1) : null
-  const list =
-    lists.find((s) => litres && s.model?.includes(litres)) ?? (lists.length === 1 ? lists[0] : null)
-  return list?.visits.find((v) => v.km === km)?.sen ?? null
 }
 
 function Photos({ entry }: { entry: Entry }) {

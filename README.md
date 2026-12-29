@@ -415,9 +415,35 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | BUDI95 quota | The Ministry of Finance's rules. What is left is an estimate, and labelled as one |
 | Road tax | JPJ's published bands, by engine or motor and by region, including Langkawi and Labuan |
 | Vehicles | JPJ registrations on data.gov.my |
-| Service intervals and list prices | The makers' published schedules |
+| Service intervals | The makers' published schedules |
+| Service prices | The makers' own price lists and nobody else's. See below |
 | Places and the map | © OpenStreetMap contributors |
 | Weather | MET Malaysia, on data.gov.my |
+
+### Service prices
+
+**Care → Official service prices** shows what a car's maker charges at each service,
+what is replaced, and the parts, labour and tax, so a driver can hold a bill against it.
+It covers Perodua, Proton, Honda, Toyota, Nissan, Mitsubishi, Hyundai, Volkswagen, Isuzu,
+Chery, Omoda, Jaecoo, GWM, MG, GAC, Aion and Zeekr, and Kawasaki motorcycles. Mazda, BYD,
+Kia and Subaru publish only what some years of servicing cost, so those show as plans.
+A maker that publishes neither is not in it.
+
+- **Only a maker's or its distributor's own site counts**, and a test holds the list of
+  them. A dealer's copy does not: `perodua.com` is a dealer, Perodua is `perodua.com.my`.
+- **No price is typed in.** `uv run scripts/service-prices/fetch.py <empty folder>` in
+  `packages/data` downloads the lists (on a Mac, for the sheets that have to be read as
+  pictures), `read.py <folder>` turns them into `research/service-prices.json`, and
+  `pnpm data:build` packs that for the app. Toyota's month is set at the top of `fetch.py`.
+- **A visit's lines are kept only when they add up to the total the maker printed.** If
+  not, only the total is shown. A sheet read as a picture is stricter: every visit has to
+  add up in one of three readings, or the sheet is left out. `read.py` names every sheet it left out.
+- `more.py` reads the makers with a layout of their own, and the plans.
+- `cars.py` says which car a sheet is for. Its years, fuel and engine decide
+  which list comes first, and whether a price may be named without asking.
+- The app names one price beside a reminder or on a bill only when every list that fits
+  the car has that visit and agrees on it, nothing is charged on top, and it is not free
+  for the first owner. Otherwise the driver picks the version.
 
 A rate that changes goes into the research with its source, then `pnpm data:build`.
 The app also asks the API for newer rates, so a change does not wait for an update.

@@ -179,29 +179,59 @@ const care = Object.entries(JOBS).flatMap(([id, sources]) => {
 })
 writeFileSync(out('care'), lines(care))
 
-/** Makers' published prices per visit, so a driver knows what a fair bill is. */
-const jobOf = new Map(Object.entries(JOBS).flatMap(([id, s]) => s.map((source) => [source, id])))
-const servicePrices = service.schedules
-  .filter((s) => s.milestones?.some((m) => m.listPriceSen))
-  .map((s) =>
-    known({
-      make: s.for.make,
-      model: s.for.model,
-      from: s.for.yearFrom,
-      everyKm: s.everyKm,
-      date: s.priceDate,
-      visits: s.milestones
-        .filter((m) => m.listPriceSen)
-        .map((m) =>
-          known({
-            km: m.km,
-            sen: m.listPriceSen,
-            items: m.items ? [...new Set(m.items.map((i) => jobOf.get(i)).filter(Boolean))] : null,
-          }),
-        ),
-    }),
-  )
-writeFileSync(out('service-prices'), lines(servicePrices))
+/**
+ * Makers' own price lists, read off their documents by service-prices/read.py.
+ * The same visit comes round many times, so each different bill is kept once.
+ */
+const official = read('service-prices')
+const makes = new Map(
+  JSON.parse(readFileSync(out('catalogue'), 'utf8')).makes.map((m) => [m.id, m.name]),
+)
+/** `1.5S/1.5G/1.5E` is one size of engine. `1.3E/1.5G` does not say which. */
+const ccOf = (name) => {
+  const sizes = new Set(name.match(/\d\.\d(?=\D|$)/g))
+  return sizes.size === 1 ? Math.round(Number([...sizes][0]) * 1000) : undefined
+}
+const serviceLists = official.lists.map((list) => {
+  const parts = new Map()
+  const bills = new Map()
+  const once = (map, value) => {
+    const key = JSON.stringify(value)
+    if (!map.has(key)) map.set(key, map.size)
+    return map.get(key)
+  }
+  const visits = list.visits.map((v) => {
+    const lines = v.parts.map((p) => once(parts, [p.name, p.job, p.sen || null]))
+    const rest = [v.labourSen ?? 0, v.taxSen ?? 0, v.offSen ?? 0]
+    while (rest.at(-1) === 0) rest.pop()
+    return [v.km, v.months, once(bills, [v.sen, lines, ...rest])]
+  })
+  const values = (map) => [...map.keys()].map((k) => JSON.parse(k))
+  return known({
+    make: makes.get(list.make),
+    model: list.model,
+    name: list.variant ?? '',
+    from: list.from,
+    to: list.to,
+    cc: list.cc ?? ccOf(list.variant ?? ''),
+    power: list.power,
+    kind: list.kind,
+    region: list.region,
+    date: list.asOf,
+    noTax: list.taxIncluded ? null : true,
+    extra: list.extra,
+    unsure: list.unsure,
+    source: list.source,
+    parts: values(parts),
+    bills: values(bills),
+    visits,
+  })
+})
+const plans = official.plans.map((plan) => known({ ...plan, make: makes.get(plan.make) }))
+writeFileSync(
+  out('service-prices'),
+  `{"checked": "${official.readOn}", "lists": ${lines(serviceLists).trimEnd()}, "plans": ${lines(plans).trimEnd()}}\n`,
+)
 
 // --- Highways ----------------------------------------------------------------
 
@@ -276,5 +306,5 @@ for (const area of [
 writeFileSync(out('weather-areas'), lines(areas.sort((a, b) => a.id.localeCompare(b.id))))
 
 console.log(
-  `${care.length} jobs, ${servicePrices.length} price lists, ${areas.length} weather areas`,
+  `${care.length} jobs, ${serviceLists.length} price lists, ${plans.length} plans, ${areas.length} weather areas`,
 )

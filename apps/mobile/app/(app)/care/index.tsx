@@ -1,10 +1,19 @@
-import { careJobs, servicePrices } from '@kete/data'
-import { type CareStatus, dateOf, formatRmShort, SERVICE, type Vehicle } from '@kete/shared'
+import { careJobs } from '@kete/data'
+import {
+  type CareStatus,
+  dateOf,
+  formatRmShort,
+  officialService,
+  SERVICE,
+  serviceListsFor,
+  servicePlansFor,
+  type Vehicle,
+} from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useEntries, useSummary } from '@/data'
+import { loadServicePrices, useEntries, useSummary } from '@/data'
 import { CareCard, CareLine } from '@/features/care/CareCard'
 import { Parts } from '@/features/care/Parts'
 import { useThisVehicle } from '@/features/useThisVehicle'
@@ -21,6 +30,7 @@ import {
   Screen,
   Section,
   Text,
+  Tile,
   TopBar,
 } from '@/ui'
 
@@ -41,6 +51,10 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
   const pressing = rest.filter((c) => c.urgency !== 'later')
   const later = rest.filter((c) => c.urgency === 'later')
   const price = useMemo(() => (first ? usualPrice(vehicle, first) : null), [vehicle, first])
+  const official = useMemo(() => {
+    const { lists, plans } = loadServicePrices()
+    return serviceListsFor(vehicle, lists).length + servicePlansFor(vehicle, plans).length > 0
+  }, [vehicle])
   return (
     <Screen
       face={vehicle.face === 'kuning' ? 'perak' : vehicle.face}
@@ -63,7 +77,12 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
           {price ? (
             <Text variant="caption" tone="ink2" style={{ paddingHorizontal: 6, marginTop: -4 }}>
               {price.list
-                ? `${t('care.listPrice')} ${formatRmShort(price.from)}`
+                ? [
+                    `${t('care.listPrice')} ${formatRmShort(price.from)}`,
+                    price.noTax && t('care.noTax'),
+                  ]
+                    .filter(Boolean)
+                    .join('. ')
                 : `${t('care.usually')} ${formatRmShort(price.from)} – ${formatRmShort(price.to)}`}
             </Text>
           ) : null}
@@ -87,6 +106,18 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
               <CareLine status={status} onPress={() => open(status)} />
             </View>
           ))}
+        </Card>
+      ) : null}
+      {official ? (
+        <Card className="py-1">
+          <Row
+            start={<Tile icon="coins-fill" />}
+            title={t('care.prices')}
+            chevron
+            onPress={() =>
+              router.push({ pathname: '/care/prices', params: { vehicle: vehicle.id } })
+            }
+          />
         </Card>
       ) : null}
       <Button
@@ -131,18 +162,11 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
 function usualPrice(
   vehicle: Vehicle,
   status: CareStatus,
-): { from: number; to: number; list: boolean } | null {
+): { from: number; to: number; list: boolean; noTax?: boolean } | null {
   const { item } = status.reminder
   if (item === SERVICE && status.milestoneKm) {
-    const litres = vehicle.cc ? (vehicle.cc / 1000).toFixed(1) : null
-    const list = servicePrices.find(
-      (s) =>
-        s.make === vehicle.make &&
-        (!s.model || (vehicle.model ?? '').startsWith(s.model.split(' ')[0] ?? '')) &&
-        (!s.model || !litres || !/\d\.\d/.test(s.model) || s.model.includes(litres)),
-    )
-    const visit = list?.visits.find((v) => v.km === status.milestoneKm)
-    if (visit) return { from: visit.sen, to: visit.sen, list: true }
+    const visit = officialService(vehicle, status.milestoneKm, loadServicePrices().lists)
+    if (visit) return { from: visit.sen, to: visit.sen, list: true, noTax: visit.noTax }
   }
   const job = careJobs.find((j) => j.id === (item === SERVICE ? 'engine_oil' : item))
   const price = (vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car)?.price
