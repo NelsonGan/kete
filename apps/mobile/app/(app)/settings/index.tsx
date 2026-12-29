@@ -27,6 +27,8 @@ import { type ThemeChoice, useTheme } from '@/theme'
 import {
   Button,
   Card,
+  Divider,
+  FinePrint,
   Icon,
   type IconName,
   Notice,
@@ -35,7 +37,6 @@ import {
   Screen,
   Section,
   Segmented,
-  Text,
   Tile,
   TopBar,
 } from '@/ui'
@@ -196,13 +197,24 @@ export default function Settings() {
         </Card>
       </Section>
       <Section title={t('settings.about')}>
-        <Card className="gap-2 py-3.5">
-          <Text variant="caption" tone="ink3">
-            {t('settings.independent')}
-          </Text>
-          <Text variant="caption" tone="ink3">
-            {t('settings.sources')}
-          </Text>
+        <Card className="gap-2.5 py-4">
+          <FinePrint icon="info-fill" title={t('settings.independent')} />
+          <Divider />
+          <FinePrint
+            icon="gas-pump-fill"
+            title={t('settings.sources.fuel')}
+            end={t('settings.sources.fuelFrom')}
+          />
+          <FinePrint
+            icon="map-pin-fill"
+            title={t('settings.sources.map')}
+            end={t('settings.sources.mapFrom')}
+          />
+          <FinePrint
+            icon="cloud-sun-fill"
+            title={t('settings.sources.weather')}
+            end={t('settings.sources.weatherFrom')}
+          />
         </Card>
       </Section>
     </Screen>

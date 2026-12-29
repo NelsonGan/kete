@@ -672,7 +672,14 @@ export const more: Words<typeof English> = {
     about: 'Perihal',
     independent:
       'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
-    sources: 'Data dari data.gov.my, © penyumbang OpenStreetMap dan MET Malaysia.',
+    sources: {
+      fuel: 'Harga minyak',
+      fuelFrom: 'data.gov.my',
+      map: 'Tempat dan peta',
+      mapFrom: '© OpenStreetMap',
+      weather: 'Cuaca',
+      weatherFrom: 'MET Malaysia',
+    },
   },
   drivers: {
     title: 'Pemandu',

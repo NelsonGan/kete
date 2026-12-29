@@ -109,6 +109,25 @@ export function Row({
   )
 }
 
+/** A small line to read and not to press: an icon, what it is, and a fact at the end. */
+export function FinePrint({ icon, title, end }: { icon: IconName; title: string; end?: string }) {
+  return (
+    <View className="flex-row items-center gap-3" accessible>
+      <Icon name={icon} size={18} tone="ink2" />
+      <View className="min-w-0 flex-1 flex-row flex-wrap justify-between gap-x-3">
+        <Text variant="caption" tone={end ? 'ink' : 'ink3'}>
+          {title}
+        </Text>
+        {end ? (
+          <Text variant="caption" tone="ink3">
+            {end}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
 /** An amount at the end of a row, with when it was under it. */
 export function RowAmount({ amount, detail }: { amount: string; detail?: string }) {
   return (

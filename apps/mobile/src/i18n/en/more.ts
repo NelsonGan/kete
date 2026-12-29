@@ -691,7 +691,14 @@ export const more = {
     about: 'About',
     independent:
       'Independent app. Not affiliated with JPJ, the Ministry of Finance or any government agency.',
-    sources: 'Data from data.gov.my, © OpenStreetMap contributors and MET Malaysia.',
+    sources: {
+      fuel: 'Fuel prices',
+      fuelFrom: 'data.gov.my',
+      map: 'Places and map',
+      mapFrom: '© OpenStreetMap',
+      weather: 'Weather',
+      weatherFrom: 'MET Malaysia',
+    },
   },
   drivers: {
     title: 'Drivers',
