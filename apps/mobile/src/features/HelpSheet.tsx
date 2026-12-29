@@ -12,6 +12,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
     onClose()
     Linking.openURL(url).catch(() => toast({ title: failed, icon: 'warning-circle-fill' }))
   }
+  const discord = () => go(DISCORD_INVITE, t('help.discordFailed'))
   return (
     <Sheet
       open={open}
@@ -19,11 +20,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
       title={t('settings.help')}
       footer={
         <>
-          <Button
-            title={t('help.discord')}
-            logo={DISCORD_LOGO}
-            onPress={() => go(DISCORD_INVITE, t('help.discordFailed'))}
-          />
+          <Button title={t('help.discord')} logo={DISCORD_LOGO} onPress={discord} />
           <Button
             look="quiet"
             title={t('help.email')}
@@ -36,9 +33,19 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
     >
       <Card className="py-1.5">
         <Rows>
-          <Row start={<Tile icon="bug-fill" />} title={t('help.bug')} />
-          <Row start={<Tile icon="lightbulb-fill" />} title={t('help.idea')} />
-          <Row start={<Tile icon="chat-circle-fill" />} title={t('help.ask')} />
+          <Row start={<Tile icon="bug-fill" />} title={t('help.bug')} chevron onPress={discord} />
+          <Row
+            start={<Tile icon="lightbulb-fill" />}
+            title={t('help.idea')}
+            chevron
+            onPress={discord}
+          />
+          <Row
+            start={<Tile icon="chat-circle-fill" />}
+            title={t('help.ask')}
+            chevron
+            onPress={discord}
+          />
         </Rows>
       </Card>
       <Text variant="support" tone="ink2">

@@ -675,7 +675,7 @@ export const more = {
     },
   },
   help: {
-    shared: '我们的 Discord 服务器和 Money2Time、RiceCal 共用，都是我们的应用。',
+    shared: 'Kete 和我们的另外两个应用 Money2Time、RiceCal 共用一个 Discord 服务器。',
     bug: '报告问题',
     idea: '提功能建议',
     ask: '询问 Kete 的用法',
