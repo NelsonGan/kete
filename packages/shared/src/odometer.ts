@@ -40,6 +40,10 @@ function startOf(vehicle: VehicleOdo): Reading & { known: boolean } {
   return { at: vehicle.start_at, km: vehicle.start_km || guess, known: vehicle.start_km !== 0 }
 }
 
+/** Whether anybody has read the odometer, or all there is to go by is the vehicle's age. */
+export const odometerRead = (vehicle: VehicleOdo, readings: readonly Reading[]): boolean =>
+  vehicle.start_km > 0 || readings.some((r) => r.at !== vehicle.start_at)
+
 /**
  * The readings that can all be true at once, oldest first.
  *

@@ -3,6 +3,7 @@ import {
   type Entry,
   formatKm,
   formatLitres,
+  odometerRead,
   SERVICE,
   type Vehicle,
   type VehicleSummary,
@@ -22,8 +23,7 @@ export function useWords() {
     const vehicle = (v: Vehicle) => v.name ?? v.model ?? t(`bodies.${v.body}`)
     /** Null while there is nothing to go by: a plate alone says nothing about distance. */
     const odometer = (v: Vehicle, { odo, readings }: Pick<VehicleSummary, 'odo' | 'readings'>) => {
-      const read = v.start_km > 0 || readings.some((r) => r.at !== v.start_at)
-      if (!read && (v.year === null || odo.km < 1_000)) return null
+      if (!odometerRead(v, readings) && (v.year === null || odo.km < 1_000)) return null
       const said = t('km', { km: formatKm(odo.km) })
       return odo.exact ? said : `${t('about')} ${said}`
     }

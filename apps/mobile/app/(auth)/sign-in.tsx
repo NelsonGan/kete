@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text as NativeText, Platform, View } from 'react-native'
-import { ApiError, useSession, useSignInMethods } from '@/data'
+import { ApiError, useSession, useSignInMethods, useVehicles } from '@/data'
 import { api, setToken } from '@/data/api'
 import { googleConfigured, sendCode, signInWithApple, signInWithGoogle } from '@/data/auth'
 import { track } from '@/lib/analytics'
@@ -30,6 +30,7 @@ export default function SignIn() {
   const router = useRouter()
   const online = useOnline()
   const { signIn } = useSession()
+  const isSetUp = useVehicles().length > 0
   const { data: methods } = useSignInMethods()
   const [busy, setBusy] = useState<Busy>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -105,7 +106,7 @@ export default function SignIn() {
   return (
     <Screen bar={<TopBar />} keyboard className="gap-4 pt-6">
       <Text variant="title" accessibilityRole="header" style={{ paddingBottom: 8 }}>
-        {t('signIn.title')}
+        {t(isSetUp ? 'signIn.save' : 'signIn.title')}
       </Text>
       {!online ? (
         <Notice icon="cloud-slash-fill" title={t('offline')} detail={t('signIn.offline')} />

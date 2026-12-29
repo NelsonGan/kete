@@ -131,6 +131,9 @@ export default function Settings() {
           {row('users-fill', t('settings.family'), t('settings.familyDetail'), () =>
             router.push('/settings/family'),
           )}
+          {row('gauge-fill', t('tracks.title'), t('tracks.detail'), () =>
+            router.push('/settings/tracks'),
+          )}
           {row('bell-fill', t('settings.reminders'), null, () =>
             router.push('/settings/reminders'),
           )}

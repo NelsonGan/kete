@@ -124,6 +124,7 @@ function Prices({ vehicle }: { vehicle: Vehicle }) {
                 key={`${l.source}${l.name}${l.from}`}
                 title={listName(l)}
                 titleLines={2}
+                selected={l === list}
                 end={<Radio on={l === list} />}
                 onPress={() => {
                   setPicked(i)

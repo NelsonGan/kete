@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useSession } from '@/data'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
+import { useSetupArrival } from '@/data/setup'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
@@ -33,16 +34,17 @@ export default function AppLayout() {
   if (!user) return null
   return (
     <GarageProvider key={user.id} userId={user.id} onRefused={onRefused}>
-      <Behind />
+      <Behind userId={user.id} />
       <Screens />
     </GarageProvider>
   )
 }
 
 /** What runs behind every screen and shows nothing. */
-function Behind() {
+function Behind({ userId }: { userId: string }) {
   const router = useRouter()
   const online = useOnline()
+  useSetupArrival(userId)
   useReminderPlan()
   useSharedIn()
   useWidgetSnapshot()

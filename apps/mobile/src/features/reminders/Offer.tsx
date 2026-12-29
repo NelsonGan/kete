@@ -9,6 +9,8 @@ import { watchPrices } from './prices'
 
 const store = createJsonStore<boolean>('kete-offer', (v) => v === true)
 const KEY = 'answered'
+/** Setup asks the same thing, and it is only asked once. */
+export const offerAnswered = () => store.set(KEY, true)
 
 /**
  * Asks about reminders once, just after the first thing is logged: the moment

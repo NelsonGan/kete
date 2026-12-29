@@ -16,7 +16,7 @@ export function formatPlate(input: string): string {
 }
 
 /** The same plate typed two ways is the same vehicle. */
-function plateKey(plate: string): string {
+export function plateKey(plate: string): string {
   return plate.toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 

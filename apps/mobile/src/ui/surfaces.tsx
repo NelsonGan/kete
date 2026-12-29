@@ -65,6 +65,7 @@ export function Row({
   chevron,
   titleLines = 1,
   detailLines = 2,
+  selected,
 }: {
   start?: ReactNode
   title: ReactNode
@@ -75,6 +76,8 @@ export function Row({
   chevron?: boolean
   titleLines?: number
   detailLines?: number
+  /** For one of a few to choose from: says whether it is the one. */
+  selected?: boolean
 }) {
   const body = (
     <>
@@ -101,7 +104,7 @@ export function Row({
   )
   const classes = 'min-h-[64px] flex-row items-center gap-3 py-2.5'
   return onPress ? (
-    <Press onPress={onPress} className={classes}>
+    <Press onPress={onPress} className={classes} accessibilityState={{ selected }}>
       {body}
     </Press>
   ) : (

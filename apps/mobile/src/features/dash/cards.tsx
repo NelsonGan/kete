@@ -253,3 +253,23 @@ export function CoverCard({ vehicle }: { vehicle: Vehicle }) {
     </Card>
   )
 }
+
+/** Something kept an eye on that has a screen of its own and no one number to show. */
+export function LinkCard({ to }: { to: 'wash' | 'claims' }) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const [title, detail] =
+    to === 'wash'
+      ? [t('wash.title'), t('garage.washDetail')]
+      : [t('claims.title'), t('garage.claimsDetail')]
+  return (
+    <Card className="py-1.5" onPress={() => router.push(`/${to}`)} label={`${title}, ${detail}`}>
+      <Row
+        start={to === 'wash' ? <Tile group="wash" /> : <Tile icon="briefcase-fill" />}
+        title={title}
+        detail={detail}
+        end={<Icon name="caret-right-bold" size={18} tone="ink3" />}
+      />
+    </Card>
+  )
+}

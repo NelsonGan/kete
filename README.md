@@ -130,6 +130,23 @@ Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded. The rate ruler starts
 at zero so switching rates never moves its origin.
 
+### Setting up
+
+Everything is set up before signing in: the vehicles, what to track, what the owner
+already knows (how far they drive, the last service, when the road tax runs out), which
+BUDI95 quota is theirs and the reminders. It ends on their own dash, and signing in
+saves it.
+
+- The order is in `src/features/setup/steps.ts`. **A question is only worth asking if its
+  answer changes something**, and every one but the plate can be skipped.
+- The setup is an ordinary garage on the phone with nobody to send to (`SetupProvider` in
+  `src/data/garage.tsx`), so the same forms and cards work in it, and closing the app
+  loses nothing. `src/data/setup.ts` moves it to the account after the first sync. An
+  account that already has vehicles keeps its quota, and a plate it has is left alone.
+- **What you track** (`src/features/tracks`) picks the cards on the dash, on this phone.
+  It is in Settings afterwards.
+- An invite, or "I already have an account", goes straight to signing in.
+
 ### Design
 
 `design/index.html` is the board the app was drawn from. One idea runs through it:
@@ -426,7 +443,8 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | --- | --- |
 | `App Active` | Once a day, with how many vehicles of which sort |
 | `Signed In` | A sign-in worked |
-| `Vehicle Added` | A vehicle was added |
+| `Setup Finished` | What was set up before signing in reached the account: how many vehicles, and what is tracked |
+| `Vehicle Added` | A vehicle was added, before signing in or after |
 | `Entry Logged` | Something new was logged, and how: a form, a photo, a sentence, or one tap |
 | `Photo Read` | A photo was sent to be read, and how it went |
 | `Paper Added` | A paper was put in the glovebox |
