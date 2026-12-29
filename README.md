@@ -214,8 +214,10 @@ picks, and a receipt of what a month costs that ends where only they know the re
   `drawnLook` in `packages/shared` picks, as in the app, and wears the plate that is
   typed. Where there is none, a picture of the shape stands in.
   The list shows each drawn model as itself, in a small picture published with it.
-- `/en/contact/` and its two sisters are the contact form (`src/page/contact.ts`). It opens
-  the visitor's mail app with the message filled in, so the site receives and keeps nothing.
+- `/en/contact/` and its two sisters are the contact form (`src/page/contact.ts`). It posts
+  to `/contact`, where the Worker emails the message to support@kete.my, with the visitor
+  as the one to reply to, and keeps no copy. Five a minute from one address, and a field
+  nobody sees catches programs.
   `/contact` leads to the visitor's language.
 - The App Store and Google Play buttons are greyed out with a “Coming soon” badge, and are not links
   (`stores` in `src/page/parts.ts`), until the app is in the stores.

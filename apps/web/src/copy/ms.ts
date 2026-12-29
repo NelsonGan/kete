@@ -185,9 +185,10 @@ export const ms: Copy = {
     email: 'E-mel',
     message: 'Mesej',
     placeholder: 'Apa yang berlaku, dan apa yang anda jangka',
-    send: 'Buka dalam aplikasi e-mel',
-    opened:
-      'Hantar dari aplikasi e-mel anda. Jika tiada apa yang terbuka, tulis kepada <a>support@kete.my</a>.',
+    send: 'Hantar mesej',
+    sending: 'Sedang dihantar',
+    sent: 'Dihantar. Kami akan membalas melalui e-mel.',
+    failed: 'Tidak dapat dihantar. Cuba lagi sebentar, atau tulis kepada <a>support@kete.my</a>.',
     mail: 'E-mel',
     chat: 'Discord',
     chatBody: 'Lapor masalah, cadang ciri baharu atau tanya soalan.',

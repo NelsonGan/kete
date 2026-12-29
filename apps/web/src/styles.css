@@ -1394,11 +1394,15 @@ details p {
   opacity: 0.5;
   cursor: default;
 }
-.opened:not(:empty) {
+.told:not(:empty) {
   margin-top: 14px;
   background: var(--card);
   border-radius: 20px;
   padding: 14px 18px;
+}
+.write .trap {
+  position: absolute;
+  left: -9999px;
 }
 .write h2 {
   font-size: 24px;

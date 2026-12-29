@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { copies } from '../src/copy/index.ts'
-import { mailto } from '../src/mailto.ts'
+import { readMessage, supportEmail } from '../src/message.ts'
 import { contactPage } from '../src/page/contact.ts'
 import { LANGUAGES } from '../src/site.ts'
 
@@ -14,20 +14,37 @@ const assets = {
   list: '/_a/vehicles.json',
 }
 
-test('the email keeps every character and line that was typed', () => {
-  const link = new URL(
-    mailto('support@kete.my', 'Kete', {
-      name: ' Aina & Co ',
-      email: 'aina+kete@example.test',
-      message: 'RM50? 100% #1\n油价 = ok\r\nend',
-    }),
-  )
-  assert.equal(link.pathname, 'support@kete.my')
-  assert.equal(link.searchParams.get('subject'), 'Kete')
-  assert.equal(
-    link.searchParams.get('body'),
-    'Name: Aina & Co\r\nEmail: aina+kete@example.test\r\n\r\nRM50? 100% #1\r\n油价 = ok\r\nend',
-  )
+const typed = {
+  name: ' Aina \r\nBcc: x ',
+  email: ' aina+kete@example.test ',
+  message: ' RM50? <b>100%</b>\n油价 ',
+}
+
+test('a message becomes an email to us that answers the visitor', () => {
+  const message = readMessage(typed)
+  assert.ok(message)
+  assert.deepEqual(supportEmail(message), {
+    from: { email: 'support@kete.my', name: 'Kete contact form' },
+    to: 'support@kete.my',
+    replyTo: 'aina+kete@example.test',
+    subject: 'Kete contact form: Aina Bcc: x',
+    text: 'RM50? <b>100%</b>\n油价\n\nAina Bcc: x\naina+kete@example.test',
+  })
+})
+
+test('anything missing, too long or without a real address is refused', () => {
+  for (const wrong of [
+    null,
+    'text',
+    {},
+    { ...typed, name: '  ' },
+    { ...typed, message: 5 },
+    { ...typed, message: 'a'.repeat(3001) },
+    { ...typed, email: 'aina' },
+    { ...typed, email: 'a@b.test, c@d.test' },
+    { ...typed, email: 'a@b.test\r\nBcc: c@d.test' },
+  ])
+    assert.equal(readMessage(wrong), null, JSON.stringify(wrong)?.slice(0, 80))
 })
 
 test('each contact page has the form, the address, Discord and its two sisters', () => {

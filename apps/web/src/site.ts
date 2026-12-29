@@ -1,3 +1,5 @@
+export { SUPPORT_EMAIL as SUPPORT } from '@kete/shared'
+
 /** Where the site lives. Search engines are told this address whichever one they came by. */
 export const ORIGIN = 'https://kete.my'
 export const LANGUAGES = ['en', 'ms', 'zh'] as const
