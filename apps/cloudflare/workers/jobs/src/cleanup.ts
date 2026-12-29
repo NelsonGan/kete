@@ -1,4 +1,4 @@
-import { DAY_MS, monthOf, shiftMonth } from '@kete/shared'
+import { DAY_MS, dateOf, monthOf, shiftMonth } from '@kete/shared'
 import { erasePage } from '../../erase.ts'
 import type { Env } from './env.ts'
 
@@ -44,6 +44,7 @@ export async function cleanup(env: Env, now = Date.now()) {
       DB.prepare(`DELETE FROM "${table}" WHERE ${expired}`).bind(new Date(now).toISOString(), now),
     ),
     DB.prepare('DELETE FROM rateLimit WHERE lastRequest < ?').bind(now - DAY_MS),
+    DB.prepare('DELETE FROM sign_in_limit WHERE day < ?').bind(dateOf(now)),
     DB.prepare('DELETE FROM garage_invite WHERE expires_at <= ?').bind(now),
     DB.prepare('DELETE FROM usage_counter WHERE period < ?').bind(shiftMonth(monthOf(now), -13)),
   ])

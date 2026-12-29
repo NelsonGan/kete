@@ -51,9 +51,9 @@
   // Cloudflare Email Service, for sign-in codes.
   "send_email": [{ "name": "EMAIL" }],
   "ratelimits": [
-    // Sign-in attempts per address on the network, per minute.
+    // Sign-in attempts per minute from one IPv4 address or IPv6 /64.
     { "name": "AUTH_LIMITER", "namespace_id": "3101", "simple": { "limit": 30, "period": 60 } },
-    // Codes per inbox per minute, whoever asks.
+    // Codes per inbox per minute, whoever asks. The daily limits are in src/limits.ts.
     { "name": "OTP_LIMITER", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } },
     { "name": "SCAN_LIMITER", "namespace_id": "3103", "simple": { "limit": 12, "period": 60 } },
     { "name": "API_LIMITER", "namespace_id": "3104", "simple": { "limit": 300, "period": 60 } }
