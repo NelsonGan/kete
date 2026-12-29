@@ -4,6 +4,7 @@ import {
   distanceBetween,
   gaugeOf,
   newId,
+  odometerAt,
   parseSpoken,
   quotaState,
   type Reminder,
@@ -196,4 +197,17 @@ test('Chinese is understood without a space to find a word by', () => {
   assert.deepEqual([care?.kind, care?.items], ['care', ['engine_oil', 'tyres']])
   assert.equal(parseSpoken('昨天在Petronas打油60块')?.merchant, 'Petronas')
   assert.equal(parseSpoken('你好'), null)
+})
+
+test('an odometer nobody has read says it is an estimate, from the first day', () => {
+  const later = myvi.start_at + 3_600_000
+  const guessed = { ...myvi, start_km: 0 }
+  assert.equal(odometerAt(guessed, trustedReadings(guessed, []), later).exact, false)
+  const told = { ...myvi, start_km: 45_210 }
+  assert.equal(odometerAt(told, trustedReadings(told, []), later).exact, true)
+  const read = [{ at: later - 60_000, odo_km: 45_320, odo_source: 'typed' as const }]
+  assert.deepEqual(odometerAt(guessed, trustedReadings(guessed, read), later), {
+    km: 45_320,
+    exact: true,
+  })
 })

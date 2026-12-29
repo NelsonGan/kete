@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const FILL = `apple-logo briefcase backspace bank battery-charging bell bell-ringing calculator
+const FILL = `briefcase backspace bank battery-charging bell bell-ringing calculator
 calendar-dots camera car-battery car-profile certificate chart-bar charging-station
 check-circle clock cloud-rain cloud-slash cloud-snow cloud-sun coffee coins crown-simple disc
 drop drop-half-bottom engine envelope-simple fan file-text funnel garage gas-can gas-pump
@@ -18,8 +18,8 @@ question receipt road-horizon scan seal-check share-network shield-check shower 
 sparkle star steering-wheel storefront sun tag tire toilet trash users van warning
 warning-circle warning-octagon whatsapp-logo wind wrench hand-tap`.split(/\s+/)
 const BOLD = `arrow-left arrow-up arrow-up-right arrows-clockwise caret-down caret-left caret-right
-caret-up check crosshair-simple export gauge garage google-logo keyboard link
-magnifying-glass map-pin plus receipt scan x`.split(/\s+/)
+caret-up check crosshair-simple export gauge garage keyboard link
+magnifying-glass map-pin plus receipt x`.split(/\s+/)
 /** Drawn for the design board to match: Phosphor has no windscreen wiper. */
 const OWN = {
   'wiper-fill': readFileSync(new URL('../../../design/index.html', import.meta.url), 'utf8').match(

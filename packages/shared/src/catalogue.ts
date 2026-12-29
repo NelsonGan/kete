@@ -1,5 +1,5 @@
 import type { Catalogue, CatalogueEngine, CatalogueGen, CatalogueModel } from './reference.ts'
-import type { Body, VehicleKind } from './schema.ts'
+import type { Body, Power, Vehicle, VehicleKind } from './schema.ts'
 
 /** One exact vehicle out of the catalogue: which model, which shape, which engine. */
 export interface Spec {
@@ -154,4 +154,83 @@ export function drawnLook(
   }
   const shape = body && STAND_INS[body]
   return best ?? (shape && shape in drawn ? shape : null)
+}
+
+/** What the catalogue knows about a vehicle, in the words a vehicle is kept in. */
+export function fromSpec({ id, make, model, gen, engine }: Spec, year: number) {
+  const { power } = engine
+  return {
+    make,
+    model: model.name,
+    year,
+    catalogue_id: id,
+    body: gen.body,
+    look: gen.look ?? null,
+    power,
+    grade: power === 'ev' ? null : (engine.grade ?? (power === 'diesel' ? 'diesel' : '95')),
+    cc: engine.cc ?? null,
+    motor_kw: engine.kw ?? null,
+    tank_ml: power === 'ev' ? null : (engine.tank ?? null),
+    battery_wh: engine.battery ?? null,
+    saloon: engine.saloon ?? null,
+  } satisfies Partial<Vehicle>
+}
+
+/** The plate and the usual charger go with what a vehicle runs on. */
+export const wiring = (
+  before: Pick<Vehicle, 'power' | 'ev_plate' | 'charges_at'>,
+  power: Power,
+) => ({
+  power,
+  ev_plate: power === 'ev' && (before.power !== 'ev' || before.ev_plate),
+  charges_at: power === 'ev' || power === 'phev' ? (before.charges_at ?? 'home') : null,
+})
+
+/**
+ * A vehicle whose model, year or engine was picked wrong. The catalogue's figures
+ * replace its earlier ones, and what the driver set by hand stays while it can still be
+ * true: a grade and a road tax class for the same model on the same fuel, a tank until it
+ * becomes a hybrid, and a size or a battery for the same engine.
+ */
+export function corrected<
+  T extends Pick<
+    Vehicle,
+    | 'power'
+    | 'ev_plate'
+    | 'charges_at'
+    | 'grade'
+    | 'tank_ml'
+    | 'saloon'
+    | 'cc'
+    | 'motor_kw'
+    | 'battery_wh'
+  >,
+>(vehicle: T, was: Spec | null, next: Spec, year: number): T & ReturnType<typeof fromSpec> {
+  const before = was ? fromSpec(was, year) : null
+  const after = fromSpec(next, year)
+  const burns = (power: Power) => (power === 'ev' || power === 'diesel' ? power : 'petrol')
+  const model = was?.model.id === next.model.id
+  const fuel = model && burns(was.engine.power) === burns(next.engine.power)
+  const power = model && was.engine.power === next.engine.power
+  const engine = power && was.engine.label === next.engine.label
+  const pick = <K extends 'grade' | 'tank_ml' | 'saloon' | 'cc' | 'motor_kw' | 'battery_wh'>(
+    key: K,
+    same: boolean,
+  ) => {
+    const mine = vehicle[key] as (typeof after)[K]
+    if (same && before && mine !== before[key]) return mine
+    // A figure the catalogue lacks is worth keeping from a vehicle that was not listed.
+    return after[key] ?? (!was && vehicle.power === after.power ? mine : after[key])
+  }
+  return {
+    ...vehicle,
+    ...after,
+    ...wiring(vehicle, after.power),
+    grade: pick('grade', fuel),
+    tank_ml: pick('tank_ml', power),
+    saloon: pick('saloon', fuel),
+    cc: pick('cc', engine),
+    motor_kw: pick('motor_kw', engine),
+    battery_wh: pick('battery_wh', engine),
+  }
 }

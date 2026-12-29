@@ -1,63 +1,50 @@
 import {
-  type CatalogueModel,
   type ChargePlace,
   FREE,
   formatKm,
   formatPlate,
-  formatRmShort,
-  genIn,
+  fromSpec,
   isPlausiblePlate,
   kmForAge,
   newId,
   PAINTS,
   PLATE_MAX,
   regionOfPlate,
-  roadTaxSen,
   type Spec,
-  specOf,
   type Vehicle,
   type VehicleKind,
   validateRow,
-  yearsOf,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, TextInput, View } from 'react-native'
-import {
-  loadCatalogue,
-  useActions,
-  useCurrentVehicle,
-  useOwnGarage,
-  usePeople,
-  useReference,
-  useVehicles,
-} from '@/data'
+import { useActions, useCurrentVehicle, useOwnGarage, usePeople, useVehicles } from '@/data'
 import { Refused } from '@/features/log/parts'
 import { GarageLoading } from '@/features/NoVehicle'
-import { BodyPicker, ChargesAt, type Goes, GoesIn, powerFor } from '@/features/vehicle/details'
-import { ModelSheet } from '@/features/vehicle/ModelSheet'
+import {
+  BodyPicker,
+  ChargesAt,
+  type Goes,
+  GoesIn,
+  goesFor,
+  powerFor,
+} from '@/features/vehicle/details'
+import { ModelRows } from '@/features/vehicle/ModelRows'
 import { type Styled, StyleEditor } from '@/features/vehicle/StyleEditor'
-import { today } from '@/lib/dates'
 import { useTheme } from '@/theme'
 import {
   Button,
-  Card,
-  Chip,
-  ChipScroll,
   Empty,
   Field,
-  PickField,
+  Notice,
   PlateBlank,
   Progress,
   plateFont,
   plateInk,
-  Row,
-  Rows,
   Screen,
   Section,
   Segmented,
-  Tag,
   Text,
   TopBar,
   useToast,
@@ -69,11 +56,19 @@ export default function AddVehicle() {
   const router = useRouter()
   const garage = useOwnGarage()
   const mine = useVehicles().filter((v) => v.garage_id === garage?.id)
-  if (garage && !garage.pro && mine.length >= FREE.vehicles) {
+  // The one being added here must not be what closes its own screen.
+  const [id] = useState(() => newId())
+  const others = mine.filter((v) => v.id !== id).length
+  const full = Boolean(garage && !garage.pro && others >= FREE.vehicles)
+  // Another phone can take the last place while this is being filled in. That is said
+  // on the form, which keeps what was typed.
+  const [begun, setBegun] = useState(false)
+  if (garage && !full && !begun) setBegun(true)
+  if (full && !begun) {
     return (
       <Screen
         bar={<TopBar close />}
-        footer={<Button title={t('pro.title')} onPress={() => router.replace('/settings/pro')} />}
+        footer={<Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />}
       >
         <Empty
           icon="garage-fill"
@@ -84,7 +79,7 @@ export default function AddVehicle() {
     )
   }
   return garage ? (
-    <Adding garageId={garage.id} count={mine.length} />
+    <Adding id={id} garageId={garage.id} count={others} full={full} />
   ) : (
     <Screen bar={<TopBar close />}>
       <GarageLoading />
@@ -94,29 +89,31 @@ export default function AddVehicle() {
 
 const FACES_IN_ORDER = ['kuning', 'malam', 'perak', 'laut', 'merah', 'jalan'] as const
 
-function Adding({ garageId, count }: { garageId: string; count: number }) {
+function Adding({
+  id,
+  garageId,
+  count,
+  full,
+}: {
+  id: string
+  garageId: string
+  count: number
+  full: boolean
+}) {
   const { t } = useTranslation()
   const router = useRouter()
   const toast = useToast()
-  const { reference } = useReference()
   const { addVehicle } = useActions()
   const [, choose] = useCurrentVehicle()
   const [person] = usePeople(garageId)
-  const thisYear = +today().slice(0, 4)
 
   const [step, setStep] = useState<'about' | 'style'>('about')
   const [picking, setPicking] = useState(false)
-  const pick = () => {
-    // Or it comes back when the list closes, over the rest of the form.
-    Keyboard.dismiss()
-    setPicking(true)
-  }
   const [kind, setKind] = useState<VehicleKind>('car')
   const [plate, setPlate] = useState('')
   const [missing, setMissing] = useState(false)
-  const [model, setModel] = useState<CatalogueModel | null>(null)
-  const [year, setYear] = useState(thisYear)
-  const [engineLabel, setEngineLabel] = useState<string | null>(null)
+  const [picked, setPicked] = useState<{ spec: Spec; year: number } | null>(null)
+  const spec = picked?.spec ?? null
   const [typed, setTyped] = useState<string | null>(null)
   const [body, setBody] = useState<Vehicle['body']>('hatch')
   const [goes, setGoes] = useState<Goes | null>(null)
@@ -124,48 +121,34 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
   const [odometer, setOdometer] = useState('')
   const [style, setStyle] = useState<Partial<Styled>>({})
 
-  const spec: Spec | null = useMemo(() => {
-    if (!model) return null
-    const gen = genIn(model, year)
-    const engine = gen.engines.find((e) => e.label === engineLabel) ?? gen.engines[0]
-    return engine ? specOf(loadCatalogue(), model, gen, engine) : null
-  }, [model, year, engineLabel])
-
-  const suggested: Goes = spec
-    ? spec.engine.power === 'ev'
-      ? 'electric'
-      : (spec.engine.grade ?? (spec.engine.power === 'diesel' ? 'diesel' : '95'))
-    : '95'
+  const known = picked ? fromSpec(picked.spec, picked.year) : null
+  const suggested: Goes = known ? (known.power === 'ev' ? 'electric' : (known.grade ?? '95')) : '95'
   const fuel = goes ?? suggested
-  const power = powerFor(fuel, spec?.engine.power ?? 'petrol')
-  // Somebody who says "electric" about a petrol engine picked the wrong engine.
-  const agrees = !spec || (spec.engine.power === 'ev') === (power === 'ev')
-  const engine = agrees ? spec?.engine : undefined
-
-  const [id] = useState(() => newId())
+  const power = powerFor(fuel, known?.power ?? 'petrol')
   const vehicle: Vehicle = {
     id,
     garage_id: garageId,
     kind,
-    power,
     plate: plate || t('vehicle.platePlaceholder'),
     ev_plate: power === 'ev',
     name: null,
-    make: spec?.make ?? null,
-    model: spec?.model.name ?? (typed?.trim() || null),
-    year: spec ? year : null,
-    catalogue_id: agrees && spec ? spec.id : null,
-    body: spec?.gen.body ?? body,
-    cc: engine?.cc ?? null,
-    motor_kw: engine?.kw ?? null,
-    tank_ml: power === 'ev' ? null : (engine?.tank ?? null),
-    battery_wh: engine?.battery ?? null,
+    make: null,
+    model: typed?.trim() || null,
+    year: null,
+    catalogue_id: null,
+    body,
+    cc: null,
+    motor_kw: null,
+    tank_ml: null,
+    battery_wh: null,
+    look: null,
+    saloon: null,
+    ...known,
+    power,
     grade: fuel === 'electric' ? null : fuel,
-    look: spec?.gen.look ?? null,
     paint: style.paint ?? PAINTS[spec?.model.paint ?? (kind === 'car' ? 'white' : 'black')],
     face: style.face ?? FACES_IN_ORDER[count % FACES_IN_ORDER.length] ?? 'kuning',
     region: regionOfPlate(plate) ?? 'peninsular',
-    saloon: engine?.saloon ?? null,
     start_km: Number(odometer.replace(/\D/g, '')) || 0,
     start_at: Date.now(),
     daily_km: null,
@@ -179,8 +162,8 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
     sort: count,
     archived_at: null,
   }
+  const choices = goesFor(kind, known?.power ?? null)
   const checked = validateRow('vehicle', vehicle)
-  const tax = roadTaxSen(vehicle, reference.roadTax)
 
   const next = () => {
     if (!isPlausiblePlate(plate)) {
@@ -194,7 +177,7 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
       setStep('about')
       return
     }
-    addVehicle(checked.row, engine ?? null)
+    addVehicle(checked.row, spec?.engine ?? null)
     choose(vehicle.id)
     toast({ title: t('vehicle.ready', { name: vehicle.model ?? vehicle.plate }) })
     router.dismissTo('/')
@@ -212,7 +195,16 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
 
   if (step === 'style') {
     return (
-      <Screen bar={bar} footer={<Button title={t('done')} onPress={done} />}>
+      <Screen bar={bar} footer={<Button title={t('done')} disabled={full} onPress={done} />}>
+        {full ? (
+          <Notice
+            look="warn"
+            icon="garage-fill"
+            title={t('vehicle.limitTitle')}
+            detail={t('vehicle.limitDetail')}
+            onPress={() => router.push('/settings/pro')}
+          />
+        ) : null}
         <Text variant="title" accessibilityRole="header" style={{ paddingVertical: 6 }}>
           {t('vehicle.styleTitle')}
         </Text>
@@ -223,8 +215,6 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
       </Screen>
     )
   }
-  const years = model ? yearsOf(model, thisYear) : []
-  const engines = spec?.gen.engines ?? []
   return (
     <Screen
       keyboard
@@ -239,7 +229,7 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
         value={kind}
         onChange={(k) => {
           setKind(k)
-          setModel(null)
+          setPicked(null)
           setTyped(null)
           setGoes(null)
           setBody(k === 'car' ? 'hatch' : 'kapcai')
@@ -249,48 +239,44 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
           { value: 'motorcycle', title: t('vehicle.motorcycle'), icon: 'motorcycle-fill' },
         ]}
       />
-      <PlateInput
-        value={plate}
-        ev={power === 'ev'}
-        error={missing && !isPlausiblePlate(plate)}
-        onChange={(text) => {
-          setPlate(text)
-          setMissing(false)
+      <Section title={t('vehicle.plate')}>
+        <PlateInput
+          value={plate}
+          ev={power === 'ev'}
+          error={missing && !isPlausiblePlate(plate)}
+          onChange={(text) => {
+            setPlate(text)
+            setMissing(false)
+          }}
+          onSubmit={() => {
+            if (spec || typed !== null) return
+            Keyboard.dismiss()
+            setPicking(true)
+          }}
+        />
+      </Section>
+      <ModelRows
+        kind={kind}
+        spec={spec}
+        year={picked?.year ?? 0}
+        name={typed}
+        open={picking}
+        onOpen={setPicking}
+        onSpec={(next, year) => {
+          setPicked({ spec: next, year })
+          setTyped(null)
+          // The grade they chose stays while it is the same model and still goes in it.
+          setGoes((g) =>
+            g && spec?.model.id === next.model.id && goesFor(kind, next.engine.power).includes(g)
+              ? g
+              : null,
+          )
         }}
-        onSubmit={() => (model || typed !== null ? undefined : pick())}
+        onOther={(text) => {
+          setPicked(null)
+          setTyped(text)
+        }}
       />
-      <PickField
-        label={t(kind === 'car' ? 'vehicle.car' : 'vehicle.motorcycle')}
-        value={spec ? `${spec.make} ${spec.model.name}` : typed}
-        placeholder={t('vehicle.pick')}
-        onPress={pick}
-      />
-      {model ? (
-        <Section title={t('vehicle.year')}>
-          <ChipScroll>
-            {years.map((y) => (
-              <Chip key={y} title={String(y)} on={y === year} onPress={() => setYear(y)} />
-            ))}
-          </ChipScroll>
-        </Section>
-      ) : null}
-      {engines.length > 1 ? (
-        <Section title={t('vehicle.engine')}>
-          <ChipScroll>
-            {engines.map((e) => (
-              <Chip
-                key={e.label}
-                title={e.label}
-                on={e.label === spec?.engine.label}
-                onPress={() => {
-                  setEngineLabel(e.label)
-                  setGoes(null)
-                }}
-              />
-            ))}
-          </ChipScroll>
-        </Section>
-      ) : null}
       {typed !== null ? (
         <>
           <Field
@@ -303,44 +289,13 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
           <BodyPicker kind={kind} value={body} onChange={setBody} />
         </>
       ) : null}
-      {vehicle.tank_ml || vehicle.battery_wh ? (
-        <Card className="py-1">
-          <Rows>
-            {vehicle.tank_ml ? (
-              <Row
-                title={`${vehicle.tank_ml / 1000} L`}
-                detail={t('vehicle.tank')}
-                end={<Tag light="green" title={t('vehicle.filledIn')} />}
-              />
-            ) : null}
-            {vehicle.battery_wh ? (
-              <Row
-                title={`${Math.round(vehicle.battery_wh / 100) / 10} kWh`}
-                detail={t('vehicle.battery')}
-                end={<Tag light="green" title={t('vehicle.filledIn')} />}
-              />
-            ) : null}
-            {vehicle.motor_kw && tax !== null && power === 'ev' ? (
-              <Row
-                title={`${vehicle.motor_kw} kW`}
-                detail={t('vehicle.motor')}
-                end={
-                  <Text variant="support" tone="ink2">
-                    {t('vehicle.roadTaxYear', { amount: formatRmShort(tax) })}
-                  </Text>
-                }
-              />
-            ) : null}
-          </Rows>
-        </Card>
-      ) : null}
       <Field
         label={`${t('vehicle.odometer')}, ${t('vehicle.odometerUnsure').toLowerCase()}`}
         value={odometer}
         onChangeText={(text) => setOdometer(text.replace(/\D/g, ''))}
         keyboardType="number-pad"
         // Left alone, this is where the car is taken to be until there is a reading.
-        placeholder={formatKm(kmForAge(kind, spec ? year : null, Date.now()))}
+        placeholder={formatKm(kmForAge(kind, picked?.year ?? null, Date.now()))}
         suffix="km"
       />
       <Refused field={checked.ok || (!plate && checked.field === 'plate') ? null : checked.field} />
@@ -348,29 +303,11 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
         <Section title={t('vehicle.chargeMost')}>
           <ChargesAt value={chargesAt} onChange={setChargesAt} />
         </Section>
-      ) : (
+      ) : choices.length > 1 ? (
         <Section title={t('vehicle.goesIn')}>
-          <GoesIn value={fuel} onChange={setGoes} moto={kind === 'motorcycle'} />
+          <GoesIn value={fuel} onChange={setGoes} choices={choices} />
         </Section>
-      )}
-      <ModelSheet
-        key={kind}
-        open={picking}
-        onClose={() => setPicking(false)}
-        kind={kind}
-        onPick={(m) => {
-          setModel(m)
-          setTyped(null)
-          setGoes(null)
-          setEngineLabel(null)
-          const sold = yearsOf(m, thisYear)
-          setYear(sold[Math.min(sold.length - 1, 3)] ?? thisYear)
-        }}
-        onOther={(text) => {
-          setModel(null)
-          setTyped(text)
-        }}
-      />
+      ) : null}
     </Screen>
   )
 }

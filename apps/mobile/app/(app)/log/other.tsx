@@ -49,7 +49,7 @@ function OtherForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry)) finish(entry.id)
+    if (form.save(entry)) finish(entry)
   }
   return (
     <Screen
@@ -57,7 +57,7 @@ function OtherForm({
       bar={<FormBar vehicle={vehicle} setVehicle={setVehicle} existing={existing} />}
       footer={
         <Button
-          title={t('log.saveAmount', { amount: formatRm(amount) })}
+          title={amount > 0 ? t('log.saveAmount', { amount: formatRm(amount) }) : t('save')}
           disabled={amount <= 0 || wrong !== null}
           onPress={save}
         />

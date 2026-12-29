@@ -2,7 +2,9 @@ import { careJobs } from '@kete/data'
 import {
   type CatalogueEngine,
   type Entry,
+  findSpec,
   firstCare,
+  missingCare,
   newId,
   type Person,
   type Reminder,
@@ -15,20 +17,20 @@ import { track } from '@/lib/analytics'
 import { haptic } from '@/lib/haptics'
 import { useToast } from '@/ui'
 import { useTablesNow, useWrite } from './garage'
+import { loadCatalogue } from './summary'
 
 /** The reminders a new vehicle starts with. */
-const firstReminders = (vehicle: Vehicle, spec: CatalogueEngine | null): Reminder[] =>
-  firstCare(vehicle, spec, careJobs).map((first) => ({
-    id: newId(),
-    garage_id: vehicle.garage_id,
-    vehicle_id: vehicle.id,
-    ...first,
-    title: null,
-    last_km: null,
-    last_on: null,
-    enabled: true,
-    snoozed_until: null,
-  }))
+const asReminder = (vehicle: Vehicle, first: ReturnType<typeof firstCare>[number]): Reminder => ({
+  id: newId(),
+  garage_id: vehicle.garage_id,
+  vehicle_id: vehicle.id,
+  ...first,
+  title: null,
+  last_km: null,
+  last_on: null,
+  enabled: true,
+  snoozed_until: null,
+})
 
 /** How an entry came to be: typed, read off a photo, said, or one tap on an old one. */
 type How = 'form' | 'photo' | 'said' | 'again'
@@ -49,7 +51,29 @@ export function useActions() {
       })
       write(
         { table: 'vehicle', put: vehicle },
-        ...firstReminders(vehicle, spec).map((put) => ({ table: 'reminder' as const, put })),
+        ...firstCare(vehicle, spec, careJobs).map((first) => ({
+          table: 'reminder' as const,
+          put: asReminder(vehicle, first),
+        })),
+      )
+    },
+    [write, tables],
+  )
+
+  /** Saves a vehicle, and adds the reminders it lacks when it turned out to be another one. */
+  const saveVehicle = useCallback(
+    (was: Vehicle, next: Vehicle) => {
+      const specs = [was, next].map((v) =>
+        v.catalogue_id ? (findSpec(loadCatalogue(), v.catalogue_id)?.engine ?? null) : null,
+      )
+      const add = missingCare(
+        Object.values(tables().reminder).filter((r) => r.vehicle_id === was.id),
+        firstCare(was, specs[0] ?? null, careJobs),
+        firstCare(next, specs[1] ?? null, careJobs),
+      )
+      write(
+        { table: 'vehicle', put: next },
+        ...add.map((w) => ({ table: 'reminder' as const, put: asReminder(next, w) })),
       )
     },
     [write, tables],
@@ -98,7 +122,7 @@ export function useActions() {
     [write, tables, toast, t],
   )
 
-  return { write, addVehicle, saveEntry, removeEntry }
+  return { write, addVehicle, saveVehicle, saveEntry, removeEntry }
 }
 
 /** A blank entry for now, with nothing in it but whose it is. */

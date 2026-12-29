@@ -121,9 +121,11 @@ export function odometerAt(
   daily = dailyKm(vehicle, readings, at).km,
 ): OdometerEstimate {
   const first = readings[0] ?? startOf(vehicle)
+  // Nobody has read it yet: what there is came from the vehicle's age.
+  const guessed = vehicle.start_km === 0 && readings.length <= 1 && first.at === vehicle.start_at
   if (at <= first.at) {
     const back = Math.round(first.km - ((first.at - at) / DAY_MS) * daily)
-    return { km: Math.max(0, back), exact: at === first.at }
+    return { km: Math.max(0, back), exact: at === first.at && !guessed }
   }
   for (let i = 1; i < readings.length; i += 1) {
     const before = readings[i - 1] as Reading
@@ -137,7 +139,7 @@ export function odometerAt(
   const last = readings.at(-1) ?? first
   // By whole days, so a reading taken this morning is still the reading tonight.
   const days = Math.floor((at - last.at) / DAY_MS)
-  return { km: Math.round(last.km + days * daily), exact: days === 0 }
+  return { km: Math.round(last.km + days * daily), exact: days === 0 && !guessed }
 }
 
 /** Kilometres driven between two moments, for "sen a km" in any period. */

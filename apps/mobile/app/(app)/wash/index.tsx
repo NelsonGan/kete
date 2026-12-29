@@ -11,8 +11,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
-import { useEntries, type WeatherDay } from '@/data'
-import { useDryDay } from '@/features/dash/cards'
+import { useEntries, useWeather, type WeatherDay } from '@/data'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { sayDate, today, weekdayShort } from '@/lib/dates'
 import { useLocation } from '@/lib/location'
@@ -21,7 +20,6 @@ import {
   Button,
   Card,
   Dial,
-  Empty,
   Icon,
   type IconName,
   MAX_WIDTH,
@@ -53,6 +51,14 @@ const SKY: Record<WeatherDay['rain'], IconName> = {
   none: 'sun-fill',
   some: 'cloud-sun-fill',
   storm: 'cloud-rain-fill',
+}
+
+/** The next dry day, if the forecast knows one. */
+function useDryDay() {
+  const { position } = useLocation()
+  const { data } = useWeather(position)
+  const days = (data?.days ?? []).filter((d) => d.date >= today())
+  return { days, dry: days.find((d) => d.rain === 'none')?.date ?? null }
 }
 
 function Wash({ vehicle }: { vehicle: Vehicle }) {
@@ -107,11 +113,13 @@ function Wash({ vehicle }: { vehicle: Vehicle }) {
         <View className="px-[18px] pb-7">
           <View className="px-1 pt-3">
             <Text variant="label">{t(since === null ? 'wash.neverTitle' : 'wash.since')}</Text>
-            <Num
-              variant="hero"
-              value={since === null ? '–' : String(since)}
-              unit={since === null ? undefined : t('wash.dayWord', { count: since })}
-            />
+            {since === null ? null : (
+              <Num
+                variant="hero"
+                value={String(since)}
+                unit={t('wash.dayWord', { count: since })}
+              />
+            )}
           </View>
           <View className="items-center" style={{ marginTop: 4 }}>
             {/* Thirty days is a dirty car anywhere. */}
@@ -194,9 +202,7 @@ function Wash({ vehicle }: { vehicle: Vehicle }) {
             ))}
           </View>
         </Card>
-      ) : (
-        <Empty icon="drop-fill" title={t('wash.neverTitle')} />
-      )}
+      ) : null}
       <Card className="py-1.5">
         <Row
           start={<Tile group="wash" icon="shower-fill" />}

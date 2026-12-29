@@ -144,7 +144,12 @@ function Year({ vehicle }: { vehicle: Vehicle }) {
           showsHorizontalScrollIndicator={false}
           snapToInterval={width + 14}
           decelerationRate="fast"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingVertical: 8 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            gap: 14,
+            paddingVertical: 8,
+            ...(cards.length === 1 ? { flexGrow: 1, justifyContent: 'center' } : {}),
+          }}
         >
           {cards}
         </ScrollView>

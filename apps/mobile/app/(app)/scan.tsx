@@ -307,7 +307,7 @@ function Answer({
               )}
             />
             {problem === 'limit' ? (
-              <Button title={t('pro.title')} onPress={() => router.replace('/settings/pro')} />
+              <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
             ) : (
               <Button title={t('scan.again')} onPress={onAgain} />
             )}

@@ -23,6 +23,7 @@ import {
   Empty,
   Icon,
   type IconName,
+  MAP_LOGOS,
   RoundButton,
   Screen,
   Tag,
@@ -92,7 +93,13 @@ function Station({ place }: { place: Poi }) {
 
   const label = encodeURIComponent(place.name)
   const at = `${place.lat},${place.lon}`
-  const open = (app: 'waze' | 'google' | 'apple') =>
+  // The icon says which map it is, so the names stay short enough for three in a row.
+  const maps = [
+    ['waze', 'Waze'],
+    ['google', 'Google'],
+    ...(Platform.OS === 'ios' ? [['apple', 'Apple'] as const] : []),
+  ] as const
+  const open = (app: keyof typeof MAP_LOGOS) =>
     void Linking.openURL(
       app === 'waze'
         ? `https://waze.com/ul?ll=${at}&navigate=yes`
@@ -184,33 +191,27 @@ function Station({ place }: { place: Poi }) {
             <Tag key={s} light="blue" icon={null} title={s} />
           ))}
         </View>
-        {place.kind === 'fuel' ? (
+        {place.kind === 'fuel' && known ? (
           <Card className="px-2 py-4">
-            {known ? (
-              <View className="flex-row flex-wrap gap-y-4">
-                {TAGS.map(([tag, icon]) => {
-                  const there = place.tags[tag] === true
-                  return (
-                    <View
-                      key={tag}
-                      className="items-center gap-1.5"
-                      style={{ width: '25%' }}
-                      accessible
-                      accessibilityLabel={there ? t(`nearby.${tag}`) : undefined}
-                    >
-                      <Icon name={icon} size={27} tone={there ? 'ink' : 'ink4'} />
-                      <Text variant="small" tone={there ? 'ink' : 'ink4'} numberOfLines={1}>
-                        {t(`nearby.${tag}`)}
-                      </Text>
-                    </View>
-                  )
-                })}
-              </View>
-            ) : (
-              <Text variant="support" tone="ink2" center>
-                {t('station.unknown')}
-              </Text>
-            )}
+            <View className="flex-row flex-wrap gap-y-4">
+              {TAGS.map(([tag, icon]) => {
+                const there = place.tags[tag] === true
+                return (
+                  <View
+                    key={tag}
+                    className="items-center gap-1.5"
+                    style={{ width: '25%' }}
+                    accessible
+                    accessibilityLabel={there ? t(`nearby.${tag}`) : undefined}
+                  >
+                    <Icon name={icon} size={27} tone={there ? 'ink' : 'ink4'} />
+                    <Text variant="small" tone={there ? 'ink' : 'ink4'} numberOfLines={1}>
+                      {t(`nearby.${tag}`)}
+                    </Text>
+                  </View>
+                )
+              })}
+            </View>
           </Card>
         ) : null}
         {visits.length ? (
@@ -247,17 +248,17 @@ function Station({ place }: { place: Poi }) {
           </Card>
         ) : null}
         <ButtonRow>
-          <View className="flex-1">
-            <Button look="quiet" size="md" title="Waze" onPress={() => open('waze')} />
-          </View>
-          <View className="flex-1">
-            <Button look="quiet" size="md" title="Google Maps" onPress={() => open('google')} />
-          </View>
-          {Platform.OS === 'ios' ? (
-            <View className="flex-1">
-              <Button look="quiet" size="md" title="Maps" onPress={() => open('apple')} />
-            </View>
-          ) : null}
+          {maps.map(([app, title]) => (
+            <Button
+              key={app}
+              className="flex-1 px-2"
+              look="quiet"
+              size="md"
+              logo={MAP_LOGOS[app]}
+              title={title}
+              onPress={() => open(app)}
+            />
+          ))}
         </ButtonRow>
         <Button look="yellow" icon={here.icon} title={t(`station.${here.words}`)} onPress={log} />
         {place.tags.phone ? (

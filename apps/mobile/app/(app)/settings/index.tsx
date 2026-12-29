@@ -173,6 +173,12 @@ export default function Settings() {
             null,
             () => void Linking.openURL(`${env.apiUrl}/terms`),
           )}
+          {row(
+            'info-fill',
+            t('settings.version', { version: appVersion }),
+            t(ota.phase === 'ready' ? 'settings.update' : 'settings.checkNow'),
+            () => router.push('/settings/version'),
+          )}
         </Rows>
       </Card>
       <Section title={t('settings.account')}>
@@ -190,9 +196,6 @@ export default function Settings() {
         </Card>
       </Section>
       <View className="gap-2 px-2 pt-1">
-        <Text variant="caption" tone="ink3" center>
-          {t('settings.version', { version: appVersion })}
-        </Text>
         <Text variant="caption" tone="ink3" center>
           {t('settings.about')}
         </Text>

@@ -7,7 +7,9 @@ import {
   formatRm,
   formatRmShort,
   newId,
+  notOn,
   type Reminder,
+  remindersOf,
   SERVICE,
   type Vehicle,
 } from '@kete/shared'
@@ -42,28 +44,29 @@ import {
 /** What most people come here for, so nobody reads a list of thirty. */
 const FIRST: Record<'car' | 'ev' | 'motorcycle', readonly string[]> = {
   car: [
+    SERVICE,
     'engine_oil',
-    'oil_filter',
-    'cabin_filter',
     'tyres',
     'battery',
     'brake_pads',
     'aircon',
     'wipers',
     'alignment',
+    'cabin_filter',
   ],
   ev: [
+    SERVICE,
     'tyres',
     'tyre_rotation',
     'cabin_filter',
     'battery',
     'brake_pads',
     'brake_fluid',
-    'aircon',
     'wipers',
     'alignment',
   ],
   motorcycle: [
+    SERVICE,
     'engine_oil',
     'chain_lube',
     'chain_set',
@@ -72,7 +75,6 @@ const FIRST: Record<'car' | 'ev' | 'motorcycle', readonly string[]> = {
     'tyre_rear',
     'tyre_front',
     'battery',
-    'spark_plugs',
   ],
 }
 
@@ -102,14 +104,18 @@ function CareForm({
   const finish = useFinish(existing !== null)
   const form = useLogForm({ vehicle, existing, draft, poi: 'workshop', kinds: ['care'] })
   const reminders = useTable('reminder')
-  const jobs = useMemo(() => jobsFor(vehicle).map((j) => j.id), [vehicle])
+  const jobs = useMemo(() => {
+    const none = notOn(vehicle)
+    return jobsFor(vehicle)
+      .map((j) => j.id)
+      .filter((id) => !none.has(id))
+  }, [vehicle])
   const first =
     FIRST[vehicle.kind === 'motorcycle' ? 'motorcycle' : vehicle.power === 'ev' ? 'ev' : 'car']
 
   const [items, setItems] = useState<CareItem[]>(() => {
     if (existing) return existing.detail.items
     if (draft.items?.length) return draft.items
-    if (params.item === SERVICE) return [{ id: 'engine_oil' }, { id: 'oil_filter' }]
     return params.item ? [{ id: params.item }] : []
   })
   const [all, setAll] = useState(false)
@@ -131,23 +137,23 @@ function CareForm({
       list.some((i) => i.id === id) ? list.filter((i) => i.id !== id) : [...list, { id }],
     )
   const shown = [
-    ...first.filter((id) => jobs.includes(id)),
+    ...first.filter((id) => id === SERVICE || jobs.includes(id)),
     ...items.map((i) => i.id).filter((id) => !first.includes(id)),
-    ...(all ? jobs.filter((id) => !first.includes(id)) : []),
-    'other',
+    ...(all ? [...jobs.filter((id) => !first.includes(id)), 'other'] : []),
   ].filter((id, i, list) => list.indexOf(id) === i)
 
   const usual = (id: string) => {
     const job = careJobs.find((j) => j.id === id)
     return vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car
   }
-  const mine = Object.values(reminders).filter((r) => r.vehicle_id === vehicle.id)
-  const oil = items.some((i) => i.id === 'engine_oil' || i.id === 'oil_filter')
+  const mine = remindersOf(vehicle, Object.values(reminders))
+  const oil = items.some((i) => [SERVICE, 'engine_oil', 'oil_filter'].includes(i.id))
   const service = mine.find((r) => r.item === SERVICE)
   /** What doing these starts counting: jobs with a usual interval that nothing watches yet. */
   const toWatch = items
     .filter(
       (i) =>
+        jobs.includes(i.id) &&
         !mine.some((r) => r.item === i.id) &&
         !(oil && service && ['engine_oil', 'oil_filter'].includes(i.id)),
     )
@@ -178,27 +184,28 @@ function CareForm({
     : null
 
   const made = () => {
+    const { service_km: milestone, ...before } = existing?.detail ?? {}
     const entry = form.build(
       paid,
       {
-        ...existing?.detail,
+        ...before,
         items,
         by,
         ...(labour !== null && by === 'workshop' ? { labour_sen: labour } : {}),
       },
       'care',
     )
-    if (
-      entry.kind === 'care' &&
-      oil &&
-      vehicle.kind === 'car' &&
-      service?.every_km &&
-      entry.detail.service_km === undefined
-    ) {
-      // The service it was, by the round number on the workshop's own list.
-      const km = Math.round((entry.odo_km ?? form.expected) / service.every_km) * service.every_km
-      if (km > 0) entry.detail = { ...entry.detail, service_km: km }
-    }
+    if (entry.kind !== 'care' || !oil || vehicle.kind !== 'car') return entry
+    // The service it was, by the round number on the workshop's own list. One already on
+    // the entry stands until the work or the odometer is corrected.
+    const every = service?.every_km
+    const km =
+      milestone !== undefined && entry.odo_km === existing?.odo_km
+        ? milestone
+        : every
+          ? Math.round((entry.odo_km ?? form.expected) / every) * every
+          : 0
+    if (km > 0) entry.detail = { ...entry.detail, service_km: km }
     return entry
   }
   const wrong = form.refused(made())
@@ -224,7 +231,7 @@ function CareForm({
         } satisfies Reminder,
       })),
     )
-    if (saved) finish(entry.id)
+    if (saved) finish(entry)
   }
   const priced = pricing === null ? null : items[pricing]
   return (

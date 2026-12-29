@@ -3,14 +3,19 @@ import { test } from 'node:test'
 import {
   type Catalogue,
   type CatalogueModel,
+  corrected,
   drawnLook,
   findSpec,
+  fromSpec,
   genIn,
   makesOf,
+  type Spec,
   searchModels,
   specId,
+  specOf,
   yearsOf,
 } from '../src/index.ts'
+import { myvi as vehicle } from './helpers.ts'
 
 const engine = (label: string) => ({ label, power: 'petrol' as const })
 const myvi: CatalogueModel = {
@@ -113,4 +118,63 @@ test('makes come in the order of the kind being picked', () => {
   const ids = (kind: 'car' | 'motorcycle') => makesOf(both, kind).map((m) => m.id)
   assert.deepEqual(ids('car'), ['honda', 'bmw'])
   assert.deepEqual(ids('motorcycle'), ['yamaha', 'honda', 'bmw'])
+})
+
+const catalogue: Catalogue = { makes: [], models: [] } as unknown as Catalogue
+const spec = (id: string, label: string, extra: object = {}): Spec => {
+  const e = { label, power: 'petrol' as const, cc: 1_496, tank: 36_000, ...extra }
+  const gen = { look: `${id}-1`, name: '', from: 2018, body: 'hatch' as const, engines: [e] }
+  return specOf(catalogue, { ...myvi, id, name: id, gens: [gen] }, gen, e)
+}
+const kept = (s: Spec, year = 2023) => ({
+  ...vehicle,
+  ...fromSpec(s, year),
+  ev_plate: false,
+  charges_at: null,
+})
+
+test('correcting the year keeps what the driver set by hand', () => {
+  const was = spec('myvi', '1.5')
+  const mine = { ...kept(was), grade: '97' as const, tank_ml: 40_000, saloon: true, cc: 1_500 }
+  const now = corrected(mine, was, spec('myvi', '1.5'), 2024)
+  assert.deepEqual(
+    [now.year, now.grade, now.tank_ml, now.saloon, now.cc],
+    [2024, '97', 40_000, true, 1_500],
+  )
+})
+
+test('another engine brings its own size, another model brings everything', () => {
+  const was = spec('myvi', '1.5')
+  const mine = { ...kept(was), grade: '97' as const, tank_ml: 40_000, cc: 1_500 }
+  const smaller = corrected(mine, was, spec('myvi', '1.3', { cc: 1_329 }), 2023)
+  assert.deepEqual([smaller.cc, smaller.grade, smaller.tank_ml], [1_329, '97', 40_000])
+  const other = corrected(mine, was, spec('axia', '1.0', { cc: 998, tank: 33_000 }), 2023)
+  assert.deepEqual([other.cc, other.grade, other.tank_ml], [998, '95', 33_000])
+})
+
+test('the hybrid of the same model keeps the grade and road tax class, not the tank', () => {
+  const was = spec('vios', '1.5')
+  const mine = { ...kept(was), grade: '97' as const, tank_ml: 43_000, saloon: false }
+  const hybrid = spec('vios', '1.5 Hybrid', { power: 'hybrid', saloon: true })
+  const now = corrected(mine, was, hybrid, 2026)
+  assert.deepEqual([now.power, now.grade, now.saloon, now.tank_ml], ['hybrid', '97', false, 36_000])
+})
+
+test('a battery typed in stays when the catalogue has none', () => {
+  const was = spec('i7', 'xDrive60', { power: 'ev', cc: undefined, tank: undefined })
+  const mine = { ...kept(was), ev_plate: false, charges_at: 'dc' as const, battery_wh: 101_700 }
+  const now = corrected(mine, was, was, 2024)
+  assert.deepEqual([now.battery_wh, now.ev_plate, now.charges_at], [101_700, false, 'dc'])
+})
+
+test('the plate and charger follow what it runs on', () => {
+  const petrol = spec('myvi', '1.5')
+  const ev = spec('atto', 'EV', { power: 'ev', cc: undefined, tank: undefined, battery: 60_480 })
+  const plugged = corrected(kept(petrol), petrol, ev, 2023)
+  assert.deepEqual(
+    [plugged.ev_plate, plugged.charges_at, plugged.grade, plugged.tank_ml, plugged.battery_wh],
+    [true, 'home', null, null, 60_480],
+  )
+  const back = corrected(plugged, ev, petrol, 2023)
+  assert.deepEqual([back.ev_plate, back.charges_at, back.battery_wh], [false, null, null])
 })

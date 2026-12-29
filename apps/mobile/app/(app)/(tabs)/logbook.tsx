@@ -145,8 +145,8 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   return (
     <View className="flex-1 bg-canvas">
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Column className="gap-3 px-gutter pb-3">
-        <View style={{ height: insets.top }} />
+      <Column className="px-[18px]">
+        <View style={{ height: insets.top + 4 }} />
         <BigTitle
           end={
             <>
@@ -163,22 +163,27 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
         >
           {t('tabs.logbook')}
         </BigTitle>
+      </Column>
+      <Column className="px-gutter pt-3 pb-3">
         {query === null ? (
-          <ChipScroll>
-            <Chip
-              title={t('logbook.everything')}
-              on={group === null}
-              onPress={() => setGroup(null)}
-            />
-            {GROUPS.filter((g) => used.has(g)).map((g) => (
+          // Never hidden while one is chosen, or there is no way back to everything.
+          used.size < 2 && group === null ? null : (
+            <ChipScroll>
               <Chip
-                key={g}
-                title={t(`groups.${g}`)}
-                on={group === g}
-                onPress={() => setGroup(g === group ? null : g)}
+                title={t('logbook.everything')}
+                on={group === null}
+                onPress={() => setGroup(null)}
               />
-            ))}
-          </ChipScroll>
+              {GROUPS.filter((g) => used.has(g)).map((g) => (
+                <Chip
+                  key={g}
+                  title={t(`groups.${g}`)}
+                  on={group === g}
+                  onPress={() => setGroup(g === group ? null : g)}
+                />
+              ))}
+            </ChipScroll>
+          )
         ) : (
           <Field
             autoFocus

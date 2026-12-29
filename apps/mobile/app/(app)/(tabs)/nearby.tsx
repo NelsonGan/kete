@@ -21,6 +21,7 @@ import {
   ChipScroll,
   Divider,
   Empty,
+  hasLogo,
   Icon,
   type IconName,
   Loader,
@@ -111,31 +112,34 @@ export default function Nearby() {
 
   const pins: Pin[] = asking
     ? []
-    : places.slice(0, 25).map((place) => {
-        const on = place.id === chosen?.id
-        return {
-          id: place.id,
-          lat: place.lat,
-          lon: place.lon,
-          on,
-          onPress: () => (on ? go(place) : show(place)),
-          children: on ? (
-            <View
-              className="h-[46px] flex-row items-center gap-2 rounded-full pr-4 pl-1.5"
-              style={{ backgroundColor: '#15181D' }}
-            >
-              <Mark place={place} size={33} />
-              <Text variant="small" color="#FFFFFF">
-                {sayDistance(place.metres)}
-              </Text>
-            </View>
-          ) : (
-            <View className="rounded-full" style={{ borderWidth: 3, borderColor: '#FFFFFF' }}>
-              <Mark place={place} size={33} />
-            </View>
-          ),
-        }
-      })
+    : // The chosen one last, so it is drawn over its neighbours.
+      [...places.slice(0, 25).filter((p) => p.id !== chosen?.id), ...(chosen ? [chosen] : [])].map(
+        (place) => {
+          const on = place.id === chosen?.id
+          return {
+            id: place.id,
+            lat: place.lat,
+            lon: place.lon,
+            on,
+            onPress: () => (on ? go(place) : show(place)),
+            children: on ? (
+              <View
+                className="h-[46px] flex-row items-center gap-2 rounded-full pr-4 pl-1.5"
+                style={{ backgroundColor: '#15181D' }}
+              >
+                <Mark place={place} size={33} />
+                <Text variant="small" color="#FFFFFF">
+                  {sayDistance(place.metres)}
+                </Text>
+              </View>
+            ) : (
+              <View className="rounded-full" style={{ borderWidth: 3, borderColor: '#FFFFFF' }}>
+                <Mark place={place} size={33} />
+              </View>
+            ),
+          }
+        },
+      )
 
   return (
     <View className="flex-1 bg-canvas">
@@ -155,6 +159,8 @@ export default function Nearby() {
           me={position}
           pins={pins}
           camera={camera}
+          // Below the search box and the chips, or the middle of the map is under them.
+          top={insets.top + 122}
           zoom={position ? 14 : 10}
         />
       </View>
@@ -347,7 +353,7 @@ export default function Nearby() {
 }
 
 function Mark({ place, size }: { place: NearbyResult; size: number }) {
-  return place.kind === 'charge' ? (
+  return place.kind === 'charge' && !hasLogo(place.brand) ? (
     <Plug place={place.tags.dc ? 'dc' : 'ac'} size={size} />
   ) : (
     <Brand brand={place.brand} name={place.name} size={size} icon={KINDS[place.kind]} />

@@ -1,6 +1,6 @@
 import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
-import type { Entry, EntryOf, Reminder, Vehicle } from './schema.ts'
+import type { Entry, EntryOf, Power, Reminder, Vehicle } from './schema.ts'
 import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
 
 /**
@@ -16,7 +16,7 @@ const isCare = (entry: Entry): entry is Care => entry.kind === 'care'
 
 /** The bundled visit a workshop does: oil, filter, checks. Named by its milestone. */
 export const SERVICE = 'service'
-/** Doing any of these counts as having had the service. */
+/** Doing any of these counts as having had the service, and a service does them all. */
 const SERVICE_ITEMS = ['engine_oil', 'oil_filter']
 
 interface DoneAt {
@@ -67,7 +67,12 @@ function lastDone(
       reminder.item === SERVICE
         ? entry.detail.service_km !== undefined ||
           entry.detail.items.some((i) => i.id === SERVICE || SERVICE_ITEMS.includes(i.id))
-        : entry.detail.items.some((i) => i.id === reminder.item || i.id === reminder.id)
+        : entry.detail.items.some(
+            (i) =>
+              i.id === reminder.item ||
+              i.id === reminder.id ||
+              (i.id === SERVICE && SERVICE_ITEMS.includes(reminder.item)),
+          )
     if (matches && (!latest || entry.at > latest.at)) latest = entry
   }
   const typed: DoneAt | null = reminder.last_on
@@ -167,12 +172,12 @@ export function careStatus(
 /** Everything being tracked for a vehicle, most pressing first. */
 export function careList(
   reminders: readonly Reminder[],
-  vehicle: VehicleOdo & Pick<Vehicle, 'id'>,
+  vehicle: VehicleOdo & Pick<Vehicle, 'id' | 'power' | 'body'>,
   entries: readonly Entry[],
   context: CareContext,
 ): CareStatus[] {
-  return reminders
-    .filter((r) => r.enabled && r.vehicle_id === vehicle.id && (r.every_km || r.every_months))
+  return remindersOf(vehicle, reminders)
+    .filter((r) => r.enabled && (r.every_km || r.every_months))
     .map((r) => careStatus(r, vehicle, entries, context))
     .sort((a, b) => a.daysLeft - b.daysLeft || b.progress - a.progress)
 }
@@ -188,6 +193,62 @@ export const PETROL_ONLY = [
   'gear_oil',
   'cvt_belt',
 ]
+
+const EV_PARTS = ['ev_coolant', 'ev_gear_oil']
+const HYBRID_HAS_NO = ['spark_plugs', 'transmission', 'timing_belt', ...EV_PARTS]
+/** What `careJobs` says each kind of car has none of. packages/data tests that they agree. */
+const NOT_ON_CAR: Record<Power, readonly string[]> = {
+  petrol: ['hybrid_filter', ...EV_PARTS],
+  hybrid: HYBRID_HAS_NO,
+  phev: HYBRID_HAS_NO,
+  diesel: ['spark_plugs', 'hybrid_filter', ...EV_PARTS],
+  ev: [
+    SERVICE,
+    'engine_oil',
+    'oil_filter',
+    'air_filter',
+    'spark_plugs',
+    'coolant',
+    'transmission',
+    'timing_belt',
+    'drive_belt',
+    'fuel_filter',
+    'hybrid_filter',
+  ],
+}
+
+type Kind = Pick<Vehicle, 'id' | 'kind' | 'power' | 'body'>
+
+/** Jobs there is no such part for on this vehicle. */
+export function notOn({ kind, power, body }: Omit<Kind, 'id'>): Set<string> {
+  if (kind === 'car') return new Set(NOT_ON_CAR[power])
+  return new Set([
+    ...(power === 'ev' ? PETROL_ONLY : []),
+    ...(body === 'scooter' ? ['chain_lube', 'chain_set'] : ['cvt_belt', 'gear_oil']),
+  ])
+}
+
+/**
+ * A vehicle's reminders: one for each job, and none for a job it does not have.
+ *
+ * A vehicle can turn out to be another one. The reminders of the first are left where
+ * they are and not shown, so nothing anybody in the garage said about them is lost, and
+ * they are back if the change was the mistake. Two phones that each added the same
+ * job settle on the older one.
+ */
+export function remindersOf(vehicle: Kind, reminders: readonly Reminder[]): Reminder[] {
+  const wrong = notOn(vehicle)
+  const one = new Map<string, Reminder>()
+  for (const r of reminders) {
+    if (r.vehicle_id !== vehicle.id) continue
+    if (r.title !== null) one.set(r.id, r)
+    else if (!wrong.has(r.item)) {
+      const kept = one.get(r.item)
+      if (!kept || r.id < kept.id) one.set(r.item, r)
+    }
+  }
+  return [...one.values()]
+}
 
 /** Which jobs are watched from the first day. The rest are one switch away in Care. */
 const WATCHED = {
@@ -232,4 +293,23 @@ export function firstCare(
       const usual = jobs.find((job) => job.id === item)?.[bike ? 'motorcycle' : 'car']
       return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
     })
+}
+
+type Watched = ReturnType<typeof firstCare>[number]
+
+/**
+ * The reminders a vehicle is missing once it turns out to be another one. Those it has are
+ * never written to: `remindersOf` hides what no longer applies, and an interval may
+ * be one somebody else in the garage has just set on a phone with no signal.
+ */
+export function missingCare(
+  reminders: readonly Reminder[],
+  before: readonly Watched[],
+  after: readonly Watched[],
+): Watched[] {
+  return after.filter(
+    (w) =>
+      !before.some((b) => b.item === w.item) &&
+      !reminders.some((r) => r.title === null && r.item === w.item),
+  )
 }

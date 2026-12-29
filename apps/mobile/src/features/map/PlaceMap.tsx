@@ -25,6 +25,7 @@ export function PlaceMap({
   zoom = 14,
   camera,
   still,
+  top = 0,
 }: {
   centre: { lat: number; lon: number }
   me: Position | null
@@ -32,6 +33,8 @@ export function PlaceMap({
   zoom?: number
   camera?: React.Ref<CameraRef>
   still?: boolean
+  /** How much of the top is covered by something else. */
+  top?: number
 }) {
   const { scheme, color } = useTheme()
   const style = useMemo(() => mapStyle(scheme), [scheme])
@@ -49,7 +52,7 @@ export function PlaceMap({
         touchRotate={false}
         dragPan={!still}
         touchZoom={!still}
-        contentInset={{ top: 0, left: 0, right: 0, bottom: 0 }}
+        contentInset={{ top, left: 0, right: 0, bottom: 0 }}
       >
         <Camera ref={camera} initialViewState={start.current} minZoom={5} maxZoom={17.5} />
         {me ? (

@@ -36,7 +36,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
       plate: vehicle.plate,
       vehicle: [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' '),
       facts: [
-        [t('log.odometer'), `${formatKm(odo.km)} km`],
+        [t('log.odometer'), `${odo.exact ? '' : `${t('logbook.guess')} `}${formatKm(odo.km)} km`],
         [longDate(today()), t('cost.records', { count: services.length })],
       ],
       services: services.map((e) => ({
@@ -76,7 +76,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
               {[vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' ')}
             </Text>
             <Text variant="scale" tone="paper-ink2" style={{ fontSize: 15, lineHeight: 21 }}>
-              {`${formatKm(odo.km)} km, ${longDate(today())}`}
+              {`${odo.exact ? '' : `${t('logbook.guess')} `}${formatKm(odo.km)} km, ${longDate(today())}`}
             </Text>
             {services.slice(0, SHOWN).map((e) => {
               return (

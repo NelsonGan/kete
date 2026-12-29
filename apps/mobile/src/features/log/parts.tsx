@@ -27,9 +27,10 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { keepMedia, useEntries, useMediaUri, useNearby, usePlaceSearch, useVehicles } from '@/data'
+import { sayDistance } from '@/features/map/distance'
 import { monthName, sayClock, sayDate, today } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
-import { useLocation } from '@/lib/location'
+import { openLocationSettings, useLocation } from '@/lib/location'
 import {
   Brand,
   Button,
@@ -447,19 +448,34 @@ function PlaceSheet({
 }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
-  const { position } = useLocation()
+  const { position, state, ask } = useLocation()
+  // Nothing nearby is only true once the phone has said where it is.
+  const lost = !position && state !== 'allowed' && state !== 'unknown'
   const nearby = useNearby(kind, open ? position : null)
   const found = usePlaceSearch(query, kind)
   const typed = query.trim()
   const list = useMemo(() => {
-    if (typed.length >= 2) return (found.data?.places ?? []).slice(0, 12).map(fromPoi)
+    // Four stations of one brand look the same without where they are.
+    if (typed.length >= 2) {
+      return (found.data?.places ?? []).slice(0, 12).map((p) => ({
+        place: fromPoi(p),
+        detail: [p.street, p.city].filter(Boolean).join(', ') || null,
+      }))
+    }
+    const often = usual.slice(0, 4)
+    const known = new Set(often.map((p) => p.id ?? p.name))
     const near =
-      position && nearby.data
-        ? rankNearby(nearby.data.places, position, null).slice(0, 8).map(fromPoi)
-        : []
-    const names = new Set(usual.slice(0, 4).map((p) => p.name))
-    return [...usual.slice(0, 4), ...near.filter((p) => !names.has(p.name))]
-  }, [typed, found.data, nearby.data, position, usual])
+      position && nearby.data ? rankNearby(nearby.data.places, position, null).slice(0, 8) : []
+    return [
+      ...often.map((place) => ({ place, detail: t('log.yourUsual') })),
+      ...near
+        .filter((p) => !known.has(p.id))
+        .map((p) => ({
+          place: fromPoi(p),
+          detail: [sayDistance(p.metres), p.street].filter(Boolean).join(', '),
+        })),
+    ]
+  }, [typed, found.data, nearby.data, position, usual, t])
   return (
     <Sheet open={open} onClose={onClose} title={t('log.place')}>
       <Field
@@ -480,12 +496,27 @@ function PlaceSheet({
               onPress={() => onPick({ id: null, name: typed, brand: null, lat: null, lon: null })}
             />
           ) : null}
-          {list.map((place) => (
+          {lost && typed.length < 2 ? (
+            <Row
+              start={<Dot icon="crosshair-simple-bold" />}
+              title={t('log.placeNear')}
+              detail={t(state === 'ask' ? 'nearby.use' : 'nearby.off')}
+              chevron
+              onPress={() => void (state === 'ask' ? ask() : openLocationSettings(state))}
+            />
+          ) : null}
+          {list.map(({ place, detail }) => (
             <Row
               key={`${place.id ?? ''}${place.name}`}
               start={<Brand brand={place.brand} name={place.name} />}
               title={place.name}
-              end={value?.name === place.name ? <Icon name="check-circle-fill" size={24} /> : null}
+              detail={detail}
+              detailLines={1}
+              end={
+                value && (value.id ?? value.name) === (place.id ?? place.name) ? (
+                  <Icon name="check-circle-fill" size={24} />
+                ) : null
+              }
               onPress={() => onPick(place)}
             />
           ))}
@@ -497,8 +528,11 @@ function PlaceSheet({
             />
           ) : null}
         </Rows>
-        {list.length === 0 && typed.length < 2 && !value ? (
-          <Empty icon="map-pin-fill" title={t('log.placeNone')} />
+        {list.length === 0 && typed.length < 2 && !value && !lost ? (
+          <Empty
+            icon="map-pin-fill"
+            title={t(!position ? 'nearby.lost' : nearby.isFetching ? 'loading' : 'log.placeNone')}
+          />
         ) : null}
       </Card>
     </Sheet>

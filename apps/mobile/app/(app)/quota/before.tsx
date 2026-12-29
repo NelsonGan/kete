@@ -66,7 +66,9 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
   const left = quota && budi !== null ? quota.leftMl : 0
   const input = { week, grade, region: vehicle.region, budiLeftMl: left }
   const full = quoteForLitres(need, input)
-  const past = budi !== null && left > 0 && full.budi_ml < need
+  /** Nothing worth queueing for. */
+  const nearlyFull = tank - inTank < tank * 0.08
+  const past = !nearlyFull && budi !== null && left > 0 && full.budi_ml < need
   // Whole ringgit below the line, because that is what gets said at the counter.
   const stopSen = budi === null ? 0 : Math.floor(((left / 1000) * budi) / 100) * 100
   const [stop, setStop] = useState(true)
@@ -142,7 +144,7 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
     <Screen
       bar={bar}
       footer={
-        past && stop ? (
+        nearlyFull ? null : past && stop ? (
           <Button
             title={t('before.stopAt', { litres: formatLitres(left) })}
             onPress={() => go({ amount_sen: stopSen, full: false })}
@@ -157,10 +159,18 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
     >
       <View className="gap-1 pt-1 pb-1">
         <Text variant="title" accessibilityRole="header">
-          {t(past ? 'before.past' : left > 0 ? 'before.fits' : 'before.noQuota')}
+          {t(
+            nearlyFull
+              ? 'before.nearlyFull'
+              : past
+                ? 'before.past'
+                : left > 0
+                  ? 'before.fits'
+                  : 'before.noQuota',
+          )}
         </Text>
         <Text tone="ink2">
-          {quota && budi !== null
+          {!nearlyFull && quota && budi !== null
             ? t('before.left', {
                 litres: formatLitres(Math.round(left / 1000) * 1000),
                 day: sayDate(quota.resetsOn),
@@ -223,7 +233,7 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
             )}
           </View>
         </>
-      ) : (
+      ) : nearlyFull ? null : (
         <View className="items-center gap-1 rounded-card bg-card px-4 py-7">
           <Num variant="large" before="RM" value={(full.amount_sen / 100).toFixed(2)} />
           <Text tone="ink2">

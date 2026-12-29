@@ -102,8 +102,17 @@ function FuelForm({
     (e): e is EntryOf<'fuel'> => e.kind === 'fuel' && e.id !== existing?.id,
   )
 
-  const [grade, setGrade] = useState<GradeName>(
-    existing?.detail.grade ?? draft.grade ?? vehicle.grade ?? '95',
+  // Diesel in a petrol car is a mistake to prevent, whether tapped, said or read off a photo.
+  const drinks = (g: GradeName) => (g === 'diesel') === (vehicle.power === 'diesel')
+  const usualGrade = vehicle.grade ?? (vehicle.power === 'diesel' ? 'diesel' : '95')
+  const [opened] = useState<GradeName>(
+    existing?.detail.grade ?? (draft.grade && drinks(draft.grade) ? draft.grade : usualGrade),
+  )
+  const [grade, setGrade] = useState(opened)
+  // A motorcycle is only asked when the grade was said or read, and could be wrong.
+  const asked = !motorcycle || existing !== null || draft.grade != null
+  const grades = (['95', '97', 'diesel'] as const).filter(
+    (g) => g === opened || (drinks(g) && asked),
   )
   const [full, setFull] = useState(
     existing?.detail.full ?? draft.full ?? lastFill?.detail.full ?? true,
@@ -230,7 +239,7 @@ function FuelForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry)) finish(entry.id)
+    if (form.save(entry)) finish(entry)
   }
 
   const rmText =
@@ -375,9 +384,9 @@ function FuelForm({
             </>
           )}
 
-          {motorcycle ? null : (
+          {grades.length < 2 ? null : (
             <View className="flex-row gap-2">
-              {(['95', '97', 'diesel'] as const).map((g) => {
+              {grades.map((g) => {
                 const on = g === grade
                 const look = gradeLook(g)
                 return (

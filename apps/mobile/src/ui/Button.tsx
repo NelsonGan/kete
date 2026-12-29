@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { ActivityIndicator, Image, type ImageSourcePropType, View } from 'react-native'
 import { INK, useTheme, YELLOW } from '@/theme'
 import { cn } from './cn'
 import { useFace } from './face'
@@ -44,6 +44,7 @@ export function Button({
   look = 'main',
   size = 'lg',
   icon,
+  logo,
   badge,
   busy,
   disabled,
@@ -54,6 +55,8 @@ export function Button({
   look?: Look
   size?: keyof typeof HEIGHT
   icon?: IconName
+  /** Another app's icon, for a button that opens it. */
+  logo?: ImageSourcePropType
   /** A yellow pill at the end, for what the press leads to: "152 L left after". */
   badge?: string | null
   busy?: boolean
@@ -90,6 +93,13 @@ export function Button({
         <View className="shrink flex-row items-center gap-2">
           {icon ? (
             <Icon name={icon} size={size === 'sm' ? 17 : 21} color={off ? color.ink3 : ink} />
+          ) : null}
+          {logo ? (
+            <Image
+              source={logo}
+              accessible={false}
+              style={{ width: 24, height: 24, borderRadius: 6 }}
+            />
           ) : null}
           <Text
             variant={size === 'sm' ? 'small' : 'label'}

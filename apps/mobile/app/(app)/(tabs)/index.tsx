@@ -1,4 +1,4 @@
-import { SERVICE, type Vehicle } from '@kete/shared'
+import type { Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,13 +8,14 @@ import {
   useEntries,
   useGarages,
   useSummary,
+  useSync,
   useSyncStatus,
   useVehicles,
 } from '@/data'
 import { useRefusal, useWrite } from '@/data/garage'
 import { garageOf } from '@/data/replica'
 import { CareCard } from '@/features/care/CareCard'
-import { CoverCard, LastFillCard, LastWashCard, MonthCard, PriceCard } from '@/features/dash/cards'
+import { CoverCard, LastFillCard, MonthCard, OdometerCard, PriceCard } from '@/features/dash/cards'
 import { DialPanel } from '@/features/dash/DialPanel'
 import { FillAdviceNotice, ThirstNotice } from '@/features/insights/Insights'
 import { VehicleSheet } from '@/features/log/parts'
@@ -137,7 +138,7 @@ function Unsent() {
       {car ? (
         <>
           {canBuy ? (
-            <Button size="md" title={t('pro.title')} onPress={() => router.push('/settings/pro')} />
+            <Button size="md" title={t('pro.buy')} onPress={() => router.push('/settings/pro')} />
           ) : null}
           {others.length ? (
             <Button look="quiet" size="md" title={t('sync.archive')} onPress={() => choose(true)} />
@@ -191,7 +192,8 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   const sentence = useSentence(vehicle)
-  const { waiting } = useSyncStatus()
+  const { waiting, failed, syncing } = useSyncStatus()
+  const sync = useSync()
   const online = useOnline()
   const [switching, setSwitching] = useState(false)
   const pressing = summary.care.filter((c) => c.urgency !== 'later')
@@ -232,6 +234,13 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       <Unsent />
       {!online && waiting > 0 ? (
         <Notice icon="cloud-slash-fill" title={t('waiting', { count: waiting })} />
+      ) : failed && waiting > 0 ? (
+        <Notice
+          look="warn"
+          icon="cloud-slash-fill"
+          title={t('unsent', { count: waiting })}
+          end={<Button size="sm" title={t('retry')} busy={syncing} onPress={() => void sync()} />}
+        />
       ) : null}
       <ParkedCard vehicleId={vehicle.id} />
       <FillAdviceNotice vehicle={vehicle} />
@@ -242,7 +251,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       {spent ? <MonthCard summary={summary} /> : null}
       <View className="flex-row gap-3">
         <LastFillCard vehicle={vehicle} entries={entries} summary={summary} />
-        <LastWashCard entries={entries} />
+        <OdometerCard vehicle={vehicle} summary={summary} />
       </View>
       {vehicle.power === 'ev' ? null : <PriceCard vehicle={vehicle} />}
       <CoverCard vehicle={vehicle} />
@@ -257,7 +266,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
   )
 }
 
-/** One or two sentences: how it is doing, and what comes next. */
+/** How it is doing. What comes next is the card right below. */
 function useSentence(vehicle: Vehicle): string {
   const { t } = useTranslation()
   const words = useWords()
@@ -285,15 +294,6 @@ function useSentence(vehicle: Vehicle): string {
           name: words.vehicle(vehicle),
           value: summary.kmPerL.value.toFixed(1),
           unit: 'km/L',
-        }),
-      )
-    }
-    const due = summary.care[0]
-    if (due) {
-      parts.push(
-        t(due.daysLeft < 0 ? 'dash.serviceLate' : 'dash.serviceDue', {
-          job: due.reminder.item === SERVICE ? words.job(SERVICE) : words.care(due),
-          when: words.inDays(due.daysLeft),
         }),
       )
     }

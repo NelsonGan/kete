@@ -1,10 +1,22 @@
-import { formatPlate, isPlausiblePlate, isSaloon, REGIONS, type Vehicle } from '@kete/shared'
+import {
+  corrected,
+  findSpec,
+  formatPlate,
+  isPlausiblePlate,
+  isSaloon,
+  REGIONS,
+  type Vehicle,
+  validateRow,
+  wiring,
+} from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
-import { useActions, usePeople, useVehicle } from '@/data'
-import { ChargesAt, GoesIn, powerFor } from '@/features/vehicle/details'
+import { loadCatalogue, useActions, usePeople, useVehicle } from '@/data'
+import { Refused } from '@/features/log/parts'
+import { BodyPicker, ChargesAt, GoesIn, goesFor, powerFor } from '@/features/vehicle/details'
+import { ModelRows } from '@/features/vehicle/ModelRows'
 import { StyleEditor } from '@/features/vehicle/StyleEditor'
 import {
   Button,
@@ -37,7 +49,7 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const leave = useLeave()
-  const { write } = useActions()
+  const { write, saveVehicle } = useActions()
   const people = usePeople(vehicle.garage_id)
   const [draft, setDraft] = useState(vehicle)
   const [tank, setTank] = useState(draft.tank_ml ? String(draft.tank_ml / 1000) : '')
@@ -47,21 +59,39 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
   const set = (change: Partial<Vehicle>) => setDraft((d) => ({ ...d, ...change }))
   const ev = draft.power === 'ev'
   const plugs = ev || draft.power === 'phev'
+  const [picking, setPicking] = useState(false)
+  const spec = draft.catalogue_id ? findSpec(loadCatalogue(), draft.catalogue_id) : null
 
-  const save = () => {
+  const choices = goesFor(draft.kind, spec?.engine.power ?? null)
+
+  /** The figures as they stand in their boxes. */
+  const typed = (): Vehicle => {
     const litres = Number(tank.replace(/[^\d.]/g, ''))
     const kwh = Number(battery.replace(/[^\d.]/g, ''))
-    write({
-      table: 'vehicle',
-      put: {
-        ...draft,
-        name: draft.name?.trim() || null,
-        tank_ml: !ev && litres > 0 ? Math.round(litres * 1000) : null,
-        cc: ev ? null : whole(cc),
-        battery_wh: plugs && kwh > 0 ? Math.round(kwh * 1000) : null,
-        motor_kw: plugs ? Number(motor.replace(/[^\d.]/g, '')) || null : null,
-      },
-    })
+    return {
+      ...draft,
+      tank_ml: !ev && litres > 0 ? Math.round(litres * 1000) : null,
+      cc: ev ? null : whole(cc),
+      battery_wh: plugs && kwh > 0 ? Math.round(kwh * 1000) : null,
+      motor_kw: plugs ? Number(motor.replace(/[^\d.]/g, '')) || null : null,
+    }
+  }
+  const show = (next: Vehicle) => {
+    setDraft(next)
+    setTank(next.tank_ml ? String(next.tank_ml / 1000) : '')
+    setCc(next.cc ? String(next.cc) : '')
+    setBattery(next.battery_wh ? String(next.battery_wh / 1000) : '')
+    setMotor(next.motor_kw ? String(next.motor_kw) : '')
+  }
+  // Refused here and not by the server, after the screen has said it is saved.
+  const checked = validateRow('vehicle', {
+    ...typed(),
+    name: draft.name?.trim() || null,
+    model: draft.model?.trim() || null,
+  })
+  const save = () => {
+    if (!checked.ok) return
+    saveVehicle(vehicle, checked.row)
     leave()
   }
   const remove = () =>
@@ -81,7 +111,13 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
       keyboard
       className="gap-4"
       bar={<TopBar title={t('vehicle.details')} close />}
-      footer={<Button title={t('save')} disabled={!isPlausiblePlate(draft.plate)} onPress={save} />}
+      footer={
+        <Button
+          title={t('save')}
+          disabled={!isPlausiblePlate(draft.plate) || !checked.ok}
+          onPress={save}
+        />
+      }
     >
       <StyleEditor vehicle={draft} onChange={set} />
       <Field
@@ -99,15 +135,62 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
         autoCorrect={false}
         maxLength={16}
       />
-      <Section title={t('vehicle.goesIn')}>
-        <GoesIn
-          moto={draft.kind === 'motorcycle'}
-          value={ev ? 'electric' : (draft.grade ?? '95')}
-          onChange={(goes) =>
-            set({ grade: goes === 'electric' ? null : goes, power: powerFor(goes, draft.power) })
-          }
-        />
-      </Section>
+      <ModelRows
+        kind={draft.kind}
+        spec={spec}
+        year={draft.year ?? 0}
+        name={[draft.make, draft.model].filter(Boolean).join(' ') || null}
+        open={picking}
+        onOpen={setPicking}
+        onSpec={(next, year) => show(corrected(typed(), spec, next, year))}
+        // Nothing the listed one was known for is true of this one.
+        onOther={(model) =>
+          show({
+            ...draft,
+            make: null,
+            model: model || null,
+            year: null,
+            catalogue_id: null,
+            look: null,
+            saloon: null,
+            tank_ml: null,
+            cc: null,
+            battery_wh: null,
+            motor_kw: null,
+            // Half electric is something only the list knows.
+            ...wiring(
+              draft,
+              draft.power === 'ev' || draft.power === 'diesel' ? draft.power : 'petrol',
+            ),
+          })
+        }
+      />
+      {spec ? null : (
+        <>
+          <Field
+            label={t('vehicle.model')}
+            placeholder={t('vehicle.searchModels')}
+            value={draft.model ?? ''}
+            onChangeText={(model) => set({ model })}
+            maxLength={60}
+          />
+          <BodyPicker kind={draft.kind} value={draft.body} onChange={(body) => set({ body })} />
+        </>
+      )}
+      {choices.length > 1 ? (
+        <Section title={t('vehicle.goesIn')}>
+          <GoesIn
+            choices={choices}
+            value={ev ? 'electric' : (draft.grade ?? '95')}
+            onChange={(goes) =>
+              set({
+                grade: goes === 'electric' ? null : goes,
+                ...wiring(draft, powerFor(goes, draft.power)),
+              })
+            }
+          />
+        </Section>
+      ) : null}
       {plugs ? (
         <>
           <Section title={t('vehicle.chargeMost')}>
@@ -150,6 +233,7 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
           />
         </>
       )}
+      <Refused field={checked.ok || checked.field === 'plate' ? null : checked.field} />
       <Section title={t('vehicle.region')}>
         <ChipWrap>
           {REGIONS.map((region) => (

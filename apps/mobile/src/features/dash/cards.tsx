@@ -6,6 +6,7 @@ import {
   daysBetween,
   type Entry,
   formatAmount,
+  formatKm,
   formatRmShort,
   formatSen,
   isCharge,
@@ -19,11 +20,10 @@ import {
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { usePriceWeek, useWeather } from '@/data'
+import { usePriceWeek } from '@/data'
 import { useWords } from '@/features/words'
 import { longDate, monthName, sayDate, today } from '@/lib/dates'
-import { useLocation } from '@/lib/location'
-import { groupRole, groupTile, useTheme } from '@/theme'
+import { groupRole, useTheme } from '@/theme'
 import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Text, Ticks, Tile } from '@/ui'
 
 /** What the month came to, and what it was made of. */
@@ -144,53 +144,41 @@ export function LastFillCard({
   )
 }
 
-/** The next dry day, if the forecast knows one. */
-export function useDryDay() {
-  const { position } = useLocation()
-  const { data } = useWeather(position)
-  const from = today()
-  const days = (data?.days ?? []).filter((d) => d.date >= from)
-  return { days, dry: days.find((d) => d.rain === 'none')?.date ?? null }
-}
-
-export function LastWashCard({ entries }: { entries: Entry[] }) {
+/** What the car has done, which everything else is counted from. An estimate says it is one. */
+export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: VehicleSummary }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const { days, dry } = useDryDay()
-  const last = entries.find((e) => e.kind === 'wash')
-  const since = last ? daysBetween(dateOf(last.at), today()) : null
-  const look = groupTile.wash
+  const words = useWords()
+  const known = words.odometer(vehicle, summary)
   return (
     <Press
-      className={HALF}
-      style={{ backgroundColor: look.background }}
-      onPress={() => router.push('/wash')}
-      accessibilityLabel={t('dash.lastWash')}
+      className={`${HALF} bg-card`}
+      onPress={() => router.push({ pathname: '/log/odometer', params: { vehicle: vehicle.id } })}
+      accessibilityLabel={`${t('log.odometerTitle')}, ${known ?? t('dash.never')}`}
     >
       <View className="flex-row items-start justify-between gap-2">
-        <Text variant="label" color={look.ink} style={{ flex: 1 }}>
-          {t('dash.lastWash')}
+        <Text variant="label" style={{ flex: 1 }}>
+          {t('log.odometerTitle')}
         </Text>
-        <Icon name="drop-fill" size={27} color={look.ink} />
+        <View
+          className="items-center justify-center rounded-full bg-fill"
+          style={{ width: 36, height: 36 }}
+        >
+          <Icon name="gauge-fill" size={18} />
+        </View>
       </View>
       <View>
         <Num
           variant="title"
-          color={look.ink}
-          unitColor={look.ink}
-          value={since === null ? '–' : String(since)}
-          unit={since === null ? undefined : t('wash.dayWord', { count: since })}
+          value={known ? formatKm(summary.odo.km) : '–'}
+          unit={known ? 'km' : undefined}
         />
-        <Text variant="support" color={look.ink} numberOfLines={1}>
-          {days.length === 0
-            ? since === null
-              ? t('dash.noWash')
-              : sayDate(dateOf(last?.at ?? 0))
-            : dry === null
-              ? t('dash.rainAll')
-              : dry === today()
-                ? t('dash.dryToday')
-                : t('dash.dryOn', { day: sayDate(dry) })}
+        <Text variant="support" tone="ink2" numberOfLines={2}>
+          {!known
+            ? t('dash.never')
+            : summary.odo.exact
+              ? sayDate(dateOf(summary.readings.at(-1)?.at ?? Date.now()))
+              : t('dash.estimated')}
         </Text>
       </View>
     </Press>
