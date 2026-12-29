@@ -198,8 +198,8 @@ and confirms a purchase or restore.
 
 ## The website
 
-`apps/web` is kete.my: one page in each language, at `/en/`, `/ms/` and `/zh/`, and `/` sends
-a visitor to theirs. It is the dial from the app, set up for a vehicle the visitor
+`apps/web` is kete.my: a home page and a contact form in each language, under `/en/`, `/ms/`
+and `/zh/`, and `/` sends a visitor to theirs. The home page is the dial from the app, set up for a vehicle the visitor
 picks, and a receipt of what a month costs that ends where only they know the rest.
 
 - `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
