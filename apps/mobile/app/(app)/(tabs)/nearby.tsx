@@ -1,4 +1,10 @@
-import { driveMinutes, type NearbyResult, type PoiKind, rankNearby } from '@kete/shared'
+import {
+  driveMinutes,
+  type NearbyResult,
+  type PoiKind,
+  poiKindsFor,
+  rankNearby,
+} from '@kete/shared'
 import type { CameraRef } from '@maplibre/maplibre-react-native'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -65,12 +71,23 @@ export default function Nearby() {
   const online = useOnline()
   const [vehicle] = useCurrentVehicle()
   const ev = vehicle?.power === 'ev'
+  const kinds = poiKindsFor(vehicle?.power ?? null)
+  const first = kinds[0] as PoiKind
   const { state, ask, position } = useLocation({ watch: true })
-  const [kind, setKind] = useState<PoiKind>(ev ? 'charge' : 'fuel')
+  const [kind, setKind] = useState<PoiKind>(first)
   const [filters, setFilters] = useState<ReadonlySet<Filter>>(new Set())
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
+  // The tab stays open behind the others, so another vehicle has to start it afresh.
+  const car = `${vehicle?.id}:${first}`
+  const [shownFor, setShownFor] = useState(car)
+  if (shownFor !== car) {
+    setShownFor(car)
+    setKind(first)
+    setFilters(new Set())
+    setPicked(null)
+  }
   const camera = useRef<CameraRef>(null)
 
   const near = useNearby(kind, position)
@@ -92,11 +109,6 @@ export default function Nearby() {
   }, [looking, found.data, near.data, from, position?.heading, filters])
   const chosen = places.find((p) => p.id === picked) ?? places[0] ?? null
 
-  const kinds = (
-    ev
-      ? ['charge', 'wash', 'workshop', 'tyres', 'fuel']
-      : ['fuel', 'wash', 'workshop', 'tyres', 'charge']
-  ) as PoiKind[]
   const panel = Math.round(window.height * 0.5)
   const go = (place: NearbyResult) => {
     rememberPlace(place)

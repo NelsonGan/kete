@@ -1,7 +1,19 @@
+import type { Power } from './schema.ts'
 import { distanceKm, toRad } from './trip.ts'
 
 export const POI_KINDS = ['fuel', 'charge', 'wash', 'workshop', 'tyres'] as const
 export type PoiKind = (typeof POI_KINDS)[number]
+
+/**
+ * What to look for, in the order a driver of this vehicle needs it. The first is
+ * what the map opens on. A plug-in hybrid takes both, and can always run on petrol.
+ */
+export const poiKindsFor = (power: Power | null): readonly PoiKind[] =>
+  power === 'ev'
+    ? ['charge', 'wash', 'workshop', 'tyres', 'fuel']
+    : power === 'phev'
+      ? ['fuel', 'charge', 'wash', 'workshop', 'tyres']
+      : ['fuel', 'wash', 'workshop', 'tyres', 'charge']
 
 export interface Poi {
   id: string
