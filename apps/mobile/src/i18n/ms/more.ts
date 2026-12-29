@@ -669,9 +669,13 @@ export const more: Words<typeof English> = {
       ready: 'Kemas kini sudah sedia',
       failed: 'Tidak dapat menyemak. Cuba lagi.',
     },
-    about:
-      'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
-    data: 'Harga minyak dari data.gov.my. Tempat dan peta © penyumbang OpenStreetMap. Cuaca oleh MET Malaysia.',
+    about: 'Perihal',
+    independent: 'Aplikasi bebas',
+    independentDetail:
+      'Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
+    sources: 'Sumber',
+    sourcesDetail:
+      'Harga minyak dari data.gov.my. Tempat dan peta © penyumbang OpenStreetMap. Cuaca oleh MET Malaysia.',
   },
   drivers: {
     title: 'Pemandu',
