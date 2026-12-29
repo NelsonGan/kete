@@ -1,10 +1,9 @@
 import { dateOf, formatLitres, litresByDay, type Person, QUOTA_TOLERANCE_ML } from '@kete/shared'
-import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota, useReference } from '@/data'
+import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota } from '@/data'
 import { PersonSwitch } from '@/features/PersonSwitch'
 import { useLimits } from '@/features/quota/limits'
 import { monthName, sayClock, sayDate, shortDate, today } from '@/lib/dates'
@@ -62,7 +61,6 @@ function Quota({ person }: { person: Person }) {
   const { t } = useTranslation()
   const router = useRouter()
   const { color } = useTheme()
-  const { reference } = useReference()
   const { write } = useActions()
   const quota = useQuota(person)
   const limits = useLimits()
@@ -78,12 +76,19 @@ function Quota({ person }: { person: Person }) {
 
   // One tick is five litres.
   const total = Math.max(20, Math.min(70, Math.round(quota.quotaMl / PER_TICK)))
+  const left = formatLitres(Math.round(quota.leftMl / 1000) * 1000)
   const matches = quota.checkedAt !== null && Math.abs(quota.unexplainedMl) <= QUOTA_TOLERANCE_ML
   return (
     <>
       <View className="gap-2.5 px-1 pt-1">
         <View className="flex-row items-end gap-1.5">
-          <Num variant="large" value={formatLitres(Math.round(quota.leftMl / 1000) * 1000)} />
+          {/* Worked out from what was logged, so it is never shown as exact. */}
+          <Num
+            variant="large"
+            before="~"
+            value={left}
+            accessibilityLabel={`${t('about')} ${left}`}
+          />
           <Text
             variant="heading"
             tone="ink3"
@@ -105,14 +110,14 @@ function Quota({ person }: { person: Person }) {
             },
           ]}
         />
-        <Text variant="support" tone="ink2">
-          {quota.fills.length
-            ? t('quota.pace', {
-                fills: t('quota.fills', { count: quota.fills.length }),
-                litres: Math.round(quota.paceMl / 1000),
-              })
-            : t('quota.noFills')}
-        </Text>
+        {quota.fills.length ? (
+          <Text variant="support" tone="ink2">
+            {t('quota.pace', {
+              fills: t('quota.fills', { count: quota.fills.length }),
+              litres: Math.round(quota.paceMl / 1000),
+            })}
+          </Text>
+        ) : null}
       </View>
       <Card className="gap-2">
         <View className="flex-row items-center justify-between pb-1">
@@ -164,16 +169,6 @@ function Quota({ person }: { person: Person }) {
           ))}
         </ChipWrap>
       </Section>
-      <Text variant="caption" tone="ink3" center>
-        {t('quota.estimate')} {t('quota.shared')}
-      </Text>
-      <Button
-        look="quiet"
-        size="md"
-        title={t('quota.portal')}
-        icon="arrow-up-right-bold"
-        onPress={() => void Linking.openURL(reference.links.budi)}
-      />
     </>
   )
 }

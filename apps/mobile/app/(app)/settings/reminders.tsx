@@ -5,7 +5,7 @@ import { AppState } from 'react-native'
 import { type Choices, setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
 import { askToNotify, type NotifyState, notifyState } from '@/lib/notify'
-import { Button, Card, Empty, Row, Rows, Screen, Text, Toggle, TopBar } from '@/ui'
+import { Button, Card, Empty, Row, Rows, Screen, Toggle, TopBar } from '@/ui'
 
 export default function Reminders() {
   const { t } = useTranslation()
@@ -63,9 +63,6 @@ export default function Reminders() {
           </Rows>
         </Card>
       ) : null}
-      <Text variant="caption" tone="ink3" center>
-        {t('reminders.calm')}
-      </Text>
     </Screen>
   )
 }

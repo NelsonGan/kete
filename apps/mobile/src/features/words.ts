@@ -25,7 +25,7 @@ export function useWords() {
     const odometer = (v: Vehicle, { odo, readings }: Pick<VehicleSummary, 'odo' | 'readings'>) => {
       if (!odometerRead(v, readings) && (v.year === null || odo.km < 1_000)) return null
       const said = t('km', { km: formatKm(odo.km) })
-      return odo.exact ? said : `${t('about')} ${said}`
+      return odo.exact ? said : `~${said}`
     }
     const job = (item: string, title?: string | null) =>
       title || (item in en.jobs ? t(`jobs.${item as Job}`) : t('jobs.other'))

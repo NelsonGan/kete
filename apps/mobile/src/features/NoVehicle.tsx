@@ -16,11 +16,7 @@ export function NoVehicle() {
       {!ready ? (
         <GarageLoading />
       ) : (
-        <Empty
-          icon="garage-fill"
-          title={t(none ? 'garage.empty' : 'garage.noneFits')}
-          detail={t('garage.emptyDetail')}
-        >
+        <Empty icon="garage-fill" title={t(none ? 'garage.empty' : 'garage.noneFits')}>
           <Button title={t('garage.addFirst')} onPress={() => router.replace('/vehicle/add')} />
         </Empty>
       )}
