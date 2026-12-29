@@ -76,7 +76,7 @@ test('a merge builds for both stores, OTA goes through beta and the soak', () =>
   // An older merge must not build on top of a newer one.
   assert.match(
     deploy,
-    /newer-app-change\.sh "\$GITHUB_SHA"[\s\S]*?name: Build app\s+id: build\s+if: steps\.newer\.outputs\.commit == ''/,
+    /id: newer\s+if: env\.WILL_SUBMIT == 'true'[\s\S]*?newer-app-change\.sh "\$GITHUB_SHA"[\s\S]*?name: Build app\s+id: build\s+if: steps\.newer\.outputs\.commit == ''/,
   )
   // A merge submits by itself, so it must never reach further than the testers.
   assert.deepEqual(JSON.parse(read('apps/mobile/eas.json')).submit.production.android, {

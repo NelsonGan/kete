@@ -355,9 +355,7 @@ jobs:
       # close together can finish in either order, and an old run can be started again.
       - name: Leave it to a newer merge
         id: newer
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: env.WILL_SUBMIT == 'true'
         run: |
           newer=$(.github/scripts/newer-app-change.sh "$GITHUB_SHA")
           [ -n "$newer" ] || exit 0

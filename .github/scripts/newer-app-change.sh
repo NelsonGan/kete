@@ -7,16 +7,20 @@
 # app. A later merge that cannot change the app (NON_APP_PATHS in deploy.yml) builds nothing,
 # so it does not count.
 #
-# Needs GH_TOKEN. A failed lookup fails, rather than reading as "nothing newer".
+# Compared with git rather than GitHub's API, which lists 300 files at most. A failed lookup
+# fails, rather than reading as "nothing newer".
 set -euo pipefail
 sha=${1:?usage: newer-app-change.sh <commit>}
-repo="repos/$GITHUB_REPOSITORY"
-main=$(gh api "$repo/commits/main" --jq .sha)
+# CI checks out one commit. The two file lists are enough.
+shallow=()
+[ "$(git rev-parse --is-shallow-repository)" = false ] || shallow=(--depth=1 --filter=blob:none)
+git fetch --quiet --no-tags ${shallow[@]+"${shallow[@]}"} origin main
+main=$(git rev-parse FETCH_HEAD)
 [ "$sha" != "$main" ] || exit 0
+git cat-file -e "$sha^{commit}" 2> /dev/null \
+  || git fetch --quiet --no-tags ${shallow[@]+"${shallow[@]}"} origin "$sha"
 non_app=$(sed -n "s/^  NON_APP_PATHS: '\(.*\)'\$/\1/p" "$(dirname "$0")/../workflows/deploy.yml")
 : "${non_app:?NON_APP_PATHS not found in deploy.yml}"
-# GitHub lists at most 300 files, so a full list counts as an app change.
-files=$(gh api "$repo/compare/$sha...$main" --jq '
-  if (.files | length) >= 300 then "more than GitHub lists" else .files[] | .filename, (.previous_filename // empty) end')
+files=$(git -c core.quotePath=false diff --name-only --no-renames "$sha" "$main")
 app=$(sed '/^$/d' <<< "$files" | grep -vE "$non_app" || [ $? -eq 1 ])
 [ -z "$app" ] || echo "$main"
