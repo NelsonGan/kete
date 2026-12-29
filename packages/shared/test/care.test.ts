@@ -8,6 +8,7 @@ import {
   missingCare,
   newId,
   type Reminder,
+  rememberedAs,
   remindersOf,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, V } from './helpers.ts'
@@ -212,4 +213,23 @@ test('two phones that added the same job show it once, and agree on which', () =
   assert.deepEqual(remindersOf(ev, [two, off]), [off])
   const own = [1, 2].map(() => reminder({ item: 'other', title: 'Dashcam' }))
   assert.equal(remindersOf(ev, own).length, 2)
+})
+
+test('a job remembered by its date is placed on the odometer only when that is known', () => {
+  const now = { dailyKm: 50, today: '2026-12-28' }
+  assert.deepEqual(rememberedAs('2026-12-08', { ...now, kmNow: 58_000 }), {
+    last_on: '2026-12-08',
+    last_km: 57_000,
+  })
+  assert.equal(rememberedAs('2020-01-01', { ...now, kmNow: 58_000 }).last_km, 0)
+  assert.equal(rememberedAs(null, { ...now, kmNow: 58_000 }).last_km, null)
+  // Then the date alone says when it is due, not an odometer nobody has read.
+  const status = careStatus(
+    reminder(rememberedAs('2026-12-08', { ...now, kmNow: null })),
+    myvi,
+    [],
+    context(),
+  )
+  assert.equal(status.dueKm, null)
+  assert.equal(status.dueOn, '2027-06-08')
 })

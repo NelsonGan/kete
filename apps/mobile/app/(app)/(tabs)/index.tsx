@@ -15,12 +15,20 @@ import {
 import { useRefusal, useWrite } from '@/data/garage'
 import { garageOf } from '@/data/replica'
 import { CareCard } from '@/features/care/CareCard'
-import { CoverCard, LastFillCard, MonthCard, OdometerCard, PriceCard } from '@/features/dash/cards'
+import {
+  CoverCard,
+  LastFillCard,
+  LinkCard,
+  MonthCard,
+  OdometerCard,
+  PriceCard,
+} from '@/features/dash/cards'
 import { DialPanel } from '@/features/dash/DialPanel'
 import { FillAdviceNotice, ThirstNotice } from '@/features/insights/Insights'
 import { VehicleSheet } from '@/features/log/parts'
 import { GarageLoading } from '@/features/NoVehicle'
 import { ParkedCard } from '@/features/park/ParkedCard'
+import { useTracks } from '@/features/tracks/choices'
 import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
 import { useOnline } from '@/lib/online'
@@ -195,6 +203,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
   const { waiting, failed, syncing } = useSyncStatus()
   const sync = useSync()
   const online = useOnline()
+  const tracks = useTracks()
   const [switching, setSwitching] = useState(false)
   const pressing = summary.care.filter((c) => c.urgency !== 'later')
   const next = pressing[0] ?? summary.care[0]
@@ -245,16 +254,20 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       <ParkedCard vehicleId={vehicle.id} />
       <FillAdviceNotice vehicle={vehicle} />
       <ThirstNotice vehicle={vehicle} />
-      {next ? (
+      {next && tracks.includes('care') ? (
         <CareCard status={next} vehicle={vehicle} onPress={() => router.push('/care')} />
       ) : null}
       {spent ? <MonthCard summary={summary} /> : null}
       <View className="flex-row gap-3">
-        <LastFillCard vehicle={vehicle} entries={entries} summary={summary} />
+        {tracks.includes('fuel') ? (
+          <LastFillCard vehicle={vehicle} entries={entries} summary={summary} />
+        ) : null}
         <OdometerCard vehicle={vehicle} summary={summary} />
       </View>
-      {vehicle.power === 'ev' ? null : <PriceCard vehicle={vehicle} />}
-      <CoverCard vehicle={vehicle} />
+      {vehicle.power !== 'ev' && tracks.includes('prices') ? <PriceCard vehicle={vehicle} /> : null}
+      {tracks.includes('cover') ? <CoverCard vehicle={vehicle} /> : null}
+      {tracks.includes('wash') ? <LinkCard to="wash" /> : null}
+      {tracks.includes('work') ? <LinkCard to="claims" /> : null}
       <VehicleSheet
         open={switching}
         onClose={() => setSwitching(false)}

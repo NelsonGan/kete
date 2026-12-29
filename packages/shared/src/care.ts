@@ -102,6 +102,23 @@ function lastDone(
   return { km: reminder.last_km ?? since, on: dateOf(vehicle.start_at), entryId: null }
 }
 
+/**
+ * A job remembered by its date alone, and where the odometer must have been about then.
+ * With no odometer to count back from, the date is all there is: a guess kept here
+ * would call the job overdue once the real reading came in.
+ */
+export function rememberedAs(
+  on: DateString | null,
+  { kmNow, dailyKm, today }: { kmNow: number | null; dailyKm: number; today: DateString },
+): Pick<Reminder, 'last_on' | 'last_km'> {
+  if (!on) return { last_on: null, last_km: null }
+  const days = Math.max(0, daysBetween(on, today))
+  return {
+    last_on: on,
+    last_km: kmNow === null ? null : Math.max(0, Math.round(kmNow - days * dailyKm)),
+  }
+}
+
 export function careStatus(
   reminder: Reminder,
   vehicle: VehicleOdo,

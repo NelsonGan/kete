@@ -1,9 +1,9 @@
-import { addMonths, type DateString } from '@kete/shared'
+import { addMonths, type DateString, monthOf, shiftMonth } from '@kete/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { longDate, today } from '@/lib/dates'
-import { Button, Calendar, Card, Chip, ChipWrap, Icon, Row, Sheet } from '@/ui'
+import { longDate, monthName, today } from '@/lib/dates'
+import { Button, Calendar, Card, Chip, ChipScroll, ChipWrap, Icon, Row, Sheet } from '@/ui'
 import { MonthSwitch } from './parts'
 
 /** A day that is not now: an expiry, or when something was last done. */
@@ -53,6 +53,14 @@ function DateSheet({
           {clear ? <Chip title={clear} on={value === null} onPress={() => pick(null)} /> : null}
         </ChipWrap>
       ) : null}
+      {max ? null : (
+        // An expiry is up to a year away, and people know its month before its day.
+        <ChipScroll>
+          {Array.from({ length: 13 }, (_, i) => shiftMonth(monthOf(Date.now()), i)).map((m) => (
+            <Chip key={m} title={monthName(m)} on={m === month} onPress={() => setMonth(m)} />
+          ))}
+        </ChipScroll>
+      )}
       <Card>
         <MonthSwitch month={month} onChange={setMonth} max={max?.slice(0, 7)} />
         <Calendar month={month} today={today()} selected={value} max={max} onPick={pick} />

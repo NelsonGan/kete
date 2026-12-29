@@ -1,3 +1,5 @@
+jest.mock('react-native-nitro-modules', () => ({}))
+
 import { act } from 'react'
 import { createRoot } from 'test-renderer'
 import Dash from '../../../app/(app)/(tabs)'

@@ -4,7 +4,9 @@ import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useSession } from '@/data'
+import { useSession, useVehicles } from '@/data'
+import { chooseLanguage, LANGUAGES, useLanguage } from '@/i18n'
+import { joinWaiting } from '@/lib/pending-join'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -13,6 +15,7 @@ import {
   FacePanel,
   Notice,
   OffFace,
+  Segmented,
   Text,
   TitleBanner,
   VehicleArt,
@@ -20,7 +23,7 @@ import {
 
 const CAR = { body: 'hatch', paint: PAINTS.white } as const
 
-/** One promise and one button. */
+/** One promise, then setting it up. Signing in comes after, once there is something to keep. */
 export default function Welcome() {
   const { t } = useTranslation()
   const router = useRouter()
@@ -28,6 +31,13 @@ export default function Welcome() {
   const window = useWindowDimensions()
   const { ended, kept } = useSession()
   const { scheme } = useTheme()
+  const language = useLanguage()
+  const begun = useVehicles().length > 0
+  const back = ended || kept !== null
+  const signIn = () => router.push('/sign-in')
+  const start = () =>
+    // Somebody invited to a garage already has their vehicles in it.
+    router.push(joinWaiting() ? '/sign-in' : begun ? '/setup/garage' : '/setup/vehicle')
   const width = Math.min(window.width, 520)
   // On a short phone the car gives way, never the words or the button.
   const roomy = window.height > 700
@@ -40,6 +50,14 @@ export default function Welcome() {
       >
         <Column className="gap-4 px-7">
           <TitleBanner />
+          <View className="self-start">
+            <Segmented
+              size="sm"
+              value={language}
+              onChange={chooseLanguage}
+              options={LANGUAGES.map((l) => ({ value: l, title: t(`settings.languages.${l}`) }))}
+            />
+          </View>
           <Text
             variant="title"
             accessibilityRole="header"
@@ -63,16 +81,24 @@ export default function Welcome() {
         </View>
         <OffFace>
           <Column className="gap-3 px-gutter">
-            {ended || kept ? (
+            {back ? (
               <Notice
                 icon="info-fill"
                 title={t('signIn.ended')}
                 detail={kept ? t('signIn.kept', { count: kept.unsent, email: kept.email }) : null}
               />
             ) : null}
-            <Button title={t('welcome.start')} onPress={() => router.push('/sign-in')} />
+            <Button
+              title={t(back ? 'signIn.title' : 'welcome.start')}
+              onPress={back ? signIn : start}
+            />
           </Column>
         </OffFace>
+        {back ? null : (
+          <Column className="px-gutter pt-2.5">
+            <Button look="face-quiet" title={t('welcome.haveAccount')} onPress={signIn} />
+          </Column>
+        )}
         <Column className="px-8 pt-3">
           <Text variant="caption" tone="ink2" center>
             {t('welcome.independent')}

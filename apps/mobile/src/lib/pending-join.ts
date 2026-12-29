@@ -20,6 +20,7 @@ export function onJoin(listen: () => void): () => void {
     if (listener === listen) listener = null
   }
 }
+export const joinWaiting = (): boolean => storage.contains(KEY)
 export function takeJoin(): string | null {
   const code = storage.getString(KEY) ?? null
   storage.remove(KEY)
