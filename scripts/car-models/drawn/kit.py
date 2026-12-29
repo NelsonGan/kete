@@ -178,6 +178,7 @@ DEFS = """
 <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".5" stop-color="#c3c7cb"/><stop offset="1" stop-color="#9ea3a8"/></linearGradient>
 <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecee"/><stop offset=".45" stop-color="#8f959b"/><stop offset=".55" stop-color="#5b6066"/><stop offset="1" stop-color="#d5d9dc"/></linearGradient>
 <linearGradient id="gunmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8187"/><stop offset=".5" stop-color="#565b61"/><stop offset="1" stop-color="#3a3e43"/></linearGradient>
+<linearGradient id="smoked" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b858d"/><stop offset=".3" stop-color="#4a535a"/><stop offset="1" stop-color="#262b30"/></linearGradient>
 <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4acb2"/><stop offset=".45" stop-color="#e2e7ea"/><stop offset="1" stop-color="#9aa3a9"/></linearGradient>
 <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5202b"/><stop offset=".5" stop-color="#a80f1b"/><stop offset="1" stop-color="#c41824"/></linearGradient>
 <radialGradient id="tyre"><stop offset=".62" stop-color="#1a1b1d"/><stop offset=".9" stop-color="#2c2e31"/><stop offset="1" stop-color="#121314"/></radialGradient>
@@ -268,12 +269,14 @@ def headlamp(v, spec, side=False):
     px = v.at(pts)
     x0, y0, x1, y1 = bounds(px)
     w, h = x1 - x0, y1 - y0
-    g = [f'<path d="{d}" fill="url(#{"black" if spec.get("dark") else "lens"})"/><g clip-path="url(#{clip})">']
+    g = [f'<path d="{d}" fill="url(#{"smoked" if spec.get("dark") else "lens"})"/><g clip-path="url(#{clip})">']
     if not side or spec.get("bulbs"):
         for b in spec.get("bulbs", []):
             bx, by, br = v.x + b[0] * v.sx, v.y - b[1] * v.sy, b[2] * abs(v.sy)
-            # Behind clear glass a lamp is a bright bowl. In a dark one it is a projector.
-            ring, wide, bowl = ("#1b1f23", 1.25, "bulb") if spec.get("dark") else ("#717a81", 1.1, "reflector")
+            # Behind clear glass a lamp is a bright bowl. In a dark one it is a projector in a silver collar.
+            ring, wide, bowl = ("#14181b", 1.2, "bulb") if spec.get("dark") else ("#717a81", 1.1, "reflector")
+            if spec.get("dark"):
+                g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{br * 1.5:.1f}" fill="#aab3ba"/>')
             g.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{br * wide:.1f}" fill="{ring}"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{br:.1f}" fill="url(#{bowl})"/>')
     for cell in range(spec.get("ribs", 0)):
         x = x0 + w * (cell + 1) / (spec["ribs"] + 1)
@@ -282,6 +285,9 @@ def headlamp(v, spec, side=False):
         g.append(f'<path d="{v.path(strip, False)}" fill="none" stroke="#ffffff" stroke-width="{spec.get("drlWidth", 3.4)}" stroke-linecap="round" stroke-linejoin="round"/>')
     if spec.get("amber"):
         g.append(f'<path d="{v.shape(spec["amber"], 3)}" fill="#d98a3a" opacity=".85"/>')
+    if spec.get("dark"):
+        # The bright edge of the reflector, just inside the black rim: without it the lamp is a hole in the car.
+        g.append(f'<path d="{d}" fill="none" stroke="#9aa4ab" stroke-width="7.5"/>')
     g.append(f'<path d="{d}" fill="none" stroke="#14171a" stroke-width="3.6"/></g><path d="{d}" fill="none" stroke="#33383d" stroke-width="1.2"/>')
     return "".join(g)
 
