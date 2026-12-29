@@ -91,6 +91,8 @@ export const monthYear = (month: MonthString): string => {
   return chinese() ? `${year}年${name}` : `${name} ${year}`
 }
 const monthShort = (month: MonthString): string => names().short[monthIndex(month)] as string
+/** The twelve months in short, for choosing one. */
+export const monthNames = (): string[] => names().short
 export const monthLetter = (month: MonthString): string =>
   chinese() ? `${monthIndex(month) + 1}` : monthShort(month).charAt(0)
 export const dayLetters = (): string[] => names().letters

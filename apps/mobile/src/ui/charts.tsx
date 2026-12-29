@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { View } from 'react-native'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Svg, { Circle, Line, Path } from 'react-native-svg'
+import { haptic } from '@/lib/haptics'
 import { type Role, useTheme } from '@/theme'
 import { Press } from './Press'
 import { Text } from './Text'
@@ -203,23 +205,33 @@ export function DayBars({
   )
 }
 
-/** A price that holds for a week and then steps, so the line has steps in it. */
+/**
+ * A price that holds for a week and then steps, so the line has steps in it.
+ * Slide a finger along it to read any week.
+ */
 export function StepChart({
   values,
   role,
   format,
-  from,
+  dates,
   to,
+  label,
 }: {
   values: readonly number[]
   role: Role
   format: (value: number) => string
-  from: string
+  /** When each value began. */
+  dates: readonly string[]
   to: string
+  /** What the line is of, for a screen reader. */
+  label: string
 }) {
   const height = 130
+  const READOUT = 24
+  const BUBBLE = 120
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
+  const [picked, setPicked] = useState<number | null>(null)
   if (values.length < 2) return null
   const LEFT = 40
   const high = Math.max(...values)
@@ -237,43 +249,92 @@ export function StepChart({
     d += `H${x + slot}`
   })
   const lines = Array.from({ length: Math.round(span / step) + 1 }, (_, i) => bottom + i * step)
-  const last = values.at(-1) as number
+  // Nothing picked is the newest, which is the week everybody wants first.
+  const at = Math.min(picked ?? values.length - 1, values.length - 1)
+  const value = values[at] as number
+  const dot = LEFT + slot * (picked === null ? values.length : at + 0.5)
+  const pick = (index: number) => {
+    const next = Math.max(0, Math.min(values.length - 1, index))
+    if (next === picked) return
+    haptic.tick()
+    setPicked(next)
+  }
+  const weekAt = (x: number) => Math.floor((x - LEFT) / slot)
+  // Sideways reads the chart. Up and down is still the page's.
+  const slide = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-6, 6])
+    .failOffsetY([-10, 10])
+    .onStart((event) => pick(weekAt(event.x)))
+    .onUpdate((event) => pick(weekAt(event.x)))
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd((event) => pick(weekAt(event.x)))
+  const said = `${format(value)}, ${dates[at]}`
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      <View style={{ height }}>
-        <Svg width={width} height={height} style={{ position: 'absolute' }}>
-          {lines.map((value) => (
-            <Line
-              key={value}
-              x1={LEFT}
-              x2={width}
-              y1={y(value)}
-              y2={y(value)}
-              stroke={color.line}
-              strokeWidth={1}
-            />
-          ))}
-          <Path
-            d={d}
-            fill="none"
-            stroke={color[role]}
-            strokeWidth={3.5}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-          <Circle cx={LEFT + slot * values.length} cy={y(last)} r={5.5} fill={color[role]} />
-        </Svg>
-        {lines.map((value) => (
-          <View key={value} style={{ position: 'absolute', left: 0, top: y(value) - 8 }}>
-            <Text variant="scale">{format(value)}</Text>
+    <GestureDetector gesture={Gesture.Exclusive(slide, tap)}>
+      <View
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: said }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(event) =>
+          pick(at + (event.nativeEvent.actionName === 'increment' ? 1 : -1))
+        }
+      >
+        <View style={{ height: READOUT }}>
+          <View
+            style={{
+              position: 'absolute',
+              width: BUBBLE,
+              left: Math.max(LEFT, Math.min(width - BUBBLE, dot - BUBBLE / 2)),
+            }}
+          >
+            <Text variant="small" center numberOfLines={1} maxFontSizeMultiplier={1.1}>
+              {said}
+            </Text>
           </View>
-        ))}
+        </View>
+        <View style={{ height }}>
+          <Svg width={width} height={height} style={{ position: 'absolute' }}>
+            {lines.map((line) => (
+              <Line
+                key={line}
+                x1={LEFT}
+                x2={width}
+                y1={y(line)}
+                y2={y(line)}
+                stroke={color.line}
+                strokeWidth={1}
+              />
+            ))}
+            <Path
+              d={d}
+              fill="none"
+              stroke={color[role]}
+              strokeWidth={3.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {picked === null ? null : (
+              <Line x1={dot} x2={dot} y1={0} y2={height} stroke={color.ink} strokeWidth={1.5} />
+            )}
+            <Circle cx={dot} cy={y(value)} r={5.5} fill={color[role]} />
+          </Svg>
+          {lines.map((line) => (
+            <View key={line} style={{ position: 'absolute', left: 0, top: y(line) - 8 }}>
+              <Text variant="scale">{format(line)}</Text>
+            </View>
+          ))}
+        </View>
+        <View className="flex-row justify-between pt-1.5" style={{ paddingLeft: LEFT }}>
+          <Text variant="scale">{dates[0]}</Text>
+          <Text variant="scale">{to}</Text>
+        </View>
       </View>
-      <View className="flex-row justify-between pt-1.5" style={{ paddingLeft: LEFT }}>
-        <Text variant="scale">{from}</Text>
-        <Text variant="scale">{to}</Text>
-      </View>
-    </View>
+    </GestureDetector>
   )
 }
 

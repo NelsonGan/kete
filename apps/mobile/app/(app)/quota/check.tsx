@@ -113,13 +113,6 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
           }
           labels={{ back: t('backspace'), point: t('point') }}
         />
-        <Button
-          look="quiet"
-          size="md"
-          icon="arrow-up-right-bold"
-          title={t('quota.portal')}
-          onPress={() => void Linking.openURL(reference.links.budi)}
-        />
       </Screen>
     )
   }

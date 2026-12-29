@@ -5,14 +5,17 @@ import {
   type CareStatus,
   formatKm,
   formatRmShort,
+  MAX_KM,
+  MAX_MONTHS,
   type Reminder,
   SERVICE,
   type Vehicle,
 } from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { Keyboard, View } from 'react-native'
+import { useKeyboardState } from 'react-native-keyboard-controller'
 import { useActions, useSummary, useTable, useVehicle } from '@/data'
 import { CareCard } from '@/features/care/CareCard'
 import { DateRow } from '@/features/log/DateSheet'
@@ -23,6 +26,7 @@ import {
   Card,
   Chip,
   ChipScroll,
+  Field,
   Row,
   Screen,
   Section,
@@ -43,8 +47,8 @@ export default function ReminderRoute() {
   )
 }
 
-const KM = [500, 1_000, 2_000, 3_000, 5_000, 7_500, 10_000, 15_000, 20_000, 40_000, 50_000, 100_000]
-const MONTHS = [1, 2, 3, 6, 12, 18, 24, 36, 60]
+const KM = [1_000, 3_000, 5_000, 10_000, 20_000, 40_000, 100_000]
+const MONTHS = [1, 3, 6, 12, 24, 36, 60]
 
 function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle }) {
   const { t } = useTranslation()
@@ -55,6 +59,7 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
   const { care, odo, daily } = useSummary(vehicle)
   const status: CareStatus | undefined = care.find((c) => c.reminder.id === reminder.id)
   const [asking, setAsking] = useState(false)
+  const typing = useKeyboardState((keyboard) => keyboard.isVisible)
   const set = (change: Partial<Reminder>) =>
     write({ table: 'reminder', put: { ...reminder, ...change } })
   // A date they remember, and where the odometer must have been about then.
@@ -68,20 +73,22 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
   )
   const price = (vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car)?.price
   const fromLog = status?.last.entryId
-  const chips = (list: number[], value: number | null) =>
-    [...new Set(value === null ? list : [...list, value])].sort((a, b) => a - b)
   return (
     <Screen
+      keyboard
       bar={<TopBar title={words.job(reminder.item, reminder.title)} />}
       footer={
         <Button
           title={t('care.done')}
           icon="check-bold"
+          // Right above the number pad, this can only mean that they have finished typing.
           onPress={() =>
-            router.push({
-              pathname: '/log/care',
-              params: { vehicle: vehicle.id, item: reminder.item },
-            })
+            typing
+              ? Keyboard.dismiss()
+              : router.push({
+                  pathname: '/log/care',
+                  params: { vehicle: vehicle.id, item: reminder.item },
+                })
           }
         />
       }
@@ -99,40 +106,23 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
           }
         />
       </Card>
-      <Section title={t('care.everyKm')}>
-        <ChipScroll>
-          <Chip
-            title="–"
-            on={reminder.every_km === null}
-            onPress={() => reminder.every_months && set({ every_km: null })}
-          />
-          {chips(KM, reminder.every_km).map((km) => (
-            <Chip
-              key={km}
-              title={formatKm(km)}
-              on={reminder.every_km === km}
-              onPress={() => set({ every_km: km })}
-            />
-          ))}
-        </ChipScroll>
-      </Section>
-      <Section title={t('care.everyMonths')}>
-        <ChipScroll>
-          <Chip
-            title="–"
-            on={reminder.every_months === null}
-            onPress={() => reminder.every_km && set({ every_months: null })}
-          />
-          {chips(MONTHS, reminder.every_months).map((m) => (
-            <Chip
-              key={m}
-              title={String(m)}
-              on={reminder.every_months === m}
-              onPress={() => set({ every_months: m })}
-            />
-          ))}
-        </ChipScroll>
-      </Section>
+      <Interval
+        label={t('care.everyKm')}
+        suffix="km"
+        presets={KM}
+        value={reminder.every_km}
+        max={MAX_KM}
+        needed={!reminder.every_months}
+        onChange={(every_km) => set({ every_km })}
+      />
+      <Interval
+        label={t('care.everyMonths')}
+        presets={MONTHS}
+        value={reminder.every_months}
+        max={MAX_MONTHS}
+        needed={!reminder.every_km}
+        onChange={(every_months) => set({ every_months })}
+      />
       <Section title={t('care.lastDone')}>
         <Card className="py-1">
           {fromLog && !asking ? (
@@ -159,11 +149,7 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
         </Card>
         {fromLog && !asking ? (
           <Button look="quiet" size="sm" title={t('change')} onPress={() => setAsking(true)} />
-        ) : (
-          <Text variant="caption" tone="ink2" style={{ paddingHorizontal: 4 }}>
-            {t('care.lastAskDetail')}
-          </Text>
-        )}
+        ) : null}
       </Section>
       {price ? (
         <Card className="py-1">
@@ -199,5 +185,65 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
         />
       </View>
     </Screen>
+  )
+}
+
+/** How often, typed or tapped. Empty leaves it out, as long as the other one is set. */
+function Interval({
+  label,
+  suffix,
+  presets,
+  value,
+  max,
+  needed,
+  onChange,
+}: {
+  label: string
+  suffix?: string
+  presets: readonly number[]
+  value: number | null
+  max: number
+  needed: boolean
+  onChange: (value: number | null) => void
+}) {
+  // Kept here until they finish, or 10,000 would be saved as 1, 10 and 100 on the way.
+  const [typed, setTyped] = useState<string | null>(null)
+  const pick = (next: number | null) => {
+    setTyped(null)
+    if (next !== value && !(next === null && needed)) onChange(next)
+  }
+  const finish = () => {
+    if (typed !== null) pick(Math.min(max, Number(typed)) || null)
+  }
+  // Going back with the keyboard still up does not end the editing.
+  const leaving = useRef(finish)
+  leaving.current = finish
+  useEffect(() => () => leaving.current(), [])
+  const shown = typed === null ? value : Number(typed) || null
+  return (
+    <View className="gap-2">
+      <Field
+        label={label}
+        suffix={suffix}
+        value={shown === null ? '' : formatKm(shown)}
+        placeholder="–"
+        onChangeText={(text) => setTyped(text.replace(/\D/g, ''))}
+        onEndEditing={finish}
+        keyboardType="number-pad"
+        selectTextOnFocus
+        maxLength={formatKm(max).length}
+      />
+      <ChipScroll>
+        <Chip title="–" on={shown === null} onPress={() => pick(null)} />
+        {presets.map((preset) => (
+          <Chip
+            key={preset}
+            title={formatKm(preset)}
+            on={shown === preset}
+            onPress={() => pick(preset)}
+          />
+        ))}
+      </ChipScroll>
+    </View>
   )
 }

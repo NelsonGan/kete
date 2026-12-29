@@ -124,7 +124,11 @@ charger comparison uses what reached the battery.
 The Nearby map opens on what the current vehicle runs on: chargers for an EV, petrol
 for everything else, with chargers next for a plug-in hybrid (`poiKindsFor`). Choosing
 another vehicle starts it again, without the old search, and so does changing this one
-between electric and petrol. Otherwise it stays on what the driver picked.
+between electric and petrol. Otherwise it stays on what the driver picked. Tapping a
+pin highlights its row and scrolls the list to it. Tapping it again opens the place.
+
+The pump price chart covers three months, a year or everything, and a finger slid along it
+reads any week. The app carries the weeks since September 2024, so it works without a signal.
 
 Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded. The rate ruler starts
@@ -140,6 +144,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - Colours are roles in `src/theme/tokens.ts`, with a day and a night value.
 - The tab bar is Apple's Liquid Glass on iOS 26 and later, and a solid panel elsewhere.
 - A ruler is for amounts. Give a large one a `step`.
+- A day is chosen with `DatePicker`: swipe for the next month, tap its name for another month
+  or year. It keeps one height, so nothing below it moves.
 - Stations, chargers and map apps wear their own signs (`assets/brands`), which belong
   to their companies and only say whose place it is. A brand without one gets an icon.
 - A toast is drawn under a modal screen, so `add` says what went wrong in place.

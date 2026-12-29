@@ -1,5 +1,4 @@
 import { dateOf, formatLitres, litresByDay, type Person, QUOTA_TOLERANCE_ML } from '@kete/shared'
-import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -116,14 +115,14 @@ function Quota({ person }: { person: Person }) {
             },
           ]}
         />
-        <Text variant="support" tone="ink2">
-          {quota.fills.length
-            ? t('quota.pace', {
-                fills: t('quota.fills', { count: quota.fills.length }),
-                litres: Math.round(quota.paceMl / 1000),
-              })
-            : t('quota.noFills')}
-        </Text>
+        {quota.fills.length ? (
+          <Text variant="support" tone="ink2">
+            {t('quota.pace', {
+              fills: t('quota.fills', { count: quota.fills.length }),
+              litres: Math.round(quota.paceMl / 1000),
+            })}
+          </Text>
+        ) : null}
       </View>
       <Card className="gap-2">
         <View className="flex-row items-center justify-between pb-1">
@@ -181,13 +180,6 @@ function Quota({ person }: { person: Person }) {
       <Text variant="caption" tone="ink3" center>
         {t('quota.estimate')} {t('quota.shared')}
       </Text>
-      <Button
-        look="quiet"
-        size="md"
-        title={t('quota.portal')}
-        icon="arrow-up-right-bold"
-        onPress={() => void Linking.openURL(reference.links.budi)}
-      />
     </>
   )
 }

@@ -3,8 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { longDate, today } from '@/lib/dates'
-import { Button, Calendar, Card, Chip, ChipWrap, Icon, Row, Sheet } from '@/ui'
-import { MonthSwitch } from './parts'
+import { Button, Card, Chip, ChipWrap, DatePicker, Icon, Row, Sheet } from '@/ui'
 
 /** A day that is not now: an expiry, or when something was last done. */
 function DateSheet({
@@ -28,11 +27,6 @@ function DateSheet({
   clear?: string
 }) {
   const { t } = useTranslation()
-  const [month, setMonth] = useState((value ?? quick[0]?.date ?? today()).slice(0, 7))
-  const pick = (date: DateString | null) => {
-    onChange(date)
-    if (date) setMonth(date.slice(0, 7))
-  }
   return (
     <Sheet
       open={open}
@@ -47,15 +41,14 @@ function DateSheet({
               key={q.title}
               title={q.title}
               on={q.date === value}
-              onPress={() => pick(q.date)}
+              onPress={() => onChange(q.date)}
             />
           ))}
-          {clear ? <Chip title={clear} on={value === null} onPress={() => pick(null)} /> : null}
+          {clear ? <Chip title={clear} on={value === null} onPress={() => onChange(null)} /> : null}
         </ChipWrap>
       ) : null}
       <Card>
-        <MonthSwitch month={month} onChange={setMonth} max={max?.slice(0, 7)} />
-        <Calendar month={month} today={today()} selected={value} max={max} onPick={pick} />
+        <DatePicker value={value} start={quick[0]?.date} max={max} onPick={onChange} />
       </Card>
     </Sheet>
   )

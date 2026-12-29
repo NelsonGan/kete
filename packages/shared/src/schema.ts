@@ -398,6 +398,8 @@ const at = int(946_684_800_000, 4_102_444_800_000)
 const atOpt = intOpt(946_684_800_000, 4_102_444_800_000)
 export const MAX_SEN = 100_000_000
 export const MAX_KM = 2_000_000
+/** The longest a reminder can wait. */
+export const MAX_MONTHS = 600
 export const MAX_LITRES_ML = 1_000_000
 export const MAX_ENERGY_WH = 1_000_000
 
@@ -595,7 +597,7 @@ export const SPECS: Specs = {
     item: text(40),
     title: textOpt(80),
     every_km: intOpt(1, MAX_KM),
-    every_months: intOpt(1, 600),
+    every_months: intOpt(1, MAX_MONTHS),
     last_km: intOpt(0, MAX_KM),
     last_on: dateOpt,
     enabled: bool,

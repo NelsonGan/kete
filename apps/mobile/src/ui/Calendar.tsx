@@ -20,6 +20,7 @@ export function Calendar({
   ring,
   max,
   onPick,
+  sixWeeks,
 }: {
   month: MonthString
   today: DateString
@@ -29,6 +30,8 @@ export function Calendar({
   ring?: DateString
   max?: DateString
   onPick?: (date: DateString) => void
+  /** Leaves room for the longest month, so turning the page moves nothing below it. */
+  sixWeeks?: boolean
 }) {
   const { color } = useTheme()
   const grid = monthGrid(month)
@@ -116,6 +119,14 @@ export function Calendar({
           })}
         </View>
       ))}
+      {sixWeeks
+        ? Array.from({ length: 6 - weeks.length }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: an empty week is only its place
+            <View key={i} className="py-[5px]">
+              <View className="h-9" />
+            </View>
+          ))
+        : null}
     </View>
   )
 }

@@ -8,7 +8,7 @@ import {
 import type { CameraRef } from '@maplibre/maplibre-react-native'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -109,6 +109,19 @@ export default function Nearby() {
     return ranked.filter((p) => looking || [...filters].every((f) => passes(p, f))).slice(0, 40)
   }, [looking, found.data, near.data, from, position?.heading, filters])
   const chosen = places.find((p) => p.id === picked) ?? places[0] ?? null
+
+  // Tapping a pin brings its row to the top of the list. Measured once the new row has its
+  // full size and the one before has gone back to its own.
+  const list = useRef<ComponentRef<typeof ScrollView>>(null)
+  const rows = useRef<ComponentRef<typeof View>>(null)
+  const row = useRef<ComponentRef<typeof View>>(null)
+  useLayoutEffect(() => {
+    if (!picked) list.current?.scrollTo({ y: 0, animated: false })
+    else if (row.current && rows.current)
+      row.current.measureLayout(rows.current, (_x, y) =>
+        list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true }),
+      )
+  }, [picked])
 
   const panel = Math.round(window.height * 0.5)
   const go = (place: NearbyResult) => {
@@ -288,76 +301,79 @@ export default function Nearby() {
       ) : (
         <View className="overflow-hidden rounded-t-sheet bg-canvas" style={{ height: panel }}>
           <ScrollView
-            contentContainerStyle={{
-              paddingHorizontal: 20,
-              paddingTop: 18,
-              gap: 12,
-              paddingBottom: 118 + insets.bottom,
-            }}
+            ref={list}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
           >
-            {looking ? (
-              <Text variant="label">{t('nearby.results')}</Text>
-            ) : (
-              <ChipScroll>
-                {FILTERS[kind].map((f) => (
-                  <Chip
-                    key={f}
-                    title={t(`nearby.${f}`)}
-                    on={filters.has(f)}
-                    onPress={() =>
-                      setFilters((before) => {
-                        const next = new Set(before)
-                        if (!next.delete(f)) next.add(f)
-                        return next
-                      })
-                    }
-                  />
-                ))}
-              </ChipScroll>
-            )}
-            {!online ? (
-              <Notice icon="cloud-slash-fill" title={t('offline')} detail={t('nearby.offline')} />
-            ) : null}
-            {places.length === 0 ? (
-              (
-                looking
-                  ? found.isFetching
-                  : near.isFetching || (!position && !searching && !waited)
-              ) ? (
-                <View className="py-10">
-                  <Loader label={t('loading')} />
-                </View>
+            <View
+              ref={rows}
+              collapsable={false}
+              style={{
+                paddingHorizontal: 20,
+                paddingTop: 18,
+                gap: 12,
+                paddingBottom: 118 + insets.bottom,
+              }}
+            >
+              {looking ? (
+                <Text variant="label">{t('nearby.results')}</Text>
               ) : (
-                <Empty
-                  icon={KINDS[kind]}
-                  title={t(position || looking ? 'nearby.none' : 'nearby.lost')}
-                  detail={t('nearby.noneDetail')}
-                />
-              )
-            ) : (
-              places.map((place, i) =>
-                place.id === chosen?.id ? (
-                  <Card
-                    key={place.id}
-                    className="py-1.5"
-                    onPress={() => go(place)}
-                    label={place.name}
-                  >
-                    <PlaceRow place={place} big />
-                  </Card>
-                ) : (
-                  <View key={place.id} className="px-4">
-                    {i > 0 && places[i - 1]?.id !== chosen?.id ? <Divider /> : null}
-                    <Press onPress={() => go(place)} accessibilityLabel={place.name}>
-                      <PlaceRow place={place} />
-                    </Press>
+                <ChipScroll>
+                  {FILTERS[kind].map((f) => (
+                    <Chip
+                      key={f}
+                      title={t(`nearby.${f}`)}
+                      on={filters.has(f)}
+                      onPress={() =>
+                        setFilters((before) => {
+                          const next = new Set(before)
+                          if (!next.delete(f)) next.add(f)
+                          return next
+                        })
+                      }
+                    />
+                  ))}
+                </ChipScroll>
+              )}
+              {!online ? (
+                <Notice icon="cloud-slash-fill" title={t('offline')} detail={t('nearby.offline')} />
+              ) : null}
+              {places.length === 0 ? (
+                (
+                  looking
+                    ? found.isFetching
+                    : near.isFetching || (!position && !searching && !waited)
+                ) ? (
+                  <View className="py-10">
+                    <Loader label={t('loading')} />
                   </View>
-                ),
-              )
-            )}
+                ) : (
+                  <Empty
+                    icon={KINDS[kind]}
+                    title={t(position || looking ? 'nearby.none' : 'nearby.lost')}
+                    detail={t('nearby.noneDetail')}
+                  />
+                )
+              ) : (
+                places.map((place, i) =>
+                  place.id === chosen?.id ? (
+                    <View key={place.id} ref={row} collapsable={false}>
+                      <Card className="py-1.5" onPress={() => go(place)} label={place.name}>
+                        <PlaceRow place={place} big />
+                      </Card>
+                    </View>
+                  ) : (
+                    <View key={place.id} className="px-4">
+                      {i > 0 && places[i - 1]?.id !== chosen?.id ? <Divider /> : null}
+                      <Press onPress={() => go(place)} accessibilityLabel={place.name}>
+                        <PlaceRow place={place} />
+                      </Press>
+                    </View>
+                  ),
+                )
+              )}
+            </View>
           </ScrollView>
         </View>
       )}

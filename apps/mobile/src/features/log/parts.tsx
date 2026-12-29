@@ -17,7 +17,6 @@ import {
   type PoiKind,
   type Reading,
   rankNearby,
-  shiftMonth,
   startOfDate,
   type Vehicle,
 } from '@kete/shared'
@@ -28,16 +27,16 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { keepMedia, useEntries, useMediaUri, useNearby, usePlaceSearch, useVehicles } from '@/data'
 import { sayDistance } from '@/features/map/distance'
-import { monthName, sayClock, sayDate, today } from '@/lib/dates'
+import { sayClock, sayDate, today } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { openLocationSettings, useLocation } from '@/lib/location'
 import {
   Brand,
   Button,
-  Calendar,
   Card,
   Chip,
   ChipWrap,
+  DatePicker,
   Divider,
   Empty,
   Field,
@@ -226,7 +225,6 @@ function WhenSheet({
   const { t } = useTranslation()
   const now = today()
   const date = dateOf(at)
-  const [month, setMonth] = useState(date.slice(0, 7))
   const set = (day: string, ms: number) => {
     // Never in the future: a fill logged for tomorrow is a slip.
     onChange(Math.min(startOfDate(day) + ms, Date.now()))
@@ -254,69 +252,19 @@ function WhenSheet({
         ))}
       </ChipWrap>
       <Card>
-        <MonthSwitch month={month} onChange={setMonth} max={now.slice(0, 7)} />
-        <Calendar
-          month={month}
-          today={now}
-          selected={date}
-          max={now}
-          onPick={(day) => set(day, time)}
-        />
+        <DatePicker value={date} max={now} onPick={(day) => set(day, time)} />
       </Card>
-      <View className="gap-2">
-        <Text variant="support" tone="ink2">
-          {t('log.timeUnsure')}
-        </Text>
-        <ChipWrap>
-          {PARTS.map((part) => (
-            <Chip
-              key={part.key}
-              title={t(`log.${part.key}`)}
-              on={Math.round(time / 3_600_000) === part.hour}
-              onPress={() => set(date, part.hour * 3_600_000)}
-            />
-          ))}
-        </ChipWrap>
-      </View>
+      <ChipWrap>
+        {PARTS.map((part) => (
+          <Chip
+            key={part.key}
+            title={t(`log.${part.key}`)}
+            on={Math.round(time / 3_600_000) === part.hour}
+            onPress={() => set(date, part.hour * 3_600_000)}
+          />
+        ))}
+      </ChipWrap>
     </Sheet>
-  )
-}
-
-export function MonthSwitch({
-  month,
-  onChange,
-  max,
-}: {
-  month: string
-  onChange: (month: string) => void
-  max?: string
-}) {
-  const { t } = useTranslation()
-  const step = (by: number) => onChange(shiftMonth(month, by))
-  const canGo = (by: number) => {
-    const next = shiftMonth(month, by)
-    return !(max && next > max)
-  }
-  return (
-    <View className="flex-row items-center justify-between pb-2">
-      <Press
-        disabled={!canGo(-1)}
-        onPress={() => step(-1)}
-        accessibilityLabel={t('back')}
-        className="p-2"
-      >
-        <Icon name="caret-left-bold" size={20} tone={canGo(-1) ? 'ink' : 'ink4'} />
-      </Press>
-      <Text variant="label">{monthName(month)}</Text>
-      <Press
-        disabled={!canGo(1)}
-        onPress={() => step(1)}
-        accessibilityLabel={t('next')}
-        className="p-2"
-      >
-        <Icon name="caret-right-bold" size={20} tone={canGo(1) ? 'ink' : 'ink4'} />
-      </Press>
-    </View>
   )
 }
 

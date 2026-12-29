@@ -32,7 +32,6 @@ import {
   Rows,
   Screen,
   Section,
-  Text,
   TopBar,
   useLeave,
   useToast,
@@ -189,9 +188,6 @@ function PaperForm({
         onChangeText={(title) => set({ title })}
         maxLength={80}
       />
-      <Text variant="caption" tone="ink3" center>
-        {t('glovebox.addDetail')}
-      </Text>
     </Screen>
   )
 }
