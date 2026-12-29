@@ -6,6 +6,7 @@ import { Alert } from 'react-native'
 import {
   retryUploads,
   usePro,
+  useReference,
   useSession,
   useSyncStatus,
   useTable,
@@ -14,6 +15,7 @@ import {
 } from '@/data'
 import { HelpSheet } from '@/features/HelpSheet'
 import { entriesCsv } from '@/features/logbook/csv'
+import { PhotoConsentSheet, usePhotoConsent } from '@/features/scan/PhotoConsent'
 import { useWords } from '@/features/words'
 import { useLanguage } from '@/i18n'
 import { appVersion } from '@/lib/app'
@@ -55,6 +57,9 @@ export default function Settings() {
   const sold = useVehicles({ archived: true })
   const [busy, setBusy] = useState(false)
   const [helping, setHelping] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [photosAllowed] = usePhotoConsent()
+  const { reference } = useReference()
 
   const leave = async () => {
     setBusy(true)
@@ -147,6 +152,12 @@ export default function Settings() {
             setHelping(true),
           )}
           {row(
+            'scan-fill',
+            t('settings.photos'),
+            t(photosAllowed ? 'settings.photosOn' : 'settings.photosOff'),
+            () => setAsking(true),
+          )}
+          {row(
             'lock-simple-fill',
             t('settings.privacy'),
             null,
@@ -188,19 +199,35 @@ export default function Settings() {
             icon="gas-pump-fill"
             title={t('settings.sources.fuel')}
             end={t('settings.sources.fuelFrom')}
+            url="https://data.gov.my/data-catalogue/fuelprice"
+          />
+          <FinePrint
+            icon="identification-card-fill"
+            title={t('settings.sources.quota')}
+            end="budimadani.gov.my"
+            url={reference.links.budi}
+          />
+          <FinePrint
+            icon="file-text-fill"
+            title={t('settings.sources.roadTax')}
+            end="jpj.gov.my"
+            url="https://www.jpj.gov.my/"
           />
           <FinePrint
             icon="map-pin-fill"
             title={t('settings.sources.map')}
             end={t('settings.sources.mapFrom')}
+            url="https://www.openstreetmap.org/copyright"
           />
           <FinePrint
             icon="cloud-sun-fill"
             title={t('settings.sources.weather')}
             end={t('settings.sources.weatherFrom')}
+            url="https://www.met.gov.my/"
           />
         </Card>
       </Section>
+      <PhotoConsentSheet open={asking} onClose={() => setAsking(false)} />
       <HelpSheet open={helping} onClose={() => setHelping(false)} />
     </Screen>
   )

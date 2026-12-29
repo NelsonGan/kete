@@ -121,6 +121,11 @@ battery size is shown as an estimate. The trip and the charging timer use the
 same curve. At home, the bill includes energy lost in charging, and the fast
 charger comparison uses what reached the battery.
 
+The Nearby map opens on what the current vehicle runs on: chargers for an EV, petrol
+for everything else, with chargers next for a plug-in hybrid (`poiKindsFor`). Choosing
+another vehicle starts it again, without the old search, and so does changing this one
+between electric and petrol. Otherwise it stays on what the driver picked.
+
 Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded. The rate ruler starts
 at zero so switching rates never moves its origin.
@@ -158,8 +163,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.
-- Bugs and ideas go to Discord, from Help in Settings and from the website. The invite is
-  in `packages/shared/src/contact.ts`.
+- Bugs and ideas go to Discord, from Help in Settings and from the website, with an email
+  address for anybody without it. Both are in `packages/shared/src/contact.ts`.
 - Copy says what is true and useful. No reassurance and no cheering. English uses
   both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
 
@@ -213,6 +218,9 @@ never written here. Joining a Pro garage shares the allowance (`pro`). Only
 the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
 and confirms a purchase or restore.
 
+A photo no model answered about is not counted. One that was answered but could not
+be read is free 20 times a month, and counts after that.
+
 ## The website
 
 `apps/web` is kete.my: a home page and a contact form in each language, under `/en/`, `/ms/`
@@ -242,7 +250,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion. A car kept from the last visit that has no
   still of its own loads its drawing at once, except for a visitor who saves data.
-- `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
+- `/prices.json`, `/cars/*`, `/privacy`, `/terms` and `/delete-account` are passed on from the API Worker
   over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
   the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
@@ -286,6 +294,20 @@ the job and checks for late uploads. It also drains unreferenced files over
 A job can be run by hand with `POST /run/<job>` and the `JOBS_TOKEN`. The jobs
 Worker has no public address, so use `wrangler dev --remote` or a temporary route.
 
+### What the stores check
+
+- **A photo is read by somebody else's AI, so the app asks first** (`PhotoConsent.tsx`),
+  names who reads it, and lets a driver take the yes back in Settings. A new reader has to
+  be named there and in the privacy policy in `pages.ts` before it is used.
+- An account can be deleted in Settings and at `kete.my/delete-account`, the address Google
+  Play asks for. Mail sent from there has to be answered within the 30 days it promises.
+- A free trial is offered only to somebody the store says will get one.
+- Government figures carry a link to their source, in Settings and where they are shown.
+- What leaves the phone is declared in `privacyManifests` in `app.json`, the privacy policy,
+  App Store Connect and Play's Data safety form. A change to one is a change to all four.
+
+What to fill in at each store is in [the listing guide](docs/seo-aso-guide.md#store-review).
+
 ### Signing in
 
 Three ways, none with a password: Apple, Google, and a code by email. The app asks
@@ -296,6 +318,13 @@ Three ways, none with a password: Apple, Google, and a code by email. The app as
 | Email | Nothing more: codes come from `EMAIL_FROM`, on a domain onboarded to Cloudflare Email Service |
 | Google | `GOOGLE_CLIENT_IDS` on the API, `EXPO_PUBLIC_GOOGLE_*` and `GOOGLE_IOS_URL_SCHEME` in EAS |
 | Apple | The Sign in with Apple capability on the App ID. The `APPLE_*` secrets revoke tokens on deletion |
+
+An address can be sent 10 codes and enter 20 wrong ones in a Malaysian day, across
+all its codes. Only a code that was mailed counts as sent, and only one that was compared
+and did not match counts as wrong. Reviewers are never mailed, so only their wrong codes count. The counts are in D1
+under a keyed hash of the address, and the daily cleanup clears earlier days. Past
+either limit the answer is `429 slow_down`, as it is for the limits per minute. Limits
+by network count an IPv6 /64 as one.
 
 ### Secrets
 

@@ -11,13 +11,7 @@ import {
   type ScanResult,
 } from '@kete/shared'
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
-import {
-  keepPreviousData,
-  QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 import { wipe } from '@/lib/store'
@@ -113,8 +107,9 @@ export function useNearby(kind: PoiKind, at: { lat: number; lon: number } | null
     queryFn: () => api<{ places: Poi[]; reach: number }>(`/v1/places/${kind}/${cell}`),
     enabled: cell !== null,
     staleTime: DAY,
-    // Crossing into the next square keeps the last one's places on the map.
-    placeholderData: keepPreviousData,
+    // Crossing into the next square keeps the last one's places on the map. Another
+    // kind does not: petrol stations are no answer for somebody asking for a charger.
+    placeholderData: (before, query) => (query?.queryKey[1] === kind ? before : undefined),
   })
 }
 
@@ -128,7 +123,13 @@ export function usePlaceSearch(query: string, kind: PoiKind | null) {
         { signal },
       ),
     enabled: text.length >= 2,
-    placeholderData: keepPreviousData,
+    // Typing on, or deleting a letter, keeps the list steady. A different search
+    // starts empty, or with no signal it would show the last one's answer.
+    placeholderData: (before, query) => {
+      const last = String(query?.queryKey.at(-1) ?? '')
+      const now = text.toLowerCase()
+      return last && (now.startsWith(last) || last.startsWith(now)) ? before : undefined
+    },
     staleTime: DAY,
   })
 }

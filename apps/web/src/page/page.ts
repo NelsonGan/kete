@@ -228,8 +228,8 @@ ${barcode(ride.plate)}
 <h2 id="answers">${copy.answers.heading}</h2>
 <div>${copy.answers.list
     .map(
-      ([question, answer]) =>
-        `<details name="answers"><summary>${question}${icon('plus-bold')}</summary><p>${linked(answer, reference.links.budi)}</p></details>`,
+      ([question, answer, href = reference.links.budi]) =>
+        `<details name="answers"><summary>${question}${icon('plus-bold')}</summary><p>${linked(answer, href)}</p></details>`,
     )
     .join('')}</div>
 </section>

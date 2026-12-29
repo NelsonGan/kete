@@ -21,7 +21,8 @@ const {
 const TARGET = 'KeteWidgets'
 const FONTS = ['KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf']
 const LANGUAGES = ['en', 'ms', 'zh-Hans']
-const RESOURCES = [...FONTS, 'Icons.xcassets', ...LANGUAGES.map((l) => `${l}.lproj`)]
+const PRIVACY = 'PrivacyInfo.xcprivacy'
+const RESOURCES = [...FONTS, 'Icons.xcassets', PRIVACY, ...LANGUAGES.map((l) => `${l}.lproj`)]
 const GROUPS_KEY = 'com.apple.security.application-groups'
 
 const appGroupFor = (bundleId) => `group.${bundleId}`
@@ -63,6 +64,7 @@ function withFiles(config, appGroup) {
         path.join(target, `${TARGET}.entitlements`),
         plist(`  <key>${GROUPS_KEY}</key>\n${array([appGroup])}`),
       )
+      fs.writeFileSync(path.join(target, PRIVACY), privacyManifest({ UserDefaults: '1C8F.1' }))
       return cfg
     },
   ])
@@ -157,6 +159,29 @@ function infoPlist(config, appGroup) {
     ].join('\n'),
   )
 }
+
+/** A privacy manifest for an extension that collects nothing: only which guarded APIs it uses, and why. */
+const privacyManifest = (apis) =>
+  plist(`  <key>NSPrivacyTracking</key>
+  <false/>
+  <key>NSPrivacyCollectedDataTypes</key>
+  <array/>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+${Object.entries(apis)
+  .map(
+    ([api, reason]) => `    <dict>
+      <key>NSPrivacyAccessedAPIType</key>
+      <string>NSPrivacyAccessedAPICategory${api}</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key>
+      <array>
+        <string>${reason}</string>
+      </array>
+    </dict>`,
+  )
+  .join('\n')}
+  </array>`)
+module.exports.privacyManifest = privacyManifest
 
 /** For `app.config.ts`: EAS signs the extension before the Xcode project exists. */
 module.exports.easExtension = (bundleId) => ({

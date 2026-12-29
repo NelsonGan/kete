@@ -1,10 +1,11 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
+import { networkOf } from '../../cloudflare/workers/network.ts'
 import { isJson, readBody, readMessage, supportEmail } from './message.ts'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
  * kete.my is files. The Worker sends www to the address without it, picks a language at
- * `/`, passes on what the API Worker has: prices, the two documents, the drawings, and
+ * `/`, passes on what the API Worker has: prices, the documents, the drawings, and
  * emails us what is sent with the contact form.
  */
 interface Fetcher {
@@ -108,7 +109,7 @@ async function contact(request: Request, env: Env): Promise<Response> {
     new Response(null, { status, headers: { 'cache-control': 'no-store' } })
   // Another site cannot send JSON here without asking first, and nothing says yes to it.
   if (!isJson(request)) return answer(415)
-  const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const key = networkOf(request.headers.get('cf-connecting-ip') ?? 'unknown')
   if (!(await env.CONTACT_LIMITER.limit({ key })).success) return answer(429)
   const raw = await readBody(request)
   if (raw === null) return answer(413)
@@ -164,8 +165,8 @@ export default {
         },
       })
     if (url.pathname === '/prices.json') return prices(request, env)
-    // The two documents and the 3D drawings are the API Worker's, and stay in one place.
-    if (/^\/(?:privacy|terms|cars\/[^/]+)$/.test(url.pathname))
+    // The documents and the 3D drawings are the API Worker's, and stay in one place.
+    if (/^\/(?:privacy|terms|delete-account|cars\/[^/]+)$/.test(url.pathname))
       return env.API.fetch(new Request(url, { method: request.method }))
     const file = await env.ASSETS.fetch(request)
     return file.status === 404 ? missing(url, env) : file

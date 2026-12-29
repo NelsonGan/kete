@@ -162,9 +162,10 @@ export const en = {
       ],
       [
         'Is the BUDI95 figure official?',
-        'No, it is an estimate. The official balance is on the <a>BUDI Madani portal</a>.',
+        'No, it is an estimate, and Kete is not a government app. The official balance is on the <a>BUDI Madani portal</a>.',
       ],
-    ] as [string, string][],
+      ['How do I delete my account?', 'In Settings, or <a>without the app</a>.', '/delete-account'],
+    ] as [question: string, answer: string, href?: string][],
   },
 
   contact: {

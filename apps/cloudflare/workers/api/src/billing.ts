@@ -84,6 +84,13 @@ export async function refreshSubscription(env: Env, userId: string): Promise<boo
   const active = Boolean(entitlement) && (expiresAt === null || expiresAt > now)
   const product = entitlement?.product_identifier ?? null
   const subscription = product ? body.subscriber?.subscriptions?.[product] : undefined
+  // A lifetime purchase has no subscription behind it and no end. A gift has an end, and stops there.
+  const renews =
+    active &&
+    expiresAt !== null &&
+    Boolean(subscription) &&
+    subscription?.store !== 'promotional' &&
+    !subscription?.unsubscribe_detected_at
   await env.DB.prepare(
     `INSERT INTO subscription
        (user_id, is_pro, product_id, store, period_type, will_renew, expires_at, checked_at)
@@ -99,7 +106,7 @@ export async function refreshSubscription(env: Env, userId: string): Promise<boo
       product,
       subscription?.store ?? null,
       subscription?.period_type ?? null,
-      active && !subscription?.unsubscribe_detected_at ? 1 : 0,
+      renews ? 1 : 0,
       expiresAt,
       now,
     )
@@ -193,7 +200,7 @@ export async function takeScan(env: Env, user: User): Promise<Usage & { period: 
   return { used: row.used, limit, period }
 }
 
-/** Photos nobody could read that cost nothing. After this many in a month, they count. */
+/** Photos a model answered about but could not read. After this many in a month, they count. */
 export const FREE_MISSES = 20
 
 /** Gives a scan back when nothing could be read. Says whether it did. */

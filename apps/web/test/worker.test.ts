@@ -99,11 +99,19 @@ test('prices are trimmed and kept a while, and a failure is not kept', async () 
 
 test('only the documents and the drawings are passed on', async () => {
   const { it, asked } = env(() => new Response('api'))
-  for (const path of ['/privacy', '/terms', '/cars/index.json', '/v1/account', '/cars/a/b'])
+  for (const path of [
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    '/cars/index.json',
+    '/v1/account',
+    '/cars/a/b',
+  ])
     await worker.fetch(get(path), it)
   assert.deepEqual(asked, [
     'api /privacy',
     'api /terms',
+    'api /delete-account',
     'api /cars/index.json',
     'file /v1/account',
     'file /cars/a/b',
@@ -163,4 +171,23 @@ test('the contact form is emailed once, and says when it was not', async () => {
     throw new Error('down')
   }
   assert.equal(await status(post(typed)), 502)
+})
+
+test('messages are limited by network, an IPv6 one by its /64', async () => {
+  const { it } = env(() => new Response())
+  const keys: string[] = []
+  it.CONTACT_LIMITER.limit = async ({ key }: { key: string }) => {
+    keys.push(key)
+    return { success: false }
+  }
+  for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2:ffff::9'])
+    await worker.fetch(
+      new Request('https://kete.my/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+        body: '{}',
+      }),
+      it,
+    )
+  assert.deepEqual(keys, ['2001:db8:1:2::/64', '2001:db8:1:2::/64'])
 })
