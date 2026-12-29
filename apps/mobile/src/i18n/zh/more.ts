@@ -628,7 +628,7 @@ export const more = {
     family: '和家人共用',
     familyDetail: '他们的手机也有同样的车辆和记录',
     reminders: '提醒',
-    display: '语言和外观',
+    display: '显示',
     language: '语言',
     languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: '外观',

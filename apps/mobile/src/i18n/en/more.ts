@@ -652,7 +652,7 @@ export const more = {
     family: 'Share with family',
     familyDetail: 'Same vehicles and logs on their phones',
     reminders: 'Reminders',
-    display: 'Language and appearance',
+    display: 'Display',
     language: 'Language',
     languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Appearance',
@@ -704,7 +704,7 @@ export const more = {
   },
   help: {
     title: 'Talk to us on Discord',
-    body: 'We answer questions there and decide what to build next.',
+    body: 'We answer questions and plan new features there.',
     bug: 'Report a bug',
     idea: 'Suggest a feature',
     ask: 'Ask about Kete',
