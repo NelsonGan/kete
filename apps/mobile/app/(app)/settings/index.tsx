@@ -35,6 +35,7 @@ import {
   Screen,
   Section,
   Segmented,
+  Text,
   Tile,
   TopBar,
 } from '@/ui'
@@ -195,34 +196,13 @@ export default function Settings() {
         </Card>
       </Section>
       <Section title={t('settings.about')}>
-        <Card className="py-1.5">
-          <Row
-            start={<Tile icon="warning-circle-fill" />}
-            title={t('settings.independent')}
-            detail={t('settings.independentDetail')}
-            detailLines={0}
-          />
-        </Card>
-      </Section>
-      <Section title={t('settings.sources')}>
-        <Card className="py-1.5">
-          <Rows>
-            <Row
-              start={<Tile icon="gas-pump-fill" />}
-              title={t('settings.sourceRows.fuel')}
-              detail={t('settings.sourceRows.fuelDetail')}
-            />
-            <Row
-              start={<Tile icon="map-pin-fill" />}
-              title={t('settings.sourceRows.map')}
-              detail={t('settings.sourceRows.mapDetail')}
-            />
-            <Row
-              start={<Tile icon="cloud-sun-fill" />}
-              title={t('settings.sourceRows.weather')}
-              detail={t('settings.sourceRows.weatherDetail')}
-            />
-          </Rows>
+        <Card className="gap-2 py-3.5">
+          <Text variant="caption" tone="ink3">
+            {t('settings.independent')}
+          </Text>
+          <Text variant="caption" tone="ink3">
+            {t('settings.sources')}
+          </Text>
         </Card>
       </Section>
     </Screen>

@@ -670,18 +670,9 @@ export const more: Words<typeof English> = {
       failed: 'Tidak dapat menyemak. Cuba lagi.',
     },
     about: 'Perihal',
-    independent: 'Aplikasi bebas',
-    independentDetail:
-      'Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
-    sources: 'Sumber',
-    sourceRows: {
-      fuel: 'Harga minyak',
-      fuelDetail: 'data.gov.my',
-      map: 'Tempat dan peta',
-      mapDetail: '© penyumbang OpenStreetMap',
-      weather: 'Cuaca',
-      weatherDetail: 'MET Malaysia',
-    },
+    independent:
+      'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
+    sources: 'Data dari data.gov.my, © penyumbang OpenStreetMap dan MET Malaysia.',
   },
   drivers: {
     title: 'Pemandu',
