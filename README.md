@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/mobile/assets/brand/title-night.webp">
-  <img src="apps/mobile/assets/brand/title.webp" alt="kete.my" width="420">
+  <img src="apps/mobile/assets/brand/title.webp" alt="kete.my" width="320">
 </picture>
 
 Kete keeps track of a Malaysian driver's cars, motorcycles and EVs: fuel and
@@ -173,8 +173,8 @@ name a `look` of its own, for a car sold with two roofs, such as the MX-5.
 The other drawings are made by scripts too, and only need running after a change to one:
 `scripts/vehicle-art/build.py` for the body types, the car from above and the one in
 foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the
-number plate on the icon, the splash, the favicons and the title, `scripts/fonts/cut.py`
-for the text faces and `scripts/fonts/plate.py` for the plates.
+car with the P sticker on the icon, the splash, the favicons and the title (no
+maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces and `scripts/fonts/plate.py` for the plates.
 
 ### Widgets
 
