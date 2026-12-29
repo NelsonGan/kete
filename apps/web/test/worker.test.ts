@@ -99,11 +99,19 @@ test('prices are trimmed and kept a while, and a failure is not kept', async () 
 
 test('only the documents and the drawings are passed on', async () => {
   const { it, asked } = env(() => new Response('api'))
-  for (const path of ['/privacy', '/terms', '/cars/index.json', '/v1/account', '/cars/a/b'])
+  for (const path of [
+    '/privacy',
+    '/terms',
+    '/delete-account',
+    '/cars/index.json',
+    '/v1/account',
+    '/cars/a/b',
+  ])
     await worker.fetch(get(path), it)
   assert.deepEqual(asked, [
     'api /privacy',
     'api /terms',
+    'api /delete-account',
     'api /cars/index.json',
     'file /v1/account',
     'file /cars/a/b',

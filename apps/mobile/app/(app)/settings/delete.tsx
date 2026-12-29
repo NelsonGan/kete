@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, useOwnGarage, useSession } from '@/data'
+import { ApiError, useAccount, useOwnGarage, useSession } from '@/data'
 import { api } from '@/data/api'
 import { reportError } from '@/lib/errors'
+import { manageSubscription } from '@/lib/purchases'
 import { Button, Notice, Screen, Text, TopBar, useLeave } from '@/ui'
 
 export default function DeleteAccount() {
@@ -10,6 +11,9 @@ export default function DeleteAccount() {
   const leave = useLeave()
   const { signOut } = useSession()
   const garage = useOwnGarage()
+  const { data: account, refetch } = useAccount()
+  // What is kept on the phone can be from before they subscribed, or before they cancelled.
+  useEffect(() => void refetch(), [refetch])
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const remove = async () => {
@@ -47,6 +51,21 @@ export default function DeleteAccount() {
       <Text tone="ink2">{t('settings.deleteDetail')}</Text>
       {garage && garage.members.length > 1 ? (
         <Notice look="warn" icon="users-fill" title={t('settings.deleteOwned')} />
+      ) : null}
+      {account?.subscription?.renews ? (
+        <>
+          <Notice
+            look="warn"
+            icon="crown-simple-fill"
+            title={t('settings.deleteRenews')}
+            detail={t('settings.deleteRenewsDetail')}
+          />
+          <Button
+            look="quiet"
+            title={t('pro.manage')}
+            onPress={() => void manageSubscription(account.subscription?.store)}
+          />
+        </>
       ) : null}
       {problem ? <Notice look="bad" icon="warning-circle-fill" title={problem} /> : null}
     </Screen>

@@ -1,4 +1,5 @@
 import { formatKm, REGIONS, type Region, roadTaxSen, type VehicleKind } from '@kete/shared'
+import * as Linking from 'expo-linking'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -9,6 +10,7 @@ import {
   ChipScroll,
   ChipWrap,
   Money,
+  Press,
   Ruler,
   Screen,
   Section,
@@ -129,9 +131,15 @@ export default function RoadTax() {
           ))}
         </ChipWrap>
       </Section>
-      <Text variant="caption" tone="ink3" center>
-        {t('tools.estimate')}
-      </Text>
+      <Press
+        accessibilityRole="link"
+        hitSlop={10}
+        onPress={() => void Linking.openURL('https://www.jpj.gov.my/')}
+      >
+        <Text variant="caption" tone="ink3" center style={{ textDecorationLine: 'underline' }}>
+          {t('tools.estimate')}
+        </Text>
+      </Press>
     </Screen>
   )
 }

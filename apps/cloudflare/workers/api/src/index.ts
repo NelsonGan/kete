@@ -15,7 +15,7 @@ import {
 import { HttpError, json, readJson } from './http.ts'
 import { takeDaily } from './limits.ts'
 import { getMedia, putMedia } from './media.ts'
-import { homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
+import { deletePage, homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
 import { nearby, searchPlaces } from './places.ts'
 import { referenceData } from './reference.ts'
 import { scan } from './scan.ts'
@@ -49,6 +49,7 @@ const PUBLIC: Route<PublicContext>[] = [
   ['GET', /^\/$/, ({ env }) => homePage(env)],
   ['GET', /^\/privacy$/, () => privacyPage()],
   ['GET', /^\/terms$/, () => termsPage()],
+  ['GET', /^\/delete-account$/, () => deletePage()],
   ['GET', /^\/icon\.svg$/, () => iconFile()],
   ['GET', /^\/join\/([^/]+)$/, ({ params }) => joinPage(params[0] as string)],
   ['GET', /^\/v1\/reference$/, ({ env }) => referenceData(env)],

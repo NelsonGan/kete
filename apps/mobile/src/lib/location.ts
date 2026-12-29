@@ -109,8 +109,11 @@ export function useLocation({ watch = false }: { watch?: boolean } = {}) {
   return {
     state,
     ask,
-    /** Where the phone was last known to be. Can be old: check `at` when it matters. */
-    position: state === 'refused' ? null : last,
+    /**
+     * Where the phone was last known to be. Can be old: check `at` when it matters.
+     * Nothing until this visit knows it is still allowed, because screens send the square it is in.
+     */
+    position: state === 'allowed' ? last : null,
     /** Near enough to now to say "you are here". */
     fresh: state === 'allowed' && last !== null && Date.now() - last.at < 5 * 60_000 ? last : null,
   }
