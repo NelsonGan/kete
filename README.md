@@ -166,7 +166,8 @@ They go in the gitignored `.car-models/code/`. `thumbs.py` makes the small pictu
 each one that lists show. Each file is published under a hash of its contents, and the
 index goes last. Every KCAR file ends with two six-byte plate positions. A height of
 zero leaves that end bare. A look with no description yet falls back to the nearest version of
-the same model, then to a drawing of its body type.
+the same model, then to a drawing of its body type. An engine in `generations.json` can
+name a `look` of its own, for a car sold with two roofs, such as the MX-5.
 
 The other drawings are made by scripts too, and only need running after a change to one:
 `scripts/vehicle-art/build.py` for the body types, the car from above and the one in

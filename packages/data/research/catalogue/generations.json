@@ -20977,12 +20977,21 @@
     {
       "name": "ND3",
       "source": [
-        "https://www.carbase.my/mazda/mx-5/nd3/rf-2.0-at-2025"
+        "https://www.carbase.my/mazda/mx-5/nd3/rf-2.0-at-2025",
+        "https://www.carbase.my/mazda/mx-5/nd/2.0-auto-2015"
       ],
       "body": "coupe",
       "engines": [
         {
-          "label": "2.0",
+          "label": "2.0 RF hard top",
+          "cc": 1998,
+          "tank": 45000,
+          "power": "petrol",
+          "saloon": true
+        },
+        {
+          "label": "2.0 soft top",
+          "look": "mazda-mx-5-2",
           "cc": 1998,
           "tank": 45000,
           "power": "petrol",

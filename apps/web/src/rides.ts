@@ -6,6 +6,7 @@ import {
   type CatalogueGen,
   type CatalogueModel,
   firstCare,
+  lookOf,
   monthOf,
   PAINTS,
   quotaLitres,
@@ -41,7 +42,7 @@ const CHOSEN: [id: string, plate: string][] = [
 const PLATE = 'VJY 4827'
 
 function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngine): Ride {
-  const { look } = gen
+  const look = lookOf(gen, engine)
   const plate = CHOSEN.find(([id]) => id === model.id)?.[1] ?? PLATE
   const ev = engine.power === 'ev'
   const [length = 4000] = gen.dims ?? []

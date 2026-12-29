@@ -94,6 +94,8 @@ test('the packed list opens to what was put in, and can be searched', () => {
     for (const [i, gen] of model.gens.entries())
       for (const r of shapes[i] ?? [])
         assert.deepEqual(list.ride(model.id, gen.from, r.engine), r, `${r.look} ${r.engine}`)
+  assert.equal(list.ride('mazda-mx-5', 2023).look, 'mazda-mx-5-1')
+  assert.equal(list.ride('mazda-mx-5', 2023, '2.0 soft top').look, 'mazda-mx-5-2')
   assert.equal(searchModels(list.catalogue, 'proton saga', 'car')[0]?.id, 'proton-saga')
   assert.equal(searchModels(list.catalogue, 'y15', 'motorcycle')[0]?.id, 'yamaha-y15zr')
 })

@@ -230,19 +230,22 @@ def catalogue(folder):
             model["gens"].append(item)
             body = item["body"]
             cue = descriptions.get(look) or descriptions.get(key) or descriptions[body]
-            looks.append(
-                [
-                    look,
-                    make,
-                    name,
-                    item["name"],
-                    item["from"],
-                    item.get("to"),
-                    body,
-                    *item.get("dims", ["", "", ""]),
-                    cue,
-                ]
-            )
+            # An engine sold with another roof has a drawing of its own.
+            others = [e["look"] for e in item["engines"] if "look" in e]
+            for drawing in [look, *others]:
+                looks.append(
+                    [
+                        drawing,
+                        make,
+                        name,
+                        item["name"],
+                        item["from"],
+                        item.get("to"),
+                        body,
+                        *item.get("dims", ["", "", ""]),
+                        descriptions.get(drawing, cue),
+                    ]
+                )
 
     for (make, name), car in cars.items():
         key = slug(make + " " + name)

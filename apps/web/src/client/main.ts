@@ -326,7 +326,9 @@ function fit(another: boolean) {
   ride = chosen()
   bolt()
   const engines = source.engines(choice.id, choice.year)
-  if (another || before.look !== ride.look) chips('engine', engines, ride.engine)
+  // The same ones stay as they are, or picking a roof would take the focus off it.
+  const offered = all<HTMLInputElement>('[data-choice=engine] input').map((input) => input.value)
+  if (another || engines.join() !== offered.join()) chips('engine', engines, ride.engine)
   for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = ride.face
   for (const [i, el] of all('.gauge .dial text').entries())
     el.textContent = `RM${(scaleOf(ride.kind) * (i + 1)) / 300}`

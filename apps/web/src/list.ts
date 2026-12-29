@@ -51,6 +51,8 @@ type EngineRow = [
   taxWest: number | null,
   taxEast: number | null,
   wears: number,
+  /** Its own drawing, where it is not the one of its shape. */
+  look?: string,
 ]
 
 /** A model with a ride for each engine of each shape, in the catalogue's own order. */
@@ -87,16 +89,19 @@ export function pack(entries: Entry[], makes: Catalogue['makes']): Packed {
           drawing,
           aspect,
           width,
-          fits.map((ride) => [
-            ride.engine,
-            ride.goes,
-            ride.typical ? 1 : 0,
-            ride.grade,
-            ride.face,
-            ride.tax.peninsular,
-            ride.tax.sarawak,
-            wearsAt(ride),
-          ]),
+          fits.map(
+            (ride): EngineRow => [
+              ride.engine,
+              ride.goes,
+              ride.typical ? 1 : 0,
+              ride.grade,
+              ride.face,
+              ride.tax.peninsular,
+              ride.tax.sarawak,
+              wearsAt(ride),
+              ...(ride.look === look ? ([] as const) : ([ride.look] as const)),
+            ],
+          ),
         ]
       }),
     ]
@@ -132,9 +137,9 @@ export function unpack(packed: Packed): Listed {
     const gens = shapes.map(([from, to, look, drawing, aspect, width, engines]) => {
       rides.set(
         `${id}/${look}`,
-        engines.map(([engine, goes, typical, grade, face, taxWest, taxEast, wears]) => ({
+        engines.map(([engine, goes, typical, grade, face, taxWest, taxEast, wears, own]) => ({
           id,
-          look,
+          look: own ?? look,
           name,
           make: make?.name ?? '',
           engine,

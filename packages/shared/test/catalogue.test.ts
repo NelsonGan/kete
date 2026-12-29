@@ -88,6 +88,28 @@ test('a saved vehicle finds its figures again, or nothing', () => {
   assert.equal(findSpec(cars, 'perodua-myvi-9/1.5'), null)
 })
 
+test('an engine sold with another roof wears its own drawing', () => {
+  const gen = genIn(myvi, 2023)
+  const soft = { ...engine('1.5 soft top'), look: 'perodua-myvi-3s' }
+  const open = { ...myvi, gens: [{ ...gen, engines: [engine('1.5 hard top'), soft] }] }
+  const both = { ...cars, models: [open] }
+  const lookFor = (id: string) => {
+    const spec = findSpec(both, id)
+    assert.ok(spec)
+    return fromSpec(spec, 2023).look
+  }
+  assert.equal(lookFor(specId(gen, soft)), 'perodua-myvi-3s')
+  assert.equal(lookFor(specId(gen, engine('1.5 hard top'))), gen.look)
+  // One saved before there was a choice of roof keeps the drawing it had.
+  assert.equal(lookFor(`${gen.look}/1.5`), gen.look)
+  // Changing only the roof keeps an engine size the owner put right.
+  const hard = findSpec(both, specId(gen, engine('1.5 hard top'))) as Spec
+  const other = findSpec(both, specId(gen, soft)) as Spec
+  const changed = corrected({ ...vehicle, ...fromSpec(hard, 2023), cc: 1496 }, hard, other, 2023)
+  assert.equal(changed.cc, 1496)
+  assert.equal(changed.look, 'perodua-myvi-3s')
+})
+
 test('a version with no drawing borrows the closest one of the same model', () => {
   const drawn = { 'perodua-myvi-1': 'a', 'perodua-myvi-3f': 'b', 'byd-atto-3-2': 'c' }
   assert.equal(drawnLook('perodua-myvi-3f', drawn), 'perodua-myvi-3f')

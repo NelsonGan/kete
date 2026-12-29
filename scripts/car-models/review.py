@@ -104,7 +104,19 @@ def check_wheels(mesh, side):
             raise ValueError("wheel contact missing")
 
 
-def validate(mesh, webp, views, bodies, mask, cycle):
+def check_open(side, opened, L, H):
+    """The outline an open car is held to has no cabin, so its seats and the top of its
+    windscreen are looked for by themselves."""
+    h, w = side.shape
+    if h / w * L / H < 0.93:
+        raise ValueError("windscreen frame missing")
+    x = opened["seat"][0] / 100 - 0.2 * (0.82 - 0.36) * H / L
+    row = h - int(0.82 * H / L * w)
+    if side[row, int((x - 0.01) * w) : int((x + 0.01) * w)].mean() < 0.8:
+        raise ValueError("seats missing")
+
+
+def validate(mesh, webp, views, bodies, mask, cycle, opened=None):
     if len(mesh) + len(webp) >= (300000 if cycle else 260000):
         raise ValueError("too large a file")
     side = crop(np.asarray(views[0])[:, :, 3] > 127)
@@ -135,6 +147,9 @@ def validate(mesh, webp, views, bodies, mask, cycle):
         raise ValueError(f"side overlap {iou:.4f}")
     if not cycle:
         check_wheels(mesh, side)
+    if opened:
+        length, height = struct.unpack_from("<2H", mesh, 10)
+        check_open(side, opened, length, height)
     return round(float(iou), 4)
 
 
@@ -175,7 +190,7 @@ def run(rows, root):
                         JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
                     )
                 ]
-                validate(mesh, webp, views, bodies, mask, cycle)
+                validate(mesh, webp, views, bodies, mask, cycle, spec.get("open"))
                 made[name] = {
                     "look": name,
                     "version": hashlib.sha256(mesh + webp).hexdigest(),
