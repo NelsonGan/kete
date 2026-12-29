@@ -17,6 +17,15 @@ through their points. Everything else is straight edges with rounded corners. A 
 value "c" makes a point a sharp corner, and a number is that corner's radius in pixels.
 
     size        [length, width without mirrors, height] in mm.   tyre  its radius in mm
+    spare       tailgate wheel. at [across as in rear, height], positive to the right
+                as seen from behind. r and deep in mm, cover "paint", "black" or
+                "tyre" for a bare wheel. Draw and measure the body without it
+    wing        at [x, y] of the blade centre as in side. span, chord (front to back)
+                and posts (distance between them) in mm. black: true for unpainted
+    flare       out from the doors and lip width in mm, square from 0 (round) to 1
+                (flat top). black: true for plastic, "edge" for a plastic inner edge.
+                bumper  the height up to which the bumpers are as wide as the flares.
+                The width in size includes them. null takes away one that came by `like`
     open        a car with its roof down: rail, the height its cabin is cut off at, belt, a
                 line along the tops of the doors, hood and dash, where the folded roof
                 ends and the dashboard starts, seat [x, share of the half width], hoop
@@ -354,7 +363,7 @@ def glazing(car):
         "size": car["size"],
         "mirror": [s["mirror"][0] / 100, 1 - s["mirror"][1] / 100],
         "plates": [car["front"].get("plate"), car["rear"].get("plate")],
-        **({"open": car["open"]} if "open" in car else {}),
+        **{k: car[k] for k in ("open", "spare", "wing", "flare") if car.get(k)},
         "blackMirror": bool(s.get("blackMirror") or car["front"].get("blackMirror")),
     }
     # How high the side windows reach all along the car, with the seal round them.
@@ -362,6 +371,11 @@ def glazing(car):
     tops = [height_at([*panes, panes[0]], x) for x in range(101)]
     found["windows"] = [0 if top is None else round(top + 0.6, 2) for top in tops]
     line = along([[p[0], p[1], *p[2:]] for p in s["outline"]])
+    if spare := car.get("spare"):
+        gate = reach(line, spare["at"][1], -1)
+        found["overhang"] = round(spare["deep"] - gate * car["size"][0] / 100)
+    if wing := car.get("wing"):
+        found["deck"] = height_at(line, wing["at"][0])
     for name, x, sign in (("front", s["windscreen"], 1), ("rear", s["rearscreen"], -1)):
         glass, body = car[name]["glass"], [[p[0], p[1]] for p in along(car[name]["outline"])]
         foot, top = min(p[1] for p in glass), max(p[1] for p in glass)

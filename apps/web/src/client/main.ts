@@ -15,7 +15,8 @@ import {
 } from '../model.ts'
 import { fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import type { LiveRates } from '../worker.ts'
-import type { Car } from './car.ts'
+import type { Car, Model } from './car.ts'
+import { drawingChanges } from './drawn.ts'
 import { fetchList, type List, openPicker, type Words } from './picker.ts'
 
 /** `still` is a picture of this very model. Without one its shape stands in. */
@@ -71,6 +72,7 @@ const say = (words: Record<string, string>) => {
   }
 }
 
+const rig = one<HTMLFormElement>('.rig')
 const range = one<HTMLInputElement>('#km')
 const on = one<SVGPathElement>('.gauge .on')
 const off = one<SVGPathElement>('.gauge .off')
@@ -142,18 +144,18 @@ track.addEventListener('pointerdown', (down) => {
 // The plate.
 const plate = one<HTMLInputElement>('#plate')
 /** The same letters on the vehicle, white for an electric one as in the box. */
-const bolt = () => void car?.then((drawn) => drawn?.wear(state.plate, ride.grade === null))
 function wear(text: string) {
   state.plate = text
-  bolt()
   for (const el of all('[data-plate]')) el.textContent = text || ' '
+  if (shown?.look === ride.look) shown.car.wear(text, ride.grade === null)
 }
 plate.addEventListener('input', () => {
   // Tidied as it is typed, except while somebody is mending the middle of it.
   if (plate.selectionStart === plate.value.length) plate.value = formatPlate(plate.value)
   wear(plate.value.toUpperCase())
   own = true
-  void car?.then((drawn) => drawn?.present())
+  if (shown?.look === ride.look) shown.car.present()
+  else due = true
   show()
 })
 plate.addEventListener('blur', () => {
@@ -166,21 +168,18 @@ plate.addEventListener('keydown', (e) => {
 })
 /** Whether the plate is the visitor's, and so stays on when they try another vehicle. */
 let own = false
+/** Typed while there was no vehicle to turn, so the next one turns to show it. */
+let due = false
 
 // The vehicle itself, still until there is a reason to turn it.
 const stage = one<HTMLElement>('.stage')
 const picture = one<HTMLImageElement>('.stage img')
 const canvas = one<HTMLCanvasElement>('.stage canvas')
-let shown = ''
+let shown: { look: string; aspect: number; car: Car } | null = null
 
 function wake(): Promise<Car | null> {
   car ??= import('./car.ts')
-    .then((m) => {
-      const drawn = m.open(canvas, stage, still.matches)
-      drawn.wear(state.plate, ride.grade === null)
-      if (own) drawn.present()
-      return drawn
-    })
+    .then((m) => m.open(canvas, stage, still.matches))
     .catch(() => {
       car = null
       return null
@@ -188,42 +187,56 @@ function wake(): Promise<Car | null> {
   return car
 }
 
-/** What is on its way, so that two reasons to fetch one drawing fetch it once. */
-let coming: { look: string; done: Promise<number | null> } | null = null
+const change = drawingChanges<Model>()
 
-/** Puts the vehicle on the dial in 3D. Where that fails the picture stays. */
+/** All that goes with the vehicle: called in the very frame that puts it there. */
+function frame(aspect: number) {
+  stage.style.setProperty('--w', String(ride.width))
+  stage.style.setProperty('--a', String(aspect))
+  one('[data-chosen]').textContent = `${ride.make} ${ride.name}`
+  for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = ride.face
+  if (!own) plate.value = ride.plate
+  wear(own ? state.plate : ride.plate)
+  turns(Boolean(shown))
+}
+
+/** Puts the vehicle on the dial in 3D, or its still. What was there stays until then. */
 async function park(greet = false) {
-  const wanted = ride.look
+  const { id, look, engine, drawing } = ride
+  const { current, load } = change(look, [id, look, engine, paint].join())
+  // An electric one's plate has its own letters, which have to be here before it is.
+  const letters =
+    ride.grade === null ? document.fonts.load('1em PlateEv').catch(() => {}) : undefined
   const drawn = await wake()
-  if (!drawn) return
-  try {
-    if (shown !== wanted) {
-      if (coming?.look !== wanted) coming = { look: wanted, done: drawn.load(wanted, ride.drawing) }
-      const { done } = coming
-      const aspect = await done.finally(() => {
-        if (coming?.done === done) coming = null
-      })
-      if (!aspect || ride.look !== wanted || shown === wanted) return
-      shown = wanted
-      stage.style.setProperty('--a', String(aspect))
+  if (!current()) return
+  if (drawn && shown?.look === look) {
+    frame(shown.aspect)
+    drawn.face(paint, !still.matches)
+    setTimeout(() => current() && !canvas.hidden && pictures(drawn.picture(), false), 400)
+    return
+  }
+  if (drawn) {
+    try {
+      const [model] = await Promise.all([load(() => drawn.load(look, drawing)), letters])
+      // A press on the stage asks twice, and the first to get here has put it there.
+      if (!current() || shown?.look === look) return
+      drawn.install(model)
+      shown = { look, aspect: model.length / model.height, car: drawn }
+      frame(shown.aspect)
+      if (due) drawn.present()
+      due = false
       drawn.face(paint, false)
-      turns(true)
       canvas.hidden = false
       picture.style.visibility = 'hidden'
+      pictures(drawn.picture(), false)
       if (greet && !still.matches) drawn.nod()
-      if (!ride.still || paint !== ride.paint) echo(drawn)
-    } else {
-      drawn.face(paint, !still.matches)
-      setTimeout(() => shown === wanted && echo(drawn), 400)
+      return
+    } catch {
+      if (!current()) return
     }
-  } catch {
-    // An older request can fail after a newer one has put the vehicle there.
-    if (ride.look !== wanted || shown === wanted) return
-    canvas.hidden = true
-    picture.style.visibility = ''
-    turns(false)
-    void dress()
   }
+  await letters
+  await dress(current)
 }
 
 /** Whether there is anything to turn, for the hand, the hint and a screen reader. */
@@ -238,36 +251,35 @@ function turns(can: boolean) {
  * beside the years, and at the foot of the page.
  */
 const echoes = [one<HTMLImageElement>('.field img'), one<HTMLImageElement>('.end .face img')]
-/** Draws them from the one that turns. */
-function echo(drawn: Car) {
-  const src = drawn.picture()
-  for (const img of echoes) {
-    img.src = src
-    img.classList.remove('shape')
-  }
-}
-
-/** Puts the still picture in place: its own, or its shape in the nearest colour. */
-async function dress() {
-  const wanted = `${ride.look} ${paint}`
-  // Its own picture is in its own paint. Any other colour needs the shapes, once.
-  const own = paint === ride.paint ? ride.still : undefined
-  if (!own && !every) every = await fetchList(list).catch(() => null)
-  // Something else was chosen meanwhile, or the one that turns got here first.
-  if (wanted !== `${ride.look} ${paint}` || shown === ride.look) return
-  const shape = every?.shapes[ride.drawing]
-  const [small, large] = own ??
-    shape?.paints[nearest(paint, shape.paints)] ??
-    ride.still ?? ['', '']
-  const plain = !own && Boolean(shape)
+function pictures(src: string, plain: boolean) {
+  picture.removeAttribute('srcset')
   for (const img of [picture, ...echoes]) {
-    img.removeAttribute('srcset')
-    img.src = plain || img === picture ? large : small
+    img.src = src
     img.height = vehicleHeight(ride)
     img.classList.toggle('shape', plain)
     img.style.setProperty('--w', String(ride.width))
     img.style.setProperty('--a', String(ride.aspect))
   }
+}
+
+/** Only a failed or missing drawing needs a still. Decode it before hiding the canvas. */
+async function dress(current: () => boolean) {
+  const own = paint === ride.paint ? ride.still : undefined
+  if (!own && !every) every = await fetchList(list).catch(() => null)
+  if (!current()) return
+  const shape = every?.shapes[ride.drawing]
+  const src = (own ?? shape?.paints[nearest(paint, shape.paints)] ?? ride.still)?.[1] ?? ''
+  const next = new Image()
+  next.src = src
+  // With no picture to be had the space is empty: the old car would be the wrong one.
+  await next.decode().catch(() => {})
+  if (!current()) return
+  shown?.car.clear()
+  shown = null
+  pictures(src, !own && Boolean(shape))
+  frame(ride.aspect)
+  canvas.hidden = true
+  picture.style.visibility = ''
 }
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
@@ -309,11 +321,7 @@ function pick(id: string, from: Listed) {
   const next = chosen()
   paint = next.paint
   chips('year', years, choice.year)
-  if (!own) {
-    plate.value = next.plate
-    wear(next.plate)
-  }
-  one('[data-chosen]').textContent = `${next.make} ${next.name}`
+  if (!own) state.plate = next.plate
   for (const [i, input] of all<HTMLInputElement>('[name=ride]').entries())
     input.checked = quick.models[i]?.[0] === id
   for (const input of all<HTMLInputElement>('[name=paint]')) input.checked = input.value === paint
@@ -324,12 +332,10 @@ function pick(id: string, from: Listed) {
 function fit(another: boolean) {
   const before = ride
   ride = chosen()
-  bolt()
   const engines = source.engines(choice.id, choice.year)
   // The same ones stay as they are, or picking a roof would take the focus off it.
   const offered = all<HTMLInputElement>('[data-choice=engine] input').map((input) => input.value)
   if (another || engines.join() !== offered.join()) chips('engine', engines, ride.engine)
-  for (const el of all<HTMLElement>('.hero,.printer')) el.dataset.face = ride.face
   for (const [i, el] of all('.gauge .dial text').entries())
     el.textContent = `RM${(scaleOf(ride.kind) * (i + 1)) / 300}`
   const supplies = suppliesFor(ride)
@@ -340,22 +346,14 @@ function fit(another: boolean) {
     input.checked = input.value === state.supply
   }
   one<HTMLElement>('.supply').hidden = supplies.length < 2
+  rig.style.setProperty('--missing', String(rig.querySelectorAll('fieldset[hidden]').length))
   one('[data-supply]').textContent = ride.grade ? legends.pump : legends.plug
   show()
-  if (!another && before.look === ride.look) return
-  canvas.hidden = true
-  shown = ''
-  picture.style.visibility = ''
-  void car?.then((drawn) => drawn?.clear())
-  void dress()
-  // A model with a picture of its own has a drawing to turn. The rest say so by turning.
-  turns(Boolean(ride.still))
-  stage.style.setProperty('--w', String(ride.width))
-  stage.style.setProperty('--a', String(ride.aspect))
+  if (!another && before.look === ride.look && before.grade === ride.grade) return
   void park()
 }
 
-one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
+rig.addEventListener('input', (e) => {
   const input = e.target as HTMLInputElement
   if (input.name === 'ride') pick(quick.models[Number(input.value)]?.[0] as string, near)
   if (input.name === 'year') {
@@ -375,7 +373,6 @@ one<HTMLFormElement>('.rig').addEventListener('input', (e) => {
     paint = input.value
     if (input.name === 'any')
       for (const other of all<HTMLInputElement>('[name=paint]')) other.checked = false
-    if (!shown) void dress()
     void park()
   }
 })
@@ -417,16 +414,19 @@ stage.addEventListener('pointerdown', (down) => {
   addEventListener('pointermove', move)
   addEventListener('pointerup', end)
   addEventListener('pointercancel', end)
-  void park().then(async () => {
+  void park().then(() => {
     if (!shown) return
-    ready = await wake()
+    ready = shown.car
     if (moved) ready?.slide(moved)
     moved = 0
   })
 })
 const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 if (!still.matches && !saving) {
-  const later = () => setTimeout(() => void park(true), 1200)
+  const later = () =>
+    setTimeout(() => {
+      if (!car) void park(true)
+    }, 1200)
   if (document.readyState === 'complete') later()
   else addEventListener('load', later, { once: true })
 }
@@ -461,7 +461,7 @@ fetch('/prices.json')
   .catch(() => {})
 
 // A browser that comes back here may have kept some of what was chosen and not the rest.
-one<HTMLFormElement>('.rig').reset()
+rig.reset()
 range.value = String(KM.start)
 plate.value = ride.plate
 if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near)
