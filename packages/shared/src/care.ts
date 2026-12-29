@@ -16,7 +16,7 @@ const isCare = (entry: Entry): entry is Care => entry.kind === 'care'
 
 /** The bundled visit a workshop does: oil, filter, checks. Named by its milestone. */
 export const SERVICE = 'service'
-/** Doing any of these counts as having had the service. */
+/** Doing any of these counts as having had the service, and a service does them all. */
 const SERVICE_ITEMS = ['engine_oil', 'oil_filter']
 
 interface DoneAt {
@@ -67,7 +67,12 @@ function lastDone(
       reminder.item === SERVICE
         ? entry.detail.service_km !== undefined ||
           entry.detail.items.some((i) => i.id === SERVICE || SERVICE_ITEMS.includes(i.id))
-        : entry.detail.items.some((i) => i.id === reminder.item || i.id === reminder.id)
+        : entry.detail.items.some(
+            (i) =>
+              i.id === reminder.item ||
+              i.id === reminder.id ||
+              (i.id === SERVICE && SERVICE_ITEMS.includes(reminder.item)),
+          )
     if (matches && (!latest || entry.at > latest.at)) latest = entry
   }
   const typed: DoneAt | null = reminder.last_on
@@ -232,4 +237,39 @@ export function firstCare(
       const usual = jobs.find((job) => job.id === item)?.[bike ? 'motorcycle' : 'car']
       return { item, every_km: usual?.km ?? null, every_months: usual?.months ?? null }
     })
+}
+
+type Watched = ReturnType<typeof firstCare>[number]
+
+/**
+ * What changes in the reminders when a vehicle turns out to be another kind: a petrol
+ * car that is really an EV has no engine service, and has tyres to rotate. A reminder the
+ * driver changed, or said something about, is theirs and stays.
+ */
+export function adjustCare(
+  reminders: readonly Reminder[],
+  before: readonly Watched[],
+  after: readonly Watched[],
+): { add: Watched[]; drop: Reminder[]; change: Reminder[] } {
+  const untouched = (r: Reminder) =>
+    r.enabled &&
+    r.title === null &&
+    r.last_on === null &&
+    r.last_km === null &&
+    before.some(
+      (w) => w.item === r.item && w.every_km === r.every_km && w.every_months === r.every_months,
+    )
+  const mine = reminders.filter(untouched)
+  return {
+    add: after.filter(
+      (w) => !reminders.some((r) => r.item === w.item) && !before.some((b) => b.item === w.item),
+    ),
+    drop: mine.filter((r) => !after.some((w) => w.item === r.item)),
+    change: mine.flatMap((r) => {
+      const now = after.find((w) => w.item === r.item)
+      return now && (now.every_km !== r.every_km || now.every_months !== r.every_months)
+        ? [{ ...r, every_km: now.every_km, every_months: now.every_months }]
+        : []
+    }),
+  }
 }

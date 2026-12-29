@@ -3,7 +3,6 @@ import {
   genIn,
   type Spec,
   specOf,
-  type Vehicle,
   type VehicleKind,
   yearsOf,
 } from '@kete/shared'
@@ -19,28 +18,6 @@ function specIn(model: CatalogueModel, year: number, label?: string): Spec | nul
   const gen = genIn(model, year)
   const engine = gen.engines.find((e) => e.label === label) ?? gen.engines[0]
   return engine ? specOf(loadCatalogue(), model, gen, engine) : null
-}
-
-/** What the catalogue knows about a vehicle, in the words a vehicle is kept in. */
-export function fromSpec({ id, make, model, gen, engine }: Spec, year: number) {
-  return {
-    make,
-    model: model.name,
-    year,
-    catalogue_id: id,
-    body: gen.body,
-    look: gen.look ?? null,
-    power: engine.power,
-    grade:
-      engine.power === 'ev'
-        ? null
-        : (engine.grade ?? (engine.power === 'diesel' ? 'diesel' : '95')),
-    cc: engine.cc ?? null,
-    motor_kw: engine.kw ?? null,
-    tank_ml: engine.power === 'ev' ? null : (engine.tank ?? null),
-    battery_wh: engine.battery ?? null,
-    saloon: engine.saloon ?? null,
-  } satisfies Partial<Vehicle>
 }
 
 /** Which one it is: the model, then the year and engine once there is a model to have them. */
@@ -91,7 +68,7 @@ export function ModelRows({
                 key={y}
                 title={String(y)}
                 on={y === year}
-                onPress={() => choose(spec.model, y, spec.engine.label)}
+                onPress={() => y !== year && choose(spec.model, y, spec.engine.label)}
               />
             ))}
           </ChipScroll>
@@ -105,7 +82,7 @@ export function ModelRows({
                 key={e.label}
                 title={e.label}
                 on={e.label === spec.engine.label}
-                onPress={() => choose(spec.model, year, e.label)}
+                onPress={() => e.label !== spec.engine.label && choose(spec.model, year, e.label)}
               />
             ))}
           </ChipScroll>
@@ -120,7 +97,7 @@ export function ModelRows({
           const sold = yearsOf(model, thisYear)
           choose(model, sold[Math.min(sold.length - 1, 3)] ?? thisYear)
         }}
-        onOther={onOther}
+        onOther={(typed) => onOther(typed.slice(0, 60))}
       />
     </>
   )

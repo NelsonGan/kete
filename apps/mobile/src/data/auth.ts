@@ -1,5 +1,6 @@
 import { CryptoDigestAlgorithm, CryptoEncoding, digestStringAsync, randomUUID } from 'expo-crypto'
 import { Platform } from 'react-native'
+import { currentLanguage } from '@/i18n'
 import { env } from '@/lib/env'
 import { ApiError, api } from './api'
 import type { SignedIn } from './session'
@@ -14,6 +15,8 @@ export const sendCode = (email: string) =>
   api('/api/auth/email-otp/send-verification-otp', {
     method: 'POST',
     json: { email, type: 'sign-in' },
+    // For the email, when the account has no language of its own yet.
+    headers: { 'x-kete-language': currentLanguage() },
   })
 
 export const signInWithCode = (email: string, otp: string) =>

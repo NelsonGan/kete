@@ -176,27 +176,28 @@ function CareForm({
     : null
 
   const made = () => {
+    const { service_km: milestone, ...before } = existing?.detail ?? {}
     const entry = form.build(
       paid,
       {
-        ...existing?.detail,
+        ...before,
         items,
         by,
         ...(labour !== null && by === 'workshop' ? { labour_sen: labour } : {}),
       },
       'care',
     )
-    if (
-      entry.kind === 'care' &&
-      oil &&
-      vehicle.kind === 'car' &&
-      service?.every_km &&
-      entry.detail.service_km === undefined
-    ) {
-      // The service it was, by the round number on the workshop's own list.
-      const km = Math.round((entry.odo_km ?? form.expected) / service.every_km) * service.every_km
-      if (km > 0) entry.detail = { ...entry.detail, service_km: km }
-    }
+    if (entry.kind !== 'care' || !oil || vehicle.kind !== 'car') return entry
+    // The service it was, by the round number on the workshop's own list. One already on
+    // the entry stands until the work or the odometer is corrected.
+    const every = service?.every_km
+    const km =
+      milestone !== undefined && entry.odo_km === existing?.odo_km
+        ? milestone
+        : every
+          ? Math.round((entry.odo_km ?? form.expected) / every) * every
+          : 0
+    if (km > 0) entry.detail = { ...entry.detail, service_km: km }
     return entry
   }
   const wrong = form.refused(made())

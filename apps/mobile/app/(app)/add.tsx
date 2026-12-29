@@ -122,7 +122,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 group={null}
                 icon="gauge-fill"
                 title={t('log.odometerTitle')}
-                detail={t('km', { km: formatKm(summary.odo.km) })}
+                detail={`${summary.odo.exact ? '' : `${t('about')} `}${t('km', { km: formatKm(summary.odo.km) })}`}
                 onPress={() => go('/log/odometer')}
               />
             </View>

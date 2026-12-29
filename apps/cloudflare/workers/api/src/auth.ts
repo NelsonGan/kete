@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { bearer, emailOTP } from 'better-auth/plugins'
-import { signInCodeEmail } from './email.ts'
+import { isLanguage, type Language, signInCodeEmail } from './email.ts'
 import { csv, type Env, listsEmail } from './env.ts'
 import { SESSION_REFRESH_SECONDS, SESSION_SECONDS } from './session.ts'
 
@@ -78,8 +78,9 @@ function create(env: Env) {
         storeOTP: 'hashed',
         generateOTP: ({ email }) =>
           isReviewer(env, email) ? (env.REVIEW_CODE as string) : randomCode(),
-        async sendVerificationOTP({ email, otp, type }) {
-          if (type === 'sign-in') await mailCode(env, email, otp)
+        async sendVerificationOTP({ email, otp, type }, ctx) {
+          const shown = ctx?.request?.headers.get('x-kete-language')
+          if (type === 'sign-in') await mailCode(env, email, otp, shown)
         },
       }),
     ],
@@ -103,13 +104,32 @@ function randomCode(): string {
 export const canMail = (env: Env): boolean =>
   Boolean((env.EMAIL && env.EMAIL_FROM) || env.LOCAL_DEV === 'true')
 
-async function mailCode(env: Env, to: string, code: string): Promise<void> {
+/** The language this account chose, or else the one the app is showing, or else English. */
+async function languageOf(
+  env: Env,
+  email: string,
+  shown: string | null | undefined,
+): Promise<Language> {
+  const kept = await env.DB.prepare(
+    `SELECT s.language FROM user u JOIN user_settings s ON s.user_id = u.id WHERE u.email = ?1`,
+  )
+    .bind(email.toLowerCase())
+    .first<{ language: string | null }>()
+  return [kept?.language, shown].find(isLanguage) ?? 'en'
+}
+
+async function mailCode(
+  env: Env,
+  to: string,
+  code: string,
+  shown: string | null | undefined,
+): Promise<void> {
   if (isReviewer(env, to)) return
   if (env.LOCAL_DEV === 'true') {
     console.log(`[kete-api] sign-in code for ${to}: ${code}`)
     return
   }
   if (!env.EMAIL || !env.EMAIL_FROM) throw new Error('email_not_configured')
-  const message = signInCodeEmail(code, CODE_MINUTES)
+  const message = signInCodeEmail(code, CODE_MINUTES, await languageOf(env, to, shown))
   await env.EMAIL.send({ from: { email: env.EMAIL_FROM, name: 'Kete' }, to, ...message })
 }

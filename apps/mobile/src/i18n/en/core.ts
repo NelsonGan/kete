@@ -237,7 +237,7 @@ export const core = {
     lastFill: 'Last fill',
     lastCharge: 'Last charge',
     never: 'Not yet',
-    odometerGuess: 'Tap to correct',
+    estimated: 'Estimated',
     price: 'Pump price',
     priceNew: 'New on Wednesday',
     cover: 'Road tax and insurance',

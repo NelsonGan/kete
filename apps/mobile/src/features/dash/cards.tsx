@@ -144,7 +144,7 @@ export function LastFillCard({
   )
 }
 
-/** What the car has done, which everything else is counted from. A tap corrects it. */
+/** What the car has done, which everything else is counted from. An estimate says it is one. */
 export function OdometerCard({
   vehicle,
   entries,
@@ -180,7 +180,7 @@ export function OdometerCard({
       <View>
         <Num variant="title" value={formatKm(summary.odo.km)} unit="km" />
         <Text variant="support" tone="ink2" numberOfLines={2}>
-          {typed && dateOf(typed) === today() ? sayDate(today()) : t('dash.odometerGuess')}
+          {typed && dateOf(typed) === today() ? sayDate(today()) : t('dash.estimated')}
         </Text>
       </View>
     </Press>

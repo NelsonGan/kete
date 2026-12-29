@@ -166,7 +166,8 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
       </Column>
       <Column className="px-gutter pt-3 pb-3">
         {query === null ? (
-          used.size < 2 ? null : (
+          // Never hidden while one is chosen, or there is no way back to everything.
+          used.size < 2 && group === null ? null : (
             <ChipScroll>
               <Chip
                 title={t('logbook.everything')}

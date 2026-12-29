@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  adjustCare,
   type CareContext,
   careList,
   careStatus,
@@ -45,6 +46,19 @@ test('the 50,000 km service done at 50,118 is followed by the 60,000 km one', ()
   assert.equal(status.dueOn, '2027-01-14')
   assert.equal(status.daysLeft, 17)
   assert.equal(status.urgency, 'soon')
+})
+
+test('a service logged as one thing also counts as the oil change a motorcycle watches', () => {
+  const serviced = entry(
+    'care',
+    at('2026-07-14'),
+    { items: [{ id: 'service' }], by: 'workshop' },
+    { odo_km: 50_118, odo_source: 'typed' },
+  )
+  const oil = reminder({ item: 'engine_oil', every_km: 3_000 })
+  assert.equal(careStatus(oil, myvi, [serviced], context()).last.entryId, serviced.id)
+  const tyres = reminder({ item: 'tyres', every_km: 40_000 })
+  assert.equal(careStatus(tyres, myvi, [serviced], context()).last.entryId, null)
 })
 
 test('whichever comes first decides', () => {
@@ -153,4 +167,34 @@ test('a real reading replaces the guessed start for service and other jobs', () 
     assert.equal(careStatus(reminder({}), vehicle, entries, now).dueKm, 40_000)
     assert.equal(careStatus(reminder({ item: 'tyres' }), vehicle, entries, now).last.km, 39_700)
   }
+})
+
+test('a petrol car corrected to an EV swaps the reminders nobody has touched', () => {
+  const car = { kind: 'car', power: 'petrol', body: 'hatch' } as const
+  const before = firstCare(car, null, [])
+  const after = firstCare({ ...car, power: 'ev' }, null, [])
+  const all = before.map((w) => reminder({ ...w }))
+  const { add, drop, change } = adjustCare(all, before, after)
+  const items = (list: { item: string }[]) => list.map((x) => x.item).sort()
+  const was = new Set(items(before))
+  const now = new Set(items(after))
+  assert.deepEqual(
+    items(add),
+    [...now].filter((x) => !was.has(x)),
+  )
+  assert.deepEqual(
+    items(drop),
+    [...was].filter((x) => !now.has(x)),
+  )
+  assert.ok(items(drop).includes('service'))
+  assert.deepEqual(change, [])
+  const told = all.map((r) => (r.item === 'service' ? { ...r, last_on: '2026-07-14' } : r))
+  assert.ok(!items(adjustCare(told, before, after).drop).includes('service'))
+})
+
+test('another engine moves an untouched interval and leaves one the driver chose', () => {
+  const before = [{ item: 'service', every_km: 10_000, every_months: 6 }]
+  const after = [{ item: 'service', every_km: 15_000, every_months: 12 }]
+  assert.equal(adjustCare([reminder({})], before, after).change[0]?.every_km, 15_000)
+  assert.deepEqual(adjustCare([reminder({ every_km: 5_000 })], before, after).change, [])
 })

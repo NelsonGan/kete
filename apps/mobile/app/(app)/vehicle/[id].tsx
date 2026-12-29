@@ -1,18 +1,20 @@
 import {
+  corrected,
   findSpec,
   formatPlate,
   isPlausiblePlate,
   isSaloon,
   REGIONS,
   type Vehicle,
+  wiring,
 } from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 import { loadCatalogue, useActions, usePeople, useVehicle } from '@/data'
-import { ChargesAt, GoesIn, goesFor, powerFor } from '@/features/vehicle/details'
-import { fromSpec, ModelRows } from '@/features/vehicle/ModelRows'
+import { BodyPicker, ChargesAt, GoesIn, goesFor, powerFor } from '@/features/vehicle/details'
+import { ModelRows } from '@/features/vehicle/ModelRows'
 import { StyleEditor } from '@/features/vehicle/StyleEditor'
 import {
   Button,
@@ -45,7 +47,7 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const leave = useLeave()
-  const { write } = useActions()
+  const { write, saveVehicle } = useActions()
   const people = usePeople(vehicle.garage_id)
   const [draft, setDraft] = useState(vehicle)
   const [tank, setTank] = useState(draft.tank_ml ? String(draft.tank_ml / 1000) : '')
@@ -60,19 +62,30 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
 
   const choices = goesFor(draft.kind, spec?.engine.power ?? null)
 
-  const save = () => {
+  /** The figures as they stand in their boxes. */
+  const typed = (): Vehicle => {
     const litres = Number(tank.replace(/[^\d.]/g, ''))
     const kwh = Number(battery.replace(/[^\d.]/g, ''))
-    write({
-      table: 'vehicle',
-      put: {
-        ...draft,
-        name: draft.name?.trim() || null,
-        tank_ml: !ev && litres > 0 ? Math.round(litres * 1000) : null,
-        cc: ev ? null : whole(cc),
-        battery_wh: plugs && kwh > 0 ? Math.round(kwh * 1000) : null,
-        motor_kw: plugs ? Number(motor.replace(/[^\d.]/g, '')) || null : null,
-      },
+    return {
+      ...draft,
+      tank_ml: !ev && litres > 0 ? Math.round(litres * 1000) : null,
+      cc: ev ? null : whole(cc),
+      battery_wh: plugs && kwh > 0 ? Math.round(kwh * 1000) : null,
+      motor_kw: plugs ? Number(motor.replace(/[^\d.]/g, '')) || null : null,
+    }
+  }
+  const show = (next: Vehicle) => {
+    setDraft(next)
+    setTank(next.tank_ml ? String(next.tank_ml / 1000) : '')
+    setCc(next.cc ? String(next.cc) : '')
+    setBattery(next.battery_wh ? String(next.battery_wh / 1000) : '')
+    setMotor(next.motor_kw ? String(next.motor_kw) : '')
+  }
+  const save = () => {
+    saveVehicle(vehicle, {
+      ...typed(),
+      name: draft.name?.trim() || null,
+      model: draft.model?.trim() || null,
     })
     leave()
   }
@@ -118,36 +131,46 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
         name={[draft.make, draft.model].filter(Boolean).join(' ') || null}
         open={picking}
         onOpen={setPicking}
-        onSpec={(next, year) => {
-          const known = fromSpec(next, year)
-          const wired = known.power === 'ev' || known.power === 'phev'
-          set({
-            ...known,
-            ev_plate: known.power === 'ev' ? draft.ev_plate || !ev : false,
-            charges_at: wired ? (draft.charges_at ?? 'home') : null,
-          })
-          setTank(known.tank_ml ? String(known.tank_ml / 1000) : '')
-          setCc(known.cc ? String(known.cc) : '')
-          setBattery(known.battery_wh ? String(known.battery_wh / 1000) : '')
-          setMotor(known.motor_kw ? String(known.motor_kw) : '')
-        }}
+        onSpec={(next, year) => show(corrected(typed(), spec, next, year))}
+        // Nothing the listed one was known for is true of this one.
         onOther={(model) =>
-          set({
+          show({
+            ...draft,
             make: null,
-            model: model.trim() || null,
+            model: model || null,
             year: null,
             catalogue_id: null,
             look: null,
+            saloon: null,
+            tank_ml: null,
+            cc: null,
+            battery_wh: null,
+            motor_kw: null,
           })
         }
       />
+      {spec ? null : (
+        <>
+          <Field
+            label={t('vehicle.model')}
+            placeholder={t('vehicle.searchModels')}
+            value={draft.model ?? ''}
+            onChangeText={(model) => set({ model })}
+            maxLength={60}
+          />
+          <BodyPicker kind={draft.kind} value={draft.body} onChange={(body) => set({ body })} />
+        </>
+      )}
       {choices.length > 1 ? (
         <Section title={t('vehicle.goesIn')}>
           <GoesIn
             choices={choices}
             value={ev ? 'electric' : (draft.grade ?? '95')}
             onChange={(goes) =>
-              set({ grade: goes === 'electric' ? null : goes, power: powerFor(goes, draft.power) })
+              set({
+                grade: goes === 'electric' ? null : goes,
+                ...wiring(draft, powerFor(goes, draft.power)),
+              })
             }
           />
         </Section>

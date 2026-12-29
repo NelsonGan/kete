@@ -3,6 +3,7 @@ import {
   FREE,
   formatKm,
   formatPlate,
+  fromSpec,
   isPlausiblePlate,
   kmForAge,
   newId,
@@ -29,7 +30,7 @@ import {
   goesFor,
   powerFor,
 } from '@/features/vehicle/details'
-import { fromSpec, ModelRows } from '@/features/vehicle/ModelRows'
+import { ModelRows } from '@/features/vehicle/ModelRows'
 import { type Styled, StyleEditor } from '@/features/vehicle/StyleEditor'
 import { useTheme } from '@/theme'
 import {
@@ -54,10 +55,10 @@ export default function AddVehicle() {
   const router = useRouter()
   const garage = useOwnGarage()
   const mine = useVehicles().filter((v) => v.garage_id === garage?.id)
-  // Decided on the way in. The vehicle being added here must not close its own screen.
-  const [fits, setFits] = useState<boolean | null>(null)
-  if (garage && fits === null) setFits(garage.pro || mine.length < FREE.vehicles)
-  if (garage && fits === false && !garage.pro) {
+  // The one being added here must not be what closes its own screen.
+  const [id] = useState(() => newId())
+  const others = mine.filter((v) => v.id !== id).length
+  if (garage && !garage.pro && others >= FREE.vehicles) {
     return (
       <Screen
         bar={<TopBar close />}
@@ -72,7 +73,7 @@ export default function AddVehicle() {
     )
   }
   return garage ? (
-    <Adding garageId={garage.id} count={mine.length} />
+    <Adding id={id} garageId={garage.id} count={others} />
   ) : (
     <Screen bar={<TopBar close />}>
       <GarageLoading />
@@ -82,7 +83,7 @@ export default function AddVehicle() {
 
 const FACES_IN_ORDER = ['kuning', 'malam', 'perak', 'laut', 'merah', 'jalan'] as const
 
-function Adding({ garageId, count }: { garageId: string; count: number }) {
+function Adding({ id, garageId, count }: { id: string; garageId: string; count: number }) {
   const { t } = useTranslation()
   const router = useRouter()
   const toast = useToast()
@@ -108,7 +109,6 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
   const suggested: Goes = known ? (known.power === 'ev' ? 'electric' : (known.grade ?? '95')) : '95'
   const fuel = goes ?? suggested
   const power = powerFor(fuel, known?.power ?? 'petrol')
-  const [id] = useState(() => newId())
   const vehicle: Vehicle = {
     id,
     garage_id: garageId,
@@ -240,7 +240,12 @@ function Adding({ garageId, count }: { garageId: string; count: number }) {
         onSpec={(next, year) => {
           setPicked({ spec: next, year })
           setTyped(null)
-          setGoes(null)
+          // The grade they chose stays while it is the same model and still goes in it.
+          setGoes((g) =>
+            g && spec?.model.id === next.model.id && goesFor(kind, next.engine.power).includes(g)
+              ? g
+              : null,
+          )
         }}
         onOther={(text) => {
           setPicked(null)

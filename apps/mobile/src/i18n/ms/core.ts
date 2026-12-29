@@ -235,7 +235,7 @@ export const core: Core = {
     lastFill: 'Isian terakhir',
     lastCharge: 'Cas terakhir',
     never: 'Belum lagi',
-    odometerGuess: 'Tekan untuk betulkan',
+    estimated: 'Anggaran',
     price: 'Harga minyak',
     priceNew: 'Baharu pada Rabu',
     cover: 'Cukai jalan dan insurans',

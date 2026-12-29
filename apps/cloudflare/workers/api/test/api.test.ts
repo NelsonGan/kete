@@ -73,6 +73,46 @@ test('the reviewers’ code opens nobody else’s account', async (t) => {
   assert.equal(real.status, 200)
 })
 
+test('the code email is in one language: the account’s, the app’s, or English', async (t) => {
+  const mailed: { subject: string; text: string; html: string }[] = []
+  const { call } = world(t, {
+    EMAIL: {
+      send: async (m: (typeof mailed)[number]) => void mailed.push(m),
+    } as unknown as SendEmail,
+    EMAIL_FROM: 'hello@example.test',
+    REVIEW_CODE: undefined,
+  })
+  const ask = async (email: string, shown?: string) => {
+    const sent = await call('POST', '/api/auth/email-otp/send-verification-otp', {
+      body: { email, type: 'sign-in' },
+      // One phone may only ask three times a minute.
+      headers: {
+        'cf-connecting-ip': `203.0.113.${mailed.length}`,
+        ...(shown ? { 'x-kete-language': shown } : {}),
+      },
+    })
+    assert.equal(sent.status, 200)
+    return mailed.at(-1) as (typeof mailed)[number]
+  }
+  const plain = await ask('a@example.test')
+  assert.match(plain.subject, /is your Kete code$/)
+  assert.doesNotMatch(plain.text + plain.html, /anda|您/)
+  assert.match(plain.html, /<img src="https:\/\/kete\.my\/[^"]+\.png"/)
+  const malay = await ask('b@example.test', 'ms')
+  assert.match(malay.subject, /ialah kod Kete anda$/)
+  assert.doesNotMatch(malay.text + malay.html, /sign-in code|您/)
+  assert.match((await ask('c@example.test', 'fr')).subject, /is your Kete code$/)
+
+  const code = /(\d{6})/.exec((await ask('d@example.test')).text)?.[1]
+  const { body } = await call('POST', '/api/auth/sign-in/email-otp', {
+    body: { email: 'd@example.test', otp: code },
+  })
+  await call('PATCH', '/v1/account', { token: body.token, body: { language: 'zh' } })
+  const kept = await ask('d@example.test', 'en')
+  assert.match(kept.subject, /是您的 Kete 验证码$/)
+  assert.doesNotMatch(kept.text + kept.html, /sign-in code|anda/)
+})
+
 test('no token, a made-up token and a signed-out token are all refused', async (t) => {
   const { call, signIn } = world(t)
   assert.equal((await call('GET', '/v1/sync')).status, 401)

@@ -102,12 +102,16 @@ function FuelForm({
     (e): e is EntryOf<'fuel'> => e.kind === 'fuel' && e.id !== existing?.id,
   )
 
-  const [grade, setGrade] = useState<GradeName>(
-    existing?.detail.grade ?? draft.grade ?? vehicle.grade ?? '95',
+  // Diesel in a petrol car is a mistake to prevent, whether tapped, said or read off a photo.
+  const drinks = (g: GradeName) => (g === 'diesel') === (vehicle.power === 'diesel')
+  const usualGrade = vehicle.grade ?? (vehicle.power === 'diesel' ? 'diesel' : '95')
+  const [opened] = useState<GradeName>(
+    existing?.detail.grade ?? (draft.grade && drinks(draft.grade) ? draft.grade : usualGrade),
   )
-  // Diesel in a petrol car is a mistake to prevent, not a choice to offer. One logged so stays.
+  const [grade, setGrade] = useState(opened)
+  // A motorcycle is only asked when this fill came with another grade than its usual.
   const grades = (['95', '97', 'diesel'] as const).filter(
-    (g) => g === grade || (motorcycle ? false : (g === 'diesel') === (vehicle.power === 'diesel')),
+    (g) => g === opened || (drinks(g) && (!motorcycle || opened !== usualGrade)),
   )
   const [full, setFull] = useState(
     existing?.detail.full ?? draft.full ?? lastFill?.detail.full ?? true,

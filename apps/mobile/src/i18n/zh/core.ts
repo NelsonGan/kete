@@ -234,7 +234,7 @@ export const core = {
     lastFill: '上次打油',
     lastCharge: '上次充电',
     never: '还没有',
-    odometerGuess: '按这里更正',
+    estimated: '估计',
     price: '油价',
     priceNew: '星期三公布新价',
     cover: '路税和保险',

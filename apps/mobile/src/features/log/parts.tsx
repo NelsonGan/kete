@@ -529,7 +529,10 @@ function PlaceSheet({
           ) : null}
         </Rows>
         {list.length === 0 && typed.length < 2 && !value && !lost ? (
-          <Empty icon="map-pin-fill" title={t('log.placeNone')} />
+          <Empty
+            icon="map-pin-fill"
+            title={t(!position ? 'nearby.lost' : nearby.isFetching ? 'loading' : 'log.placeNone')}
+          />
         ) : null}
       </Card>
     </Sheet>
