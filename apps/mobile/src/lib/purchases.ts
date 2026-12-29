@@ -33,20 +33,34 @@ function sdk(userId: string): Promise<Sdk> {
   })
 }
 
+/** As the store counts it: a month is a month, not thirty days. */
+export interface Trial {
+  unit: 'days' | 'months'
+  count: number
+}
 export interface Offer extends PurchasesPackage {
-  /** Days free before the first payment, when this driver would really get them. */
-  trialDays: number | null
+  /** What is free before the first payment, when this driver would really get it. */
+  trial: Trial | null
 }
 
-const DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }
+const UNITS: Record<string, Trial> = {
+  DAY: { unit: 'days', count: 1 },
+  WEEK: { unit: 'days', count: 7 },
+  MONTH: { unit: 'months', count: 1 },
+  YEAR: { unit: 'months', count: 12 },
+}
+const lasting = (unit: string, count: number): Trial | null => {
+  const one = UNITS[unit]
+  return one ? { ...one, count: one.count * count } : null
+}
 
 /** The App Store names a trial to everybody. Google only to somebody it will give one. */
-export function trialDays({ product }: PurchasesPackage, eligible: boolean): number | null {
+export function trialOf({ product }: PurchasesPackage, eligible: boolean): Trial | null {
   const intro = product.introPrice
   if (eligible && intro && intro.price === 0)
-    return intro.periodNumberOfUnits * (DAYS[intro.periodUnit] ?? 1) * intro.cycles
+    return lasting(intro.periodUnit, intro.periodNumberOfUnits * intro.cycles)
   const free = product.defaultOption?.freePhase?.billingPeriod
-  return free ? free.value * (DAYS[free.unit] ?? 1) : null
+  return free ? lasting(free.unit, free.value) : null
 }
 
 export async function offers(userId: string): Promise<Offer[]> {
@@ -62,7 +76,7 @@ export async function offers(userId: string): Promise<Offer[]> {
       : null
   return list.map((p) => ({
     ...p,
-    trialDays: trialDays(
+    trial: trialOf(
       p,
       can?.[p.product.identifier]?.status ===
         Purchases.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE,
@@ -72,12 +86,12 @@ export async function offers(userId: string): Promise<Offer[]> {
 
 const active = (info: CustomerInfo) => Boolean(info.entitlements.active[ENTITLEMENT])
 
-/** Where a subscription is changed or cancelled. Only the store can do either. */
-export const manageSubscription = () =>
+/** Where a subscription is changed or cancelled: the store it was bought from, whatever this phone is. */
+export const manageSubscription = (store?: string | null) =>
   Linking.openURL(
-    Platform.OS === 'ios'
-      ? 'https://apps.apple.com/account/subscriptions'
-      : 'https://play.google.com/store/account/subscriptions',
+    (store ?? (Platform.OS === 'ios' ? 'app_store' : 'play_store')) === 'play_store'
+      ? 'https://play.google.com/store/account/subscriptions'
+      : 'https://apps.apple.com/account/subscriptions',
   )
 
 /** `null` when the driver closed the store's sheet, which is not a failure. */

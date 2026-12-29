@@ -18,6 +18,9 @@ export function usePhotoConsent(): [allowed: boolean, allow: (yes: boolean) => v
   return [allowed, (yes) => store.set(id, yes)]
 }
 
+/** The answer as it is now, for just before a photo leaves the phone. */
+export const photoAllowed = (userId: string): boolean => store.get(userId)
+
 /** What is sent, who reads it, and what is kept. */
 export function PhotoConsentWords() {
   const { t } = useTranslation()

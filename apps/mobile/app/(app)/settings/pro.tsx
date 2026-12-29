@@ -1,4 +1,4 @@
-import { FREE, GARAGE_SEATS } from '@kete/shared'
+import { FREE, GARAGE_SEATS, PRO } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
@@ -130,7 +130,7 @@ export default function Pro() {
     {
       icon: 'scan-fill',
       title: t('pro.scans'),
-      detail: t('pro.scansDetail', { count: FREE.scansPerMonth }),
+      detail: t('pro.scansDetail', { count: FREE.scansPerMonth, most: PRO.scansPerMonth }),
     },
     {
       icon: 'garage-fill',
@@ -144,7 +144,7 @@ export default function Pro() {
     },
     { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
   ]
-  const trial = pick?.trialDays ?? null
+  const trial = pick?.trial ?? null
   const recurring = pick && pick.packageType !== 'LIFETIME'
   const period = pick?.packageType === 'MONTHLY' ? t('pro.perMonthWord') : t('pro.perYearWord')
   return (
@@ -163,7 +163,14 @@ export default function Pro() {
       }
       footer={
         pro ? (
-          <Button look="quiet" title={t('pro.manage')} onPress={() => void manageSubscription()} />
+          // Bought once: there is nothing to manage.
+          account?.subscription?.expires_at === null ? undefined : (
+            <Button
+              look="quiet"
+              title={t('pro.manage')}
+              onPress={() => void manageSubscription(account?.subscription?.store)}
+            />
+          )
         ) : unconfirmed ? (
           <Button busy={busy} title={t('retry')} onPress={() => void askAgain()} />
         ) : pick ? (
@@ -171,7 +178,11 @@ export default function Pro() {
             <Button
               look="yellow"
               busy={busy}
-              title={trial ? t('pro.trial', { days: t('days', { count: trial }) }) : t('pro.buy')}
+              title={
+                trial
+                  ? t('pro.trial', { days: t(trial.unit, { count: trial.count }) })
+                  : t('pro.buy')
+              }
               onPress={() => void purchase()}
             />
             <Text variant="caption" tone="ink2" center>

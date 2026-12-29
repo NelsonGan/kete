@@ -5,6 +5,7 @@ import Scan from '../../../../app/(app)/scan'
 const mockSend = jest.fn(async () => ({ result: { kind: 'unclear' } }))
 const mockStored = new Map<string, string>()
 let mockUser = 'a'
+let mockShrink: () => Promise<void> = async () => {}
 
 jest.mock('react-native-mmkv', () => ({
   createMMKV: () => ({
@@ -37,7 +38,10 @@ jest.mock('@/lib/dates', () => ({}))
 jest.mock('@/theme', () => ({ YELLOW: '#FFCB05' }))
 jest.mock('@/data', () => ({
   ApiError: class extends Error {},
-  photoForReading: async (uri: string) => uri,
+  photoForReading: async (uri: string) => {
+    await mockShrink()
+    return uri
+  },
   useAccount: () => ({ data: null }),
   useCurrentVehicle: () => [null],
   useScan: () => ({ mutateAsync: mockSend }),
@@ -77,4 +81,16 @@ test('no photo is sent until this account has agreed, and then it is not asked a
   const other = await open()
   expect(button(other, 'scan.consentAllow')).toBeDefined()
   expect(mockSend).toHaveBeenCalledTimes(2)
+})
+
+test('a scanner that was closed while the photo was made smaller sends nothing', async () => {
+  mockUser = 'c'
+  let finish = () => {}
+  mockShrink = () => new Promise((resolve) => (finish = resolve))
+  mockSend.mockClear()
+  const root = await open()
+  await act(async () => button(root, 'scan.consentAllow')?.props.onPress())
+  await act(async () => root.unmount())
+  await act(async () => finish())
+  expect(mockSend).not.toHaveBeenCalled()
 })

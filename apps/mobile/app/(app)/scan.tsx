@@ -1,4 +1,4 @@
-import { FREE, formatKm, formatKwh, formatLitres, type ScanResult } from '@kete/shared'
+import { FREE, formatKm, formatKwh, formatLitres, PRO, type ScanResult } from '@kete/shared'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
@@ -9,9 +9,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
+import {
+  ApiError,
+  photoForReading,
+  useAccount,
+  useCurrentVehicle,
+  useScan,
+  useSession,
+} from '@/data'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
-import { PhotoConsentWords, usePhotoConsent } from '@/features/scan/PhotoConsent'
+import { PhotoConsentWords, photoAllowed, usePhotoConsent } from '@/features/scan/PhotoConsent'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
@@ -54,6 +61,15 @@ export default function Scan() {
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [allowed, allow] = usePhotoConsent()
+  const [asking, setAsking] = useState(false)
+  const id = useSession().user?.id ?? ''
+  const open = useRef(true)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
   const close = () => router.back()
   const [shared] = useState(() => takeShared('picture'))
 
@@ -61,16 +77,22 @@ export default function Scan() {
   const look = async (uri: string) => {
     setPhoto(uri)
     if (allowed) await readPhoto(uri)
+    else setAsking(true)
   }
   const agree = () => {
     allow(true)
+    setAsking(false)
     if (photo) void readPhoto(photo)
   }
   const readPhoto = async (uri: string) => {
     setProblem(null)
     setRead(null)
     try {
-      const { result } = await scan.mutateAsync(await photoForReading(uri))
+      const bytes = await photoForReading(uri)
+      // Closed, signed out or no longer allowed while the photo was made smaller.
+      if (!open.current) return
+      if (!photoAllowed(id)) return setAsking(true)
+      const { result } = await scan.mutateAsync(bytes)
       track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
       if (result.kind === 'unclear') {
         haptic.warn()
@@ -198,8 +220,15 @@ export default function Scan() {
       </View>
       <View className="flex-1" />
       {photo ? (
-        allowed ? (
-          <Answer read={read} problem={problem} onUse={use} onAgain={again} onByHand={byHand} />
+        !asking ? (
+          <Answer
+            read={read}
+            problem={problem}
+            pro={account?.pro ?? false}
+            onUse={use}
+            onAgain={again}
+            onByHand={byHand}
+          />
         ) : (
           <Panel>
             <PhotoConsentWords />
@@ -286,12 +315,14 @@ function Panel({ children }: { children: React.ReactNode }) {
 function Answer({
   read,
   problem,
+  pro,
   onUse,
   onAgain,
   onByHand,
 }: {
   read: ScanResult | null
   problem: Problem | null
+  pro: boolean
   onUse: () => void
   onAgain: () => void
   onByHand: () => void
@@ -319,22 +350,27 @@ function Answer({
             }
             title={t(
               problem === 'limit'
-                ? 'scan.limitTitle'
+                ? pro
+                  ? 'scan.limitProTitle'
+                  : 'scan.limitTitle'
                 : problem === 'offline'
                   ? 'offline'
                   : 'scan.unclear',
             )}
             detail={t(
               problem === 'limit'
-                ? 'scan.limitDetail'
+                ? pro
+                  ? 'scan.limitProDetail'
+                  : 'scan.limitDetail'
                 : problem === 'offline'
                   ? 'scan.offline'
                   : problem === 'failed'
                     ? 'scan.failed'
                     : 'scan.unclearDetail',
+              { most: PRO.scansPerMonth },
             )}
           />
-          {problem === 'limit' ? (
+          {problem === 'limit' && pro ? null : problem === 'limit' ? (
             <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
           ) : (
             <Button title={t('scan.again')} onPress={onAgain} />

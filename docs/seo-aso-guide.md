@@ -89,7 +89,7 @@ PETROL, EV AND MOTORCYCLE
 Keep more than one vehicle, and share them with your family. In English, Malay and Chinese.
 
 KETE PRO
-Logging by hand, reminders and calculators are free. Kete Pro adds more photo reading, more vehicles, sharing and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
+Logging by hand, reminders and calculators are free. Kete Pro adds up to 1,000 photo readings a month, more vehicles, sharing and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
 Terms of use: https://kete.my/terms
 Privacy policy: https://kete.my/privacy
 
@@ -260,7 +260,7 @@ What a reviewer needs, and where it goes. Nothing here is in the repository's ha
 | Age rating | No web browsing, chat or public content. A garage is shared by private invite only |
 | Subscriptions and the lifetime purchase (App Store) | A review screenshot on each, and all of them submitted with the first version |
 
-**Privacy answers.** App Store privacy and Play Data safety, all linked to the account and none used for tracking: name, email, account id, approximate location, photos, what the driver logs, purchases, app use, crashes and diagnostics. Data is encrypted in transit and can be deleted.
+**Privacy answers.** App Store privacy and Play Data safety, all linked to the account and none used for tracking: name, email, account id, device id (for analytics), approximate location, photos, files (PDF papers), what the driver logs, purchases, app use, crashes and diagnostics. Data is encrypted in transit and can be deleted.
 
 **Review notes, to paste:**
 

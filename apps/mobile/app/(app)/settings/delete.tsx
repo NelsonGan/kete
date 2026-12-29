@@ -57,7 +57,11 @@ export default function DeleteAccount() {
           title={t('settings.deleteRenews')}
           detail={t('settings.deleteRenewsDetail')}
           end={
-            <Button size="sm" title={t('pro.manage')} onPress={() => void manageSubscription()} />
+            <Button
+              size="sm"
+              title={t('pro.manage')}
+              onPress={() => void manageSubscription(account.subscription?.store)}
+            />
           }
         />
       ) : null}

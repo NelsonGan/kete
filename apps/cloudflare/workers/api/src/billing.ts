@@ -99,7 +99,8 @@ export async function refreshSubscription(env: Env, userId: string): Promise<boo
       product,
       subscription?.store ?? null,
       subscription?.period_type ?? null,
-      active && !subscription?.unsubscribe_detected_at ? 1 : 0,
+      // A lifetime purchase has no subscription behind it and no end, so nothing renews.
+      active && expiresAt !== null && subscription && !subscription.unsubscribe_detected_at ? 1 : 0,
       expiresAt,
       now,
     )

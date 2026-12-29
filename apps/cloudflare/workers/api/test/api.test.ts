@@ -330,6 +330,14 @@ test('RevenueCat’s webhook needs its token, and an outage never takes Pro away
   assert.equal((await account()).body.pro, true)
   assert.equal((await account()).body.subscription.renews, true)
 
+  // Bought once: Pro for good, and nothing to warn about when the account is deleted.
+  const until = expires
+  expires = null
+  await hook('hook')
+  assert.equal((await account()).body.pro, true)
+  assert.equal((await account()).body.subscription.renews, false)
+  expires = until
+
   up = false
   assert.equal((await hook('hook')).status, 503)
   assert.equal((await account()).body.pro, true)

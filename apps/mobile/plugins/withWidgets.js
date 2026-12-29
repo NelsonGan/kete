@@ -21,7 +21,8 @@ const {
 const TARGET = 'KeteWidgets'
 const FONTS = ['KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf']
 const LANGUAGES = ['en', 'ms', 'zh-Hans']
-const RESOURCES = [...FONTS, 'Icons.xcassets', ...LANGUAGES.map((l) => `${l}.lproj`)]
+const PRIVACY = 'PrivacyInfo.xcprivacy'
+const RESOURCES = [...FONTS, 'Icons.xcassets', PRIVACY, ...LANGUAGES.map((l) => `${l}.lproj`)]
 const GROUPS_KEY = 'com.apple.security.application-groups'
 
 const appGroupFor = (bundleId) => `group.${bundleId}`
@@ -62,6 +63,25 @@ function withFiles(config, appGroup) {
       fs.writeFileSync(
         path.join(target, `${TARGET}.entitlements`),
         plist(`  <key>${GROUPS_KEY}</key>\n${array([appGroup])}`),
+      )
+      // The widget reads what the app left in the App Group, and collects nothing itself.
+      fs.writeFileSync(
+        path.join(target, PRIVACY),
+        plist(`  <key>NSPrivacyTracking</key>
+  <false/>
+  <key>NSPrivacyCollectedDataTypes</key>
+  <array/>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+    <dict>
+      <key>NSPrivacyAccessedAPIType</key>
+      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key>
+      <array>
+        <string>1C8F.1</string>
+      </array>
+    </dict>
+  </array>`),
       )
       return cfg
     },
