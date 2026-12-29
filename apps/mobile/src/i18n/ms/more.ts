@@ -674,8 +674,14 @@ export const more: Words<typeof English> = {
     independentDetail:
       'Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
     sources: 'Sumber',
-    sourcesDetail:
-      'Harga minyak dari data.gov.my. Tempat dan peta © penyumbang OpenStreetMap. Cuaca oleh MET Malaysia.',
+    sourceRows: {
+      fuel: 'Harga minyak',
+      fuelDetail: 'data.gov.my',
+      map: 'Tempat dan peta',
+      mapDetail: '© penyumbang OpenStreetMap',
+      weather: 'Cuaca',
+      weatherDetail: 'MET Malaysia',
+    },
   },
   drivers: {
     title: 'Pemandu',

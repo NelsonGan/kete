@@ -666,8 +666,14 @@ export const more = {
     independent: '独立应用',
     independentDetail: '与 JPJ、财政部或任何政府机构无关。',
     sources: '资料来源',
-    sourcesDetail:
-      '油价来自 data.gov.my。地点和地图 © OpenStreetMap 贡献者。天气来自马来西亚气象局。',
+    sourceRows: {
+      fuel: '油价',
+      fuelDetail: 'data.gov.my',
+      map: '地点和地图',
+      mapDetail: '© OpenStreetMap 贡献者',
+      weather: '天气',
+      weatherDetail: '马来西亚气象局',
+    },
   },
   drivers: {
     title: '司机',
