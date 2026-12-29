@@ -33,16 +33,24 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
     >
       <Card className="py-1.5">
         <Rows>
-          <Row start={<Tile icon="bug-fill" />} title={t('help.bug')} chevron onPress={discord} />
+          <Row
+            start={<Tile icon="bug-fill" />}
+            title={t('help.bug')}
+            titleLines={2}
+            chevron
+            onPress={discord}
+          />
           <Row
             start={<Tile icon="lightbulb-fill" />}
             title={t('help.idea')}
+            titleLines={2}
             chevron
             onPress={discord}
           />
           <Row
             start={<Tile icon="chat-circle-fill" />}
             title={t('help.ask')}
+            titleLines={2}
             chevron
             onPress={discord}
           />
