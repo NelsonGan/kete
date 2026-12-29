@@ -8,6 +8,7 @@ import {
   missingCare,
   newId,
   type Reminder,
+  rememberedAs,
   remindersOf,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, V } from './helpers.ts'
@@ -212,4 +213,40 @@ test('two phones that added the same job show it once, and agree on which', () =
   assert.deepEqual(remindersOf(ev, [two, off]), [off])
   const own = [1, 2].map(() => reminder({ item: 'other', title: 'Dashcam' }))
   assert.equal(remindersOf(ev, own).length, 2)
+})
+
+test('a job remembered by its date is placed on the odometer only when that is known', () => {
+  const now = { dailyKm: 50, today: '2026-12-28' }
+  assert.deepEqual(rememberedAs('2026-12-08', { ...now, kmNow: 58_000 }), {
+    last_on: '2026-12-08',
+    last_km: 57_000,
+  })
+  assert.equal(rememberedAs('2020-01-01', { ...now, kmNow: 58_000 }).last_km, 0)
+  assert.equal(rememberedAs(null, { ...now, kmNow: 58_000 }).last_km, null)
+  // Then the date alone says when it is due, not an odometer nobody has read.
+  const status = careStatus(
+    reminder(rememberedAs('2026-12-08', { ...now, kmNow: null })),
+    { ...myvi, start_km: 0 },
+    [],
+    context(),
+  )
+  assert.equal(status.dueKm, null)
+  assert.equal(status.dueOn, '2027-06-08')
+})
+
+test('a service remembered without an odometer counts distance once there is a reading', () => {
+  const car = { ...myvi, start_km: 0, start_at: at('2026-12-28') }
+  const readings = [
+    { at: at('2027-02-01'), km: 64_000 },
+    { at: at('2027-04-08'), km: 72_000 },
+  ]
+  const status = careStatus(
+    reminder({ last_on: '2026-12-01', last_km: null }),
+    car,
+    [],
+    context({ readings, kmNow: 72_000, dailyKm: 120, today: '2027-04-08' }),
+  )
+  assert.equal(status.last.on, '2026-12-01')
+  assert.ok(Math.abs((status.last.km ?? 0) - 56_500) < 200)
+  assert.equal(status.urgency, 'overdue')
 })

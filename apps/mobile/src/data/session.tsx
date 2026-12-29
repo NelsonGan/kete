@@ -14,7 +14,7 @@ import { forgetWho, identify } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { createJsonStore } from '@/lib/store'
 import { api, setToken, whenSignedOut } from './api'
-import { closeGarage, forgetGarage, unsentChanges } from './garage'
+import { closeGarage, forgetGarage, forgetSetup, unsentChanges } from './garage'
 import { forgetMedia, selectMediaAccount, unsentMedia } from './media'
 
 export interface SignedIn {
@@ -112,6 +112,8 @@ export function SessionProvider({
       setStored(null)
       queries.clear()
       if (!user) return
+      // A setup that never reached this account is not for whoever signs in next.
+      forgetSetup()
       const unsent = forced ? unsentChanges(user.id) + unsentMedia() : 0
       if (unsent > 0) {
         // Nobody asked to leave. A week of fills logged offline waits for them.

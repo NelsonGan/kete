@@ -18,6 +18,7 @@ interface Events {
     language: string
   }
   'Signed In': { method: 'apple' | 'google' | 'email' }
+  'Setup Finished': { vehicles: number; tracks: string }
   'Vehicle Added': { kind: 'car' | 'motorcycle'; power: string; from_list: boolean; nth: number }
   'Entry Logged': {
     kind: EntryKind

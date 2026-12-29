@@ -1,12 +1,13 @@
-import type {
-  Entry,
-  GarageSummary,
-  MutationResult,
-  Person,
-  Rows,
-  SyncResponse,
-  TableName,
-  Vehicle,
+import {
+  type Entry,
+  type GarageSummary,
+  type MutationResult,
+  newId,
+  type Person,
+  type Rows,
+  type SyncResponse,
+  type TableName,
+  type Vehicle,
 } from '@kete/shared'
 import { onlineManager } from '@tanstack/react-query'
 import {
@@ -120,6 +121,49 @@ function open(userId: string): Replica {
   )
 }
 
+/** Where the garage of somebody with no account yet is kept. No user has this id. */
+const SETUP = 'setup'
+
+/**
+ * The garage being set up before signing in. It is the same replica as any other, so
+ * every form and card works in it, and it has nobody to send to. `setup.ts` moves
+ * what is in it to the account.
+ */
+export function openSetup(): Replica {
+  const { queue } = load(SETUP)
+  const id = queue[0] ? garageOf(queue[0]) : newId()
+  // One person, under the garage's own id so that it is the same one after a restart.
+  const me: Person = {
+    id,
+    garage_id: id,
+    user_id: null,
+    name: '',
+    budi: true,
+    quota_ml: null,
+    balance_ml: null,
+    balance_at: null,
+    sort: 0,
+  }
+  const never = () => Promise.reject(new ApiError(0, 'closed'))
+  return new Replica(
+    {
+      push: never,
+      pull: never,
+      saveState: () => undefined,
+      saveQueue: (next) => storage.set(`${SETUP}:queue`, JSON.stringify(next)),
+    },
+    {
+      ...emptyState(),
+      tables: { ...emptyTables(), person: { [id]: me } },
+      garages: [{ id, name: '', owner_id: SETUP, role: 'owner', pro: false, members: [] }],
+      syncedAt: 0,
+    },
+    queue,
+  )
+}
+
+export const forgetSetup = (): void => void storage.remove(`${SETUP}:queue`)
+
 interface GarageContext {
   replica: Replica
   sync: () => Promise<void>
@@ -170,6 +214,12 @@ export function GarageProvider({
   }, [replica, sync])
 
   const value = useMemo(() => ({ replica, sync }), [replica, sync])
+  return <Context value={value}>{children}</Context>
+}
+
+/** The same for somebody who has not signed in: kept on the phone, and never sent. */
+export function SetupProvider({ children }: { children: ReactNode }) {
+  const value = useMemo(() => ({ replica: openSetup(), sync: async () => undefined }), [])
   return <Context value={value}>{children}</Context>
 }
 

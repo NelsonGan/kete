@@ -3,8 +3,9 @@ import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota, useReference } from '@/data'
+import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota } from '@/data'
 import { PersonSwitch } from '@/features/PersonSwitch'
+import { useLimits } from '@/features/quota/limits'
 import { monthName, sayClock, sayDate, shortDate, today } from '@/lib/dates'
 import { useTheme } from '@/theme'
 import {
@@ -60,9 +61,9 @@ function Quota({ person }: { person: Person }) {
   const { t } = useTranslation()
   const router = useRouter()
   const { color } = useTheme()
-  const { reference } = useReference()
   const { write } = useActions()
   const quota = useQuota(person)
+  const limits = useLimits()
   const marks = useMemo(() => {
     const days = new Map<string, DayMark>()
     const most = 45_000
@@ -75,19 +76,6 @@ function Quota({ person }: { person: Person }) {
 
   // One tick is five litres.
   const total = Math.max(20, Math.min(70, Math.round(quota.quotaMl / PER_TICK)))
-  const ordinary = reference.budi95.quota
-    .filter((q) => q.from <= today())
-    .reduce((a, b) => (a.from > b.from ? a : b)).litres
-  const limits = [
-    { litres: null, title: t('quota.ordinary', { litres: ordinary }) },
-    ...reference.budi95.eHailing
-      .filter((l) => l > ordinary)
-      .map((l) => ({ litres: l, title: t('quota.eHailing', { litres: l }) })),
-    {
-      litres: reference.budi95.dieselPickup,
-      title: t('quota.pickup', { litres: reference.budi95.dieselPickup }),
-    },
-  ]
   const matches = quota.checkedAt !== null && Math.abs(quota.unexplainedMl) <= QUOTA_TOLERANCE_ML
   return (
     <>
@@ -164,17 +152,14 @@ function Quota({ person }: { person: Person }) {
       </Card>
       <Section title={t('quota.limit')}>
         <ChipWrap>
-          {limits.map((limit) => {
-            const ml = limit.litres === null ? null : limit.litres * 1000
-            return (
-              <Chip
-                key={limit.title}
-                title={limit.title}
-                on={person.quota_ml === ml}
-                onPress={() => write({ table: 'person', put: { ...person, quota_ml: ml } })}
-              />
-            )
-          })}
+          {limits.map(({ ml, title }) => (
+            <Chip
+              key={title}
+              title={title}
+              on={person.quota_ml === ml}
+              onPress={() => write({ table: 'person', put: { ...person, quota_ml: ml } })}
+            />
+          ))}
         </ChipWrap>
       </Section>
       <Text variant="caption" tone="ink3" center>

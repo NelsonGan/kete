@@ -1,7 +1,21 @@
-import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
+import {
+  odometerAt,
+  odometerRead,
+  type Reading,
+  trustedReadings,
+  type VehicleOdo,
+} from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
 import type { Entry, EntryOf, Power, Reminder, Vehicle } from './schema.ts'
-import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
+import {
+  addDays,
+  addMonths,
+  type DateString,
+  dateOf,
+  dayNumber,
+  daysBetween,
+  startOfDate,
+} from './time.ts'
 
 /**
  * What needs doing, and when.
@@ -84,7 +98,14 @@ function lastDone(
       return { km: context.odometerAtEntry(latest), on, entryId: latest.id }
     }
   }
-  if (typed) return typed
+  if (typed) {
+    const readings = context.readings ?? trustedReadings(vehicle, entries)
+    // Remembered before anybody had read the odometer. Once somebody has, it says
+    // about where that was, and the distance counts from there as well as the date.
+    if (typed.km !== null || !odometerRead(vehicle, readings)) return typed
+    const { km } = odometerAt(vehicle, readings, startOfDate(typed.on), context.dailyKm)
+    return { ...typed, km }
+  }
   // Never told: count from the day the vehicle was added, so the app asks in
   // good time instead of claiming something is overdue.
   const start =
@@ -100,6 +121,23 @@ function lastDone(
   const round = reminder.item === SERVICE && vehicle.kind === 'car' && reminder.every_km
   const since = round ? Math.floor(start / round) * round : start
   return { km: reminder.last_km ?? since, on: dateOf(vehicle.start_at), entryId: null }
+}
+
+/**
+ * A job remembered by its date alone, and where the odometer must have been about then.
+ * With no odometer to count back from, the date is all there is: a guess kept here
+ * would call the job overdue once the real reading came in.
+ */
+export function rememberedAs(
+  on: DateString | null,
+  { kmNow, dailyKm, today }: { kmNow: number | null; dailyKm: number; today: DateString },
+): Pick<Reminder, 'last_on' | 'last_km'> {
+  if (!on) return { last_on: null, last_km: null }
+  const days = Math.max(0, daysBetween(on, today))
+  return {
+    last_on: on,
+    last_km: kmNow === null ? null : Math.max(0, Math.round(kmNow - days * dailyKm)),
+  }
 }
 
 export function careStatus(
