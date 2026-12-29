@@ -1470,19 +1470,12 @@ details p {
 footer.wrap {
   padding-top: 34px;
   padding-bottom: 44px;
-  color: var(--ink2);
   font-size: 15px;
-  display: grid;
-  gap: 10px;
-}
-footer p {
-  max-width: 80ch;
 }
 footer nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 22px;
-  margin-top: 8px;
 }
 footer nav a {
   padding: 10px 0;

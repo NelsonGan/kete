@@ -194,10 +194,6 @@ export const ms: Copy = {
     top: 'Tukar kenderaan',
   },
   foot: {
-    independent:
-      'Kete ialah aplikasi bebas. Ia tidak bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
-    sources:
-      'Senarai kenderaan daripada pendaftaran JPJ di data.gov.my. Peta © penyumbang OpenStreetMap. Laman ini tidak menggunakan kuki. Kenderaan yang anda pilih dan nombor plat yang anda taip disimpan dalam pelayar ini sahaja.',
     privacy: 'Privasi',
     terms: 'Terma',
   },
