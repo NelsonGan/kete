@@ -87,6 +87,7 @@ export default function Nearby() {
     setKind(first)
     setFilters(new Set())
     setPicked(null)
+    setQuery('')
   }
   const camera = useRef<CameraRef>(null)
 
@@ -218,7 +219,7 @@ export default function Nearby() {
         </View>
         {looking || asking ? null : (
           <View className="pt-3 pl-5">
-            <ChipScroll>
+            <ChipScroll key={car}>
               {kinds.map((k) => (
                 <Chip
                   key={k}
