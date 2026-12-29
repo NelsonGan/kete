@@ -34,7 +34,7 @@ export const stores = ([apple, google]: [string, string], badge: string): string
 
 /** The app icon and kete.my, for the top of a page. */
 export const titleBanner = (day: string, night: string): string =>
-  `<picture><source srcset="${night}" media="(prefers-color-scheme:dark)"><img class="title-banner" src="${day}" width="996" height="256" alt="kete.my"></picture>`
+  `<picture><source srcset="${night}" media="(prefers-color-scheme:dark)"><img class="title-banner" src="${day}" width="1016" height="256" alt="kete.my"></picture>`
 
 export function dial(value: number, labels: string[]): string {
   const { on, off } = dialTicks(value)

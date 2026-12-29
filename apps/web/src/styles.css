@@ -197,7 +197,7 @@ main:focus {
 }
 .title-banner {
   display: block;
-  width: clamp(112px, 36vw, 188px);
+  width: clamp(112px, 36vw, 192px);
   height: auto;
 }
 .tongues {

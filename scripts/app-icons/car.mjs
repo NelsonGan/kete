@@ -121,7 +121,7 @@ export function stencilSvg({ size = 1024, zoom, ground, near = false, plain = fa
  */
 export const titleSvg = ({ ink, ...look }) =>
   svg(
-    996,
+    1016,
     256,
-    `${box(4, 4, 248, 248, 58, '#fff')}<clipPath id="c">${box(11, 11, 234, 234, 51, '#000')}</clipPath><g clip-path="url(#c)">${box(11, 11, 234, 234, 0, YELLOW)}<g transform="translate(11 11) scale(${234 / 1024}) translate(512 ${look.ground}) scale(${look.zoom})">${car(look)}</g></g><path transform="translate(298.7 191.8)" fill="${ink}" d="${ADDRESS}"/>`,
+    `${box(4, 4, 248, 248, 58, '#fff')}<clipPath id="c">${box(11, 11, 234, 234, 51, '#000')}</clipPath><g clip-path="url(#c)">${box(11, 11, 234, 234, 0, YELLOW)}<g transform="translate(11 11) scale(${234 / 1024}) translate(512 ${look.ground}) scale(${look.zoom})">${car(look)}</g></g><path transform="translate(318.7 191.8)" fill="${ink}" d="${ADDRESS}"/>`,
   )
