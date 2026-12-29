@@ -19,7 +19,7 @@ export interface Car {
   present(): void
   /** Lets go of what is drawn, so that it cannot come back under another name. */
   clear(): void
-  /** The vehicle side on, as a picture, in the paint it has now. */
+  /** The vehicle side on, as a picture, in its paint, though it may still be fading to it. */
   picture(): string
   /** Turns it by a drag of so many pixels that began before it was here. */
   slide(pixels: number): void
@@ -38,6 +38,8 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   let yaw = 0
   let speed = 0
   let paint = '#F4F4F2'
+  /** What it is fading to, or has. */
+  let wanted = paint
   /** Counts what is moving it, so a new touch puts an end to whatever ran before. */
   let turn = 0
   let asked = false
@@ -187,11 +189,11 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   })
 
   return {
-    async load(wanted, body) {
+    async load(first, body) {
       const drawn = await drawnCars()
       // Its own drawing, or as the app does: another version of the model, or its sort.
-      const look = drawnLook(wanted, drawn, body)
-      if (!look) throw new Error(`Not drawn: ${wanted}`)
+      const look = drawnLook(first, drawn, body)
+      if (!look) throw new Error(`Not drawn: ${first}`)
       const version = drawn[look]
       const file = async (ext: string) => {
         const reply = await fetch(`/cars/${look}.${version}.${ext}`)
@@ -220,6 +222,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     },
     face(next, fade) {
       fading += 1
+      wanted = next
       const mine = fading
       const from = rgb(paint)
       const to = rgb(next)
@@ -253,12 +256,14 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       model = null
     },
     picture() {
-      const was = yaw
+      const was = { yaw, paint }
       yaw = 0
+      paint = wanted
       draw()
       const url = canvas.toDataURL('image/webp', 0.85)
-      if (was !== 0) {
-        yaw = was
+      if (was.yaw !== 0 || was.paint !== wanted) {
+        yaw = was.yaw
+        paint = was.paint
         draw()
       }
       return url

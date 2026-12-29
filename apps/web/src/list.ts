@@ -118,6 +118,8 @@ export interface Listed {
   engines(id: string, year: number): string[]
   /** As it was in a year, with the engine asked for or else the first. */
   ride(id: string, year: number, engine?: string | null): Ride
+  /** One model packed by itself, for the browser to keep. */
+  only(id: string): Packed
 }
 
 /** Where to begin, as in the app: most people looking have one a few years old. */
@@ -183,6 +185,13 @@ export function unpack(packed: Packed): Listed {
     ride: (id, year, engine) => {
       const all = fits(id, year)
       return all.find((r) => r.engine === engine) ?? (all[0] as Ride)
+    },
+    only: (id) => {
+      const row = packed.models.find(([its]) => its === id)
+      const make = row && packed.makes[row[1]]
+      if (!make) throw new Error(`Not listed: ${id}`)
+      const [, , ...rest] = row
+      return { makes: [make], wears: packed.wears, models: [[id, 0, ...rest]] }
     },
   }
 }

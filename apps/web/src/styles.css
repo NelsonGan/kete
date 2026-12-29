@@ -108,6 +108,14 @@ svg {
   /* biome-ignore lint/complexity/noImportantStyles: hidden wins over any layout */
   display: none !important;
 }
+/* Until the visitor's own car is on the page. Nothing moves to its place: it is there. */
+.held body {
+  visibility: hidden;
+}
+.held :is(*, ::before, ::after) {
+  /* biome-ignore lint/complexity/noImportantStyles: outranks every transition below */
+  transition: none !important;
+}
 .sr {
   position: absolute;
   width: 1px;
