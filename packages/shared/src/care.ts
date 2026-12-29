@@ -1,7 +1,15 @@
 import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
 import type { Entry, EntryOf, Power, Reminder, Vehicle } from './schema.ts'
-import { addDays, addMonths, type DateString, dateOf, dayNumber, daysBetween } from './time.ts'
+import {
+  addDays,
+  addMonths,
+  type DateString,
+  dateOf,
+  dayNumber,
+  daysBetween,
+  startOfDate,
+} from './time.ts'
 
 /**
  * What needs doing, and when.
@@ -84,7 +92,15 @@ function lastDone(
       return { km: context.odometerAtEntry(latest), on, entryId: latest.id }
     }
   }
-  if (typed) return typed
+  if (typed) {
+    const readings = context.readings ?? trustedReadings(vehicle, entries)
+    // Remembered before anybody had read the odometer. Once somebody has, it says
+    // about where that was, and the distance counts from there as well as the date.
+    const read = vehicle.start_km > 0 || readings.some((r) => r.at !== vehicle.start_at)
+    if (typed.km !== null || !read) return typed
+    const { km } = odometerAt(vehicle, readings, startOfDate(typed.on), context.dailyKm)
+    return { ...typed, km }
+  }
   // Never told: count from the day the vehicle was added, so the app asks in
   // good time instead of claiming something is overdue.
   const start =

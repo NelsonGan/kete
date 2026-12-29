@@ -150,7 +150,7 @@ export const core: Core = {
   },
   signIn: {
     title: 'Log masuk',
-    save: 'Log masuk untuk simpan',
+    save: 'Log masuk untuk simpan tetapan',
     apple: 'Teruskan dengan Apple',
     google: 'Teruskan dengan Google',
     email: 'Teruskan dengan e-mel',

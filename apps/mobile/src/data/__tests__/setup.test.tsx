@@ -87,12 +87,26 @@ test('an account with vehicles keeps its quota and the one it already has', () =
       vehicles: [same, other],
       reminders: [reminder(same), reminder(other)],
     },
-    { garageId: 'G', person: mine, vehicles: [car('VJY 4827', { archived_at: 1 })] },
+    {
+      garageId: 'G',
+      person: mine,
+      vehicles: [car('VJY 4827', { garage_id: 'G', archived_at: 1 })],
+    },
   )
   expect(changes).toMatchObject([
     { table: 'vehicle', put: { id: other.id, sort: 1 } },
     { table: 'reminder', put: { vehicle_id: other.id } },
   ])
+})
+
+test('a vehicle in a garage shared with them is not added a second time', () => {
+  const changes = settleSetup(
+    { person: person({ quota_ml: 600_000 }), vehicles: [car('VJY 4827')], reminders: [] },
+    { garageId: 'G', person: mine, vehicles: [car('VJY 4827', { garage_id: 'shared' })] },
+  )
+  // Their own garage is still new, so the quota they said is theirs.
+  expect(changes).toMatchObject([{ table: 'person', put: { quota_ml: 600_000 } }])
+  expect(changes).toHaveLength(1)
 })
 
 test('what is set up survives a restart, waits for the server, and arrives once', async () => {

@@ -47,7 +47,11 @@ function Known({ vehicle }: { vehicle: Vehicle }) {
     Object.fromEntries(jobs.map((job) => [job.id, job.last_on])),
   )
   const [insurance, setInsurance] = useState(vehicle.insurance_until)
-  const [tax, setTax] = useState(vehicle.road_tax_until)
+  // Undefined until it is answered, and then it is taken to run out with the insurance.
+  const [answered, setTax] = useState<string | null | undefined>(
+    vehicle.road_tax_until ?? (vehicle.insurance_until ? null : undefined),
+  )
+  const tax = answered === undefined ? insurance : answered
   const [rate, setRate] = useState(vehicle.claim_sen)
   const [asking, setAsking] = useState(false)
 
@@ -57,8 +61,7 @@ function Known({ vehicle }: { vehicle: Vehicle }) {
       ...vehicle,
       daily_km: daily,
       insurance_until: insurance,
-      // They nearly always run out together.
-      road_tax_until: tax ?? insurance,
+      road_tax_until: tax,
       claim_sen: rate,
     }
     const context = {
@@ -136,7 +139,7 @@ function Known({ vehicle }: { vehicle: Vehicle }) {
               />
               <DateRow
                 title={t('log.roadTax')}
-                value={tax ?? insurance}
+                value={tax}
                 placeholder={t('setup.until')}
                 clear={t('care.notSure')}
                 onChange={setTax}

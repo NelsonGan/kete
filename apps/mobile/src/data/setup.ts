@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react'
 import { getTracks } from '@/features/tracks/choices'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
+import { useCurrentVehicle } from './current'
 import {
   forgetSetup,
   openSetup,
@@ -22,9 +23,13 @@ interface Account {
   garageId: string
   /** The driver this account is. */
   person: Person | null
-  /** Every vehicle in the garage, sold ones too. */
+  /** Every vehicle they can see, sold ones and those in a garage shared with them too. */
   vehicles: readonly Vehicle[]
 }
+
+/** The one of these with the same plate, however it was typed. */
+const samePlate = (vehicles: readonly Vehicle[], { plate }: Vehicle) =>
+  vehicles.find((v) => plateKey(v.plate) === plateKey(plate))
 
 /**
  * What was set up before signing in, as changes to the account's own garage.
@@ -34,11 +39,11 @@ interface Account {
  */
 export function settleSetup(setup: Setup, account: Account): Change[] {
   const { garageId, person } = account
-  const had = new Set(account.vehicles.map((v) => plateKey(v.plate)))
-  const vehicles = setup.vehicles.filter((v) => !had.has(plateKey(v.plate)))
+  const own = account.vehicles.filter((v) => v.garage_id === garageId)
+  const vehicles = setup.vehicles.filter((v) => !samePlate(account.vehicles, v))
   const added = new Set(vehicles.map((v) => v.id))
   const changes: Change[] = []
-  if (setup.person && person && account.vehicles.length === 0) {
+  if (setup.person && person && own.length === 0) {
     const { budi, quota_ml } = setup.person
     if (budi !== person.budi || quota_ml !== person.quota_ml) {
       changes.push({ table: 'person', put: { ...person, budi, quota_ml } })
@@ -51,7 +56,7 @@ export function settleSetup(setup: Setup, account: Account): Change[] {
         ...v,
         garage_id: garageId,
         person_id: person?.id ?? null,
-        sort: account.vehicles.length + i,
+        sort: own.length + i,
       },
     })
   })
@@ -69,6 +74,7 @@ export function useSetupArrival(userId: string): void {
   const garageId = useOwnGarage()?.id
   const tables = useTablesNow()
   const write = useWrite()
+  const [, choose] = useCurrentVehicle()
   // Before the screen is drawn, so nobody is told their garage is empty.
   useLayoutEffect(() => {
     if (!ready || !garageId) return
@@ -76,6 +82,7 @@ export function useSetupArrival(userId: string): void {
     const vehicles = Object.values(setup.vehicle).sort((a, b) => a.sort - b.sort)
     if (!vehicles.length) return forgetSetup()
     const now = tables()
+    const before = Object.values(now.vehicle)
     try {
       const changes = settleSetup(
         {
@@ -89,15 +96,19 @@ export function useSetupArrival(userId: string): void {
             Object.values(now.person).find(
               (p) => p.garage_id === garageId && p.user_id === userId,
             ) ?? null,
-          vehicles: Object.values(now.vehicle).filter((v) => v.garage_id === garageId),
+          vehicles: before,
         },
       )
       if (changes.length) write(...changes)
+      // The app opens on the vehicle set up first, under the id the account knows it by.
+      const [first] = vehicles
+      const known = first && samePlate(before, first)
+      if (known) choose(known.id)
       forgetSetup()
       track('Setup Finished', { vehicles: vehicles.length, tracks: getTracks().join(',') })
     } catch (error) {
       // No room on the phone. The setup is still there for the next start.
       reportError(error, { where: 'setup arrival' })
     }
-  }, [ready, garageId, tables, write, userId])
+  }, [ready, garageId, tables, write, choose, userId])
 }

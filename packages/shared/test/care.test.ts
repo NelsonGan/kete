@@ -226,10 +226,27 @@ test('a job remembered by its date is placed on the odometer only when that is k
   // Then the date alone says when it is due, not an odometer nobody has read.
   const status = careStatus(
     reminder(rememberedAs('2026-12-08', { ...now, kmNow: null })),
-    myvi,
+    { ...myvi, start_km: 0 },
     [],
     context(),
   )
   assert.equal(status.dueKm, null)
   assert.equal(status.dueOn, '2027-06-08')
+})
+
+test('a service remembered without an odometer counts distance once there is a reading', () => {
+  const car = { ...myvi, start_km: 0, start_at: at('2026-12-28') }
+  const readings = [
+    { at: at('2027-02-01'), km: 64_000 },
+    { at: at('2027-04-08'), km: 72_000 },
+  ]
+  const status = careStatus(
+    reminder({ last_on: '2026-12-01', last_km: null }),
+    car,
+    [],
+    context({ readings, kmNow: 72_000, dailyKm: 120, today: '2027-04-08' }),
+  )
+  assert.equal(status.last.on, '2026-12-01')
+  assert.ok(Math.abs((status.last.km ?? 0) - 56_500) < 200)
+  assert.equal(status.urgency, 'overdue')
 })
