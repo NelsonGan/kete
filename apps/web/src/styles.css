@@ -1315,6 +1315,31 @@ details p {
   max-width: 66ch;
 }
 
+.contact {
+  padding-top: 90px;
+}
+.contact div p {
+  color: var(--ink2);
+  margin-top: 8px;
+}
+.discord {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  background: #5865f2;
+  color: #fff;
+  border-radius: 29px;
+  padding: 16px 28px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.discord svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
 .end {
   position: relative;
   overflow: hidden;

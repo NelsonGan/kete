@@ -163,6 +163,13 @@ export const ms: Copy = {
     ],
   },
 
+  contact: {
+    heading: 'Lapor masalah atau cadang ciri baharu',
+    body: 'Di pelayan Discord kami, dikongsi dengan Money2Time dan RiceCal, aplikasi kami yang lain.',
+    discord: 'Buka Discord',
+    email: 'Untuk akaun atau bayaran, tulis kepada <a>support@kete.my</a>.',
+  },
+
   end: {
     heading: 'Kete untuk iPhone dan Android',
     top: 'Tukar kenderaan',

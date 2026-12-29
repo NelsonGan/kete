@@ -167,6 +167,13 @@ export const en = {
     ] as [string, string][],
   },
 
+  contact: {
+    heading: 'Report a bug or suggest a feature',
+    body: 'On our Discord server, shared with Money2Time and RiceCal, our other apps.',
+    discord: 'Open Discord',
+    email: 'For your account or a payment, write to <a>support@kete.my</a>.',
+  },
+
   end: {
     heading: 'Kete for iPhone and Android',
     top: 'Change the vehicle',

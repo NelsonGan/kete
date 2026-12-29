@@ -156,6 +156,13 @@ export const zh: Copy = {
     ],
   },
 
+  contact: {
+    heading: '报告问题或提功能建议',
+    body: '在我们的 Discord 服务器，和我们的另外两个应用 Money2Time、RiceCal 共用。',
+    discord: '打开 Discord',
+    email: '账号或付款的问题，请写信到 <a>support@kete.my</a>。',
+  },
+
   end: {
     heading: 'Kete iPhone 和 Android 版',
     top: '换一辆车',

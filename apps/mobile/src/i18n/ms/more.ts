@@ -642,6 +642,7 @@ export const more: Words<typeof English> = {
     export: 'Eksport semuanya',
     exportDetail: 'Hamparan untuk setiap log',
     help: 'Bantuan',
+    helpDetail: 'Lapor masalah atau cadang ciri baharu',
     privacy: 'Dasar privasi',
     terms: 'Terma',
     signOut: 'Log keluar',
@@ -680,6 +681,17 @@ export const more: Words<typeof English> = {
       weather: 'Cuaca',
       weatherFrom: 'MET Malaysia',
     },
+  },
+  help: {
+    shared:
+      'Kami berkongsi pelayan Discord dengan Money2Time dan RiceCal, aplikasi kami yang lain.',
+    bug: 'Lapor masalah',
+    idea: 'Cadang ciri baharu',
+    ask: 'Tanya tentang Kete',
+    discord: 'Buka Discord',
+    email: 'E-mel kami',
+    discordFailed: 'Tidak dapat membuka Discord',
+    emailFailed: 'Tiada aplikasi e-mel. Tulis kepada {{email}}',
   },
   drivers: {
     title: 'Pemandu',

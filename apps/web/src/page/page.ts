@@ -1,5 +1,5 @@
 import { reference } from '@kete/data'
-import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
+import { DISCORD_INVITE, formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
 import { pack, unpack, usualYear } from '../list.ts'
 import { KM, monthOfDriving, needleAt, scaleOf, suppliesFor, vehicleHeight } from '../model.ts'
@@ -7,7 +7,17 @@ import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
 import { hold } from './hold.ts'
-import { attribute, barcode, dial, icon, logo, plate, stores, titleBanner } from './parts.ts'
+import {
+  attribute,
+  barcode,
+  DISCORD,
+  dial,
+  icon,
+  logo,
+  plate,
+  stores,
+  titleBanner,
+} from './parts.ts'
 import { panelColor } from './theme.ts'
 
 /** With only their own brands, or the page would carry the names of all of them. */
@@ -261,6 +271,12 @@ ${barcode(ride.plate)}
     .join('')}</div>
 </section>
 
+<section class="wrap contact" aria-labelledby="contact">
+<div><h2 id="contact">${copy.contact.heading}</h2><p>${copy.contact.body}</p></div>
+<a class="discord" href="${DISCORD_INVITE}" rel="noopener">${DISCORD}${copy.contact.discord}</a>
+<p class="source">${linked(copy.contact.email, HELP)}</p>
+</section>
+
 <section class="wrap"><div class="end" data-face="kuning">
 <img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2>${stores(copy.storeLines, copy.storeBadge)}<a class="button" href="#main">${copy.end.top}</a>
@@ -281,7 +297,7 @@ ${barcode(ride.plate)}
 <footer class="wrap">
 <p>${copy.foot.independent}</p>
 <p>${copy.foot.sources}</p>
-<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
+<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a><a href="${DISCORD_INVITE}" rel="noopener">Discord</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
 </footer>
 <script type="application/json" id="data">${json({
     quick: packed,

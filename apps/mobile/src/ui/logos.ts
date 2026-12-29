@@ -20,6 +20,8 @@ export const BRAND_LOGOS: Record<string, ImageSourcePropType> = {
   tnb: require('../../assets/brands/tnb.webp'),
 }
 
+export const DISCORD_LOGO: ImageSourcePropType = require('../../assets/brands/discord.webp')
+
 export const MAP_LOGOS = {
   waze: require('../../assets/brands/waze.webp'),
   google: require('../../assets/brands/google-maps.webp'),

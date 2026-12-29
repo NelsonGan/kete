@@ -13,6 +13,7 @@ import {
   useVehicles,
 } from '@/data'
 import { api } from '@/data/api'
+import { HelpSheet } from '@/features/HelpSheet'
 import { entriesCsv } from '@/features/logbook/csv'
 import { useWords } from '@/features/words'
 import { chooseLanguage, LANGUAGES, useLanguage } from '@/i18n'
@@ -41,8 +42,6 @@ import {
   TopBar,
 } from '@/ui'
 
-const HELP = 'mailto:support@kete.my'
-
 export default function Settings() {
   const { t } = useTranslation()
   const router = useRouter()
@@ -58,6 +57,7 @@ export default function Settings() {
   const active = useVehicles()
   const sold = useVehicles({ archived: true })
   const [busy, setBusy] = useState(false)
+  const [helping, setHelping] = useState(false)
 
   const leave = async () => {
     setBusy(true)
@@ -161,7 +161,9 @@ export default function Settings() {
       <Card className="py-1.5">
         <Rows>
           {row('export-bold', t('settings.export'), t('settings.exportDetail'), exportAll)}
-          {row('question-fill', t('settings.help'), null, () => void Linking.openURL(HELP))}
+          {row('question-fill', t('settings.help'), t('settings.helpDetail'), () =>
+            setHelping(true),
+          )}
           {row(
             'lock-simple-fill',
             t('settings.privacy'),
@@ -217,6 +219,7 @@ export default function Settings() {
           />
         </Card>
       </Section>
+      <HelpSheet open={helping} onClose={() => setHelping(false)} />
     </Screen>
   )
 }

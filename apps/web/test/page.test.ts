@@ -83,6 +83,11 @@ test('both stores are shown twice, each with its badge', () => {
       )
 })
 
+test('bugs and ideas go to Discord, from the section and the foot', () => {
+  for (const { html } of pages)
+    assert.equal(html.split('href="https://discord.gg/rFYCpcJhxd"').length, 3)
+})
+
 test('nothing is loaded from anywhere else', () => {
   for (const { html } of pages)
     for (const [, url] of html.matchAll(/(?:src|srcset)="([^"]+)"/g))
