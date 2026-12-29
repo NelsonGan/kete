@@ -59,13 +59,15 @@ test('workflow syntax and action pins', () => {
   assert.match(rules, /sha256sum -c -/)
 })
 
-test('store builds require a dispatch, OTA goes through beta and the soak', () => {
+test('a merge builds for both stores, OTA goes through beta and the soak', () => {
   const deploy = read('.github/workflows/deploy.yml')
   assert.doesNotMatch(deploy, /^ {2}schedule:/m)
   assert.match(
     deploy,
-    /store_plan:\s+needs: \[checks, rules\]\s+if: github.event_name == 'workflow_dispatch' && inputs.profile == 'production'/,
+    /store_plan:\s+needs: \[checks, rules\]\s+if: github.ref == 'refs\/heads\/main' && \(github.event_name == 'push' \|\| inputs.profile == 'production'\)/,
   )
+  // A merge submits by itself, so it must never reach further than the testers.
+  assert.equal(JSON.parse(read('apps/mobile/eas.json')).submit.production.android.track, 'internal')
   assert.match(deploy, /submit:[\s\S]*?type: boolean\s+default: false/)
   assert.match(deploy, /plan:\s+name: Release · Plan\s+needs: \[checks, rules\]/)
   assert.match(

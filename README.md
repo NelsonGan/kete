@@ -296,13 +296,25 @@ API Workers, then the website, in that order. `deploy.yml` waits for it before s
 update. An older app keeps calling a newer API, so the API only grows: add a field
 with a default, and never rename, narrow or require one.
 
+### Store builds
+
+A merge that touches the app also builds iOS and Android, submits them and registers them
+for updates, so a native change needs nothing by hand. iOS goes to TestFlight. Google Play
+puts the build on the internal track as a draft, which someone rolls out in the Play
+Console. Neither is a public release. A merge that changes only the website, the Workers,
+`scripts/`, `.github/` or a Markdown file builds nothing (`NON_APP_PATHS` in `deploy.yml`).
+
+GitHub drops a build that finds no free Mac within 15 minutes.
+`retry-unstarted-builds.yml` starts it again, twice at most, unless a later merge has
+changed the app.
+
 ### First store build
 
 1. Create the client key with `hot-updater`, and set it in EAS.
 2. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
    public half is `.github/keys/store-build-handoff.pem`.
 3. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
-   registers it for updates. Google Play receives it as a draft.
+   registers it for updates. After that, every merge does.
 
 ## Over-the-air updates
 
@@ -320,8 +332,8 @@ older installs off.
 
 For each platform whose fingerprint matches a registered store build, a merge that
 touches the app goes to `beta` at once, which TestFlight installs follow, and to
-`production` an hour later. With no matching store build it ships nothing until the
-next one. If a store build was submitted but not registered, import it by hand from
+`production` an hour later. With no matching store build it sends no update, and the
+change arrives in the store build the same merge makes. If a store build was submitted but not registered, import it by hand from
 `apps/mobile`:
 
 ```sh

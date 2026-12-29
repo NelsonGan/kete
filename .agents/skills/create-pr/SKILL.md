@@ -8,8 +8,9 @@ the result as the title. Start the body with a one-line summary, then describe
 what changed, verification and possible regression risks. Cover the whole branch
 as it stands. Omit the history of review rounds.
 
-Say which schemas and Workers a merge deploys, whether a registered store build
-can take the change over the air and whether a manual store build is needed.
+Say which schemas and Workers a merge deploys, whether the merge builds the
+app for the stores and whether a registered store build can also take the change over the
+air.
 Report the checks actually run, including any gaps. Keep private data out of
 examples and screenshots. Upload evidence as GitHub attachments when authorized.
 Never commit it or link local files.
