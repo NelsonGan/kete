@@ -113,8 +113,9 @@ export function useNearby(kind: PoiKind, at: { lat: number; lon: number } | null
     queryFn: () => api<{ places: Poi[]; reach: number }>(`/v1/places/${kind}/${cell}`),
     enabled: cell !== null,
     staleTime: DAY,
-    // Crossing into the next square keeps the last one's places on the map.
-    placeholderData: keepPreviousData,
+    // Crossing into the next square keeps the last one's places on the map. Another
+    // kind does not: petrol stations are no answer for somebody asking for a charger.
+    placeholderData: (before, query) => (query?.queryKey[1] === kind ? before : undefined),
   })
 }
 
