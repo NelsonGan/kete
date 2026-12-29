@@ -81,12 +81,15 @@ export function DatePicker({
   value,
   start,
   max,
+  shortcuts = 0,
   onPick,
 }: {
   value: DateString | null
   /** Where to open when there is no date yet. */
   start?: DateString
   max?: DateString
+  /** How many shortcuts beside it were tapped. One more shows the date, even the same one. */
+  shortcuts?: number
   onPick: (date: DateString) => void
 }) {
   const { color } = useTheme()
@@ -124,11 +127,11 @@ export function DatePicker({
   // A shortcut beside the calendar, or a day at the edge of a month, turns to its month.
   const turn = useRef(go)
   turn.current = go
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a shortcut can repeat the date
   useEffect(() => {
-    if (!value) return
-    turn.current(monthOf(value))
     setChoosing(false)
-  }, [value])
+    if (value) turn.current(monthOf(value))
+  }, [value, shortcuts])
 
   const page = (shown: MonthString) => (
     <Calendar month={shown} today={now} selected={value} max={max} onPick={onPick} sixWeeks />

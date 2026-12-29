@@ -231,6 +231,7 @@ function WhenSheet({
   }
   const time = at - startOfDate(date)
   const quick = [0, 1, 2, 3].map((back) => addDays(now, -back))
+  const [shortcuts, setShortcuts] = useState(0)
   return (
     <Sheet
       open={open}
@@ -248,11 +249,19 @@ function WhenSheet({
           }}
         />
         {quick.slice(1).map((day) => (
-          <Chip key={day} title={sayDate(day)} on={date === day} onPress={() => set(day, time)} />
+          <Chip
+            key={day}
+            title={sayDate(day)}
+            on={date === day}
+            onPress={() => {
+              set(day, time)
+              setShortcuts((n) => n + 1)
+            }}
+          />
         ))}
       </ChipWrap>
       <Card>
-        <DatePicker value={date} max={now} onPick={(day) => set(day, time)} />
+        <DatePicker value={date} max={now} shortcuts={shortcuts} onPick={(day) => set(day, time)} />
       </Card>
       <ChipWrap>
         {PARTS.map((part) => (

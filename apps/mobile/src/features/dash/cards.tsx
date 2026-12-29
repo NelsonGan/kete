@@ -154,7 +154,7 @@ export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: 
     <Press
       className={`${HALF} bg-card`}
       onPress={() => router.push({ pathname: '/log/odometer', params: { vehicle: vehicle.id } })}
-      accessibilityLabel={`${t('log.odometerTitle')}, ${known ?? t('dash.never')}`}
+      accessibilityLabel={`${t('log.odometerTitle')}, ${known?.replace('~', `${t('about')} `) ?? t('dash.never')}`}
     >
       <View className="flex-row items-start justify-between gap-2">
         <Text variant="label" style={{ flex: 1 }}>

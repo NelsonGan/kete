@@ -918,7 +918,7 @@ export const more = {
       range: 'About {{value}} km in the tank',
     },
     resetsIn: 'resets in {{days}}',
-    aboutKm: '~{{km}} km',
+    aboutKm: 'about {{km}} km',
     expired: 'Expired',
     groups: {
       fuel: 'Fuel',

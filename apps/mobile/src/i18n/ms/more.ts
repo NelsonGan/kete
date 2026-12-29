@@ -896,7 +896,7 @@ export const more: Words<typeof English> = {
       range: 'Lebih kurang {{value}} km dalam tangki',
     },
     resetsIn: 'mula semula dalam {{days}}',
-    aboutKm: '~{{km}} km',
+    aboutKm: 'lebih kurang {{km}} km',
     expired: 'Tamat',
     groups: {
       fuel: 'Minyak',

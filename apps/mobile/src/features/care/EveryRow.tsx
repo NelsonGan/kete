@@ -27,7 +27,7 @@ export function EveryRow({
   const [open, setOpen] = useState(false)
   // Null until a key is pressed, and the first one starts a new number.
   const [text, setText] = useState<string | null>(null)
-  const shown = text === null ? value : Math.min(max, Number(text)) || null
+  const shown = text === null ? value : Number(text) || null
   const finish = (next: number | null) => {
     if (next !== value && !(next === null && needed)) onChange(next)
     setText(null)
@@ -76,13 +76,14 @@ export function EveryRow({
         </ChipWrap>
         <Keypad
           onKey={(key: Key) =>
-            setText(
-              press(text ?? String(value ?? ''), key, {
+            setText((before) => {
+              const next = press(before ?? String(value ?? ''), key, {
                 decimals: 0,
                 maxDigits: String(max).length,
-                fresh: text === null,
-              }),
-            )
+                fresh: before === null,
+              })
+              return Number(next) > max ? String(max) : next
+            })
           }
           decimal={false}
           labels={{ back: t('backspace'), point: t('point') }}

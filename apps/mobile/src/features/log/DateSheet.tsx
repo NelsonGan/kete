@@ -27,6 +27,11 @@ function DateSheet({
   clear?: string
 }) {
   const { t } = useTranslation()
+  const [shortcuts, setShortcuts] = useState(0)
+  const jump = (date: DateString | null) => {
+    onChange(date)
+    setShortcuts((n) => n + 1)
+  }
   return (
     <Sheet
       open={open}
@@ -41,14 +46,20 @@ function DateSheet({
               key={q.title}
               title={q.title}
               on={q.date === value}
-              onPress={() => onChange(q.date)}
+              onPress={() => jump(q.date)}
             />
           ))}
-          {clear ? <Chip title={clear} on={value === null} onPress={() => onChange(null)} /> : null}
+          {clear ? <Chip title={clear} on={value === null} onPress={() => jump(null)} /> : null}
         </ChipWrap>
       ) : null}
       <Card>
-        <DatePicker value={value} start={quick[0]?.date} max={max} onPick={onChange} />
+        <DatePicker
+          value={value}
+          start={quick[0]?.date}
+          max={max}
+          shortcuts={shortcuts}
+          onPick={onChange}
+        />
       </Card>
     </Sheet>
   )

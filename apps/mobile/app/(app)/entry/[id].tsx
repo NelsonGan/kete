@@ -348,7 +348,9 @@ function Record({ entry, vehicle }: { entry: Entry; vehicle: Vehicle }) {
             style={{ fontSize: 15, lineHeight: 21, paddingTop: 4 }}
           >
             {[
-              entry.odo_km !== null ? `${t('log.odometer')} ${formatKm(entry.odo_km)} km` : null,
+              entry.odo_km !== null
+                ? `${t('log.odometer')} ${entry.odo_source === 'guess' ? '~' : ''}${formatKm(entry.odo_km)} km`
+                : null,
               sayClock(entry.at),
             ]
               .filter(Boolean)

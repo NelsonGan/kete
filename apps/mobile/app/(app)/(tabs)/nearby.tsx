@@ -116,18 +116,23 @@ export default function Nearby() {
   const rows = useRef<ComponentRef<typeof View>>(null)
   const row = useRef<ComponentRef<typeof View>>(null)
   useLayoutEffect(() => {
-    if (!picked) list.current?.scrollTo({ y: 0, animated: false })
-    else if (row.current && rows.current)
+    if (picked && row.current && rows.current)
       row.current.measureLayout(rows.current, (_x, y) =>
         list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true }),
       )
   }, [picked])
 
   // Another list starts at its top, with nothing picked in it.
+  const restart = () => {
+    setPicked(null)
+    list.current?.scrollTo({ y: 0, animated: false })
+  }
   const search = (text: string) => {
     setQuery(text)
-    setPicked(null)
+    restart()
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another vehicle is another list
+  useLayoutEffect(() => list.current?.scrollTo({ y: 0, animated: false }), [car])
 
   const panel = Math.round(window.height * 0.5)
   const go = (place: NearbyResult) => {
@@ -248,7 +253,7 @@ export default function Nearby() {
                   onPress={() => {
                     setKind(k)
                     setFilters(new Set())
-                    setPicked(null)
+                    restart()
                   }}
                 />
               ))}
@@ -332,7 +337,7 @@ export default function Nearby() {
                       title={t(`nearby.${f}`)}
                       on={filters.has(f)}
                       onPress={() => {
-                        setPicked(null)
+                        restart()
                         setFilters((before) => {
                           const next = new Set(before)
                           if (!next.delete(f)) next.add(f)

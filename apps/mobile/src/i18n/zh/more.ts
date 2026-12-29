@@ -180,7 +180,7 @@ export const more = {
     resets: '{{date}}重新计算',
     matches: '和 MyKad 余额一致',
     checked: '{{when}}核对过',
-    unchecked: '核对余额',
+    unchecked: '对比余额',
     uncheckedDetail: 'TNG eWallet、Setel 或其他显示余额的应用',
     check: '核对余额',
     again: '再核对一次',
@@ -888,7 +888,7 @@ export const more = {
       range: '油箱里约 {{value}} km',
     },
     resetsIn: '{{days}}后重新计算',
-    aboutKm: '~{{km}} km',
+    aboutKm: '约 {{km}} km',
     expired: '已过期',
     groups: {
       fuel: '汽油',
