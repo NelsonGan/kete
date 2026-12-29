@@ -90,7 +90,14 @@ test('a merge builds for both stores, OTA goes through beta and the soak', () =>
   assert.match(deploy, /plan:\s+name: Release · Plan\s+needs: \[checks, rules\]/)
   assert.match(
     deploy,
-    /CHANNEL: beta[\s\S]*?environment: ota-soak[\s\S]*?needs: \[plan, soak\][\s\S]*?ota-promote\.sh/,
+    /CHANNEL: beta[\s\S]*?handoff:[\s\S]*?needs: \[plan, beta\][\s\S]*?gh workflow run ota-promote\.yml/,
+  )
+  // The hour has a run of its own: GitHub cannot re-run a dropped store build while its run
+  // is still going (retry-unstarted-builds.yml).
+  assert.doesNotMatch(deploy, /ota-soak|ota-promote\.sh/)
+  assert.match(
+    read('.github/workflows/ota-promote.yml'),
+    /environment: ota-soak[\s\S]*?needs: soak\s+environment: ota\s[\s\S]*?ota-promote\.sh/,
   )
   for (const file of workflows)
     if (!file.endsWith('/deploy.yml'))

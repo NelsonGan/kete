@@ -375,7 +375,7 @@ branch with `production` and `submit` off, which only builds. It runs that branc
 with the production `EXPO_TOKEN`, so only do it for a branch you trust.
 
 GitHub drops a build that finds no free Mac within 15 minutes.
-`retry-unstarted-builds.yml` starts it again, twice at most, unless a later merge has
+`retry-unstarted-builds.yml` starts it again, up to seven times, unless a later merge has
 changed the app.
 
 ### First store build
@@ -403,9 +403,10 @@ older installs off.
 
 For each platform whose fingerprint matches a registered store build, a merge that
 touches the app goes to `beta` at once, which TestFlight installs follow, and to
-`production` an hour later. With no matching store build it sends no update, and the
-change arrives in the store build the same merge makes. If a store build was submitted but not registered, import it by hand from
-`apps/mobile`:
+`production` an hour later. `ota-promote.yml` waits that hour in a run of its own, so the
+run that builds the app ends and a dropped build can start again. With no matching store
+build it sends no update, and the change arrives in the store build the same merge makes.
+If a store build was submitted but not registered, import it by hand from `apps/mobile`:
 
 ```sh
 npx hot-updater native-build import <file> --channel production
