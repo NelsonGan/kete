@@ -13,6 +13,10 @@ if (form && button && told) {
     for (const field of fields) field.readOnly = on
   }
   button.disabled = false
+  // Another message has been started, and that one is not sent.
+  form.addEventListener('input', () => {
+    told.textContent = ''
+  })
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (button.disabled) return
