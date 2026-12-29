@@ -38,13 +38,6 @@ export const more: Words<typeof English> = {
     limitProDetail: 'Sudah {{most}} imbasan. Mula semula pada satu hari bulan.',
     offline: 'Membaca foto perlukan isyarat. Taip dahulu buat masa ini.',
     failed: 'Terlalu lama. Cuba sekali lagi, atau taip.',
-    consentTitle: 'Benarkan AI membaca foto anda?',
-    consentDetail:
-      'Foto yang anda imbas dihantar ke pelayan kami dan dibaca oleh model AI yang dikendalikan Cloudflare, atau Anthropic melalui OpenRouter. Foto itu mungkin menunjukkan nama, nombor plat atau alamat.',
-    consentKept:
-      'Kami menyimpannya hanya jika anda melampirkannya pada rekod. Anda boleh menukarnya dalam Tetapan.',
-    consentAllow: 'Benarkan',
-    consentStop: 'Jangan benarkan lagi',
   },
 
   receipt: {
@@ -663,6 +656,8 @@ export const more: Words<typeof English> = {
   settings: {
     title: 'Tetapan',
     account: 'Akaun',
+    app: 'Aplikasi',
+    support: 'Bantuan dan perihal',
     pro: 'Kete Pro',
     proOn: 'Aktif',
     proOff: 'Lebih imbasan, lebih kenderaan, keluarga',
@@ -671,7 +666,7 @@ export const more: Words<typeof English> = {
     family: 'Kongsi dengan keluarga',
     familyDetail: 'Kenderaan dan log yang sama di telefon mereka',
     reminders: 'Peringatan',
-    display: 'Paparan',
+    display: 'Bahasa dan tema',
     language: 'Bahasa',
     languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Tema',
@@ -680,9 +675,6 @@ export const more: Words<typeof English> = {
     exportDetail: 'Hamparan untuk setiap log',
     help: 'Bantuan',
     helpDetail: 'Lapor masalah atau cadang ciri',
-    photos: 'Bacaan foto oleh AI',
-    photosOn: 'Dibenarkan',
-    photosOff: 'Tidak dibenarkan',
     privacy: 'Dasar privasi',
     terms: 'Terma',
     signOut: 'Log keluar',
@@ -699,7 +691,6 @@ export const more: Words<typeof English> = {
     deleteRenews: 'Kete Pro masih dibaharui',
     deleteRenewsDetail: 'Batalkan di kedai aplikasi, atau anda akan terus dicaj.',
     version: 'Versi {{version}}',
-    versionTitle: 'Versi',
     update: 'Ada kemas kini',
     updateNow: 'Mulakan semula',
     checkNow: 'Semak kemas kini',
@@ -712,10 +703,11 @@ export const more: Words<typeof English> = {
       ready: 'Kemas kini sudah sedia',
       failed: 'Tidak dapat menyemak. Cuba lagi.',
     },
-    about: 'Perihal',
+    about: 'Perihal Kete',
     independent:
       'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
     sources: {
+      title: 'Sumber maklumat',
       fuel: 'Harga minyak',
       fuelFrom: 'data.gov.my',
       quota: 'Kuota BUDI95',

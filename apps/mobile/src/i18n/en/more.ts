@@ -37,13 +37,6 @@ export const more = {
     limitProDetail: 'That was {{most}}. More on the first of the month.',
     offline: 'Reading a photo needs a signal. Type it for now.',
     failed: 'That took too long. Try once more, or type it.',
-    consentTitle: 'Let an AI read your photos?',
-    consentDetail:
-      'A photo you scan is sent to our server and read by an AI model run by Cloudflare, or by Anthropic through OpenRouter. It can show a name, a plate or an address.',
-    consentKept:
-      'We keep it only if you attach it to what you save. You can change this in Settings.',
-    consentAllow: 'Allow',
-    consentStop: 'Stop allowing',
   },
 
   receipt: {
@@ -681,6 +674,8 @@ export const more = {
   settings: {
     title: 'Settings',
     account: 'Account',
+    app: 'App',
+    support: 'Help and about',
     pro: 'Kete Pro',
     proOn: 'Active',
     proOff: 'More scans, more vehicles, family',
@@ -689,7 +684,7 @@ export const more = {
     family: 'Share with family',
     familyDetail: 'Same vehicles and logs on their phones',
     reminders: 'Reminders',
-    display: 'Display',
+    display: 'Language and appearance',
     language: 'Language',
     languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Appearance',
@@ -698,9 +693,6 @@ export const more = {
     exportDetail: 'A spreadsheet of every entry',
     help: 'Help',
     helpDetail: 'Report a bug or suggest a feature',
-    photos: 'AI photo reading',
-    photosOn: 'Allowed',
-    photosOff: 'Not allowed',
     privacy: 'Privacy policy',
     terms: 'Terms',
     signOut: 'Sign out',
@@ -719,7 +711,6 @@ export const more = {
     deleteRenews: 'Kete Pro still renews',
     deleteRenewsDetail: 'Cancel it in the store, or you will keep paying.',
     version: 'Version {{version}}',
-    versionTitle: 'Version',
     update: 'An update is ready',
     updateNow: 'Restart now',
     checkNow: 'Check for updates',
@@ -732,10 +723,11 @@ export const more = {
       ready: 'An update is ready',
       failed: 'Could not check. Try again.',
     },
-    about: 'About',
+    about: 'About Kete',
     independent:
       'Independent app. Not affiliated with JPJ, the Ministry of Finance or any government agency.',
     sources: {
+      title: 'Sources',
       fuel: 'Fuel prices',
       fuelFrom: 'data.gov.my',
       quota: 'BUDI95 quota',

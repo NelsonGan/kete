@@ -9,17 +9,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import {
-  ApiError,
-  photoForReading,
-  useAccount,
-  useCurrentVehicle,
-  useScan,
-  useSession,
-} from '@/data'
+import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { authHeader } from '@/data/api'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
-import { PhotoConsentWords, photoAllowed, usePhotoConsent } from '@/features/scan/PhotoConsent'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
@@ -61,9 +53,6 @@ export default function Scan() {
   const [photo, setPhoto] = useState<string | null>(null)
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
-  const [allowed, allow] = usePhotoConsent()
-  const [asking, setAsking] = useState(false)
-  const id = useSession().user?.id ?? ''
   // Its own types leave out the events every screen in a stack has.
   const navigation = useNavigation<{
     addListener: (event: 'beforeRemove', listener: () => void) => () => void
@@ -84,25 +73,14 @@ export default function Scan() {
   const close = () => router.back()
   const [shared] = useState(() => takeShared('picture'))
 
-  /** Shows the photo. It is sent only once the driver has agreed to who reads it. */
   const look = async (uri: string) => {
     setPhoto(uri)
-    if (allowed) await readPhoto(uri)
-    else setAsking(true)
-  }
-  const agree = () => {
-    allow(true)
-    setAsking(false)
-    if (photo) void readPhoto(photo)
-  }
-  const readPhoto = async (uri: string) => {
     setProblem(null)
     setRead(null)
     try {
       const bytes = await photoForReading(uri)
-      // Closed, signed out or no longer allowed while the photo was made smaller.
+      // Closed or signed out while the photo was made smaller.
       if (!open.current || !authHeader().authorization) return
-      if (!photoAllowed(id)) return setAsking(true)
       const { result } = await scan.mutateAsync(bytes)
       track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
       if (result.kind === 'unclear') {
@@ -231,22 +209,14 @@ export default function Scan() {
       </View>
       <View className="flex-1" />
       {photo ? (
-        !asking ? (
-          <Answer
-            read={read}
-            problem={problem}
-            pro={account?.pro ?? false}
-            onUse={use}
-            onAgain={again}
-            onByHand={byHand}
-          />
-        ) : (
-          <Panel>
-            <PhotoConsentWords />
-            <Button title={t('scan.consentAllow')} onPress={agree} />
-            <Button look="quiet" title={t('scan.byHand')} onPress={byHand} />
-          </Panel>
-        )
+        <Answer
+          read={read}
+          problem={problem}
+          pro={account?.pro ?? false}
+          onUse={use}
+          onAgain={again}
+          onByHand={byHand}
+        />
       ) : (
         <View
           className="items-center gap-4 px-6"

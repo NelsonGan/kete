@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const FILL = `briefcase backspace bank battery-charging bell bell-ringing bug calculator
 calendar-dots camera car-battery car-profile certificate chart-bar charging-station chat-circle
-check-circle clock cloud-rain cloud-slash cloud-snow cloud-sun coffee coins crown-simple disc
+check-circle clock cloud-rain cloud-slash cloud-snow cloud-sun coffee coins copy crown-simple disc
 drop drop-half-bottom engine envelope-simple fan file-text funnel garage gas-can gas-pump
 gauge gear-six hand-soap house-simple identification-badge identification-card image info
 letter-circle-p lightbulb lightning lock-simple map-pin microphone moon-stars mosque motorcycle

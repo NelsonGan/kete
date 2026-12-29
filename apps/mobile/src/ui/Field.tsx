@@ -124,3 +124,28 @@ export function PickField({
     </Press>
   )
 }
+
+/** The same box, for something only to be read. */
+export function ReadField({
+  label,
+  value,
+  end,
+}: {
+  label: string
+  value: string
+  end?: ReactNode
+}) {
+  return (
+    <Frame>
+      <View className="min-w-0 flex-1" accessible accessibilityLabel={`${label}, ${value}`}>
+        <Text variant="caption" tone="ink3">
+          {label}
+        </Text>
+        <Text variant="label" numberOfLines={2}>
+          {value}
+        </Text>
+      </View>
+      {end}
+    </Frame>
+  )
+}

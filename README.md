@@ -296,13 +296,13 @@ Worker has no public address, so use `wrangler dev --remote` or a temporary rout
 
 ### What the stores check
 
-- **A photo is read by somebody else's AI, so the app asks first** (`PhotoConsent.tsx`),
-  names who reads it, and lets a driver take the yes back in Settings. A new reader has to
-  be named there and in the privacy policy in `pages.ts` before it is used.
-- An account can be deleted in Settings and at `kete.my/delete-account`, the address Google
-  Play asks for. Mail sent from there has to be answered within the 30 days it promises.
+- **A photo is read by somebody else's AI.** The app does not ask first. The privacy policy
+  in `pages.ts` says who reads it, and a new reader has to be named there before it is used.
+- An account can be deleted in Settings, Account and at `kete.my/delete-account`, the
+  address Google Play asks for. Mail sent from there has to be answered within the 30 days it promises.
 - A free trial is offered only to somebody the store says will get one.
-- Government figures carry a link to their source, in Settings and where they are shown.
+- Government figures carry a link to their source, in Settings, About Kete and where they
+  are shown.
 - What leaves the phone is declared in `privacyManifests` in `app.json`, the privacy policy,
   App Store Connect and Play's Data safety form. A change to one is a change to all four.
 

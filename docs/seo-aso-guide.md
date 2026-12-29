@@ -255,11 +255,11 @@ Kete is a logbook for a Malaysian driver's vehicles. An account is needed becaus
 
 Sign in: tap "Continue with email", enter the review address, then the review code. No email is sent.
 
-Photo reading: the round scan button on the add screen. The first photo asks for permission to send it to an AI. Everything can be typed instead.
+Photo reading: the round scan button on the add screen. The photo is sent to our server and read by an AI model, as the privacy policy says. Everything can be typed instead.
 Kete Pro: Settings, Kete Pro. Restore, terms and privacy are at the bottom.
-Delete account: Settings, Delete my account.
+Delete account: Settings, Account, Delete my account.
 
-Kete is not a government app. It never asks for a government login. The BUDI95 figure is an estimate from what the driver logs, and sources are linked in Settings, About.
+Kete is not a government app. It never asks for a government login. The BUDI95 figure is an estimate from what the driver logs, and sources are linked in Settings, About Kete.
 Updates over the air carry JavaScript fixes only and never change what the app is for.
 ```
 

@@ -9,6 +9,8 @@ export const core: Core = {
   save: 'Simpan',
   next: 'Seterusnya',
   cancel: 'Batal',
+  copy: 'Salin',
+  copied: 'Disalin',
   delete: 'Padam',
   edit: 'Ubah',
   view: 'Lihat',

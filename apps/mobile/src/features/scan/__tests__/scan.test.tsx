@@ -3,8 +3,6 @@ import { createRoot } from 'test-renderer'
 import Scan from '../../../../app/(app)/scan'
 
 const mockSend = jest.fn(async () => ({ result: { kind: 'unclear' } }))
-const mockStored = new Map<string, string>()
-let mockUser = 'a'
 let mockToken = true
 let mockRemove = () => {}
 const mockNavigation = {
@@ -15,12 +13,6 @@ const mockNavigation = {
 }
 let mockShrink: () => Promise<void> = async () => {}
 
-jest.mock('react-native-mmkv', () => ({
-  createMMKV: () => ({
-    getString: (key: string) => mockStored.get(key),
-    set: (key: string, value: string) => mockStored.set(key, value),
-  }),
-}))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
@@ -57,18 +49,11 @@ jest.mock('@/data', () => ({
   useAccount: () => ({ data: null }),
   useCurrentVehicle: () => [null],
   useScan: () => ({ mutateAsync: mockSend }),
-  useSession: () => ({ user: { id: mockUser } }),
 }))
 jest.mock('@/ui', () => {
   const { createElement } = jest.requireActual('react')
   const all = (props: { children?: unknown }) => createElement('Box', null, props.children)
-  return new Proxy(
-    {},
-    {
-      get: (_, name) =>
-        name === 'Button' ? (props: object) => createElement('Button', props) : all,
-    },
-  )
+  return new Proxy({}, { get: () => all })
 })
 
 const open = async () => {
@@ -76,36 +61,21 @@ const open = async () => {
   await act(async () => root.render(<Scan />))
   return root
 }
-const button = (root: Awaited<ReturnType<typeof open>>, title: string) =>
-  root.container.queryAll((node) => node.type === 'Button' && node.props.title === title)[0]
 
-test('no photo is sent until this account has agreed, and then it is not asked again', async () => {
-  const root = await open()
-  expect(mockSend).not.toHaveBeenCalled()
-  await act(async () => button(root, 'scan.consentAllow')?.props.onPress())
+test('a photo shared from another app is read at once', async () => {
+  await open()
   expect(mockSend).toHaveBeenCalledTimes(1)
-
-  const second = await open()
-  expect(button(second, 'scan.consentAllow')).toBeUndefined()
-  expect(mockSend).toHaveBeenCalledTimes(2)
-
-  mockUser = 'b'
-  const other = await open()
-  expect(button(other, 'scan.consentAllow')).toBeDefined()
-  expect(mockSend).toHaveBeenCalledTimes(2)
 })
 
 test.each([
   ['closed', () => mockRemove()],
   ['signed out', () => (mockToken = false)],
 ])('a photo is not sent when the scanner was %s while it was made smaller', async (_, happen) => {
-  mockUser = `late ${_}`
   mockToken = true
   let finish = () => {}
   mockShrink = () => new Promise((resolve) => (finish = resolve))
   mockSend.mockClear()
-  const root = await open()
-  await act(async () => button(root, 'scan.consentAllow')?.props.onPress())
+  await open()
   happen()
   await act(async () => finish())
   expect(mockSend).not.toHaveBeenCalled()
