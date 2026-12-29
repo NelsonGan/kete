@@ -3,7 +3,7 @@
  * translated. `<b>` is what matters in a sentence, and `<i>name</i>` a tile in it.
  */
 export const en = {
-  title: 'Kete app: petrol, EV, service and roadtax costs',
+  title: 'Kete App: Petrol, EV, Service and Roadtax Costs',
   description:
     'Log petrol, EV charging, real km/L, service, roadtax, tolls and BUDI95 litres for your car or motorcycle in Malaysia. Coming to iPhone and Android.',
   skip: 'Skip to the page',

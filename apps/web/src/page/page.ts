@@ -312,7 +312,7 @@ function ruler(): string {
 
 /** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex">${favicons}<style>${assets.css}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: Not Here</title><meta name="robots" content="noindex">${favicons}<style>${assets.css}</style></head>
 <body><div class="hero lost" data-face="kuning"><header class="top"><a href="/">${titleBanner(...assets.title)}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
 <p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>
