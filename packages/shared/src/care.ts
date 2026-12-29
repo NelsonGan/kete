@@ -1,4 +1,10 @@
-import { odometerAt, type Reading, trustedReadings, type VehicleOdo } from './odometer.ts'
+import {
+  odometerAt,
+  odometerRead,
+  type Reading,
+  trustedReadings,
+  type VehicleOdo,
+} from './odometer.ts'
 import type { CatalogueEngine } from './reference.ts'
 import type { Entry, EntryOf, Power, Reminder, Vehicle } from './schema.ts'
 import {
@@ -96,8 +102,7 @@ function lastDone(
     const readings = context.readings ?? trustedReadings(vehicle, entries)
     // Remembered before anybody had read the odometer. Once somebody has, it says
     // about where that was, and the distance counts from there as well as the date.
-    const read = vehicle.start_km > 0 || readings.some((r) => r.at !== vehicle.start_at)
-    if (typed.km !== null || !read) return typed
+    if (typed.km !== null || !odometerRead(vehicle, readings)) return typed
     const { km } = odometerAt(vehicle, readings, startOfDate(typed.on), context.dailyKm)
     return { ...typed, km }
   }

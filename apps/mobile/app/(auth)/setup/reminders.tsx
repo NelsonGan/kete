@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVehicles } from '@/data'
-import { setChoice } from '@/features/reminders/choices'
+import { getChoices, setChoice } from '@/features/reminders/choices'
 import { offerAnswered } from '@/features/reminders/Offer'
 import { watchPrices } from '@/features/reminders/prices'
 import { Step } from '@/features/setup/Step'
@@ -11,16 +11,22 @@ import { reportError } from '@/lib/errors'
 import { askToNotify } from '@/lib/notify'
 import { Button, Card, Row, Rows, Toggle } from '@/ui'
 
+/** Coming back to this step shows what was chosen, not what was suggested. */
+let answered = false
+
 /** What to be told about. The phone's own question only follows a yes here: it is asked once. */
 export default function SetupReminders() {
   const { t } = useTranslation()
   const router = useRouter()
   const tracks = useTracks()
   const petrol = useVehicles().some((v) => v.power !== 'ev')
-  const [on, setOn] = useState({
-    care: tracks.includes('care'),
-    cover: tracks.includes('cover'),
-    prices: petrol && tracks.includes('prices'),
+  const [on, setOn] = useState(() => {
+    const chosen = getChoices()
+    return {
+      care: answered ? chosen.care : tracks.includes('care'),
+      cover: answered ? chosen.cover : tracks.includes('cover'),
+      prices: petrol && (answered ? chosen.prices : tracks.includes('prices')),
+    }
   })
   const [busy, setBusy] = useState(false)
   const next = async (yes: boolean) => {
@@ -36,6 +42,7 @@ export default function SetupReminders() {
     setChoice('prices', allowed && on.prices)
     void watchPrices(allowed && on.prices)
     offerAnswered()
+    answered = true
     setBusy(false)
     router.push('/setup/ready')
   }

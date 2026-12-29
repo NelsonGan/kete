@@ -15,6 +15,7 @@ import {
 import type { Change } from './replica'
 
 interface Setup {
+  /** Null when nobody was asked about a quota, as with an electric car. */
   person: Person | null
   vehicles: readonly Vehicle[]
   reminders: readonly Reminder[]
@@ -27,26 +28,36 @@ interface Account {
   vehicles: readonly Vehicle[]
 }
 
-/** The one of these with the same plate, however it was typed. */
-const samePlate = (vehicles: readonly Vehicle[], { plate }: Vehicle) =>
-  vehicles.find((v) => plateKey(v.plate) === plateKey(plate))
+/** The same vehicle in the account: one in use anywhere, or one of their own that was archived. */
+function knownAs({ plate }: Vehicle, { vehicles, garageId }: Omit<Account, 'person'>) {
+  const same = vehicles.filter((v) => plateKey(v.plate) === plateKey(plate))
+  return (
+    same.find((v) => v.archived_at === null) ?? same.find((v) => v.garage_id === garageId) ?? null
+  )
+}
 
 /**
  * What was set up before signing in, as changes to the account's own garage.
  *
  * Somebody who turns out to have an account keeps what is in it: a vehicle it already
- * has is left alone, and so is their quota.
+ * has is left alone, and so is their quota. One they had archived is back in use.
  */
 export function settleSetup(setup: Setup, account: Account): Change[] {
   const { garageId, person } = account
   const own = account.vehicles.filter((v) => v.garage_id === garageId)
-  const vehicles = setup.vehicles.filter((v) => !samePlate(account.vehicles, v))
+  const vehicles = setup.vehicles.filter((v) => !knownAs(v, account))
   const added = new Set(vehicles.map((v) => v.id))
   const changes: Change[] = []
   if (setup.person && person && own.length === 0) {
     const { budi, quota_ml } = setup.person
     if (budi !== person.budi || quota_ml !== person.quota_ml) {
       changes.push({ table: 'person', put: { ...person, budi, quota_ml } })
+    }
+  }
+  for (const v of setup.vehicles) {
+    const known = knownAs(v, account)
+    if (known?.archived_at) {
+      changes.push({ table: 'vehicle', put: { ...known, archived_at: null } })
     }
   }
   vehicles.forEach((v, i) => {
@@ -78,7 +89,8 @@ export function useSetupArrival(userId: string): void {
   // Before the screen is drawn, so nobody is told their garage is empty.
   useLayoutEffect(() => {
     if (!ready || !garageId) return
-    const setup = openSetup().state.tables
+    const { state, queue } = openSetup()
+    const setup = state.tables
     const vehicles = Object.values(setup.vehicle).sort((a, b) => a.sort - b.sort)
     if (!vehicles.length) return forgetSetup()
     const now = tables()
@@ -86,7 +98,9 @@ export function useSetupArrival(userId: string): void {
     try {
       const changes = settleSetup(
         {
-          person: Object.values(setup.person)[0] ?? null,
+          person: queue.some((q) => q.table === 'person')
+            ? (Object.values(setup.person)[0] ?? null)
+            : null,
           vehicles,
           reminders: Object.values(setup.reminder),
         },
@@ -102,7 +116,7 @@ export function useSetupArrival(userId: string): void {
       if (changes.length) write(...changes)
       // The app opens on the vehicle set up first, under the id the account knows it by.
       const [first] = vehicles
-      const known = first && samePlate(before, first)
+      const known = first && knownAs(first, { garageId, vehicles: before })
       if (known) choose(known.id)
       forgetSetup()
       track('Setup Finished', { vehicles: vehicles.length, tracks: getTracks().join(',') })

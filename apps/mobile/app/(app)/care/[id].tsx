@@ -5,6 +5,7 @@ import {
   type CareStatus,
   formatKm,
   formatRmShort,
+  odometerRead,
   type Reminder,
   rememberedAs,
   SERVICE,
@@ -53,14 +54,20 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
   const router = useRouter()
   const leave = useLeave()
   const { write } = useActions()
-  const { care, odo, daily } = useSummary(vehicle)
+  const { care, odo, daily, readings } = useSummary(vehicle)
   const status: CareStatus | undefined = care.find((c) => c.reminder.id === reminder.id)
   const [asking, setAsking] = useState(false)
   const set = (change: Partial<Reminder>) =>
     write({ table: 'reminder', put: { ...reminder, ...change } })
   // A date they remember, and where the odometer must have been about then.
   const doneOn = (on: string | null) =>
-    set(rememberedAs(on, { kmNow: odo.km, dailyKm: daily.km, today: today() }))
+    set(
+      rememberedAs(on, {
+        kmNow: odometerRead(vehicle, readings) ? odo.km : null,
+        dailyKm: daily.km,
+        today: today(),
+      }),
+    )
   const job = careJobs.find(
     (j) => j.id === (reminder.item === SERVICE ? 'engine_oil' : reminder.item),
   )

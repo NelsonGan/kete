@@ -28,7 +28,14 @@ function DateSheet({
   clear?: string
 }) {
   const { t } = useTranslation()
-  const [month, setMonth] = useState((value ?? quick[0]?.date ?? today()).slice(0, 7))
+  const start = (value ?? quick[0]?.date ?? today()).slice(0, 7)
+  const [month, setMonth] = useState(start)
+  // The date may have moved since the last time, as road tax does with insurance.
+  const [shown, setShown] = useState(open)
+  if (shown !== open) {
+    setShown(open)
+    if (open) setMonth(start)
+  }
   const pick = (date: DateString | null) => {
     onChange(date)
     if (date) setMonth(date.slice(0, 7))

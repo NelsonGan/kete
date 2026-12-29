@@ -49,7 +49,7 @@ function Known({ vehicle }: { vehicle: Vehicle }) {
   const [insurance, setInsurance] = useState(vehicle.insurance_until)
   // Undefined until it is answered, and then it is taken to run out with the insurance.
   const [answered, setTax] = useState<string | null | undefined>(
-    vehicle.road_tax_until ?? (vehicle.insurance_until ? null : undefined),
+    vehicle.road_tax_until === vehicle.insurance_until ? undefined : vehicle.road_tax_until,
   )
   const tax = answered === undefined ? insurance : answered
   const [rate, setRate] = useState(vehicle.claim_sen)

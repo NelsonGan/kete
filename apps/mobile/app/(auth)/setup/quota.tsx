@@ -18,6 +18,7 @@ export default function SetupQuota() {
       key={title}
       title={title}
       titleLines={2}
+      selected={on}
       end={<Radio on={on} />}
       onPress={() => write({ table: 'person', put: { ...me, ...change } })}
     />
@@ -27,7 +28,16 @@ export default function SetupQuota() {
       step="quota"
       title={t('setup.quotaTitle')}
       detail={t('setup.quotaDetail')}
-      footer={<Button title={t('next')} onPress={() => router.push('/setup/reminders')} />}
+      footer={
+        <Button
+          title={t('next')}
+          onPress={() => {
+            // Leaving the usual one chosen is an answer too.
+            write({ table: 'person', put: me })
+            router.push('/setup/reminders')
+          }}
+        />
+      }
     >
       <Card className="py-1">
         <Rows>

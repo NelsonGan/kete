@@ -90,13 +90,33 @@ test('an account with vehicles keeps its quota and the one it already has', () =
     {
       garageId: 'G',
       person: mine,
-      vehicles: [car('VJY 4827', { garage_id: 'G', archived_at: 1 })],
+      vehicles: [car('VJY 4827', { garage_id: 'G' })],
     },
   )
   expect(changes).toMatchObject([
     { table: 'vehicle', put: { id: other.id, sort: 1 } },
     { table: 'reminder', put: { vehicle_id: other.id } },
   ])
+})
+
+test('one they had archived is back in use, and one archived by somebody else is not', () => {
+  const archived = car('VJY 4827', { garage_id: 'G', archived_at: 1 })
+  const setup = { person: null, vehicles: [car('VJY 4827')], reminders: [] }
+  expect(settleSetup(setup, { garageId: 'G', person: mine, vehicles: [archived] })).toEqual([
+    { table: 'vehicle', put: { ...archived, archived_at: null } },
+  ])
+  const theirs = { ...archived, garage_id: 'shared' }
+  expect(settleSetup(setup, { garageId: 'G', person: mine, vehicles: [theirs] })).toMatchObject([
+    { table: 'vehicle', put: { id: setup.vehicles[0]?.id, garage_id: 'G' } },
+  ])
+})
+
+test('a quota nobody was asked about is left as it was', () => {
+  const changes = settleSetup(
+    { person: null, vehicles: [car('VMK 2208')], reminders: [] },
+    { garageId: 'G', person: { ...mine, quota_ml: 800_000 }, vehicles: [] },
+  )
+  expect(changes.map((c) => c.table)).toEqual(['vehicle'])
 })
 
 test('a vehicle in a garage shared with them is not added a second time', () => {

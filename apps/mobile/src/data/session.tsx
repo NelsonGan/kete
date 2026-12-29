@@ -113,7 +113,7 @@ export function SessionProvider({
       queries.clear()
       if (!user) return
       // A setup that never reached this account is not for whoever signs in next.
-      if (!forced) forgetSetup()
+      forgetSetup()
       const unsent = forced ? unsentChanges(user.id) + unsentMedia() : 0
       if (unsent > 0) {
         // Nobody asked to leave. A week of fills logged offline waits for them.
