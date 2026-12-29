@@ -1,24 +1,37 @@
 name: CI / CD
+
+# A merge to main that touches the app does two things, side by side (README: What a merge
+# ships): it builds both platforms, submits them to TestFlight and Google Play's internal
+# testers and registers them for updates, and it sends an update to the store builds already
+# out that can take it. The builds start beside the checks and submit only once those have
+# passed. A pull request runs the checks and nothing else. A dispatch is a store build, or an
+# update, on request. RiceCal and Money2Time ship the same way.
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('PR · #{0}', github.event.number)
+   || github.event_name == 'workflow_dispatch' && format('Manual · {0}/{1}{2}', inputs.platform, inputs.profile, (inputs.profile == 'production' && !inputs.submit) && ' · build only' || '')
+   || 'Main · store builds and updates' }}
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      platform:
+        description: Platform
+        required: true
+        type: choice
+        options: [ios, android, all]
+        default: ios
       profile:
-        description: Select a manual store build or a signed beta update
+        description: "production: a store build now. ota: send main as an update, to beta now and production an hour later, as a merge does"
         required: true
         type: choice
         options: [production, ota]
-      platform:
-        description: Platform
-        type: choice
-        options: [all, ios, android]
-        default: all
+        default: production
       submit:
-        description: Submit and register the production build
+        description: "Upload the build (TestFlight, Play internal testers). Off: build only, which may run from any branch"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -85,8 +98,7 @@ jobs:
       - *pnpm
       - *node
       - *install
-      - &backend
-        name: Wait for the backend to deploy
+      - name: Wait for the backend to deploy
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-backend.sh
@@ -105,32 +117,46 @@ jobs:
           .github/scripts/release-plan.sh "${{ github.event_name == 'push' && 'push' || 'dispatch' }}" "$PLATFORM"
 
   store_plan:
-    needs: [checks, rules]
-    if: github.event_name == 'workflow_dispatch' && inputs.profile == 'production' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && inputs.profile == 'production')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
     outputs:
       store: ${{ steps.plan.outputs.store }}
       version: ${{ steps.plan.outputs.version }}
     steps:
       - *history
+      - name: Classify the push
+        id: changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: .github/scripts/push-changes-app.sh "$BEFORE"
       - name: Check submission settings
-        if: inputs.submit
+        if: steps.changes.outputs.app != 'false' && (github.event_name == 'push' || inputs.submit)
         env:
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
-          PLATFORM: ${{ inputs.platform }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
         run: |
           if [ "$PLATFORM" != android ] && ! [[ "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
             echo "::error::Missing ascAppId. Create the App Store Connect app and set ASC_APP_ID before submitting."
             exit 1
           fi
           test -s .github/keys/store-build-handoff.pem || { echo "::error::Missing hand-off public key."; exit 1; }
-      - *backend
+      # An empty list skips `deploy` and `register`.
       - id: plan
         env:
-          PLATFORM: ${{ inputs.platform }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+          APP_CHANGED: ${{ steps.changes.outputs.app }}
         run: |
           version=$(jq -er .version apps/mobile/version.json)
+          if [ "$APP_CHANGED" = false ]; then
+            echo "store=[]" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "### No store build: nothing in this push reaches the app" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           store=$(jq -cn --arg p "$PLATFORM" '[
             {platform:"ios",label:"iOS",os:"xcode-27",profile:"production"},
             {platform:"android",label:"Android",os:"ubuntu-latest",profile:"production"}
@@ -142,7 +168,7 @@ jobs:
   deploy:
     name: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
     needs: store_plan
-
+    if: needs.store_plan.outputs.store != '[]' && needs.store_plan.outputs.store != ''
     concurrency:
       group: store-build-${{ matrix.platform }}
       queue: max
@@ -155,8 +181,18 @@ jobs:
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       APP_VERSION: ${{ needs.store_plan.outputs.version }}
-      WILL_SUBMIT: ${{ inputs.submit }}
+      # A merge always submits. A dispatch does when it asks to.
+      WILL_SUBMIT: ${{ github.event_name == 'push' || inputs.submit }}
+      # The first part of the compiler caches' names. Change the number to start them again.
+      COMPILER_CACHE: compiled-1
+      # CocoaPods fails on "Unicode Normalization" when the locale is unset.
+      LANG: en_US.UTF-8
     steps:
+      - name: Verify branch
+        if: github.ref != 'refs/heads/main' && env.WILL_SUBMIT == 'true'
+        run: |
+          echo "::error::Only main can be submitted to the stores (got $GITHUB_REF)."
+          exit 1
       - uses: actions/checkout@v4
       - *pnpm
       - *node
@@ -167,6 +203,26 @@ jobs:
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: "27.1"
+      # Both caches below are of what this compiler produced.
+      - name: Identify the toolchain
+        id: toolchain
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            echo "id=xcode-$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+          else
+            echo "id=ndk" >> "$GITHUB_OUTPUT"
+          fi
+      # Four ABIs of native code need about 40 GB. The image usually has twice that.
+      - name: Free disk space
+        if: matrix.platform == 'android'
+        run: |
+          free_gb=$(df --output=avail -BG / | tail -n 1 | tr -dc '0-9')
+          echo "$free_gb GB free"
+          [ "$free_gb" -ge 60 ] && exit 0
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc /usr/local/.ghcup \
+            /usr/local/share/powershell /usr/local/share/boost || true
+          docker image prune --all --force || true
+          df -h /
       - name: Set up Java
         if: matrix.platform == 'android'
         uses: actions/setup-java@v4
@@ -179,6 +235,109 @@ jobs:
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
+      # Most of a build is native code that has not changed since the last one. None of these
+      # caches is needed: without them a build only takes longer. Each is saved straight after
+      # the build, so a failed submit does not lose it.
+      - name: Restore the local build plugin
+        id: npx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.npm/_npx
+          key: eas-local-build-plugin-${{ runner.os }}-${{ runner.arch }}-${{ env.EAS_CLI_VERSION }}
+      - name: Restore CocoaPods downloads
+        if: matrix.platform == 'ios'
+        id: pods-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-cocoapods-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Restore Gradle
+        if: matrix.platform == 'android'
+        id: gradle-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('pnpm-lock.yaml') }}
+      # Through the environment only: React Native's own config file replaces ccache's, and
+      # Xcode 27 does not hand build settings to a compile.
+      - name: Set up the compiler cache
+        id: ccache-setup
+        continue-on-error: true
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache
+          else
+            install() { sudo apt-get install -y -qq ccache > /dev/null; }
+            install || { sudo apt-get update -qq && install; }
+            echo "CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime,time_macros" >> "$GITHUB_ENV"
+          fi
+          ccache_binary=$(command -v ccache)
+          "$ccache_binary" --version
+          {
+            echo "CCACHE_BINARY=$ccache_binary"
+            echo "CCACHE_DIR=$HOME/.cache/ccache"
+            echo "CCACHE_MAXSIZE=2G"
+            echo "CCACHE_COMPILERCHECK=%compiler% -v"
+            echo "USE_CCACHE=1"
+            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          } >> "$GITHUB_ENV"
+      - name: Restore the compiler cache
+        id: ccache
+        if: steps.ccache-setup.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ccache
+          key: ${{ env.COMPILER_CACHE }}-ccache-${{ matrix.platform }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ env.COMPILER_CACHE }}-ccache-${{ matrix.platform }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            ${{ env.COMPILER_CACHE }}-ccache-${{ matrix.platform }}-${{ steps.toolchain.outputs.id }}-
+      - name: Reset the compiler cache's counters
+        if: steps.ccache-setup.outcome == 'success'
+        continue-on-error: true
+        run: ccache --zero-stats
+      # ccache does nothing for Swift. Xcode has a cache of its own for that.
+      - name: Set up the Swift compilation cache
+        if: matrix.platform == 'ios'
+        continue-on-error: true
+        run: |
+          printf '%s\n' \
+            'COMPILATION_CACHE_ENABLE_CACHING = YES' \
+            "COMPILATION_CACHE_CAS_PATH = $HOME/.cache/xcode-compilation-cache" \
+            > "$RUNNER_TEMP/store-build.xcconfig"
+          echo "XCODE_XCCONFIG_FILE=$RUNNER_TEMP/store-build.xcconfig" >> "$GITHUB_ENV"
+      - name: Restore the Swift compilation cache
+        if: matrix.platform == 'ios'
+        id: swift-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/xcode-compilation-cache
+          key: ${{ env.COMPILER_CACHE }}-swift-${{ steps.toolchain.outputs.id }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # `pod install` fetches React Native's 200 MB with no retry and no stall timeout.
+      - name: Resolve React Native version
+        if: matrix.platform == 'ios'
+        id: rn
+        working-directory: apps/mobile
+        run: echo "version=$(node -p "require('react-native/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore React Native artifacts
+        if: matrix.platform == 'ios'
+        id: rn-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/Library/Caches/ReactNative
+          key: ${{ runner.os }}-rn-artifacts-${{ steps.rn.outputs.version }}
+      - name: Prefetch React Native artifacts
+        if: matrix.platform == 'ios'
+        run: .github/scripts/prefetch-react-native-ios.sh "${{ steps.rn.outputs.version }}"
+      - name: Save React Native artifacts
+        if: matrix.platform == 'ios' && steps.rn-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/Library/Caches/ReactNative
+          key: ${{ runner.os }}-rn-artifacts-${{ steps.rn.outputs.version }}
       - name: Resolve output path
         id: output
         shell: bash
@@ -200,8 +359,19 @@ jobs:
           eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
           ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
 
+      # Asked here, where builds of one platform run one at a time: the checks of two merges
+      # close together can finish in either order, and an old run can be started again.
+      - name: Leave it to a newer merge
+        id: newer
+        if: env.WILL_SUBMIT == 'true'
+        run: |
+          newer=$(.github/scripts/newer-app-change.sh "$GITHUB_SHA")
+          [ -n "$newer" ] || exit 0
+          echo "commit=$newer" >> "$GITHUB_OUTPUT"
+          echo "### ${{ matrix.label }}: not built, ${newer:0:7} is newer and its own run builds the app" >> "$GITHUB_STEP_SUMMARY"
       - name: Build app
         id: build
+        if: steps.newer.outputs.commit == ''
         working-directory: apps/mobile
         env:
           EAS_LOCAL_BUILD_SKIP_CLEANUP: "1"
@@ -215,12 +385,107 @@ jobs:
             --local \
             --non-interactive \
             --output=${{ steps.output.outputs.file }}
+      - name: Compiler cache statistics
+        id: ccache-stats
+        if: ${{ !cancelled() && steps.ccache-setup.outcome == 'success' && steps.build.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          ccache --show-stats --verbose
+          stat() { ccache --print-stats | awk -v k="$1" '$1 == k { print $2 }'; }
+          misses=$(stat cache_miss)
+          misses=${misses:-0}
+          direct=$(stat direct_cache_hit)
+          preprocessed=$(stat preprocessed_cache_hit)
+          hits=$(( ${direct:-0} + ${preprocessed:-0} ))
+          echo "hits=$hits misses=$misses"
+          if [ $(( hits + misses )) -eq 0 ]; then
+            echo "::warning::The compiler cache recorded no compiles for ${{ matrix.label }}. If this build compiled native code, ccache is not being reached."
+          elif [ $(( misses * 20 )) -gt $(( hits + misses )) ]; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save the compiler cache
+        if: ${{ !cancelled() && steps.ccache-stats.outputs.save == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
+      - name: Save the Swift compilation cache
+        if: steps.build.outcome == 'success' && matrix.platform == 'ios' && steps.swift-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/xcode-compilation-cache
+          key: ${{ steps.swift-cache.outputs.cache-primary-key }}
+      - name: Save CocoaPods downloads
+        if: steps.build.outcome == 'success' && matrix.platform == 'ios' && steps.pods-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ steps.pods-cache.outputs.cache-primary-key }}
+      - name: Save Gradle
+        if: steps.build.outcome == 'success' && matrix.platform == 'android' && steps.gradle-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+      - name: Save the local build plugin
+        if: steps.build.outcome == 'success' && steps.npx-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.npm/_npx
+          key: ${{ steps.npx-cache.outputs.cache-primary-key }}
+      # The job log has xcpretty's summary, without the file or the line. The raw logs hold
+      # the build's environment and anyone can download the artifact, so it is sealed like
+      # the binary and `store-build-handoff.sh open` reads it.
+      - name: Seal the build logs
+        id: logs
+        if: failure() && steps.build.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/raw-logs"
+          cp -R ~/Library/Logs/gym "$RUNNER_TEMP/raw-logs/" 2> /dev/null || true
+          find "$RUNNER_TEMP/eas-build-local" -maxdepth 6 \( -name '*.log' -o -name '*.txt' \) \
+            -exec cp {} "$RUNNER_TEMP/raw-logs/" \; 2> /dev/null || true
+          tar -czf "$RUNNER_TEMP/build-logs.tar.gz" -C "$RUNNER_TEMP" raw-logs
+          .github/scripts/store-build-handoff.sh seal "$RUNNER_TEMP/build-logs.tar.gz" "$RUNNER_TEMP/sealed-logs"
+      - name: Upload the sealed build logs
+        if: failure() && steps.logs.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ matrix.platform }}
+          path: ${{ runner.temp }}/sealed-logs
+          retention-days: 14
+          overwrite: true
+      # What stands between a commit and both stores. A build takes longer than the checks and
+      # the backend, so both have usually finished by now. A build that is not submitted waits
+      # for the checks too, and is red when they are.
+      - name: Wait for the checks
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-jobs.sh typecheck test lint bundle fingerprint:check "rules / rules"
+      - name: Wait for the backend to deploy
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --unshallow --filter=blob:none origin
+          fi
+          .github/scripts/wait-for-backend.sh
       - name: Seal the build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
 
       - name: Keep the sealed build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: store-build-${{ matrix.platform }}
@@ -233,7 +498,7 @@ jobs:
         env:
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
           PLATFORM: ${{ matrix.platform }}
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         working-directory: apps/mobile
         run: |
           if [ "$PLATFORM" = ios ]; then
@@ -252,10 +517,11 @@ jobs:
   register:
     name: Production · Register (${{ matrix.label }})
     needs: [store_plan, deploy]
+    # Even when the run was cancelled: one platform may already be in its store.
     if: >-
-      !cancelled() && needs.store_plan.result == 'success'
+      always() && needs.store_plan.result == 'success'
       && needs.store_plan.outputs.store != '[]' && needs.store_plan.outputs.store != ''
-      && github.event_name == 'workflow_dispatch' && inputs.profile == 'production' && inputs.submit
+      && (github.event_name == 'push' || (inputs.profile == 'production' && inputs.submit))
       && github.ref == 'refs/heads/main'
     concurrency:
       group: ota-storage

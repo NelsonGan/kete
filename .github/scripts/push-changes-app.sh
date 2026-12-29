@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Whether a push to main can change the app: `app=true` or `app=false` in
-# $GITHUB_OUTPUT. deploy.yml's `plan`
+# $GITHUB_OUTPUT. deploy.yml's `store_plan` builds for the stores, and `plan`
 # sends an update, only when it can.
 #
 #   push-changes-app.sh <the commit main was at before the push>
@@ -49,6 +49,6 @@ if [ -s "$work/app" ]; then
   sed 's/^/  /' "$work/app"
   answer true
 fi
-echo "Nothing in this push reaches the app, so no update:"
+echo "Nothing in this push reaches the app, so no store build and no update:"
 sed 's/^/  /' "$work/changed"
 answer false
