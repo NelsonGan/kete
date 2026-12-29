@@ -163,6 +163,32 @@ export const ms: Copy = {
     ],
   },
 
+  contact: {
+    heading: 'Lapor masalah atau cadang ciri baharu',
+    body: 'Di pelayan Discord kami, kami menjawab soalan dan memutuskan apa yang dibina seterusnya.',
+    discord: 'Buka Discord',
+    email: 'Untuk akaun atau bayaran, guna <a>borang hubungi kami</a>.',
+  },
+
+  write: {
+    title: 'Hubungi kami',
+    pageTitle: 'Hubungi Kete',
+    description:
+      'Hubungi Kete tentang masalah, ciri baharu, akaun, bayaran atau privasi anda, melalui borang, e-mel atau Discord.',
+    lede: 'Untuk masalah, ciri baharu, akaun, bayaran atau privasi.',
+    name: 'Nama',
+    email: 'E-mel',
+    message: 'Mesej',
+    placeholder: 'Apa yang berlaku, dan apa yang anda jangka',
+    send: 'Buka dalam aplikasi e-mel',
+    note: 'Borang ini mengisi e-mel untuk anda hantar. Laman ini tidak menyimpan apa yang anda taip.',
+    opened:
+      'Hantar dari aplikasi e-mel anda. Jika tiada apa yang terbuka, tulis kepada <a>support@kete.my</a>.',
+    mail: 'E-mel',
+    chat: 'Discord',
+    chatBody: 'Lapor masalah, cadang ciri baharu atau tanya soalan.',
+  },
+
   end: {
     heading: 'Kete untuk iPhone dan Android',
     top: 'Tukar kenderaan',
@@ -174,6 +200,5 @@ export const ms: Copy = {
       'Senarai kenderaan daripada pendaftaran JPJ di data.gov.my. Peta © penyumbang OpenStreetMap. Laman ini tidak menggunakan kuki. Kenderaan yang anda pilih dan nombor plat yang anda taip disimpan dalam pelayar ini sahaja.',
     privacy: 'Privasi',
     terms: 'Terma',
-    help: 'Bantuan',
   },
 }

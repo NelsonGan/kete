@@ -1,14 +1,24 @@
 import { reference } from '@kete/data'
-import { formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
+import { DISCORD_INVITE, formatKm, formatRm, PAINTS, type Paint } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
 import { pack, unpack, usualYear } from '../list.ts'
 import { KM, monthOfDriving, needleAt, scaleOf, suppliesFor, vehicleHeight } from '../model.ts'
 import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
-import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
+import { LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
+import { favicons, foot, head, imageOf, linked, top } from './frame.ts'
 import { hold } from './hold.ts'
-import { attribute, barcode, dial, icon, logo, plate, stores, titleBanner } from './parts.ts'
-import { panelColor } from './theme.ts'
+import {
+  attribute,
+  barcode,
+  DISCORD,
+  dial,
+  icon,
+  logo,
+  plate,
+  stores,
+  titleBanner,
+} from './parts.ts'
 
 /** With only their own brands, or the page would carry the names of all of them. */
 const packed = pack(
@@ -39,19 +49,9 @@ export interface Assets {
   list: string
 }
 
-/** Each is drawn for its size: a browser tab has 16 or 32 pixels, a search result 48 or 96. */
-export const FAVICONS = [16, 32, 48, 96]
-const favicons = FAVICONS.map(
-  (size) =>
-    `<link rel="icon" href="/favicon-${size}.png" type="image/png" sizes="${size}x${size}">`,
-).join('')
-
 const DATA_GOV = 'https://data.gov.my/data-catalogue/fuelprice'
-const linked = (text: string, href: string) =>
-  text.replace('<a>', `<a href="${href}" rel="noopener">`)
 
 export function page(language: Language, copy: Copy, assets: Assets): string {
-  const others = LANGUAGES.filter((l) => l !== language)
   const ride = rides[0]
   if (!ride) throw new Error('No vehicles')
   const supply = suppliesFor(ride)[0] ?? 'budi'
@@ -75,7 +75,7 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
     `<${tag} data-t="${id}"${attrs}>${words[id] ?? ''}</${tag}>`
   const car = (look: string, size: string) => assets.url(`cars/${look}-${size}.webp`)
   const url = `${ORIGIN}/${language}/`
-  const image = `${ORIGIN}${assets.url(`og/${language}.png`)}`
+  const image = imageOf(language, assets)
   const { dial: d, rig, receipt: r } = copy
 
   const structured = {
@@ -114,41 +114,14 @@ export function page(language: Language, copy: Copy, assets: Assets): string {
   return `<!doctype html>
 <html lang="${NAMES[language].tag}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${attribute(copy.title)}</title>
-<meta name="description" content="${attribute(copy.description)}">
-<link rel="canonical" href="${url}">
-${LANGUAGES.map((l) => `<link rel="alternate" hreflang="${NAMES[l].region}" href="${ORIGIN}/${l}/">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Kete">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${attribute(copy.title)}">
-<meta property="og:description" content="${attribute(copy.description)}">
-<meta property="og:image" content="${image}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${attribute(copy.heading)}">
-<meta property="og:locale" content="${language}_MY">
-${others.map((l) => `<meta property="og:locale:alternate" content="${l}_MY">`).join('\n')}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${panelColor('light')}" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="${panelColor('dark')}" media="(prefers-color-scheme:dark)">
-${favicons}
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
-<style>${assets.css}</style>
+${head(language, copy, assets, { title: copy.title, description: copy.description })}
 <script>${hold(assets.script)}</script>
 <script type="application/ld+json">${json(structured)}</script>
 </head>
 <body>
 <a class="skip" href="#main">${copy.skip}</a>
 <div class="hero" data-face="${ride.face}">
-<header class="top">
-<a href="/${language}/">${titleBanner(...assets.title)}</a>
-<nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
-</header>
+${top(language, copy, assets)}
 <main id="main" tabindex="-1" class="ride">
 <div class="words">
 <h1>${copy.heading}</h1>
@@ -261,6 +234,12 @@ ${barcode(ride.plate)}
     .join('')}</div>
 </section>
 
+<section class="wrap contact" aria-labelledby="contact">
+<div><h2 id="contact">${copy.contact.heading}</h2><p>${copy.contact.body}</p></div>
+<a class="discord" href="${DISCORD_INVITE}" rel="noopener">${DISCORD}${copy.contact.discord}</a>
+<p class="source">${linked(copy.contact.email, `/${language}/contact/`)}</p>
+</section>
+
 <section class="wrap"><div class="end" data-face="kuning">
 <img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
 <h2>${copy.end.heading}</h2>${stores(copy.storeLines, copy.storeBadge)}<a class="button" href="#main">${copy.end.top}</a>
@@ -278,11 +257,7 @@ ${barcode(ride.plate)}
 <p class="none" role="status"></p><p class="count sr" role="status"></p>
 </dialog>
 
-<footer class="wrap">
-<p>${copy.foot.independent}</p>
-<p>${copy.foot.sources}</p>
-<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="${HELP}">${copy.foot.help}</a>${others.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`).join('')}</nav>
-</footer>
+${foot(language, copy)}
 <script type="application/json" id="data">${json({
     quick: packed,
     stills: Object.fromEntries(

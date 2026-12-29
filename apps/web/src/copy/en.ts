@@ -167,6 +167,32 @@ export const en = {
     ] as [string, string][],
   },
 
+  contact: {
+    heading: 'Report a bug or suggest a feature',
+    body: 'We answer questions on our Discord server and decide there what to build next.',
+    discord: 'Open Discord',
+    email: 'For your account or a payment, use the <a>contact form</a>.',
+  },
+
+  /** The contact page. */
+  write: {
+    title: 'Contact',
+    pageTitle: 'Contact Kete',
+    description:
+      'Contact Kete about a bug, a feature, your account, a payment or your privacy, by form, email or Discord.',
+    lede: 'For bugs, features, your account, payments or privacy.',
+    name: 'Name',
+    email: 'Email',
+    message: 'Message',
+    placeholder: 'What happened, and what you expected',
+    send: 'Open in your mail app',
+    note: 'This fills in an email for you to send. The site keeps nothing you type.',
+    opened: 'Send it from your mail app. If nothing opened, write to <a>support@kete.my</a>.',
+    mail: 'Email',
+    chat: 'Discord',
+    chatBody: 'Report a bug, suggest a feature or ask a question.',
+  },
+
   end: {
     heading: 'Kete for iPhone and Android',
     top: 'Change the vehicle',
@@ -178,7 +204,6 @@ export const en = {
       'Vehicle list from JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies. The vehicle you choose and the plate you type are kept only in this browser.',
     privacy: 'Privacy',
     terms: 'Terms',
-    help: 'Help',
   },
 }
 export type Copy = typeof en

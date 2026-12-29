@@ -141,6 +141,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.
+- Bugs and ideas go to Discord, from Help in Settings and from the website. The invite is
+  in `packages/shared/src/contact.ts`.
 - Copy says what is true and useful. No reassurance and no cheering. English uses
   both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
 
@@ -196,8 +198,8 @@ and confirms a purchase or restore.
 
 ## The website
 
-`apps/web` is kete.my: one page in each language, at `/en/`, `/ms/` and `/zh/`, and `/` sends
-a visitor to theirs. It is the dial from the app, set up for a vehicle the visitor
+`apps/web` is kete.my: a home page and a contact form in each language, under `/en/`, `/ms/`
+and `/zh/`, and `/` sends a visitor to theirs. The home page is the dial from the app, set up for a vehicle the visitor
 picks, and a receipt of what a month costs that ends where only they know the rest.
 
 - `scripts/build.ts` writes plain HTML into `dist/`, with no framework. `wrangler`
@@ -212,6 +214,9 @@ picks, and a receipt of what a month costs that ends where only they know the re
   `drawnLook` in `packages/shared` picks, as in the app, and wears the plate that is
   typed. Where there is none, a picture of the shape stands in.
   The list shows each drawn model as itself, in a small picture published with it.
+- `/en/contact/` and its two sisters are the contact form (`src/page/contact.ts`). It opens
+  the visitor's mail app with the message filled in, so the site receives and keeps nothing.
+  `/contact` leads to the visitor's language.
 - The App Store and Google Play buttons are greyed out with a “Coming soon” badge, and are not links
   (`stores` in `src/page/parts.ts`), until the app is in the stores.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about

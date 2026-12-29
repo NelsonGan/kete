@@ -47,6 +47,15 @@ test('/ sends a visitor to their language and is never kept', async () => {
   assert.match(reply.headers.get('cache-control') ?? '', /no-store/)
 })
 
+test('/contact leads to the form in their language', async () => {
+  const { it } = env(() => new Response())
+  for (const path of ['/contact', '/contact/']) {
+    const reply = await worker.fetch(get(path, { 'accept-language': 'zh-CN' }), it)
+    assert.equal(reply.status, 302)
+    assert.equal(reply.headers.get('location'), '/zh/contact/')
+  }
+})
+
 test('www goes to the address without it', async () => {
   const { it } = env(() => new Response())
   const reply = await worker.fetch(new Request('https://www.kete.my/terms'), it)

@@ -7,12 +7,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const FILL = `briefcase backspace bank battery-charging bell bell-ringing calculator
-calendar-dots camera car-battery car-profile certificate chart-bar charging-station
+const FILL = `briefcase backspace bank battery-charging bell bell-ringing bug calculator
+calendar-dots camera car-battery car-profile certificate chart-bar charging-station chat-circle
 check-circle clock cloud-rain cloud-slash cloud-snow cloud-sun coffee coins crown-simple disc
 drop drop-half-bottom engine envelope-simple fan file-text funnel garage gas-can gas-pump
 gauge gear-six hand-soap house-simple identification-badge identification-card image info
-letter-circle-p lightning lock-simple map-pin microphone moon-stars mosque motorcycle
+letter-circle-p lightbulb lightning lock-simple map-pin microphone moon-stars mosque motorcycle
 navigation-arrow path pause pencil-simple percent phone piggy-bank play plug-charging
 question receipt road-horizon scan seal-check share-network shield-check shower sign-out
 sparkle star steering-wheel storefront sun tag tire toilet trash users van warning
