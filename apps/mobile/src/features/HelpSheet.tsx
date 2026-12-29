@@ -1,4 +1,4 @@
-import { DISCORD_INVITE } from '@kete/shared'
+import { DISCORD_INVITE, SUPPORT_EMAIL } from '@kete/shared'
 import * as Linking from 'expo-linking'
 import { useTranslation } from 'react-i18next'
 import { Image, View } from 'react-native'
@@ -10,17 +10,17 @@ const REASONS: { key: 'bug' | 'idea' | 'ask'; icon: IconName }[] = [
   { key: 'ask', icon: 'chat-circle-fill' },
 ]
 
-/** Where to report a bug, suggest a feature or ask: Discord. */
+/** Where to report a bug, suggest a feature or ask: Discord, or email for somebody without it. */
 export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
   // Closes first: a toast is drawn under a sheet.
-  const discord = () => {
+  const go = (url: string, failed: string) => {
     onClose()
-    Linking.openURL(DISCORD_INVITE).catch(() =>
-      toast({ title: t('help.failed'), icon: 'warning-circle-fill' }),
-    )
+    Linking.openURL(url).catch(() => toast({ title: failed, icon: 'warning-circle-fill' }))
   }
+  const discord = () => go(DISCORD_INVITE, t('help.failed'))
+  const email = () => go(`mailto:${SUPPORT_EMAIL}`, t('help.noMail', { email: SUPPORT_EMAIL }))
   return (
     <Sheet
       open={open}
@@ -28,6 +28,7 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
       footer={
         <>
           <Button title={t('help.discord')} onPress={discord} />
+          <Button look="quiet" title={t('help.email')} onPress={email} />
           <Button look="quiet" title={t('close')} onPress={onClose} />
         </>
       }

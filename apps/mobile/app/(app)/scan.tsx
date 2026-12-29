@@ -11,6 +11,7 @@ import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
+import { PhotoConsentWords, usePhotoConsent } from '@/features/scan/PhotoConsent'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
@@ -52,11 +53,20 @@ export default function Scan() {
   const [photo, setPhoto] = useState<string | null>(null)
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
+  const [allowed, allow] = usePhotoConsent()
   const close = () => router.back()
   const [shared] = useState(() => takeShared('picture'))
 
-  const readPhoto = async (uri: string) => {
+  /** Shows the photo. It is sent only once the driver has agreed to who reads it. */
+  const look = async (uri: string) => {
     setPhoto(uri)
+    if (allowed) await readPhoto(uri)
+  }
+  const agree = () => {
+    allow(true)
+    if (photo) void readPhoto(photo)
+  }
+  const readPhoto = async (uri: string) => {
     setProblem(null)
     setRead(null)
     try {
@@ -83,7 +93,7 @@ export default function Scan() {
     }
   }
   // Sent here by another app: read at once, with no camera in between.
-  const first = useRef(readPhoto)
+  const first = useRef(look)
   useEffect(() => {
     if (shared) void first.current(shared.uri)
   }, [shared])
@@ -92,11 +102,11 @@ export default function Scan() {
     const shot = await camera.current
       ?.takePictureAsync({ quality: 0.9, shutterSound: false })
       .catch(() => null)
-    if (shot) await readPhoto(shot.uri)
+    if (shot) await look(shot.uri)
   }
   const choose = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 })
-    if (!result.canceled && result.assets[0]) await readPhoto(result.assets[0].uri)
+    if (!result.canceled && result.assets[0]) await look(result.assets[0].uri)
   }
   const again = () => {
     setPhoto(null)
@@ -188,7 +198,15 @@ export default function Scan() {
       </View>
       <View className="flex-1" />
       {photo ? (
-        <Answer read={read} problem={problem} onUse={use} onAgain={again} onByHand={byHand} />
+        allowed ? (
+          <Answer read={read} problem={problem} onUse={use} onAgain={again} onByHand={byHand} />
+        ) : (
+          <Panel>
+            <PhotoConsentWords />
+            <Button title={t('scan.consentAllow')} onPress={agree} />
+            <Button look="quiet" title={t('scan.byHand')} onPress={byHand} />
+          </Panel>
+        )
       ) : (
         <View
           className="items-center gap-4 px-6"
@@ -249,6 +267,21 @@ const Glass = ({ children }: { children: React.ReactNode }) => (
   </View>
 )
 
+/** What comes up over the photo. */
+function Panel({ children }: { children: React.ReactNode }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <OffFace>
+      <View
+        className="gap-4 rounded-t-sheet bg-canvas px-gutter pt-6"
+        style={{ paddingBottom: Math.max(18, insets.bottom + 6) }}
+      >
+        {children}
+      </View>
+    </OffFace>
+  )
+}
+
 /** What it made of the photo, to be looked over before any of it is used. */
 function Answer({
   read,
@@ -265,95 +298,89 @@ function Answer({
 }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   return (
-    <OffFace>
-      <View
-        className="gap-4 rounded-t-sheet bg-canvas px-gutter pt-6"
-        style={{ paddingBottom: Math.max(18, insets.bottom + 6) }}
-      >
-        {!read && !problem ? (
-          <View className="items-center gap-4 py-8">
-            <Loader label={t('scan.reading')} />
-            <Text variant="label">{t('scan.reading')}</Text>
-          </View>
-        ) : null}
-        {problem ? (
-          <>
-            <Notice
-              look={problem === 'limit' ? 'card' : 'warn'}
-              icon={
-                problem === 'offline'
-                  ? 'cloud-slash-fill'
-                  : problem === 'limit'
-                    ? 'crown-simple-fill'
-                    : 'warning-fill'
-              }
-              title={t(
-                problem === 'limit'
-                  ? 'scan.limitTitle'
-                  : problem === 'offline'
-                    ? 'offline'
-                    : 'scan.unclear',
-              )}
-              detail={t(
-                problem === 'limit'
-                  ? 'scan.limitDetail'
-                  : problem === 'offline'
-                    ? 'scan.offline'
-                    : problem === 'failed'
-                      ? 'scan.failed'
-                      : 'scan.unclearDetail',
-              )}
-            />
-            {problem === 'limit' ? (
-              <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
-            ) : (
-              <Button title={t('scan.again')} onPress={onAgain} />
+    <Panel>
+      {!read && !problem ? (
+        <View className="items-center gap-4 py-8">
+          <Loader label={t('scan.reading')} />
+          <Text variant="label">{t('scan.reading')}</Text>
+        </View>
+      ) : null}
+      {problem ? (
+        <>
+          <Notice
+            look={problem === 'limit' ? 'card' : 'warn'}
+            icon={
+              problem === 'offline'
+                ? 'cloud-slash-fill'
+                : problem === 'limit'
+                  ? 'crown-simple-fill'
+                  : 'warning-fill'
+            }
+            title={t(
+              problem === 'limit'
+                ? 'scan.limitTitle'
+                : problem === 'offline'
+                  ? 'offline'
+                  : 'scan.unclear',
             )}
-            <Button look="quiet" title={t('scan.byHand')} onPress={onByHand} />
-          </>
-        ) : null}
-        {read ? (
-          <>
-            <View className="flex-row items-center justify-between gap-2">
-              <Text variant="fact" accessibilityRole="header" style={{ flex: 1 }}>
-                {t(`scan.${read.kind as 'pump'}`)}
-              </Text>
-              {read.adds_up === null ? null : (
-                <Tag
-                  light={read.adds_up ? 'green' : 'amber'}
-                  title={t(read.adds_up ? 'scan.addsUp' : 'scan.checkThese')}
-                />
-              )}
-            </View>
-            <Facts read={read} />
-            {read.merchant || read.date ? (
-              <View className="flex-row items-center gap-2">
-                <Icon name="map-pin-fill" size={19} tone="ink2" />
-                <Text tone="ink2" numberOfLines={1} style={{ flex: 1 }}>
-                  {[read.merchant, read.date ? shortDate(read.date) : null]
-                    .filter(Boolean)
-                    .join(', ')}
-                </Text>
-              </View>
-            ) : null}
-            <ButtonRow>
-              <View className="flex-1">
-                <Button title={t('scan.use')} onPress={onUse} />
-              </View>
-              <RoundButton
-                size={58}
-                look="quiet"
-                icon="arrows-clockwise-bold"
-                label={t('scan.again')}
-                onPress={onAgain}
+            detail={t(
+              problem === 'limit'
+                ? 'scan.limitDetail'
+                : problem === 'offline'
+                  ? 'scan.offline'
+                  : problem === 'failed'
+                    ? 'scan.failed'
+                    : 'scan.unclearDetail',
+            )}
+          />
+          {problem === 'limit' ? (
+            <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
+          ) : (
+            <Button title={t('scan.again')} onPress={onAgain} />
+          )}
+          <Button look="quiet" title={t('scan.byHand')} onPress={onByHand} />
+        </>
+      ) : null}
+      {read ? (
+        <>
+          <View className="flex-row items-center justify-between gap-2">
+            <Text variant="fact" accessibilityRole="header" style={{ flex: 1 }}>
+              {t(`scan.${read.kind as 'pump'}`)}
+            </Text>
+            {read.adds_up === null ? null : (
+              <Tag
+                light={read.adds_up ? 'green' : 'amber'}
+                title={t(read.adds_up ? 'scan.addsUp' : 'scan.checkThese')}
               />
-            </ButtonRow>
-          </>
-        ) : null}
-      </View>
-    </OffFace>
+            )}
+          </View>
+          <Facts read={read} />
+          {read.merchant || read.date ? (
+            <View className="flex-row items-center gap-2">
+              <Icon name="map-pin-fill" size={19} tone="ink2" />
+              <Text tone="ink2" numberOfLines={1} style={{ flex: 1 }}>
+                {[read.merchant, read.date ? shortDate(read.date) : null]
+                  .filter(Boolean)
+                  .join(', ')}
+              </Text>
+            </View>
+          ) : null}
+          <ButtonRow>
+            <View className="flex-1">
+              <Button title={t('scan.use')} onPress={onUse} />
+            </View>
+            <RoundButton
+              size={58}
+              look="quiet"
+              icon="arrows-clockwise-bold"
+              label={t('scan.again')}
+              onPress={onAgain}
+            />
+          </ButtonRow>
+        </>
+      ) : null}
+    </Panel>
   )
 }
 

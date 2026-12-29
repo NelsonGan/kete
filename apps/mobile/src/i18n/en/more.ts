@@ -35,6 +35,13 @@ export const more = {
     limitDetail: 'Kete Pro reads as many as you like. Typing is always free.',
     offline: 'Reading a photo needs a signal. Type it for now.',
     failed: 'That took too long. Try once more, or type it.',
+    consentTitle: 'Let an AI read your photos?',
+    consentDetail:
+      'A photo you scan is sent to our server and read by an AI model run by Cloudflare, or by Anthropic through OpenRouter. It can show a name, a plate or an address.',
+    consentKept:
+      'We keep it only if you attach it to what you save. You can change this in Settings.',
+    consentAllow: 'Allow',
+    consentStop: 'Stop allowing',
   },
 
   receipt: {
@@ -689,6 +696,9 @@ export const more = {
     exportDetail: 'A spreadsheet of every entry',
     help: 'Help',
     helpDetail: 'Report a bug or suggest a feature',
+    photos: 'AI photo reading',
+    photosOn: 'Allowed',
+    photosOff: 'Not allowed',
     privacy: 'Privacy policy',
     terms: 'Terms',
     signOut: 'Sign out',
@@ -704,6 +714,8 @@ export const more = {
       'Your vehicles, logs, photos and papers are deleted for good, on every phone. A subscription is cancelled in your store account, not here.',
     deleteConfirm: 'Delete everything',
     deleteOwned: 'Everyone sharing your garage loses it too.',
+    deleteRenews: 'Kete Pro still renews',
+    deleteRenewsDetail: 'Cancel it in the store, or you will keep paying.',
     version: 'Version {{version}}',
     versionTitle: 'Version',
     update: 'An update is ready',
@@ -724,6 +736,8 @@ export const more = {
     sources: {
       fuel: 'Fuel prices',
       fuelFrom: 'data.gov.my',
+      quota: 'BUDI95 quota',
+      roadTax: 'Road tax',
       map: 'Places and map',
       mapFrom: '© OpenStreetMap',
       weather: 'Weather',
@@ -737,6 +751,8 @@ export const more = {
     idea: 'Suggest a feature',
     ask: 'Ask about Kete',
     discord: 'Open Discord',
+    email: 'Send an email',
+    noMail: 'Write to {{email}}',
     failed: 'Could not open Discord',
   },
   drivers: {
@@ -807,8 +823,8 @@ export const more = {
     restored: 'Kete Pro restored',
     nothing: 'Nothing to restore on this store account',
     manage: 'Manage my subscription',
-    unavailable: 'Kete Pro is not on sale yet',
-    unavailableDetail: 'Everything free keeps working. Look again after the next update.',
+    unavailable: 'Prices did not load',
+    unavailableDetail: 'Check your connection and try again. Everything free keeps working.',
     active: 'Kete Pro is on',
     done: 'Kete Pro is on',
     unconfirmed: 'Paid, not confirmed yet',

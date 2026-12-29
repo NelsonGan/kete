@@ -36,6 +36,13 @@ export const more: Words<typeof English> = {
     limitDetail: 'Kete Pro baca sebanyak mana pun. Menaip sentiasa percuma.',
     offline: 'Membaca foto perlukan isyarat. Taip dahulu buat masa ini.',
     failed: 'Terlalu lama. Cuba sekali lagi, atau taip.',
+    consentTitle: 'Benarkan AI membaca foto anda?',
+    consentDetail:
+      'Foto yang anda imbas dihantar ke pelayan kami dan dibaca oleh model AI yang dikendalikan Cloudflare, atau Anthropic melalui OpenRouter. Foto itu mungkin menunjukkan nama, nombor plat atau alamat.',
+    consentKept:
+      'Kami menyimpannya hanya jika anda melampirkannya pada rekod. Anda boleh menukarnya dalam Tetapan.',
+    consentAllow: 'Benarkan',
+    consentStop: 'Jangan benarkan lagi',
   },
 
   receipt: {
@@ -671,6 +678,9 @@ export const more: Words<typeof English> = {
     exportDetail: 'Hamparan untuk setiap log',
     help: 'Bantuan',
     helpDetail: 'Lapor masalah atau cadang ciri',
+    photos: 'Bacaan foto oleh AI',
+    photosOn: 'Dibenarkan',
+    photosOff: 'Tidak dibenarkan',
     privacy: 'Dasar privasi',
     terms: 'Terma',
     signOut: 'Log keluar',
@@ -684,6 +694,8 @@ export const more: Words<typeof English> = {
       'Kenderaan, log, foto dan dokumen anda dipadam terus, di semua telefon. Langganan perlu dibatalkan dalam akaun kedai aplikasi, bukan di sini.',
     deleteConfirm: 'Padam semuanya',
     deleteOwned: 'Semua yang berkongsi garaj anda turut kehilangannya.',
+    deleteRenews: 'Kete Pro masih dibaharui',
+    deleteRenewsDetail: 'Batalkan di kedai aplikasi, atau anda akan terus dicaj.',
     version: 'Versi {{version}}',
     versionTitle: 'Versi',
     update: 'Ada kemas kini',
@@ -704,6 +716,8 @@ export const more: Words<typeof English> = {
     sources: {
       fuel: 'Harga minyak',
       fuelFrom: 'data.gov.my',
+      quota: 'Kuota BUDI95',
+      roadTax: 'Cukai jalan',
       map: 'Tempat dan peta',
       mapFrom: '© OpenStreetMap',
       weather: 'Cuaca',
@@ -717,6 +731,8 @@ export const more: Words<typeof English> = {
     idea: 'Cadang ciri baharu',
     ask: 'Tanya tentang Kete',
     discord: 'Buka Discord',
+    email: 'Hantar e-mel',
+    noMail: 'Tulis kepada {{email}}',
     failed: 'Tidak dapat membuka Discord',
   },
   drivers: {
@@ -786,9 +802,8 @@ export const more: Words<typeof English> = {
     restored: 'Kete Pro dipulihkan',
     nothing: 'Tiada apa untuk dipulihkan pada akaun kedai ini',
     manage: 'Urus langganan saya',
-    unavailable: 'Kete Pro belum dijual',
-    unavailableDetail:
-      'Semua yang percuma tetap berfungsi. Lihat semula selepas kemas kini seterusnya.',
+    unavailable: 'Harga tidak dapat dimuatkan',
+    unavailableDetail: 'Periksa sambungan dan cuba lagi. Semua yang percuma tetap berfungsi.',
     active: 'Kete Pro aktif',
     done: 'Kete Pro aktif',
     unconfirmed: 'Sudah dibayar, belum disahkan',

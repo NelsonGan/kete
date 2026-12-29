@@ -1,6 +1,6 @@
-import { DISCORD_INVITE } from '@kete/shared'
+import { DISCORD_INVITE, SUPPORT_EMAIL } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
-import { type Language, NAMES, SUPPORT } from '../site.ts'
+import { type Language, NAMES } from '../site.ts'
 import { foot, head, linked, top } from './frame.ts'
 import type { Assets } from './page.ts'
 import { attribute, DISCORD } from './parts.ts'
@@ -19,7 +19,7 @@ export function contactPage(
   script: string,
 ): string {
   const w = copy.write
-  const mail = `mailto:${SUPPORT}`
+  const mail = `mailto:${SUPPORT_EMAIL}`
   return `<!doctype html>
 <html lang="${NAMES[language].tag}">
 <head>
@@ -33,14 +33,14 @@ ${top(language, copy, assets, PATH)}
 <div class="wrap"><h1>${w.title}</h1><p class="lede">${w.lede}</p></div>
 </div>
 <main id="main" tabindex="-1" class="wrap write">
-<form data-to="${SUPPORT}" data-subject="Kete">
+<form data-to="${SUPPORT_EMAIL}" data-subject="Kete">
 <label>${w.name}<input name="name" type="text" autocomplete="name" maxlength="80" required></label>
 <label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
 <label class="wide">${w.message}<textarea name="message" rows="7" maxlength="3000" placeholder="${attribute(w.placeholder)}" required></textarea></label>
 <div class="wide"><button type="submit" disabled>${w.send}</button><p class="opened" role="status" data-opened="${attribute(linked(w.opened, mail))}"></p></div>
 </form>
 <aside>
-<h2>${w.mail}</h2><p><a href="${mail}">${SUPPORT}</a></p>
+<h2>${w.mail}</h2><p><a href="${mail}">${SUPPORT_EMAIL}</a></p>
 <h2>${w.chat}</h2><p>${w.chatBody}</p><a class="discord" href="${DISCORD_INVITE}" rel="noopener">${DISCORD}${copy.contact.discord}</a>
 </aside>
 </main>

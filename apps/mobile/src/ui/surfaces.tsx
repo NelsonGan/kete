@@ -1,5 +1,5 @@
 import { Children, Fragment, type ReactNode } from 'react'
-import { View } from 'react-native'
+import { Linking, View } from 'react-native'
 import { useTheme } from '@/theme'
 import { cn } from './cn'
 import { OffFace } from './face'
@@ -109,21 +109,50 @@ export function Row({
   )
 }
 
-/** A small line to read and not to press: an icon, what it is, and a fact at the end. */
-export function FinePrint({ icon, title, end }: { icon: IconName; title: string; end?: string }) {
-  return (
-    <View className="flex-row items-center gap-3" accessible>
+/** A small line: an icon, what it is, and a fact at the end. One with a `url` opens its source. */
+export function FinePrint({
+  icon,
+  title,
+  end,
+  url,
+}: {
+  icon: IconName
+  title: string
+  end?: string
+  url?: string
+}) {
+  const body = (
+    <>
       <Icon name={icon} size={18} tone="ink2" />
       <View className="min-w-0 flex-1 flex-row flex-wrap justify-between gap-x-3">
         <Text variant="caption" tone={end ? 'ink' : 'ink3'}>
           {title}
         </Text>
         {end ? (
-          <Text variant="caption" tone="ink3">
+          <Text
+            variant="caption"
+            tone="ink3"
+            style={url ? { textDecorationLine: 'underline' } : undefined}
+          >
             {end}
           </Text>
         ) : null}
       </View>
+    </>
+  )
+  const classes = 'flex-row items-center gap-3'
+  return url ? (
+    <Press
+      className={classes}
+      hitSlop={6}
+      accessibilityRole="link"
+      onPress={() => void Linking.openURL(url)}
+    >
+      {body}
+    </Press>
+  ) : (
+    <View className={classes} accessible>
+      {body}
     </View>
   )
 }

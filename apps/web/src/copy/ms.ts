@@ -158,7 +158,12 @@ export const ms: Copy = {
       ],
       [
         'Adakah angka BUDI95 itu rasmi?',
-        'Tidak, ia anggaran. Baki rasmi ada di <a>portal BUDI Madani</a>.',
+        'Tidak, ia anggaran, dan Kete bukan aplikasi kerajaan. Baki rasmi ada di <a>portal BUDI Madani</a>.',
+      ],
+      [
+        'Bagaimana hendak memadam akaun saya?',
+        'Di Tetapan, atau <a>tanpa aplikasi</a>.',
+        '/delete-account#ms',
       ],
     ],
   },

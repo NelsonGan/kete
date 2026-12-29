@@ -141,8 +141,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.
-- Bugs and ideas go to Discord, from Help in Settings and from the website. The invite is
-  in `packages/shared/src/contact.ts`.
+- Bugs and ideas go to Discord, from Help in Settings and from the website, with an email
+  address for anybody without it. Both are in `packages/shared/src/contact.ts`.
 - Copy says what is true and useful. No reassurance and no cheering. English uses
   both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
 
@@ -223,7 +223,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion. A car kept from the last visit that has no
   still of its own loads its drawing at once, except for a visitor who saves data.
-- `/prices.json`, `/cars/*`, `/privacy` and `/terms` are passed on from the API Worker
+- `/prices.json`, `/cars/*`, `/privacy`, `/terms` and `/delete-account` are passed on from the API Worker
   over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
   the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
@@ -266,6 +266,20 @@ the job and checks for late uploads. It also drains unreferenced files over
 
 A job can be run by hand with `POST /run/<job>` and the `JOBS_TOKEN`. The jobs
 Worker has no public address, so use `wrangler dev --remote` or a temporary route.
+
+### What the stores check
+
+- **A photo is read by somebody else's AI, so the app asks first** (`PhotoConsent.tsx`),
+  names who reads it, and lets a driver take the yes back in Settings. A new reader has to
+  be named there and in the privacy policy in `pages.ts` before it is used.
+- An account can be deleted in Settings and at `kete.my/delete-account`, the address Google
+  Play asks for. Mail sent from there has to be answered within the 30 days it promises.
+- A free trial is offered only to somebody the store says will get one.
+- Government figures carry a link to their source, in Settings and where they are shown.
+- What leaves the phone is declared in `privacyManifests` in `app.json`, the privacy policy,
+  App Store Connect and Play's Data safety form. A change to one is a change to all four.
+
+What to fill in at each store is in [the listing guide](docs/seo-aso-guide.md#store-review).
 
 ### Signing in
 

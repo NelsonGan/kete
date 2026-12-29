@@ -68,7 +68,7 @@ Limits: title 30, short description 80, full description 4,000. Play has no keyw
 
 ### Full description, English
 
-Use this on both stores.
+Use this on both stores. On the App Store, add this line under the terms link, because Kete uses Apple's standard licence: `Apple licence (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
 
 ```text
 Kete keeps everything about your car or motorcycle in one place: petrol, EV charging, service, roadtax, insurance, washes and tolls. Made for Malaysia.
@@ -88,7 +88,17 @@ Keep service records and receipts, and see which parts are due next.
 PETROL, EV AND MOTORCYCLE
 Keep more than one vehicle, and share them with your family. In English, Malay and Chinese.
 
-Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Ministry of Finance or any government agency. Check your official BUDI95 balance at budi95.gov.my and renew roadtax through JPJ's official channels.
+KETE PRO
+Logging by hand, reminders and calculators are free. Kete Pro adds more photo reading, more vehicles, sharing and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
+Terms of use: https://kete.my/terms
+Privacy policy: https://kete.my/privacy
+
+NOT A GOVERNMENT APP
+Kete is an independent app. It does not represent, and is not affiliated with or endorsed by, JPJ, the Ministry of Finance or any government agency. Quota and roadtax figures are estimates. Official sources:
+Fuel prices: https://data.gov.my/data-catalogue/fuelprice
+BUDI95: https://www.budimadani.gov.my
+Roadtax: https://www.jpj.gov.my
+Weather: https://www.met.gov.my
 ```
 
 ### Full description, Malay
@@ -111,7 +121,17 @@ Simpan rekod servis dan resit, dan lihat bahagian yang perlu diservis seterusnya
 PETROL, EV DAN MOTOSIKAL
 Simpan lebih daripada satu kenderaan, dan kongsi dengan keluarga. Dalam bahasa Inggeris, Melayu dan Cina.
 
-Kete ialah aplikasi bebas. Ia tidak bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan. Semak baki rasmi BUDI95 di budi95.gov.my dan perbaharui roadtax melalui saluran rasmi JPJ.
+KETE PRO
+Log sendiri, peringatan dan kalkulator adalah percuma. Kete Pro menambah bacaan foto, kenderaan, perkongsian dan eksport. Ia langganan bulanan atau tahunan, atau sekali bayar. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
+Terma penggunaan: https://kete.my/terms
+Dasar privasi: https://kete.my/privacy
+
+BUKAN APLIKASI KERAJAAN
+Kete ialah aplikasi bebas. Ia tidak mewakili, bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan. Angka kuota dan roadtax ialah anggaran. Sumber rasmi:
+Harga minyak: https://data.gov.my/data-catalogue/fuelprice
+BUDI95: https://www.budimadani.gov.my
+Roadtax: https://www.jpj.gov.my
+Cuaca: https://www.met.gov.my
 ```
 
 ### Full description, Chinese
@@ -136,7 +156,17 @@ BUDI95 配额
 汽油车、电动车和摩托车
 可以放多辆车，也可以和家人共用。有中文、英文和马来文。
 
-Kete 是独立应用，与陆路交通局 (JPJ)、财政部或任何政府机构无关，也没有获得它们认可。BUDI95 正式余额请到 budi95.gov.my 查看，路税请通过 JPJ 的官方渠道更新。
+Kete Pro
+自己记录、提醒和计算器免费。Kete Pro 可以读取更多照片、添加更多车辆、共用车库和导出。可以按月或按年订阅，或一次付清。订阅会自动续费，直到您在商店账号里取消，最迟在到期前 24 小时。
+使用条款：https://kete.my/terms
+隐私政策：https://kete.my/privacy
+
+不是政府应用
+Kete 是独立应用，不代表陆路交通局 (JPJ)、财政部或任何政府机构，与它们无关，也没有获得它们认可。配额和路税数字是估计。官方来源：
+油价: https://data.gov.my/data-catalogue/fuelprice
+BUDI95: https://www.budimadani.gov.my
+路税: https://www.jpj.gov.my
+天气: https://www.met.gov.my
 ```
 
 Have a fluent speaker read the Malay and the Chinese before they go live.
@@ -211,7 +241,41 @@ Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax a
 - Keep the "independent app" line in both store descriptions and inside the app.
 - Never ask for a government portal login.
 - Call the quota an estimate wherever Kete calculates it.
+- Link the official source of every government figure, in both descriptions and in the app. Google Play removes apps that leave either out.
 - Recheck fuel prices, quotas and road tax rates before each release. They change.
+
+## Store review
+
+What a reviewer needs, and where it goes. Nothing here is in the repository's hands: each is filled in at the store. Sign-in codes and contact details never go in this file.
+
+| Where | What to enter |
+|---|---|
+| Support URL (App Store) | `https://kete.my/en/contact/`, `https://kete.my/ms/contact/` for Malay |
+| Privacy policy, both stores | `https://kete.my/privacy` |
+| Account deletion URL (Play, Data safety) | `https://kete.my/delete-account` |
+| Review sign-in, both stores | An address in `REVIEW_ACCOUNTS` and the `REVIEW_CODE`, set on `kete-api`. Sign in with it once and log a few fills, so the screens are not empty |
+| Government apps declaration (Play) | Not a government app |
+| Financial features (Play) | None. The loan screen is a calculator and offers no loan |
+| Advertising ID (Play) | Not used |
+| Age rating | No web browsing, chat or public content. A garage is shared by private invite only |
+| Subscriptions and the lifetime purchase (App Store) | A review screenshot on each, and all of them submitted with the first version |
+
+**Privacy answers.** App Store privacy and Play Data safety, all linked to the account and none used for tracking: name, email, account id, approximate location, photos, what the driver logs, purchases, app use, crashes and diagnostics. Data is encrypted in transit and can be deleted.
+
+**Review notes, to paste:**
+
+```text
+Kete is a logbook for a Malaysian driver's vehicles. An account is needed because the logbook lives on our server: it syncs between phones and is shared with family.
+
+Sign in: tap "Continue with email", enter the review address, then the review code. No email is sent.
+
+Photo reading: the round scan button on the add screen. The first photo asks for permission to send it to an AI. Everything can be typed instead.
+Kete Pro: Settings, Kete Pro. Restore, terms and privacy are at the bottom.
+Delete account: Settings, Delete my account.
+
+Kete is not a government app. It never asks for a government login. The BUDI95 figure is an estimate from what the driver logs, and sources are linked in Settings, About.
+Updates over the air carry JavaScript fixes only and never change what the app is for.
+```
 
 ## Launch checklist
 

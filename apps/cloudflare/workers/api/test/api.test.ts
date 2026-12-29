@@ -434,8 +434,16 @@ test('rates and prices are public and cached; pages say what they must', async (
       csp: page.headers.get('content-security-policy'),
     }
   }
-  for (const path of ['/', '/privacy', '/terms'])
+  for (const path of ['/', '/privacy', '/terms', '/delete-account'])
     assert.match((await text(path)).html, /not affiliated/)
+  // What the stores look for: deleting without the app, the AI that reads photos, and the licence.
+  const erase = (await text('/delete-account')).html
+  for (const id of ['ms', 'zh']) assert.match(erase, new RegExp(`id="${id}"`))
+  assert.match(erase, /href="mailto:support@kete\.my\?subject=Delete%20my%20Kete%20account"/)
+  assert.match((await text('/privacy')).html, /href="\/delete-account"[\s\S]*OpenRouter/)
+  // The icon at the top of each page is a picture inside the page.
+  assert.match((await text('/privacy')).csp ?? '', /img-src 'self' data:/)
+  assert.match((await text('/terms')).html, /renews[\s\S]*apple\.com\/legal/)
   const join = await text('/join/abcdefghij0123456789')
   assert.match(join.html, /kete:\/\/join\/abcdefghij0123456789/)
   assert.match(join.csp ?? '', /script-src 'nonce-/)

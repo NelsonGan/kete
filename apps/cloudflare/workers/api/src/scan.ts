@@ -79,7 +79,8 @@ async function askOpenRouter(env: Env, image: string, today: string): Promise<st
       max_tokens: MAX_TOKENS,
       temperature: 0,
       reasoning: { enabled: false },
-      provider: { order: ['anthropic'], allow_fallbacks: true },
+      // Only who the app and the privacy policy name. When it fails, Workers AI reads it.
+      provider: { only: ['anthropic'], allow_fallbacks: false },
       messages: [
         {
           role: 'system',

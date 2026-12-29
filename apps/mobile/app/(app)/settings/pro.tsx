@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useOwnGarage, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
@@ -12,7 +12,7 @@ import { track } from '@/lib/analytics'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
-import { buy, canSell, offers, restore } from '@/lib/purchases'
+import { buy, canSell, manageSubscription, offers, restore } from '@/lib/purchases'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -144,7 +144,7 @@ export default function Pro() {
     },
     { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
   ]
-  const trial = pick ? trialDays(pick) : null
+  const trial = pick?.trialDays ?? null
   const recurring = pick && pick.packageType !== 'LIFETIME'
   const period = pick?.packageType === 'MONTHLY' ? t('pro.perMonthWord') : t('pro.perYearWord')
   return (
@@ -163,17 +163,7 @@ export default function Pro() {
       }
       footer={
         pro ? (
-          <Button
-            look="quiet"
-            title={t('pro.manage')}
-            onPress={() =>
-              void Linking.openURL(
-                Platform.OS === 'ios'
-                  ? 'https://apps.apple.com/account/subscriptions'
-                  : 'https://play.google.com/store/account/subscriptions',
-              )
-            }
-          />
+          <Button look="quiet" title={t('pro.manage')} onPress={() => void manageSubscription()} />
         ) : unconfirmed ? (
           <Button busy={busy} title={t('retry')} onPress={() => void askAgain()} />
         ) : pick ? (
@@ -233,7 +223,21 @@ export default function Pro() {
           <Loader label={t('loading')} />
         </View>
       ) : (
-        <Notice icon="info-fill" title={t('pro.unavailable')} detail={t('pro.unavailableDetail')} />
+        <Notice
+          icon="info-fill"
+          title={t('pro.unavailable')}
+          detail={t('pro.unavailableDetail')}
+          end={
+            canSell ? (
+              <Button
+                size="sm"
+                busy={plans.isFetching}
+                title={t('retry')}
+                onPress={() => void plans.refetch()}
+              />
+            ) : undefined
+          }
+        />
       )}
       <Text variant="support" tone="ink2" center>
         {t('pro.free')}
@@ -302,16 +306,4 @@ function Plan({ item, on, onPress }: { item: PurchasesPackage; on: boolean; onPr
       {on ? <Icon name="check-circle-fill" size={22} /> : null}
     </Press>
   )
-}
-
-/** Days of a free trial, when the store offers this driver one. */
-function trialDays(item: PurchasesPackage): number | null {
-  const intro = item.product.introPrice
-  if (intro && intro.price === 0) {
-    const unit = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }[intro.periodUnit as 'DAY'] ?? 1
-    return intro.periodNumberOfUnits * unit * intro.cycles
-  }
-  const free = item.product.defaultOption?.freePhase?.billingPeriod
-  if (!free) return null
-  return free.value * ({ DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }[free.unit as 'DAY'] ?? 1)
 }
