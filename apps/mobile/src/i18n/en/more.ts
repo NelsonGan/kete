@@ -194,8 +194,6 @@ export const more = {
     uncheckedDetail: 'TNG eWallet, Setel or any app that shows it',
     check: 'Check my balance',
     again: 'Check again',
-    estimate: 'Estimate.',
-    shared: 'Petrol and diesel share one quota.',
     limit: 'Monthly limit',
     ordinary: 'Everyone, {{litres}} L',
     eHailing: 'E-hailing, {{litres}} L',
@@ -257,7 +255,6 @@ export const more = {
     next: 'Next price on Wednesday',
     nextDetail: 'Out in the evening, live at midnight',
     tell: 'Tell me when prices change',
-    source: 'Prices from the Ministry of Finance, through data.gov.my.',
   },
 
   use: {

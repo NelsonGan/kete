@@ -81,7 +81,8 @@ function Quota({ person }: { person: Person }) {
     <>
       <View className="gap-2.5 px-1 pt-1">
         <View className="flex-row items-end gap-1.5">
-          <Num variant="large" value={formatLitres(Math.round(quota.leftMl / 1000) * 1000)} />
+          {/* Worked out from what was logged, so it is never shown as exact. */}
+          <Num variant="large" value={`~${formatLitres(Math.round(quota.leftMl / 1000) * 1000)}`} />
           <Text
             variant="heading"
             tone="ink3"
@@ -162,9 +163,6 @@ function Quota({ person }: { person: Person }) {
           ))}
         </ChipWrap>
       </Section>
-      <Text variant="caption" tone="ink3" center>
-        {t('quota.estimate')} {t('quota.shared')}
-      </Text>
     </>
   )
 }

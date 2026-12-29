@@ -191,8 +191,6 @@ export const more: Words<typeof English> = {
     uncheckedDetail: 'TNG eWallet, Setel atau aplikasi lain yang memaparkannya',
     check: 'Semak baki saya',
     again: 'Semak lagi',
-    estimate: 'Anggaran.',
-    shared: 'Petrol dan diesel berkongsi satu kuota.',
     limit: 'Had sebulan',
     ordinary: 'Semua orang, {{litres}} L',
     eHailing: 'E-hailing, {{litres}} L',
@@ -254,7 +252,6 @@ export const more: Words<typeof English> = {
     next: 'Harga baharu pada Rabu',
     nextDetail: 'Diumumkan sebelah petang, bermula tengah malam',
     tell: 'Beritahu saya bila harga berubah',
-    source: 'Harga dari Kementerian Kewangan, melalui data.gov.my.',
   },
 
   use: {

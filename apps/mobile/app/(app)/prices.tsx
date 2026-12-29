@@ -6,7 +6,6 @@ import {
   marketPrice,
   type PriceWeek,
 } from '@kete/shared'
-import * as Linking from 'expo-linking'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -19,7 +18,6 @@ import { askToNotify } from '@/lib/notify'
 import {
   Card,
   Grade,
-  Icon,
   Press,
   Row,
   Rows,
@@ -171,17 +169,6 @@ export default function Prices() {
           />
         </Rows>
       </Card>
-      <Press
-        accessibilityRole="link"
-        hitSlop={10}
-        className="flex-row items-center justify-center gap-1.5"
-        onPress={() => void Linking.openURL('https://data.gov.my/data-catalogue/fuelprice')}
-      >
-        <Icon name="info-fill" size={14} tone="ink3" />
-        <Text variant="caption" tone="ink3" style={{ textDecorationLine: 'underline' }}>
-          {t('prices.source')}
-        </Text>
-      </Press>
     </Screen>
   )
 }

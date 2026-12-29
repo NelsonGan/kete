@@ -187,8 +187,6 @@ export const more = {
     uncheckedDetail: 'TNG eWallet、Setel 或其他显示余额的应用',
     check: '核对余额',
     again: '再核对一次',
-    estimate: '预计数字。',
-    shared: '汽油和柴油共用一个配额。',
     limit: '每月上限',
     ordinary: '一般，{{litres}} L',
     eHailing: '电召车，{{litres}} L',
@@ -249,7 +247,6 @@ export const more = {
     next: '星期三公布新价',
     nextDetail: '傍晚公布，午夜生效',
     tell: '油价有变时通知我',
-    source: '价格来自财政部，经 data.gov.my 取得。',
   },
 
   use: {
