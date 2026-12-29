@@ -142,12 +142,15 @@ def material(rgb, paint):
 
 
 class Mesh:
-    def __init__(self):
+    def __init__(self, overhang=0):
+        self.overhang = overhang
         self.vertices = []
         self.indices = []
 
     def grid(self, p, uv, kind=0, end=0, top=0, normals=None, gap=None):
         """Rows of points joined up. `gap` says which of its cells stay open."""
+        if self.overhang:
+            p = p + [self.overhang / 2, 0, 0]
         h, w = p.shape[:2]
         if normals is None:
             dy, dx = np.gradient(p, axis=(0, 1))
@@ -299,6 +302,95 @@ def wheel(mesh, x, r, tyre, L, H, W, sign, floor):
     )
     backing = np.stack([sx + x - L / 2, sy, np.full_like(sx, wz[1, 0])], axis=2)
     mesh.grid(backing, np.zeros((2, 2, 2)), 2)
+
+
+def spare_wheel(mesh, spec, overhang, axle, L, H, W):
+    """Revolve a cover or a tyre about the tailgate normal. The exposed face takes
+    its spoke pattern straight from the rear wheel in the side drawing."""
+    across, height = spec["at"]
+    r, deep, cover = spec["r"], spec["deep"], spec["cover"]
+    angle = np.linspace(0, 2 * np.pi, 33)
+    up, right = np.sin(angle), np.cos(angle)
+    bare = cover == "tyre"
+    if bare:
+        # Radius, depth from the outer face and how far the normal faces back.
+        profile = [(0, .09, 8), (.55, .06, 8), (.66, .02, 5), (.85, 0, 3),
+                   (.97, .06, .6), (1, .16, 0), (1, .88, 0), (.94, 1, -1), (0, 1, -8)]
+    else:
+        profile = [(0, 0, 8), (.75, 0, 8), (.86, .025, 4), (.92, .025, 4),
+                   (.98, .07, 1), (1, .14, 0), (1, .82, 0), (1, .89, 0), (.95, 1, -1), (0, 1, -8)]
+    radius, depth, face = np.array(profile).T[:, :, None]
+    y, z = radius * up, radius * right
+    x = -L / 2 - overhang + depth * (deep + 20) + 0 * y
+    p = np.stack([x, height * H / 100 + r * y, across * W / 200 + r * z], axis=2)
+    n = np.stack([-face + 0 * y, y, z], axis=2)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    if bare:
+        hub, tyre = axle
+        sample = np.minimum(radius, .92) * tyre
+        sample[-1] = .92 * tyre
+        uv = np.stack([(hub + sample * right) / L, (1 - (tyre + sample * up) / H) / 3], axis=2)
+        mesh.grid(p, uv, 3, normals=n)
+    else:
+        if cover not in ("black", "paint"):
+            raise ValueError("unknown spare cover")
+        # A narrow joint where the cover clips onto the tyre.
+        dark = np.broadcast_to((depth > .85) | (cover == "black"), x.shape)
+        mesh.grid(p, np.zeros((*x.shape, 2)), 4, dark, normals=n)
+
+
+def rear_wing(mesh, spec, deck, L, H):
+    """A swept blade with rounded tips and two raked feet sunk into the boot."""
+    x, y = spec["at"]
+    x, y = (x / 100 - .5) * L, y / 100 * H
+    half, chord = spec["span"] / 2, spec["chord"]
+
+    def solid(rows):
+        p = np.array(rows, float)
+        mesh.grid(p, np.zeros((*p.shape[:2], 2)), 4, float(spec.get("black", False)))
+
+    # Section runs along the underside to the leading edge and back over the top.
+    section = np.array([[-.5, 1], [-.45, -7], [.25, -24], [.48, -17], [.5, -5],
+                        [.43, 5], [-.37, 26], [-.5, 23], [-.5, 1]])
+    blade = []
+    for t, scale in [(-1, 0), (-.99, .8), (-.92, 1), (0, 1), (.92, 1), (.99, .8), (1, 0)]:
+        blade.append([[x + chord * (a * scale + .22 * t**2), y + b * scale - 23 * t**2, t * half]
+                      for a, b in section])
+    solid(blade)
+    for z in (-spec["posts"] / 2, spec["posts"] / 2):
+        foot = deck * H / 100 - 80
+        solid([[[x + dx + a * chord * width, h, z + b * width * 125]
+                for a, b in [(-1, -1), (-1, 1), (1, 1), (1, -1), (-1, -1)]]
+               for h, dx, width in [(foot, 100, .37), (y - 45, 36, .18), (y - 10, 32, .32)]])
+
+
+def wheel_flare(mesh, spec, x, r, floor, W, sign):
+    """A brow over the round wheel well. Flatten its crown and carry the dark
+    liner out into the two corners above the tyre."""
+    lip, out = spec["lip"], spec["out"]
+    a = np.linspace(0, np.pi, 17)
+    dx, dy = np.cos(a), np.sin(a)
+    scale = 1 + spec["square"] * ((dx**6 + dy**6) ** (-1 / 6) - 1)
+    dx, dy = np.r_[1, dx * scale, -1], np.r_[0, dy * scale, 0]
+    # From the liner across the lip, then over the bevel and into the body.
+    radius = 1.09 * r + lip * np.array([0, 0, .72, .94, 1, 1])[:, None]
+    z = W / 2 - out * np.array([1.6, 0, 0, .08, .24, 2])[:, None]
+    y = r + radius * dy
+    y[:, [0, -1]] = floor
+    p = np.stack([x + radius * dx, np.maximum(y, floor), sign * z + 0 * y], axis=2)
+    normals = np.cross(np.gradient(p, axis=0), np.gradient(p, axis=1)) * sign
+    normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-6)
+    black = spec.get("black", False)
+    dark = np.zeros_like(y) + (black is True)
+    if black == "edge":
+        dark[:2] = 1
+    mesh.grid(p, np.zeros((*y.shape, 2)), 4, dark, normals=normals)
+    # A squared opening still frames a round tyre.
+    p[0, :, 2] = sign * (W / 2 - out + 3)
+    inner = p[0].copy()
+    inner[:, 0] = x + r * np.r_[1, np.cos(a), -1]
+    inner[1:-1, 1] = np.maximum(floor, r + r * np.sin(a))
+    mesh.grid(np.array([inner, p[0]]), np.zeros((2, len(dx), 2)), 2)
 
 
 def mirror(mesh, anchor, L, H, W, sign, surface, black=False):
@@ -597,13 +689,22 @@ def build(row, sheet, path):
     if abs(w / h * H / L - 1) > 0.21:
         raise ValueError("side proportions")
     floor, axles = calibrate(rgb, mask, L, H)
-    mesh = Mesh()
+    # The sheet runs bumper to bumper. Centre the finished car including its spare.
+    overhang = told.get("overhang", 0)
+    flare = told.get("flare")
+    mesh = Mesh(overhang)
     wheels = []
     for x, r in axles:
         tyre = round(0.61 * r)
-        wheels.append((x, r, r, tyre))
+        wheels.append((x + overhang, r, r, tyre))
         for sign in [-1, 1]:
             wheel(mesh, x, r, tyre, L, H, W, sign, floor)
+            if flare:
+                wheel_flare(mesh, flare, x - L / 2, r, floor * H, W, sign)
+    if "spare" in told:
+        spare_wheel(mesh, told["spare"], overhang, axles[0], L, H, W)
+    if "wing" in told:
+        rear_wing(mesh, told["wing"], told["deck"], L, H)
     pickup = row["body"] == "pickup"
     mid = tm[:, int(tm.shape[1] * 0.22) : int(tm.shape[1] * 0.76)].mean(1)
     rows = np.where(mid > 0.7)[0]
@@ -708,6 +809,11 @@ def build(row, sheet, path):
             width = half * (1 - blend) + cabin * blend
             width -= 0.022 * (1 - smoothstep(floor, 0.27, y))
             width *= np.where(y > 0.95, np.sqrt(np.clip((1 - y) / 0.05, 0, 1)), 1)
+            if flare:
+                # The doors stand in from the flares. The bumpers beyond the wheels do not.
+                hub, r = axles[face]
+                bumper = (direction * (hub - x * L) > r) & (y < flare.get("bumper", 0) / 100)
+                width = np.minimum(width, 1 - 2 * flare["out"] * np.where(bumper, 0.3, 1) / W)
             z *= width
             end = np.tile(
                 np.r_[np.ones(6), 0.98, 0.7, 0.09, 0, np.zeros(5)], (len(y), 1)
@@ -862,5 +968,7 @@ def build(row, sheet, path):
         plate_place(f_, limits, levels, floor, L, H, W, True, told["plates"][0]),
         plate_place(b_, limits, levels, floor, L, H, W, False, told["plates"][1]),
     ]
-    mesh.write(path, (L, H, W), wheels, atlas, plates)
+    if overhang:
+        plates = [(x + overhang / 2, y, lean) for x, y, lean in plates]
+    mesh.write(path, (L + overhang, H, W), wheels, atlas, plates)
     return mask

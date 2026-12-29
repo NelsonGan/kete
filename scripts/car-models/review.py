@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import io
+import json
 import os
 import struct
 import subprocess
@@ -21,7 +22,7 @@ from playwright.sync_api import sync_playwright
 from scipy import ndimage as nd
 
 JS = """
-async ([mesh,tex])=>{
+async ([mesh,tex,arches])=>{
 const image=new Image()
 image.src='data:image/webp;base64,'+tex
 await image.decode()
@@ -33,10 +34,12 @@ const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true})
 if(!gl)throw Error('No WebGL context')
 let car=create(gl,{...model,texture:image})
 // A crack is a hole in the body. Daylight between a mirror and its door is not one,
-// so the outlines that are checked for holes are drawn without the mirrors.
+// so the outlines that are checked for holes are drawn without the mirrors, or a cover
+// or wing made like them. Wheel-arch flares, all below `arches`, have to be sound.
 const kinds=new DataView(model.vertices.buffer,model.vertices.byteOffset)
+const under=i=>kinds.getInt16(i*16+2,true)<arches*10
 const body=[]
-for(let i=0;i<model.indices.length;i+=3)if(kinds.getUint8(model.indices[i]*16+9)!==4)body.push(...model.indices.slice(i,i+3))
+for(let i=0;i<model.indices.length;i+=3)if(kinds.getUint8(model.indices[i]*16+9)!==4||[0,1,2].every(j=>under(model.indices[i+j])))body.push(...model.indices.slice(i,i+3))
 try {
  const angles=[0,.85,-.85,Math.PI/2,-Math.PI/2]
  if (model.kind==='solid') for(let i=1;i<16;i++) if(i!==4&&i!==12)angles.push(i*Math.PI/8)
@@ -116,10 +119,70 @@ def check_open(side, opened, L, H):
         raise ValueError("seats missing")
 
 
-def validate(mesh, webp, views, bodies, mask, cycle, opened=None):
+def outline(mask, told):
+    """The side drawing with the spare wheel and the wing the builder adds to it."""
+    h, w = mask.shape
+    L, _, H = told["size"]
+    over = round(told.get("overhang", 0) / L * w)
+    mask = np.pad(mask, ((0, 0), (over, 0)))
+
+    def fill(x0, x1, y0, y1):
+        rows = slice(round((1 - y1 / H) * h), round((1 - y0 / H) * h))
+        mask[rows, over + round(x0 / L * w) : over + round(x1 / L * w)] = True
+
+    if spare := told.get("spare"):
+        y = spare["at"][1] / 100 * H
+        start = -told["overhang"]
+        fill(start, start + spare["deep"], y - spare["r"], y + spare["r"])
+    if wing := told.get("wing"):
+        x, y = wing["at"][0] / 100 * L, wing["at"][1] / 100 * H
+        fill(x - wing["chord"] / 2, x + wing["chord"] / 2, y - 24, y + 26)
+    return mask
+
+
+def check_parts(mesh, side, told):
+    """The overlap would forgive a missing spare wheel, wing or flare, so each is looked
+    for where its description puts it."""
+    count, _, length, height, width = struct.unpack_from("<5H", mesh, 6)
+    over = told.get("overhang", 0)
+    h, w = side.shape
+    row = lambda mm: int(h - mm / length * w)
+    column = lambda mm: int((mm + over) / length * w)
+    if spare := told.get("spare"):
+        y, r = spare["at"][1] / 100 * height, spare["r"]
+        behind = side[:, 2 : column(0) - 2]
+        if behind[row(y + 0.9 * r) : row(y - 0.9 * r)].mean() < 0.95:
+            raise ValueError("spare wheel missing")
+        if behind[: row(y + r) - 3].any() or behind[row(y - r) + 3 :].any():
+            raise ValueError("spare wheel out of place")
+    if wing := told.get("wing"):
+        x, y = wing["at"][0] / 100 * (length - over), wing["at"][1] / 100 * height
+        across = slice(column(x - 0.4 * wing["chord"]), column(x + 0.4 * wing["chord"]))
+        if side[row(y), across].mean() < 0.95:
+            raise ValueError("wing missing")
+        if side[row((y + told["deck"] / 100 * height) / 2), across].mean() > 0.8:
+            raise ValueError("no daylight under the wing")
+    if flare := told.get("flare"):
+        data = np.frombuffer(mesh, np.uint8, count * 16, 32).reshape(-1, 16)
+        x, y, z = (data[:, :6].copy().view("<i2") / 10).T
+        kind = data[:, 9]
+        doors = abs(z[(kind == 0) & (y > flare.get("bumper", 0) / 100 * height)]).max()
+        if doors > width / 2 - flare["out"] + 1:
+            raise ValueError("flares do not stand out")
+        for i in range(2):
+            hub, _, r, _ = struct.unpack_from("<4H", mesh, 16 + 8 * i)
+            near = (kind == 4) & (abs(x - hub + length / 2) < 0.8 * r) & (y > 2 * r)
+            for sign in (-1, 1):
+                if not np.any(near & (abs(z * sign - width / 2) < 1)):
+                    raise ValueError("flare missing")
+
+
+def validate(mesh, webp, views, bodies, mask, cycle, opened=None, told=None):
     if len(mesh) + len(webp) >= (300000 if cycle else 260000):
         raise ValueError("too large a file")
     side = crop(np.asarray(views[0])[:, :, 3] > 127)
+    if told:
+        mask = outline(mask, told)
     source = (
         cv2.resize(
             crop(mask).astype("float32"),
@@ -147,6 +210,8 @@ def validate(mesh, webp, views, bodies, mask, cycle, opened=None):
         raise ValueError(f"side overlap {iou:.4f}")
     if not cycle:
         check_wheels(mesh, side)
+    if told:
+        check_parts(mesh, side, told)
     if opened:
         length, height = struct.unpack_from("<2H", mesh, 10)
         check_open(side, opened, length, height)
@@ -178,6 +243,12 @@ def run(rows, root):
                     mask = motorcycle.make(spec, easel, row, sheet, path, Mesh())
                 else:
                     mask = build(row, sheet, path)
+                told = None
+                if not cycle and any(spec.get(part) for part in ("spare", "wing", "flare")):
+                    told = json.loads(sheet.with_suffix(".json").read_text())
+                flare = (told or {}).get("flare")
+                # Clear of a squared corner, and well under the mirrors.
+                arches = 2.1 * spec["tyre"] + flare["lip"] + 5 if flare else -1000
                 mesh, webp = [
                     path.with_suffix(ext).read_bytes() for ext in (".kcar", ".webp")
                 ]
@@ -187,10 +258,10 @@ def run(rows, root):
                         for data in shots
                     ]
                     for shots in page.evaluate(
-                        JS, [base64.b64encode(b).decode() for b in [mesh, webp]]
+                        JS, [*(base64.b64encode(b).decode() for b in [mesh, webp]), arches]
                     )
                 ]
-                validate(mesh, webp, views, bodies, mask, cycle, spec.get("open"))
+                validate(mesh, webp, views, bodies, mask, cycle, spec.get("open"), told)
                 made[name] = {
                     "look": name,
                     "version": hashlib.sha256(mesh + webp).hexdigest(),
