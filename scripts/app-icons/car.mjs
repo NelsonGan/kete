@@ -1,5 +1,6 @@
 // The back of a car with a P sticker and the name on its plate, as SVG. Everything
-// build.mjs writes is this one drawing, nearer or further away.
+// build.mjs writes is this one drawing, nearer or further away, except the 16 px favicon,
+// which build.mjs puts down by hand: change that with it.
 //
 // It is the small hatchback everyone in Malaysia learnt to drive in, with no badge and no
 // model name on it: keep it that way. It is drawn around the middle of the car, with the
