@@ -80,13 +80,14 @@ export function joinPage(code: string): Response {
 export const privacyPage = () =>
   page(
     'Kete: privacy',
-    `<h1>Privacy</h1><p>Last changed 28 December 2026. <a href="#ms">Bahasa Malaysia</a>, <a href="#zh">中文</a></p>
+    `<h1>Privacy</h1><p>Last changed 29 December 2026. <a href="#ms">Bahasa Malaysia</a>, <a href="#zh">中文</a></p>
 <div class="card">
 <h2>What Kete keeps</h2>
 <ul><li><b>Your sign-in:</b> your email address and name, from Apple, Google or the code we email you.</li>
 <li><b>What you log:</b> vehicles, number plates, fills, charges, service, tolls, washes, trips, and the names you give to drivers.</li>
 <li><b>What you attach:</b> photos of receipts and papers such as road tax or a licence.</li>
-<li><b>Whether you have Kete Pro.</b> Apple or Google takes the payment. We never see your card.</li></ul>
+<li><b>Whether you have Kete Pro.</b> Apple or Google takes the payment. We never see your card.</li>
+<li><b>What you write to us:</b> the name, email address and message you send with the contact form, which reach us as an email.</li></ul>
 <h2>Your location</h2>
 <p>Used only while the app is open, and only if you allow it. To find stations, chargers and the weather, your phone sends the square it is in, about 5 km across, never the exact spot. If you save a fill at a station, the station is saved with it.</p>
 <h2>Photos you scan</h2>
@@ -101,7 +102,8 @@ export const privacyPage = () =>
 <ul><li><b>Log masuk anda:</b> alamat e-mel dan nama, daripada Apple, Google atau kod yang kami e-mel.</li>
 <li><b>Apa yang anda rekod:</b> kenderaan, nombor plat, isian minyak, cas, servis, tol, cuci, perjalanan dan nama pemandu.</li>
 <li><b>Apa yang anda lampirkan:</b> gambar resit dan dokumen seperti cukai jalan atau lesen.</li>
-<li><b>Sama ada anda melanggan Kete Pro.</b> Bayaran dibuat kepada Apple atau Google. Kami tidak melihat kad anda.</li></ul>
+<li><b>Sama ada anda melanggan Kete Pro.</b> Bayaran dibuat kepada Apple atau Google. Kami tidak melihat kad anda.</li>
+<li><b>Apa yang anda tulis kepada kami:</b> nama, alamat e-mel dan mesej yang anda hantar melalui borang hubungi kami, yang sampai kepada kami sebagai e-mel.</li></ul>
 <h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca.</p>
 <h2>Gambar yang diimbas</h2><p>Gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Gambar yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
 <h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan ranap, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan.</p>
@@ -112,7 +114,8 @@ export const privacyPage = () =>
 <ul><li><b>您的登录：</b>电邮地址和名字，来自 Apple、Google 或我们电邮给您的验证码。</li>
 <li><b>您记录的内容：</b>车辆、车牌、打油、充电、保养、过路费、洗车、行程和司机的名字。</li>
 <li><b>您附上的内容：</b>收据的照片，以及路税、驾照等文件。</li>
-<li><b>您有没有订阅 Kete Pro。</b>付款由 Apple 或 Google 处理，我们看不到您的卡。</li></ul>
+<li><b>您有没有订阅 Kete Pro。</b>付款由 Apple 或 Google 处理，我们看不到您的卡。</li>
+<li><b>您写给我们的内容：</b>您用联系表格发送的名字、电邮地址和内容，会以电邮送到我们手上。</li></ul>
 <h2>您的位置</h2><p>只在应用打开时使用，而且要您允许。查找油站、充电站和天气时，手机只发送所在的约 5 公里方格，不是确切位置。如果您在某个油站保存打油记录，那个油站也会一起保存。</p>
 <h2>您扫描的照片</h2><p>油泵、里程表或收据的照片会发送到我们的服务器，由 Cloudflare 的 AI 模型，或经 OpenRouter 由 Anthropic 的模型读取。除非您把照片附在记录里，否则我们不会保存。您移除或删除的照片会在六个星期内清除。</p>
 <h2>还有谁能看到</h2><p>您邀请进车库的人能看到里面的一切。替我们处理资料的公司有 Cloudflare（服务器和储存）、RevenueCat（订阅）和 PostHog（应用的使用情况和故障，不含车牌、地点或金额）。我们不出售资料，也没有广告追踪。</p>

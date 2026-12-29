@@ -21,6 +21,11 @@
     "not_found_handling": "none",
     "run_worker_first": ["/", "/contact", "/contact/", "/en/*", "/ms/*", "/zh/*"]
   },
+  // Cloudflare Email Service, for the contact form. It can only write to us.
+  "send_email": [{ "name": "EMAIL", "allowed_destination_addresses": ["support@kete.my"] }],
+  "ratelimits": [
+    { "name": "CONTACT_LIMITER", "namespace_id": "3105", "simple": { "limit": 5, "period": 60 } }
+  ],
   // Prices, the two documents and the 3D drawings come from here.
   "services": [{ "binding": "API", "service": "kete-api" }]
 }

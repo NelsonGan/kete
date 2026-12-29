@@ -25,8 +25,14 @@ function env(reply: () => Response) {
       return make()
     },
   })
-  const it: Env = { API: answer('api', reply), ASSETS: answer('file', () => new Response('file')) }
-  return { it, asked }
+  const sent: unknown[] = []
+  const it: Env = {
+    API: answer('api', reply),
+    ASSETS: answer('file', () => new Response('file')),
+    EMAIL: { send: async (email) => sent.push(email) },
+    CONTACT_LIMITER: { limit: async () => ({ success: true }) },
+  }
+  return { it, asked, sent }
 }
 const get = (path: string, headers = {}) => new Request(`https://kete.my${path}`, { headers })
 
@@ -120,4 +126,32 @@ test('a missing file is a 404 that nobody keeps', async () => {
   assert.equal(reply.headers.get('cache-control'), 'no-store')
   assert.equal(reply.headers.get('etag'), null)
   assert.match(await reply.text(), /no page here/)
+})
+
+test('the contact form is emailed once, and says when it was not', async () => {
+  const typed = { name: 'Aina', email: 'aina@example.test', message: 'Hello', company: '' }
+  const post = (body: unknown, type = 'application/json') =>
+    new Request('https://kete.my/contact', {
+      method: 'POST',
+      headers: { 'content-type': type },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    })
+  const { it, sent } = env(() => new Response())
+  const status = async (request: Request) => (await worker.fetch(request, it)).status
+  assert.equal(await status(post(typed)), 204)
+  assert.equal(sent.length, 1)
+  // A program is told that it worked. Nothing is sent for it, or for a bad request.
+  assert.equal(await status(post({ ...typed, company: 'Acme' })), 204)
+  assert.equal(await status(post({ ...typed, email: 'aina' })), 400)
+  assert.equal(await status(post('{')), 400)
+  assert.equal(await status(post('null')), 400)
+  assert.equal(await status(post(typed, 'text/plain')), 415)
+  it.CONTACT_LIMITER.limit = async () => ({ success: false })
+  assert.equal(await status(post(typed)), 429)
+  it.CONTACT_LIMITER.limit = async () => ({ success: true })
+  assert.equal(sent.length, 1)
+  it.EMAIL.send = async () => {
+    throw new Error('down')
+  }
+  assert.equal(await status(post(typed)), 502)
 })

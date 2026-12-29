@@ -1,9 +1,11 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
+import { readMessage, supportEmail } from './message.ts'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
  * kete.my is files. The Worker sends www to the address without it, picks a language at
- * `/`, and passes on what the API Worker has: prices, the two documents, the drawings.
+ * `/`, passes on what the API Worker has: prices, the two documents, the drawings, and
+ * emails us what is sent with the contact form.
  */
 interface Fetcher {
   fetch(request: Request): Promise<Response>
@@ -11,6 +13,9 @@ interface Fetcher {
 export interface Env {
   ASSETS: Fetcher
   API: Fetcher
+  EMAIL: { send(email: ReturnType<typeof supportEmail>): Promise<unknown> }
+  /** Messages from one address on the network, per minute. */
+  CONTACT_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
 
 /** What the page asks for: this week's prices and the rates it works with. */
@@ -97,6 +102,38 @@ async function prices(request: Request, env: Env): Promise<Response> {
   return Response.json(rates, { headers: { 'cache-control': 'public, max-age=900' } })
 }
 
+/** More than the longest message there can be, in the characters that take the most room. */
+const LONGEST = 40_000
+
+/** Emails a message to us and keeps no copy. */
+async function contact(request: Request, env: Env): Promise<Response> {
+  const answer = (status: number) =>
+    new Response(null, { status, headers: { 'cache-control': 'no-store' } })
+  // Another site cannot send JSON here without asking first, and nothing says yes to it.
+  if (!request.headers.get('content-type')?.startsWith('application/json')) return answer(415)
+  const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  if (!(await env.CONTACT_LIMITER.limit({ key })).success) return answer(429)
+  if (Number(request.headers.get('content-length') ?? 0) > LONGEST) return answer(413)
+  let body: Record<string, unknown> | null = null
+  try {
+    body = await request.json()
+  } catch {
+    return answer(400)
+  }
+  // Nobody sees this field, so only a program fills it in. It is told that it worked.
+  if (body?.company) return answer(204)
+  const message = readMessage(body)
+  if (!message) return answer(400)
+  try {
+    await env.EMAIL.send(supportEmail(message))
+  } catch (error) {
+    // The reason only: what was written is not for the logs.
+    console.error('[kete-web] contact form', (error as { code?: string })?.code ?? 'failed')
+    return answer(502)
+  }
+  return answer(204)
+}
+
 /**
  * Never kept. While a deploy spreads, a script can be asked for where it has not arrived
  * yet, and files under a hash are otherwise kept for a year.
@@ -111,9 +148,10 @@ async function missing(url: URL, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url)
+    if (request.method === 'POST' && url.pathname === '/contact') return contact(request, env)
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
-    const url = new URL(request.url)
     if (url.hostname.startsWith('www.'))
       return Response.redirect(`${ORIGIN}${url.pathname}${url.search}`, 301)
     // Neither has a page of its own: they lead to the visitor's language.

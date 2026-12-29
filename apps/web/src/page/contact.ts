@@ -1,5 +1,6 @@
 import { DISCORD_INVITE } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
+import { LIMITS } from '../message.ts'
 import { type Language, NAMES, SUPPORT } from '../site.ts'
 import { foot, head, linked, top } from './frame.ts'
 import type { Assets } from './page.ts'
@@ -8,9 +9,8 @@ import { attribute, DISCORD } from './parts.ts'
 const PATH = 'contact/'
 
 /**
- * The contact form. It fills in an email in the visitor's own mail app, as Money2Time's
- * and RiceCal's do, so the site receives and keeps nothing. The button waits for the
- * script; without one, the address beside it still works.
+ * The contact form. The Worker emails what is sent to us and keeps no copy. The button
+ * waits for the script; without one, the address beside it still works.
  */
 export function contactPage(
   language: Language,
@@ -33,11 +33,12 @@ ${top(language, copy, assets, PATH)}
 <div class="wrap"><h1>${w.title}</h1><p class="lede">${w.lede}</p></div>
 </div>
 <main id="main" tabindex="-1" class="wrap write">
-<form data-to="${SUPPORT}" data-subject="Kete">
-<label>${w.name}<input name="name" type="text" autocomplete="name" maxlength="80" required></label>
-<label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="160" required></label>
-<label class="wide">${w.message}<textarea name="message" rows="7" maxlength="3000" placeholder="${attribute(w.placeholder)}" required></textarea></label>
-<div class="wide"><button type="submit" disabled>${w.send}</button><p class="opened" role="status" data-opened="${attribute(linked(w.opened, mail))}"></p></div>
+<form>
+<label>${w.name}<input name="name" type="text" autocomplete="name" maxlength="${LIMITS.name}" required></label>
+<label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="${LIMITS.email}" required></label>
+<label class="wide">${w.message}<textarea name="message" rows="7" maxlength="${LIMITS.message}" placeholder="${attribute(w.placeholder)}" required></textarea></label>
+<label class="trap" aria-hidden="true">Company<input name="company" type="text" tabindex="-1" autocomplete="off"></label>
+<div class="wide"><button type="submit" disabled>${w.send}</button><p class="told" role="status" data-sending="${attribute(w.sending)}" data-sent="${attribute(w.sent)}" data-failed="${attribute(linked(w.failed, mail))}"></p></div>
 </form>
 <aside>
 <h2>${w.mail}</h2><p><a href="${mail}">${SUPPORT}</a></p>
