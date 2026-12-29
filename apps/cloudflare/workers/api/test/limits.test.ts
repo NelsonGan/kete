@@ -13,11 +13,12 @@ const DAY = 86_400_000
 const EMAIL = 'somebody@example.test'
 
 /** A world with a mailer, where each request comes from a network of its own. */
-function mailing(t: Parameters<typeof world>[0]) {
+function mailing(t: Parameters<typeof world>[0], refuse?: () => Promise<never>) {
   const codes: string[] = []
   const w = world(t, {
     EMAIL: {
       send: async (m: { text: string }) => {
+        await refuse?.()
         codes.push(/(\d{6})/.exec(m.text)?.[1] ?? '')
       },
     } as unknown as SendEmail,
@@ -88,6 +89,25 @@ test('a request for a code that is refused is not counted', async (t) => {
   const w = mailing(t)
   assert.equal((await w.ask('not-an-address')).status, 400)
   assert.equal(w.used('code_sent'), 0)
+})
+
+test('a code the mailer refused is not counted', async (t) => {
+  const w = mailing(t, async () => Promise.reject(new Error('mailer down')))
+  await w.ask()
+  assert.equal(w.used('code_sent'), 0)
+})
+
+test('only a code that was compared and was wrong counts', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 29, 2) })
+  const w = mailing(t)
+  await w.ask()
+  for (let i = 0; i < 5; i += 1) await w.enter(w.wrong())
+  assert.equal(w.used('code_failed'), 5)
+  assert.equal((await w.enter(w.codes.at(-1) as string)).status, 403)
+  await w.ask()
+  t.mock.timers.tick(11 * 60_000)
+  assert.equal((await w.enter(w.codes.at(-1) as string)).status, 400)
+  assert.equal(w.used('code_failed'), 5)
 })
 
 test('no address is kept beside its counts', async (t) => {
@@ -166,10 +186,10 @@ test('an answer that cannot be read is a miss, and counts once the free ones are
   const scan = () => w.call('POST', '/v1/scan', { token, body: JPEG })
   for (let i = 0; i < FREE_MISSES; i += 1) {
     const { status, body } = await scan()
-    assert.deepEqual([status, body.error], [503, 'reader_unavailable'])
+    assert.deepEqual([status, body.result.kind, body.scans.used], [200, 'unclear', 0])
   }
   assert.deepEqual(scans(w), { scan: 0, scan_miss: FREE_MISSES })
-  await scan()
+  assert.equal((await scan()).body.scans.used, 1)
   assert.deepEqual(scans(w), { scan: 1, scan_miss: FREE_MISSES + 1 })
 })
 
@@ -181,7 +201,7 @@ test('one reader answering is a miss even when the other is down', async (t) => 
   const { token } = await w.signIn()
   globalThis.fetch = async () =>
     Response.json({ choices: [{ message: { content: 'A petrol pump.' } }] })
-  assert.equal((await w.call('POST', '/v1/scan', { token, body: JPEG })).status, 503)
+  assert.equal((await w.call('POST', '/v1/scan', { token, body: JPEG })).status, 200)
   assert.deepEqual(scans(w), { scan: 0, scan_miss: 1 })
 })
 
@@ -192,7 +212,14 @@ test('a photo no model answered about is never counted', async (t) => {
   })
   const { token } = await w.signIn()
   // A provider can report its own failure with a 200.
-  globalThis.fetch = async () => Response.json({ error: { message: 'busy' } })
+  const failures = [
+    { error: { message: 'busy' } },
+    { response: null },
+    { choices: [{ error: { code: 502 }, message: { content: '' } }] },
+    { choices: [{ message: { content: null } }] },
+  ]
+  let next = 0
+  globalThis.fetch = async () => Response.json(failures[next++ % failures.length])
   for (let i = 0; i <= FREE_MISSES; i += 1)
     assert.equal((await w.call('POST', '/v1/scan', { token, body: JPEG })).status, 503)
   assert.deepEqual(scans(w), { scan: 0 })

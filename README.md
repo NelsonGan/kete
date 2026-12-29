@@ -282,8 +282,8 @@ Three ways, none with a password: Apple, Google, and a code by email. The app as
 | Apple | The Sign in with Apple capability on the App ID. The `APPLE_*` secrets revoke tokens on deletion |
 
 An address can be sent 10 codes and enter 20 wrong ones in a Malaysian day, across
-all its codes. A sign-in that works is not counted, nor is a request for a code that is
-refused. Reviewers are never mailed, so only their wrong codes count. The counts are in D1
+all its codes. Only a code that was mailed counts as sent, and only one that was compared
+and did not match counts as wrong. Reviewers are never mailed, so only their wrong codes count. The counts are in D1
 under a keyed hash of the address, and the daily cleanup clears earlier days. Past
 either limit the answer is `429 slow_down`, as it is for the limits per minute. Limits
 by network count an IPv6 /64 as one.

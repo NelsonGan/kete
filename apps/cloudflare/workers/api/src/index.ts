@@ -1,6 +1,6 @@
 import { accountInfo, deleteAccount, updateAccount } from './account.ts'
 import { keepAppleToken } from './apple.ts'
-import { canMail, getAuth, isReviewer } from './auth.ts'
+import { canMail, getAuth, isReviewer, mailed } from './auth.ts'
 import { proUsers, refreshIfStale, refreshSubscription, revenueCatWebhook } from './billing.ts'
 import type { Env } from './env.ts'
 import {
@@ -231,6 +231,16 @@ async function limitIp(env: Env, request: Request): Promise<void> {
   }
 }
 
+/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+async function refusedCode(response: Response): Promise<boolean> {
+  if (response.status !== 400) return false
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: unknown } | null
+  return body?.code === 'INVALID_OTP'
+}
+
 /** What has to be true before Better Auth sees a request. */
 async function auth(request: Request, env: Env, path: string): Promise<Response> {
   if (AUTH_ROUTES[path] !== request.method) throw new HttpError(404, 'not_found')
@@ -248,7 +258,7 @@ async function auth(request: Request, env: Env, path: string): Promise<Response>
     if (isReviewer(env, email)) return getAuth(env).handler(request)
     const giveBack = await takeDaily(env, 'code_sent', email)
     const response = await getAuth(env).handler(request)
-    if (!response.ok) await giveBack()
+    if (!mailed.has(request)) await giveBack()
     return response
   }
   if (path === ENTER_CODE) {
@@ -260,7 +270,7 @@ async function auth(request: Request, env: Env, path: string): Promise<Response>
     // so only wrong codes count, however many arrive together.
     const giveBack = await takeDaily(env, 'code_failed', body.email.trim().toLowerCase())
     const response = await getAuth(env).handler(request)
-    if (response.status !== 400 && response.status !== 403) await giveBack()
+    if (!(await refusedCode(response))) await giveBack()
     return response
   }
   return getAuth(env).handler(request)

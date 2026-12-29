@@ -1,5 +1,5 @@
 import { careJobs } from '@kete/data'
-import { dateOf, normaliseScan, type ScanResult } from '@kete/shared'
+import { dateOf, EMPTY_SCAN, normaliseScan, type ScanResult } from '@kete/shared'
 import { returnScan, takeScan, type Usage } from './billing.ts'
 import type { Env } from './env.ts'
 import { HttpError, readBytes, sniffMime } from './http.ts'
@@ -37,16 +37,19 @@ kind; amount_rm (the total paid, after discounts and tax); litres; price_per_lit
 Numbers are plain JSON numbers without RM, commas or units.`
 
 interface ChatResult {
-  choices?: { message?: { content?: unknown } }[]
+  error?: unknown
+  choices?: { error?: unknown; message?: { content?: unknown } }[]
   response?: unknown
 }
 
 const textOf = (result: ChatResult | null): string => {
-  const message = result?.choices?.[0]?.message
-  if (!message && result?.response === undefined) throw new Error('no answer')
-  const content = message?.content ?? result?.response
-  if (typeof content === 'string') return content
-  return content && typeof content === 'object' ? JSON.stringify(content) : ''
+  const choice = result?.choices?.[0]
+  const content = choice?.message?.content ?? result?.response
+  // A provider can report its own failure with a 200.
+  if (result?.error || choice?.error || content === undefined || content === null) {
+    throw new Error('no answer')
+  }
+  return typeof content === 'string' ? content : JSON.stringify(content)
 }
 
 /** The JSON object in an answer, with or without words or a code fence around it. */
@@ -139,12 +142,8 @@ async function askWorkersAi(env: Env, image: string, today: string): Promise<str
   }
 }
 
-/** `result` is null when nothing could be made of the photo, `answered` when a model did reply. */
-async function readPhoto(
-  env: Env,
-  bytes: Uint8Array,
-  mime: string,
-): Promise<{ result: ScanResult | null; answered: boolean }> {
+/** An answer nobody can use is an unclear photo. Only when no model answered does this fail. */
+async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<ScanResult> {
   const image = `data:${mime};base64,${toBase64(bytes)}`
   const today = dateOf(Date.now())
   const readers = [
@@ -159,13 +158,14 @@ async function readPhoto(
       const raw = parseAnswer(text)
       if (raw === null) throw new Error('no JSON in the answer')
       // "I cannot read this" is an answer. Only a reader that fails is asked round.
-      return { result: normaliseScan(raw), answered }
+      return normaliseScan(raw)
     } catch (error) {
       // Never the answer itself: it can hold somebody's name or plate.
       console.error('[kete-api] photo reader failed', error instanceof Error ? error.message : '?')
     }
   }
-  return { result: null, answered }
+  if (answered) return { ...EMPTY_SCAN }
+  throw new HttpError(503, 'reader_unavailable')
 }
 
 export async function scan(
@@ -180,11 +180,12 @@ export async function scan(
   const mime = sniffMime(bytes)
   if (!mime?.startsWith('image/')) throw new HttpError(415, 'unsupported_type')
   const { period, ...scans } = await takeScan(env, user)
-  const { result, answered } = await readPhoto(env, bytes, mime)
-  if (!result) {
-    // An answer nobody can use is a miss, like an unclear photo. An outage is free.
-    await returnScan(env, user, period, answered)
-    throw new HttpError(503, 'reader_unavailable')
+  let result: ScanResult
+  try {
+    result = await readPhoto(env, bytes, mime)
+  } catch (error) {
+    await returnScan(env, user, period, false)
+    throw error
   }
   if (result.kind === 'unclear' && (await returnScan(env, user, period, true))) scans.used -= 1
   return { result, scans }
