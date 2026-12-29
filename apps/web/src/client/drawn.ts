@@ -12,3 +12,31 @@ export function drawnCars(): Promise<Record<string, string>> {
   })
   return index
 }
+
+/**
+ * Keeps an answer that comes late off the page. Only the last choice is `current`, even
+ * after A, B, A, and reasons to fetch one drawing that overlap fetch it once.
+ */
+export function drawingChanges<T>() {
+  let revision = 0
+  let last = ''
+  let pending: { look: string; done: Promise<T> } | null = null
+  /** `choice` is the look and all else that was chosen with it. Asking again is no change. */
+  return (look: string, choice: string) => {
+    if (choice !== last) revision += 1
+    last = choice
+    const mine = revision
+    return {
+      current: () => mine === revision,
+      async load(start: () => Promise<T>) {
+        if (pending?.look !== look) pending = { look, done: start() }
+        const { done } = pending
+        try {
+          return await done
+        } finally {
+          if (pending?.done === done) pending = null
+        }
+      },
+    }
+  }
+}

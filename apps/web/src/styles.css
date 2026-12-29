@@ -326,7 +326,9 @@ h1 {
   --n: clamp(76px, 22vw, 112px);
 }
 .tag {
-  display: inline-flex;
+  /* The EV plate has a different baseline. Keep it out of the line above the dial. */
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 12px;
   cursor: text;
@@ -534,6 +536,7 @@ h1 {
   pointer-events: none;
 }
 .goes {
+  min-height: 3em;
   margin-top: 14px;
   color: var(--p-ink2);
   font-size: 15.5px;
@@ -1445,6 +1448,9 @@ h1:lang(zh) {
   .rig {
     align-self: end;
     padding: 24px;
+    /* Room for each row that is out of the way, or the dial beside it would lose its place:
+       a legend and its margin, the strip and the gap. */
+    margin-bottom: calc(var(--missing, 0) * (1.5em + 78px));
   }
   h1 {
     font-size: clamp(50px, 5.2vw, 76px);
