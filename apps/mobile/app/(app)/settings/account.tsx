@@ -17,8 +17,12 @@ export default function Account() {
   const waiting = useSyncStatus().waiting + photos.waiting
   const [busy, setBusy] = useState(false)
   const copy = async () => {
-    await Clipboard.setStringAsync(email)
-    toast({ title: t('copied') })
+    try {
+      await Clipboard.setStringAsync(email)
+      toast({ title: t('copied') })
+    } catch {
+      toast({ title: t('somethingWrong'), icon: 'warning-circle-fill' })
+    }
   }
   const leave = async () => {
     setBusy(true)

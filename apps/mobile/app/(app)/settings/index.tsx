@@ -47,7 +47,14 @@ export default function Settings() {
     )
   }
   const row = (icon: IconName, title: string, detail: string | null, onPress: () => void) => (
-    <Row start={<Tile icon={icon} />} title={title} detail={detail} chevron onPress={onPress} />
+    <Row
+      start={<Tile icon={icon} />}
+      title={title}
+      titleLines={2}
+      detail={detail}
+      chevron
+      onPress={onPress}
+    />
   )
   return (
     <Screen bar={<TopBar title={t('settings.title')} />} className="gap-4">

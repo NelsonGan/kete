@@ -83,6 +83,7 @@ export default function Scan() {
       if (!open.current || !authHeader().authorization) return
       const { result } = await scan.mutateAsync(bytes)
       track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
+      if (!open.current) return
       if (result.kind === 'unclear') {
         haptic.warn()
         setProblem('unclear')
@@ -91,6 +92,7 @@ export default function Scan() {
         setRead(result)
       }
     } catch (error) {
+      if (!open.current) return
       haptic.warn()
       const api = error instanceof ApiError ? error : null
       const why = api?.offline ? 'offline' : api?.status === 402 ? 'limit' : 'failed'

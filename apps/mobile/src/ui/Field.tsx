@@ -141,9 +141,7 @@ export function ReadField({
         <Text variant="caption" tone="ink3">
           {label}
         </Text>
-        <Text variant="label" numberOfLines={2}>
-          {value}
-        </Text>
+        <Text variant="label">{value}</Text>
       </View>
       {end}
     </Frame>
