@@ -151,7 +151,8 @@ function dialOf(vehicle: Vehicle, gauge: Gauge, words: WidgetWords): WidgetDial 
   const { label, line } = words.gauge(kind, value)
   return {
     label,
-    value,
+    // Always worked out, never read off anything.
+    value: `~${value}`,
     unit,
     fraction: Math.max(0, Math.min(1, gauge.value)),
     line,

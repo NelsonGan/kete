@@ -55,7 +55,7 @@ export const more = {
     fuelCost: '行车成本',
     senKm: '每公里 {{sen}} 仙',
     subsidy: '津贴省下',
-    quotaLeft: 'BUDI 剩余，约',
+    quotaLeft: 'BUDI 剩余',
     needFull: '连续两次打满并填上里程表，这里就会显示 km/L。',
     needOdo: '下次填上里程表，这里就会显示 km/L。',
     missing: '之前好像漏记了一次打油，所以这次不算进平均。',
@@ -74,12 +74,10 @@ export const more = {
   logbook: {
     everything: '全部',
     empty: '还没有记录',
-    emptyDetail: '您的记录会显示在这里。',
     searchPlaceholder: '地点、项目或备注',
     noMatch: '找不到',
     bestTank: '今年最省油的一箱',
     missing: '之前漏记了一次打油',
-    guess: '约',
     export: '导出成表格',
   },
 
@@ -155,7 +153,7 @@ export const more = {
 
   garage: {
     title: '车库',
-    quotaLeft: 'BUDI 剩余，约',
+    quotaLeft: 'BUDI 剩余',
     glovebox: '证件夹',
     gloveboxDetail: '各种文件，没网络也能看',
     washDetail: '晴天和洗车记录',
@@ -167,7 +165,6 @@ export const more = {
     yearDetail: '四张可分享的卡片',
     sold: '已卖',
     empty: '添加第一辆车',
-    emptyDetail: '有车牌就可以开始。',
     addFirst: '添加车辆',
     noneFits: '您的车辆都不能记录这项',
     claimsDetail: '里程和过路费，做成 PDF',
@@ -218,7 +215,7 @@ export const more = {
     ask: '还剩多少？',
     askDetail: '填上 TNG eWallet、Setel 或其他应用显示的余额。',
     missing: '配额少了',
-    missingDetail: 'MyKad 的用量比您记录的多。最好在{{day}}之前弄清楚。',
+    missingDetail: 'MyKad 的用量比您记录的多。',
     youLogged: '您记录了',
     mykadSays: 'MyKad 显示用了',
     forgot: '漏记了一次打油？',
@@ -292,9 +289,8 @@ export const more = {
     track: '提醒其他项目',
     nothing: '没有提醒项目',
     nothingDetail: '选择要提醒您的项目。',
-    guess: '从您添加那天开始算',
     lastDone: '上次',
-    lastAsk: '上次是什么时候做的？',
+    notSet: '还没填',
     notSure: '不确定',
     monthsAgo_other: '{{count}} 个月前',
     thisMonth: '这个月',
@@ -358,7 +354,6 @@ export const more = {
     insurer: '保险公司',
     noDate: '填上日期',
     needsInsurance: '先买保险，才能更新路税。',
-    noSticker: '挡风镜不必再贴路税贴纸。',
     official: '请到 JPJ 或授权代理更新。Kete 不会替您更新。',
   },
 
@@ -423,7 +418,7 @@ export const more = {
     sellingDetail: '把保养记录做成 PDF',
     sharePdf: '分享 PDF',
     done: '做过的项目',
-    recorded: '由车主在 Kete 记录。标有“约”的里程是估计。',
+    recorded: '由车主在 Kete 记录。标有“~”的里程是估计。',
     records_other: '{{count}} 项记录',
     latest: '这是 {{count}} 项中最近的 {{shown}} 项，PDF 里有全部。',
     empty: '多记几项，这里就会显示每公里花多少。',
@@ -570,7 +565,7 @@ export const more = {
     tell: '到 {{percent}}% 通知我',
     telling: '到 {{percent}}% 会通知您',
     unplug: '拔掉了，保存',
-    guess: '根据车子平时的充电速度计算，以充电器的画面为准。',
+    guess: '估计',
     start: '开始',
     startTitle: '插上了吗？',
     power: '充电器功率',
@@ -673,7 +668,6 @@ export const more = {
     terms: '使用条款',
     signOut: '登出',
     signOutTitle: '要登出吗？',
-    signOutDetail: '所有内容都会留在您的账号里。',
     photosStuck_other: '{{count}} 张照片没有发送成功',
     signOutWaiting_other: '还有 {{count}} 项更改没有发送，登出后会消失。',
     delete: '删除我的账号',
@@ -859,7 +853,6 @@ export const more = {
     quotaDetail: '上个月花费和新的 BUDI95 配额',
     odometer: '查看里程表',
     odometerDetail: '如果里程一直是估计，每月一次',
-    calm: '每天最多一次，晚上不打扰。',
   },
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
@@ -884,10 +877,10 @@ export const more = {
 
   /** On the home screen and the lock screen, where there is no room for a sentence. */
   widgets: {
-    quota: 'BUDI95 剩余，约',
-    diesel: 'BUDI 柴油，约',
-    battery: '电池，约',
-    range: '油箱里，约',
+    quota: 'BUDI95 剩余',
+    diesel: 'BUDI 柴油剩余',
+    battery: '电池',
+    range: '油箱里',
     line: {
       quota: 'BUDI95 约 {{value}} L',
       diesel: 'BUDI 柴油约 {{value}} L',
@@ -895,7 +888,7 @@ export const more = {
       range: '油箱里约 {{value}} km',
     },
     resetsIn: '{{days}}后重新计算',
-    aboutKm: '约 {{km}} km',
+    aboutKm: '~{{km}} km',
     expired: '已过期',
     groups: {
       fuel: '汽油',

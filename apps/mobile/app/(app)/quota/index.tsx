@@ -76,13 +76,19 @@ function Quota({ person }: { person: Person }) {
 
   // One tick is five litres.
   const total = Math.max(20, Math.min(70, Math.round(quota.quotaMl / PER_TICK)))
+  const left = formatLitres(Math.round(quota.leftMl / 1000) * 1000)
   const matches = quota.checkedAt !== null && Math.abs(quota.unexplainedMl) <= QUOTA_TOLERANCE_ML
   return (
     <>
       <View className="gap-2.5 px-1 pt-1">
         <View className="flex-row items-end gap-1.5">
           {/* Worked out from what was logged, so it is never shown as exact. */}
-          <Num variant="large" value={`~${formatLitres(Math.round(quota.leftMl / 1000) * 1000)}`} />
+          <Num
+            variant="large"
+            before="~"
+            value={left}
+            accessibilityLabel={`${t('about')} ${left}`}
+          />
           <Text
             variant="heading"
             tone="ink3"

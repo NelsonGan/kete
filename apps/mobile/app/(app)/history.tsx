@@ -30,13 +30,13 @@ function History({ vehicle }: { vehicle: Vehicle }) {
   )
   const km = entryOdometer(vehicle, readings)
   const distance = (e: EntryOf<'care'>) =>
-    `${e.odo_km === null || e.odo_source === 'guess' ? `${t('logbook.guess')} ` : ''}${formatKm(km(e))} km`
+    `${e.odo_km === null || e.odo_source === 'guess' ? '~' : ''}${formatKm(km(e))} km`
   const share = () => {
     const html = historyHtml({
       plate: vehicle.plate,
       vehicle: [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' '),
       facts: [
-        [t('log.odometer'), `${odo.exact ? '' : `${t('logbook.guess')} `}${formatKm(odo.km)} km`],
+        [t('log.odometer'), `${odo.exact ? '' : '~'}${formatKm(odo.km)} km`],
         [longDate(today()), t('cost.records', { count: services.length })],
       ],
       services: services.map((e) => ({
@@ -76,7 +76,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
               {[vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' ')}
             </Text>
             <Text variant="scale" tone="paper-ink2" style={{ fontSize: 15, lineHeight: 21 }}>
-              {`${odo.exact ? '' : `${t('logbook.guess')} `}${formatKm(odo.km)} km, ${longDate(today())}`}
+              {`${odo.exact ? '' : '~'}${formatKm(odo.km)} km, ${longDate(today())}`}
             </Text>
             {services.slice(0, SHOWN).map((e) => {
               return (

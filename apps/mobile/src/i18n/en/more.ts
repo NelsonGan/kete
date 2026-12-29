@@ -57,7 +57,7 @@ export const more = {
     fuelCost: 'Cost to drive',
     senKm: '{{sen}} sen a km',
     subsidy: 'Saved by subsidy',
-    quotaLeft: 'BUDI left, about',
+    quotaLeft: 'BUDI left',
     needFull: 'Fill the tank and add the odometer twice in a row to see your km/L here.',
     needOdo: 'Add the odometer next time to see your km/L here.',
     missing: 'A fill looks missing before this one, so it is left out of your average.',
@@ -76,12 +76,10 @@ export const more = {
   logbook: {
     everything: 'Everything',
     empty: 'Nothing here yet',
-    emptyDetail: 'What you log shows up here.',
     searchPlaceholder: 'Place, job or note',
     noMatch: 'Nothing matches',
     bestTank: 'Best tank this year',
     missing: 'A fill is missing before this',
-    guess: 'about',
     export: 'Export as a spreadsheet',
   },
 
@@ -161,7 +159,7 @@ export const more = {
 
   garage: {
     title: 'Garage',
-    quotaLeft: 'BUDI left, about',
+    quotaLeft: 'BUDI left',
     glovebox: 'Glovebox',
     gloveboxDetail: 'Documents, even offline',
     washDetail: 'Dry days and past washes',
@@ -173,7 +171,6 @@ export const more = {
     yearDetail: 'Four cards to share',
     sold: 'Sold',
     empty: 'Add your first vehicle',
-    emptyDetail: 'The plate is enough to start.',
     addFirst: 'Add a vehicle',
     noneFits: 'None of your vehicles can log this',
     claimsDetail: 'Mileage and toll, as a PDF',
@@ -225,8 +222,7 @@ export const more = {
     ask: 'How much is left?',
     askDetail: 'Type the balance TNG eWallet, Setel or another app shows.',
     missing: 'Missing from your quota',
-    missingDetail:
-      'Your MyKad shows more petrol than you logged. Worth sorting out before {{day}}.',
+    missingDetail: 'Your MyKad shows more petrol than you logged.',
     youLogged: 'You logged',
     mykadSays: 'MyKad says you used',
     forgot: 'Forgot to log a fill?',
@@ -300,9 +296,8 @@ export const more = {
     track: 'Track another part',
     nothing: 'Nothing tracked yet',
     nothingDetail: 'Pick what to be reminded of.',
-    guess: 'Counting from the day you added it',
     lastDone: 'Last done',
-    lastAsk: 'When was it last done?',
+    notSet: 'Not set',
     notSure: 'Not sure',
     monthsAgo_one: '{{count}} month ago',
     monthsAgo_other: '{{count}} months ago',
@@ -369,7 +364,6 @@ export const more = {
     insurer: 'Insurer',
     noDate: 'Add the date',
     needsInsurance: 'Insurance comes first. Road tax needs it.',
-    noSticker: 'The windscreen sticker is no longer needed.',
     official: 'Renew with JPJ or an authorised agent. Kete does not renew it for you.',
   },
 
@@ -442,7 +436,7 @@ export const more = {
     sellingDetail: 'Its service history as a PDF',
     sharePdf: 'Share as PDF',
     done: 'What was done',
-    recorded: 'Recorded by its owner in Kete. A distance marked “about” is an estimate.',
+    recorded: 'Recorded by its owner in Kete. A distance marked “~” is an estimate.',
     records_one: '{{count}} record',
     records_other: '{{count}} records',
     latest: 'The latest {{shown}} of {{count}}. The PDF has them all.',
@@ -594,7 +588,7 @@ export const more = {
     tell: 'Tell me at {{percent}}%',
     telling: 'We will tell you at {{percent}}%',
     unplug: 'Unplugged. Save it',
-    guess: 'Worked out from your car’s usual curve. The charger’s own screen is right.',
+    guess: 'Estimate',
     start: 'Start',
     startTitle: 'Plugged in?',
     power: 'Charger power',
@@ -699,7 +693,6 @@ export const more = {
     terms: 'Terms',
     signOut: 'Sign out',
     signOutTitle: 'Sign out?',
-    signOutDetail: 'Everything stays in your account.',
     photosStuck_one: '{{count}} photo did not send',
     photosStuck_other: '{{count}} photos did not send',
     signOutWaiting_one: '{{count}} change has not been sent yet and will be lost.',
@@ -890,7 +883,6 @@ export const more = {
     quotaDetail: 'Last month and your new BUDI95 quota',
     odometer: 'Odometer check',
     odometerDetail: 'Once a month, if it has been a guess',
-    calm: 'At most one a day, never at night.',
   },
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
@@ -915,10 +907,10 @@ export const more = {
 
   /** On the home screen and the lock screen, where there is no room for a sentence. */
   widgets: {
-    quota: 'BUDI95 left, about',
-    diesel: 'BUDI diesel, about',
-    battery: 'Battery, about',
-    range: 'In the tank, about',
+    quota: 'BUDI95 left',
+    diesel: 'BUDI diesel left',
+    battery: 'Battery',
+    range: 'In the tank',
     line: {
       quota: 'BUDI95 about {{value}} L',
       diesel: 'BUDI diesel about {{value}} L',
@@ -926,7 +918,7 @@ export const more = {
       range: 'About {{value}} km in the tank',
     },
     resetsIn: 'resets in {{days}}',
-    aboutKm: 'about {{km}} km',
+    aboutKm: '~{{km}} km',
     expired: 'Expired',
     groups: {
       fuel: 'Fuel',

@@ -235,13 +235,13 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       {quota && detail.budi_ml > 0 ? (
         <PaperLine
           title={t('receipt.quotaLeft')}
-          value={`${formatLitres(Math.round(quota.leftMl / 1000) * 1000)} L`}
+          value={`~${formatLitres(Math.round(quota.leftMl / 1000) * 1000)} L`}
         />
       ) : null}
       {entry.odo_km !== null ? (
         <PaperLine
           title={t('log.odometer')}
-          value={`${read ? '' : `${t('logbook.guess')} `}${formatKm(entry.odo_km)} km`}
+          value={`${read ? '' : '~'}${formatKm(entry.odo_km)} km`}
         />
       ) : null}
     </Printed>
@@ -276,7 +276,7 @@ function ChargeReceipt({ entry, vehicle }: { entry: EntryOf<'charge'>; vehicle: 
       {entry.odo_km !== null ? (
         <PaperLine
           title={t('log.odometer')}
-          value={`${entry.odo_source === 'guess' ? `${t('logbook.guess')} ` : ''}${formatKm(entry.odo_km)} km`}
+          value={`${entry.odo_source === 'guess' ? '~' : ''}${formatKm(entry.odo_km)} km`}
         />
       ) : null}
     </Printed>

@@ -11,7 +11,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Share, View } from 'react-native'
 import { useActions, usePeople, useReference, useTable } from '@/data'
-import { sayDate } from '@/lib/dates'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme'
 import {
@@ -154,7 +153,7 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
               runs={[{ count: 40, color: '#FFFFFF' }]}
             />
           </View>
-          <Text>{t('check.missingDetail', { day: sayDate(state.resetsOn) })}</Text>
+          <Text>{t('check.missingDetail')}</Text>
         </View>
       }
       footer={

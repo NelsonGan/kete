@@ -127,9 +127,9 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
             />
           ) : (
             <DateRow
-              title={reminder.last_on ? t('care.lastDone') : t('care.guess')}
+              title={t('care.lastDone')}
               value={reminder.last_on}
-              placeholder={t('care.lastAsk')}
+              placeholder={t('care.notSet')}
               max={today()}
               clear={t('care.notSure')}
               quick={[0, 1, 3, 6, 12].map((m) => ({
