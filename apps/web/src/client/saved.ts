@@ -66,13 +66,31 @@ const isYear = (year: unknown) =>
 const isAmount = (value: unknown) => typeof value === 'number' && value > 0
 const isCount = (value: unknown) => value == null || (typeof value === 'number' && value >= 0)
 /** The years are counted through and the rest is worked with, so neither can be nonsense. */
-const isShape = ([from, to, , , aspect, width, engines]: Packed['models'][number][6][number]) =>
+const isText = (...values: unknown[]) => values.every((value) => typeof value === 'string')
+type Row = Packed['models'][number]
+const isModel = ([id, make, name, alias, paint, plate, shapes]: Row, packed: Packed) =>
+  isText(id, name, alias, paint, plate, packed.makes[make]?.id, packed.makes[make]?.name) &&
+  shapes.length > 0 &&
+  shapes.every((shape) => isShape(shape, packed.wears))
+const isShape = (
+  [from, to, look, drawing, aspect, width, engines]: Row[6][number],
+  wears: Packed['wears'],
+) =>
+  isText(look, drawing) &&
   isYear(from) &&
   (to === null || isYear(to)) &&
   isAmount(aspect) &&
   isAmount(width) &&
   engines.length > 0 &&
-  engines.every(([, goes, , , , west, east]) => isAmount(goes) && isCount(west) && isCount(east))
+  engines.every(
+    ([label, goes, , grade, face, west, east, worn]) =>
+      isText(label, grade ?? '', face) &&
+      isAmount(goes) &&
+      isCount(west) &&
+      isCount(east) &&
+      Number.isInteger(worn) &&
+      wears[worn]?.every(isWear),
+  )
 const isWear = (wear: Packed['wears'][number][number]) =>
   typeof wear.item === 'string' && isCount(wear.every_km) && isCount(wear.every_months)
 
@@ -84,8 +102,7 @@ export function recallShown(
   try {
     const { list, packed, drawn } = JSON.parse(from().getItem(SHOWN) ?? 'null') as Shown
     const listed = unpack(packed)
-    if (!packed.models.every((row) => row[6].length > 0 && row[6].every(isShape))) return null
-    if (!packed.wears.every((all) => all.every(isWear))) return null
+    if (!packed.models.every((row) => isModel(row, packed))) return null
     // Throws when it is another car's.
     listed.ride(car.id, car.year, car.engine)
     const sound =

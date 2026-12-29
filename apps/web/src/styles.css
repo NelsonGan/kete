@@ -110,17 +110,11 @@ svg {
 }
 /* Until the visitor's own car is on the page. Nothing moves to its place: it is there. */
 .held body {
-  animation: held 1s;
+  visibility: hidden;
 }
 .held :is(*, ::before, ::after) {
   /* biome-ignore lint/complexity/noImportantStyles: outranks every transition below */
   transition: none !important;
-}
-@keyframes held {
-  from,
-  to {
-    visibility: hidden;
-  }
 }
 .sr {
   position: absolute;

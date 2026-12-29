@@ -286,8 +286,9 @@ async function park(greet = false, calm = false) {
       }
     }
   }
+  if (await redress(current)) return
   await letters
-  if (!(await redress(current))) await dress(current, plain)
+  await dress(current, plain)
 }
 
 /** Puts the kept picture of this very car there, if there is one and it can be shown. */
@@ -303,6 +304,7 @@ async function redress(current: () => boolean): Promise<boolean> {
   if (!current()) return true
   if (!sound) {
     drawnLast = undefined
+    remember()
     return false
   }
   if (!canvas.hidden) return true

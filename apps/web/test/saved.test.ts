@@ -83,7 +83,26 @@ test('figures the page could not work with are left out', () => {
   )
   assert.equal(
     spoilt(({ wears }) => {
-      wears[0] = [null as never]
+      wears.fill([null as never])
+    }),
+    null,
+  )
+  assert.equal(
+    spoilt(({ models }) => {
+      if (models[0]) models[0][5] = null as never
+    }),
+    null,
+  )
+  assert.equal(
+    spoilt(({ models }) => {
+      for (const shape of models[0]?.[6] ?? [])
+        for (const engine of shape[6]) engine[7] = 'length' as never
+    }),
+    null,
+  )
+  assert.equal(
+    spoilt((packed) => {
+      packed.makes = []
     }),
     null,
   )
