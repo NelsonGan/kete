@@ -6,7 +6,7 @@ name: Retry unstarted store builds
 # cannot re-run a job of a run that is still going), at most twice, and only
 # while no later commit on main changes the app
 # (.github/scripts/retry-unstarted-builds.sh).
-run-name: 'Retry unstarted store builds · ${{ github.event.workflow_run.head_sha }}'
+run-name: "Retry unstarted store builds · ${{ github.event.workflow_run.head_sha }}"
 
 on:
   workflow_run:
