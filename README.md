@@ -308,6 +308,10 @@ already overtaken leaves the build to it.
 The logs of a failed build are an artifact, encrypted because anyone can download it.
 `store-build-handoff.sh open` reads it with the private hand-off key.
 
+The builds start beside the checks, and submit once the checks have passed and the backend
+is deployed. To try a change to the store build itself, dispatch `deploy.yml` from its
+branch with `production` and `submit` off, which only builds.
+
 GitHub drops a build that finds no free Mac within 15 minutes.
 `retry-unstarted-builds.yml` starts it again, twice at most, unless a later merge has
 changed the app.

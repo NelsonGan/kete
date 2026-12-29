@@ -2,29 +2,36 @@ name: CI / CD
 
 # A merge to main that touches the app does two things, side by side (README: What a merge
 # ships): it builds both platforms, submits them to TestFlight and Google Play's internal
-# track and registers them for updates, and it sends an update to the store builds already
-# out that can take it. RiceCal and Money2Time ship the same way. A pull request runs the
-# checks and nothing else. A dispatch is a store build, or an update, on request.
+# testers and registers them for updates, and it sends an update to the store builds already
+# out that can take it. The builds start beside the checks and submit only once those have
+# passed. A pull request runs the checks and nothing else. A dispatch is a store build, or an
+# update, on request. RiceCal and Money2Time ship the same way.
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('PR · #{0}', github.event.number)
+   || github.event_name == 'workflow_dispatch' && format('Manual · {0}/{1}{2}', inputs.platform, inputs.profile, (inputs.profile == 'production' && !inputs.submit) && ' · build only' || '')
+   || 'Main · store builds and updates' }}
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      platform:
+        description: Platform
+        required: true
+        type: choice
+        options: [ios, android, all]
+        default: ios
       profile:
-        description: Select a manual store build or a signed beta update
+        description: "production: a store build now. ota: send main as an update, to beta now and production an hour later, as a merge does"
         required: true
         type: choice
         options: [production, ota]
-      platform:
-        description: Platform
-        type: choice
-        options: [all, ios, android]
-        default: all
+        default: production
       submit:
-        description: Submit and register the production build
+        description: "Upload the build (TestFlight, Play internal testers). Off: build only, which may run from any branch"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -110,10 +117,11 @@ jobs:
           .github/scripts/release-plan.sh "${{ github.event_name == 'push' && 'push' || 'dispatch' }}" "$PLATFORM"
 
   store_plan:
-    needs: [checks, rules]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.profile == 'production')
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && inputs.profile == 'production')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
     outputs:
       store: ${{ steps.plan.outputs.store }}
       version: ${{ steps.plan.outputs.version }}
@@ -136,11 +144,6 @@ jobs:
             exit 1
           fi
           test -s .github/keys/store-build-handoff.pem || { echo "::error::Missing hand-off public key."; exit 1; }
-      - name: Wait for the backend to deploy
-        if: steps.changes.outputs.app != 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-backend.sh
       # An empty list skips `deploy` and `register`.
       - id: plan
         env:
@@ -185,6 +188,11 @@ jobs:
       # CocoaPods fails on "Unicode Normalization" when the locale is unset.
       LANG: en_US.UTF-8
     steps:
+      - name: Verify branch
+        if: github.ref != 'refs/heads/main' && env.WILL_SUBMIT == 'true'
+        run: |
+          echo "::error::Only main can be submitted to the stores (got $GITHUB_REF)."
+          exit 1
       - uses: actions/checkout@v4
       - *pnpm
       - *node
@@ -455,6 +463,23 @@ jobs:
           path: ${{ runner.temp }}/sealed-logs
           retention-days: 14
           overwrite: true
+      # What stands between a commit and both stores. A build takes longer than the checks and
+      # the backend, so both have usually finished by now. A build that is not submitted waits
+      # for the checks too, and is red when they are.
+      - name: Wait for the checks
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-jobs.sh typecheck test lint bundle fingerprint:check "rules / rules"
+      - name: Wait for the backend to deploy
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --unshallow --filter=blob:none origin
+          fi
+          .github/scripts/wait-for-backend.sh
       - name: Seal the build for registration
         if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"

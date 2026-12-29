@@ -64,8 +64,17 @@ test('a merge builds for both stores, OTA goes through beta and the soak', () =>
   assert.doesNotMatch(deploy, /^ {2}schedule:/m)
   assert.match(
     deploy,
-    /store_plan:\s+needs: \[checks, rules\]\s+if: github.ref == 'refs\/heads\/main' && \(github.event_name == 'push' \|\| inputs.profile == 'production'\)/,
+    /store_plan:\s+if: >-\s+\(github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'\)\s+\|\| \(github\.event_name == 'workflow_dispatch' && inputs\.profile == 'production'\)/,
   )
+  // Only main reaches a store, and only after every check on the commit has passed.
+  assert.match(
+    deploy,
+    /name: Verify branch\s+if: github\.ref != 'refs\/heads\/main' && env\.WILL_SUBMIT == 'true'/,
+  )
+  const checks = /check: \[([^\]]+)\]/.exec(deploy)?.[1].replaceAll('"', '').split(', ') ?? []
+  assert.ok(checks.length > 0)
+  assert.equal(/wait-for-jobs\.sh (.*)/.exec(deploy)?.[1], `${checks.join(' ')} "rules / rules"`)
+  assert.match(deploy, /wait-for-jobs\.sh[\s\S]*?wait-for-backend\.sh[\s\S]*?name: Submit build/)
   assert.match(deploy, /platform:"ios"[^}]*profile:"production"/)
   assert.match(deploy, /platform:"android"[^}]*profile:"production"/)
   assert.match(deploy, /WILL_SUBMIT: \$\{\{ github\.event_name == 'push' \|\| inputs\.submit \}\}/)
@@ -83,7 +92,6 @@ test('a merge builds for both stores, OTA goes through beta and the soak', () =>
     track: 'internal',
     releaseStatus: 'completed',
   })
-  assert.match(deploy, /submit:[\s\S]*?type: boolean\s+default: false/)
   assert.match(deploy, /plan:\s+name: Release · Plan\s+needs: \[checks, rules\]/)
   assert.match(
     deploy,
