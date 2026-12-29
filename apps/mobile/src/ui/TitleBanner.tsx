@@ -12,7 +12,7 @@ export function TitleBanner({ height = 48 }: { height?: number }) {
   return (
     <Image
       source={TITLES[scheme]}
-      style={{ height, width: (height * 800) / 256 }}
+      style={{ height, width: (height * 996) / 256 }}
       contentFit="contain"
       accessible
       accessibilityRole="image"

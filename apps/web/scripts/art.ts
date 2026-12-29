@@ -201,7 +201,7 @@ for (const language of LANGUAGES) {
 ${themeCss()}*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--panel);color:var(--p-ink);position:relative}
 h1{position:absolute;left:64px;top:176px;width:560px;margin:0;font:400 70px/1.03 Wide;letter-spacing:-.045em;text-wrap:balance}
 p{position:absolute;left:64px;bottom:58px;margin:0;font:27px/1.3 Text;color:var(--p-ink2)}
-.app{position:absolute;left:64px;top:52px;width:300px}
+.app{position:absolute;left:64px;top:52px;width:344px}
 .face{position:absolute;right:-30px;bottom:62px;width:640px}.dial{display:block;width:100%;overflow:visible}.dial path{stroke-width:3;stroke-linecap:round}.on{stroke:var(--p-on)}.off{stroke:var(--p-off)}.needle{transform-origin:180px 200px}.needle path{fill:var(--p-needle)}
 .face img{position:absolute;left:7%;bottom:0;width:86%}h1:lang(ms){font-size:58px}h1:lang(zh){font:700 62px/1.25 Wide,"PingFang SC",sans-serif;letter-spacing:0}</style>
 <img class="app" src="${title}"><h1>${copy.heading}</h1><p>${copy.soon}</p>
