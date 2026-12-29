@@ -3,6 +3,7 @@
   "size": [4010,1735,1705],
   "tyre": 345,
   "spare": {"at":[14,54],"r":355,"deep":245,"cover":"paint"},
+  "flare": null,
   "nose": 0.72,
   "tail": 0.84,
   "side": {
