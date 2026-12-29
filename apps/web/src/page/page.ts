@@ -30,8 +30,8 @@ export interface Assets {
   url(path: string): string
   css: string
   script: string
-  /** The banner with the name on it. */
-  title: string
+  /** The app icon and the name, by day and by night. */
+  title: [day: string, night: string]
   /** The app icon, square. */
   icon: string
   /** Every model there is, fetched when the picker is opened. */
@@ -144,7 +144,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <a class="skip" href="#main">${copy.skip}</a>
 <div class="hero" data-face="${ride.face}">
 <header class="top">
-<a href="/${language}/">${titleBanner(assets.title)}</a>
+<a href="/${language}/">${titleBanner(...assets.title)}</a>
 <nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
 </header>
 <main id="main" tabindex="-1" class="ride">
@@ -336,7 +336,7 @@ function ruler(): string {
 /** For an address that is not there, in every language at once. */
 export const lost = (assets: Assets): string => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kete: not here</title><meta name="robots" content="noindex">${favicons}<style>${assets.css}</style></head>
-<body><div class="hero lost" data-face="kuning"><header class="top"><a href="/">${titleBanner(assets.title)}</a></header><main>
+<body><div class="hero lost" data-face="kuning"><header class="top"><a href="/">${titleBanner(...assets.title)}</a></header><main>
 <h1>There is no page here.</h1><p class="lede"><a href="/en/">Kete in English</a></p>
 <p class="lede" lang="ms">Tiada halaman di sini. <a href="/ms/">Kete dalam Bahasa Malaysia</a></p>
 <p class="lede" lang="zh-Hans">找不到这一页。<a href="/zh/">Kete 简体中文</a></p>${dial(0, [])}</main></div></body></html>`

@@ -88,7 +88,7 @@ const assets: Assets = {
   url,
   css: (await transform(themeCss() + css, { loader: 'css', minify: true })).code.trim(),
   script: script[0].replace(/^dist/, ''),
-  title: brand('title.webp'),
+  title: [brand('title.webp'), brand('title-night.webp')],
   icon: url('icon.webp', await icon.clone().resize(264).webp({ quality: 88 }).toBuffer()),
   list: url('vehicles.json', JSON.stringify({ ...pack(everyModel, makes), shapes })),
 }

@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { bannerSvg, iconSvg, stencilSvg } from './car.mjs'
+import { iconSvg, stencilSvg, titleSvg } from './car.mjs'
 
 const at = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 const ICONS = 'apps/mobile/assets/icons'
@@ -59,6 +59,12 @@ const cut = (size, svg) =>
     },
   ])
 
+/** The address has no background of its own, so there is one for day and one for night. */
+const title = (name, ink) =>
+  draw(titleSvg({ ...CLOSE, ink }))
+    .webp({ quality: 90, alphaQuality: 100 })
+    .toFile(at(`${TITLES}/${name}.webp`))
+
 for (const folder of [ICONS, TITLES, WEB]) mkdirSync(at(folder), { recursive: true })
 await Promise.all([
   png(`${ICONS}/icon.png`, draw(iconSvg({ ...CLOSE, paper: YELLOW })).removeAlpha()),
@@ -75,9 +81,8 @@ await Promise.all([
     `${ICONS}/notification.png`,
     draw(stencilSvg({ size: 96, zoom: 1.08, ground: 964, plain: true })),
   ),
-  draw(bannerSvg())
-    .webp({ quality: 90, alphaQuality: 100 })
-    .toFile(at(`${TITLES}/title.webp`)),
+  title('title', '#15181D'),
+  title('title-night', '#FFFFFF'),
   png(`${WEB}/favicon-16.png`, cut(16, dots())),
   ...[32, 48, 96].map((size) =>
     png(

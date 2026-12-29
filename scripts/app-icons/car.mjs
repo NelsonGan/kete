@@ -117,10 +117,13 @@ export function stencilSvg({ size = 1024, zoom, ground, near = false, plain = fa
   )
 }
 
-/** The whole car beside the address, for where the name is a title. */
-export const bannerSvg = () =>
+/**
+ * The app icon beside the address, for where the name is a title. The white edge keeps the
+ * icon a shape of its own on a page as yellow as it is. `ink` is what the address is in.
+ */
+export const titleSvg = ({ ink, ...look }) =>
   svg(
-    1080,
+    800,
     256,
-    `<clipPath id="c">${box(4, 4, 1072, 248, 56, '#000')}</clipPath><g clip-path="url(#c)"><rect width="1080" height="256" fill="${YELLOW}"/><g transform="translate(170 244) scale(.285)">${car({})}</g>${letters(ADDRESS, 660, 128, 124, 16, INK)}</g>`,
+    `${box(4, 4, 248, 248, 58, '#fff')}<clipPath id="c">${box(11, 11, 234, 234, 51, '#000')}</clipPath><g clip-path="url(#c)">${box(11, 11, 234, 234, 0, YELLOW)}<g transform="translate(11 11) scale(${234 / 1024}) translate(512 ${look.ground}) scale(${look.zoom})">${car(look)}</g></g>${letters(ADDRESS, 548, 128, 132, 15, ink)}`,
   )

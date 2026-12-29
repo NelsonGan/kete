@@ -1,6 +1,9 @@
 # Kete
 
-<img src="apps/mobile/assets/brand/title.webp" alt="kete.my" width="420">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/mobile/assets/brand/title-night.webp">
+  <img src="apps/mobile/assets/brand/title.webp" alt="kete.my" width="320">
+</picture>
 
 Kete keeps track of a Malaysian driver's cars, motorcycles and EVs: fuel and
 charging, real km/L, service, road tax and insurance, washes, tolls, work
