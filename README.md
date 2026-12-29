@@ -212,7 +212,7 @@ picks, and a receipt of what a month costs that ends where only they know the re
   `drawnLook` in `packages/shared` picks, as in the app, and wears the plate that is
   typed. Where there is none, a picture of the shape stands in.
   The list shows each drawn model as itself, in a small picture published with it.
-- The App Store and Google Play buttons carry a “Coming soon” badge and are not links
+- The App Store and Google Play buttons are greyed out with a “Coming soon” badge, and are not links
   (`stores` in `src/page/parts.ts`), until the app is in the stores.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor

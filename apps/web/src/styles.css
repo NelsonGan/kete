@@ -236,7 +236,7 @@ h1 {
   color: var(--p-ink2);
   text-wrap: pretty;
 }
-/* Black on every panel, as the stores draw their own. The badge sits on the corner. */
+/* Greyed out, as there is nothing to download yet. The badge sits on the corner. */
 .stores {
   display: flex;
   flex-wrap: wrap;
@@ -251,27 +251,28 @@ h1 {
   height: 56px;
   padding: 0 18px 0 16px;
   border-radius: 16px;
-  background: #000;
-  color: #fff;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.24);
+  background: var(--p-chip);
+  color: var(--p-ink2);
+  cursor: default;
   font-size: 18px;
   white-space: nowrap;
 }
 .stores svg {
   width: 24px;
   height: 26px;
+  fill: currentColor;
 }
 .stores span {
   position: absolute;
-  right: -5px;
-  top: -13px;
-  border-radius: 12px;
-  padding: 2px 9px;
-  background: #f0562b;
-  color: #15181d;
-  font-weight: 600;
+  right: 10px;
+  top: -11px;
+  border: 1px solid var(--p-off);
+  border-radius: 11px;
+  padding: 0 8px;
+  background: var(--panel);
   font-size: 13px;
   line-height: 20px;
+  transition: inherit;
 }
 
 /* A number plate, as the app draws it: everything is a share of its height. */
