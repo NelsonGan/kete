@@ -107,13 +107,14 @@ def check_wheels(mesh, side):
             raise ValueError("wheel contact missing")
 
 
-def check_open(side, opened, L, H):
+def check_open(side, opened, L, H, over=0):
     """The outline an open car is held to has no cabin, so its seats and the top of its
     windscreen are looked for by themselves."""
     h, w = side.shape
     if h / w * L / H < 0.93:
         raise ValueError("windscreen frame missing")
-    x = opened["seat"][0] / 100 - 0.2 * (0.82 - 0.36) * H / L
+    # A spare wheel sticks out behind the body that the seats are placed along.
+    x = (over + opened["seat"][0] / 100 * (L - over) - 0.2 * (0.82 - 0.36) * H) / L
     row = h - int(0.82 * H / L * w)
     if side[row, int((x - 0.01) * w) : int((x + 0.01) * w)].mean() < 0.8:
         raise ValueError("seats missing")
@@ -214,7 +215,7 @@ def validate(mesh, webp, views, bodies, mask, cycle, opened=None, told=None):
         check_parts(mesh, side, told)
     if opened:
         length, height = struct.unpack_from("<2H", mesh, 10)
-        check_open(side, opened, length, height)
+        check_open(side, opened, length, height, (told or {}).get("overhang", 0))
     return round(float(iou), 4)
 
 
