@@ -16,6 +16,12 @@ import { SESSION_REFRESH_SECONDS, SESSION_SECONDS } from './session.ts'
  */
 const CODE_MINUTES = 10
 
+/**
+ * Requests whose code was handed to the mailer. Better Auth answers 200 even
+ * when it was not.
+ */
+export const mailed = new WeakSet<Request>()
+
 let cached: { env: Env; auth: Auth } | null = null
 
 /** One per isolate: `env` is the same object for every request it serves. */
@@ -80,7 +86,9 @@ function create(env: Env) {
           isReviewer(env, email) ? (env.REVIEW_CODE as string) : randomCode(),
         async sendVerificationOTP({ email, otp, type }, ctx) {
           const shown = ctx?.request?.headers.get('x-kete-language')
-          if (type === 'sign-in') await mailCode(env, email, otp, shown)
+          if (type !== 'sign-in') return
+          await mailCode(env, email, otp, shown)
+          if (ctx?.request) mailed.add(ctx.request)
         },
       }),
     ],

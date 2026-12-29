@@ -2,29 +2,26 @@
 
 Researched 28 December 2026 for Malaysia. Before each submission, remove anything the app doesn't do.
 
-**What the evidence is:** store and Google autocomplete, plus the apps ranking in the Malaysian stores that day. Autocomplete shows what people type, not how many people type it. There are no search volumes in this guide.
-
 ## The plan in short
 
-1. **Lead with "roadtax", one word.** It has strong App Store demand and weak competition.
+1. **Lead with "roadtax", one word.**
 2. **Fill in both English (UK) and Malay on the App Store.** Apple supports both for Malaysia, and no other. The app is also in Chinese, so say so in the description, and add a Chinese listing on Google Play.
-3. **Use kete.my for the searches the stores can't win:** fuel prices, roadtax calculators and service schedules by model.
+3. **Use kete.my for what a listing can't hold:** fuel prices, roadtax calculators and service schedules by model.
 4. **Always say "Kete app" in marketing.** For "kete", Google currently suggests Ketereh, keterangan and kereta.
 5. **Never look like a government app.** Kete mentions BUDI95 and road tax, so this is the main rejection risk.
 
 ## Keywords
 
-| Keyword | What we saw | Use it in |
-|---|---|---|
-| roadtax | 9 App Store suggestions. MyJPJ ranks first (12,342 ratings), but the only top app with it in the title had 1 rating and no update since 2024 | Title |
-| road tax | Suggested in both stores as two words too | Keyword field, description |
-| car maintenance, car service | 10 App Store suggestions each. The top "car maintenance" apps had 0 to 123 ratings | Subtitle, keyword field |
-| petrol malaysia | Setel (168,880 ratings) and Petron dominate | Title word, but don't expect to win it |
-| ev charging | Crowded with charger apps such as PlugShare and JomCharge | "EV" in the title only |
-| kereta, motor | Mostly racing games when used alone | Malay title, to say what Kete is |
-| budi95 | Suggested in both stores and on Google | Description only |
-| saman | Strong demand, but Kete has no saman feature | Leave out unless it gets built |
-| kenderaan, cukai jalan | No App Store suggestions | Low priority |
+| Keyword | Use it in |
+|---|---|
+| roadtax | Title |
+| road tax | Keyword field, description |
+| car maintenance, car service | Subtitle, keyword field |
+| petrol malaysia | Title word |
+| ev charging | "EV" in the title only |
+| kereta, motor | Malay title, to say what Kete is |
+| budi95 | Description only |
+| saman | Leave out unless it gets built |
 
 **Watch the intent behind "roadtax".** Many of these people want to renew, and Kete only tracks and reminds. Put a "Renew on MyJPJ" link on the road tax screen, or they may leave and rate the app badly.
 
@@ -55,7 +52,7 @@ Limits: title 30, subtitle 30, keywords 100, promotional text 170.
 - Separate keywords with commas and no spaces. Don't repeat words from the title, subtitle or category.
 - Leave out competitor names, JPJ and MyJPJ. Apple doesn't allow trademarked terms or popular app names packed into metadata.
 - Promotional text doesn't affect ranking. Use it for news, such as a fuel price change.
-- **Category:** Utilities, where most of the car maintenance apps we saw sit. Finance is a sensible second.
+- **Category:** Utilities. Finance is a sensible second.
 
 ## Google Play listing
 
@@ -193,11 +190,8 @@ The first one to three can show in App Store search results, so they matter most
 - Ask after something goes well, such as the third saved fill or a finished service record. Never ask on first launch or after an error.
 - Use the built-in Apple and Google review prompts, and never offer a reward for a review.
 - Reply to every low rating, in the language it was written in.
-- The leading car maintenance app we saw had 123 App Store ratings, so a small, steady flow can compete.
 
 ## Website: kete.my
-
-kete.my is registered and on Cloudflare. kete.com and kete.app are taken.
 
 ### Pages to build, in order
 
@@ -215,8 +209,6 @@ kete.my is registered and on Cloudflare. kete.com and kete.app are taken.
 
 **Start with the roadtax calculator.** It matches the app's main keyword and doesn't need weekly upkeep. Only launch the fuel price page once updates are automatic, because an old price is worse than no page.
 
-Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax and fuel calculators. Kete can stand out with motorcycles, EVs and service schedules by model.
-
 ### How to build them
 
 - **Languages:** Malay at `/ms/`, English at `/en/` and Chinese at `/zh/`. Write each properly instead of machine-translating. Many of the searches above are in Malay.
@@ -228,12 +220,6 @@ Expect competition: Stereng (stereng.com) and MOTOKAR.MY already have road tax a
 - **Structured data:** use `SoftwareApplication` on the home page. Only add a rating when it's real and visible on the page.
 - **Model pages:** publish one only when it has real figures for that model. Near-identical pages can hurt the whole site.
 - **App links:** add an Apple Smart App Banner and a Google Play link to every page. Each tool should lead to its matching app screen.
-
-### Getting links
-
-- Offer the calculators to car clubs, Lowyat and Facebook groups for specific models, where the rules allow it.
-- Pitch motoring sites a story from real data, such as fuel use by model. Only publish anonymous totals, and only with users' consent.
-- Don't buy links.
 
 ## Staying out of trouble
 
@@ -280,10 +266,6 @@ Updates over the air carry JavaScript fixes only and never change what the app i
 ## Launch checklist
 
 **Before launch**
-- [ ] Search "Kete" on MyIPO. The trademark hasn't been checked.
-- [x] Register kete.my.
-- [ ] Reserve the name in App Store Connect and Play Console.
-- [ ] Claim matching social handles. `keteapp` is a good fallback.
 - [ ] Get a fluent speaker to review the Malay copy, and another the Chinese.
 - [ ] Publish the home page, privacy policy and roadtax calculator.
 - [ ] Set up Google Search Console and submit the sitemap.

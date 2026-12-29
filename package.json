@@ -23,7 +23,9 @@
   },
   "pnpm": {
     "overrides": {
-      "expo-updates": "-"
+      "expo-updates": "-",
+      "fast-xml-parser@5.7.2": "^5.12.1",
+      "hono@4.13.21": "^4.13.26"
     },
     "onlyBuiltDependencies": [
       "esbuild",

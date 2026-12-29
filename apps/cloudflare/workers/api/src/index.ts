@@ -1,6 +1,7 @@
+import { networkOf } from '../../network.ts'
 import { accountInfo, deleteAccount, updateAccount } from './account.ts'
 import { keepAppleToken } from './apple.ts'
-import { canMail, getAuth, isReviewer } from './auth.ts'
+import { canMail, getAuth, isReviewer, mailed } from './auth.ts'
 import { proUsers, refreshIfStale, refreshSubscription, revenueCatWebhook } from './billing.ts'
 import type { Env } from './env.ts'
 import {
@@ -12,6 +13,7 @@ import {
   removeMember,
 } from './garages.ts'
 import { HttpError, json, readJson } from './http.ts'
+import { takeDaily } from './limits.ts'
 import { getMedia, putMedia } from './media.ts'
 import { deletePage, homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
 import { nearby, searchPlaces } from './places.ts'
@@ -196,6 +198,7 @@ const AUTH_ROUTES: Record<string, 'GET' | 'POST'> = {
   '/api/auth/sign-out': 'POST',
 }
 const SEND_CODE = '/api/auth/email-otp/send-verification-otp'
+const ENTER_CODE = '/api/auth/sign-in/email-otp'
 
 function signInMethods(env: Env): Response {
   return json({ apple: true, google: Boolean(env.GOOGLE_CLIENT_IDS), email: canMail(env) }, 200, {
@@ -203,11 +206,12 @@ function signInMethods(env: Env): Response {
   })
 }
 
-const clientIp = (request: Request) => request.headers.get('cf-connecting-ip') ?? 'unknown'
+const clientNetwork = (request: Request) =>
+  networkOf(request.headers.get('cf-connecting-ip') ?? 'unknown')
 
 /** Reads that reach the database. An answer already at the edge never gets here. */
 async function limitReads(env: Env, request: Request): Promise<void> {
-  if (env.API_LIMITER && !(await env.API_LIMITER.limit({ key: clientIp(request) })).success) {
+  if (env.API_LIMITER && !(await env.API_LIMITER.limit({ key: clientNetwork(request) })).success) {
     throw new HttpError(429, 'slow_down')
   }
 }
@@ -221,9 +225,22 @@ function decoded(path: string): string {
 }
 
 async function limitIp(env: Env, request: Request): Promise<void> {
-  if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: clientIp(request) })).success) {
+  if (
+    env.AUTH_LIMITER &&
+    !(await env.AUTH_LIMITER.limit({ key: clientNetwork(request) })).success
+  ) {
     throw new HttpError(429, 'slow_down')
   }
+}
+
+/** Whether a code was compared and was wrong, rather than late, malformed or not looked at. */
+async function refusedCode(response: Response): Promise<boolean> {
+  if (response.status !== 400) return false
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: unknown } | null
+  return body?.code === 'INVALID_OTP'
 }
 
 /** What has to be true before Better Auth sees a request. */
@@ -239,6 +256,24 @@ async function auth(request: Request, env: Env, path: string): Promise<Response>
     if (env.OTP_LIMITER && !(await env.OTP_LIMITER.limit({ key: email })).success) {
       throw new HttpError(429, 'slow_down')
     }
+    // Reviewers are never mailed a code, so there is nothing to count.
+    if (isReviewer(env, email)) return getAuth(env).handler(request)
+    const giveBack = await takeDaily(env, 'code_sent', email)
+    const response = await getAuth(env).handler(request)
+    if (!mailed.has(request)) await giveBack()
+    return response
+  }
+  if (path === ENTER_CODE) {
+    const body = await readJson<{ email?: unknown; otp?: unknown }>(request.clone() as Request)
+    if (typeof body.email !== 'string' || typeof body.otp !== 'string') {
+      throw new HttpError(400, 'bad_request')
+    }
+    // Taken before the code is looked at and given back unless it was refused,
+    // so only wrong codes count, however many arrive together.
+    const giveBack = await takeDaily(env, 'code_failed', body.email.trim().toLowerCase())
+    const response = await getAuth(env).handler(request)
+    if (!(await refusedCode(response))) await giveBack()
+    return response
   }
   return getAuth(env).handler(request)
 }

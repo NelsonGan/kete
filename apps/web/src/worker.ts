@@ -1,4 +1,5 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
+import { networkOf } from '../../cloudflare/workers/network.ts'
 import { isJson, readBody, readMessage, supportEmail } from './message.ts'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
@@ -108,7 +109,7 @@ async function contact(request: Request, env: Env): Promise<Response> {
     new Response(null, { status, headers: { 'cache-control': 'no-store' } })
   // Another site cannot send JSON here without asking first, and nothing says yes to it.
   if (!isJson(request)) return answer(415)
-  const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  const key = networkOf(request.headers.get('cf-connecting-ip') ?? 'unknown')
   if (!(await env.CONTACT_LIMITER.limit({ key })).success) return answer(429)
   const raw = await readBody(request)
   if (raw === null) return answer(413)

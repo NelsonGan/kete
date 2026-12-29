@@ -42,12 +42,7 @@ test('workflow syntax and action pins', () => {
       if (ref.startsWith('./')) continue
       const [action, version] = ref.split('@')
       if (pins.has(action)) assert.equal(version, pins.get(action), file)
-      else
-        assert.match(
-          version ?? '',
-          action.startsWith('actions/') ? /^v\d+$|^[a-f0-9]{40}$/ : /^[a-f0-9]{40}$/,
-          ref,
-        )
+      else assert.match(version ?? '', /^[a-f0-9]{40}$/, ref)
     }
   }
   const rules = read('.github/workflows/repo-rules.yml')

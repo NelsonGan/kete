@@ -200,7 +200,7 @@ export async function takeScan(env: Env, user: User): Promise<Usage & { period: 
   return { used: row.used, limit, period }
 }
 
-/** Photos nobody could read that cost nothing. After this many in a month, they count. */
+/** Photos a model answered about but could not read. After this many in a month, they count. */
 export const FREE_MISSES = 20
 
 /** Gives a scan back when nothing could be read. Says whether it did. */

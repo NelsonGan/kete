@@ -1,5 +1,5 @@
 import { careJobs } from '@kete/data'
-import { dateOf, normaliseScan, type ScanResult } from '@kete/shared'
+import { dateOf, EMPTY_SCAN, normaliseScan, type ScanResult } from '@kete/shared'
 import { returnScan, takeScan, type Usage } from './billing.ts'
 import type { Env } from './env.ts'
 import { HttpError, readBytes, sniffMime } from './http.ts'
@@ -37,14 +37,19 @@ kind; amount_rm (the total paid, after discounts and tax); litres; price_per_lit
 Numbers are plain JSON numbers without RM, commas or units.`
 
 interface ChatResult {
-  choices?: { message?: { content?: unknown } }[]
+  error?: unknown
+  choices?: { error?: unknown; message?: { content?: unknown } }[]
   response?: unknown
 }
 
 const textOf = (result: ChatResult | null): string => {
-  const content = result?.choices?.[0]?.message?.content ?? result?.response
-  if (typeof content === 'string') return content
-  return content && typeof content === 'object' ? JSON.stringify(content) : ''
+  const choice = result?.choices?.[0]
+  const content = choice?.message?.content ?? result?.response
+  // A provider can report its own failure with a 200.
+  if (result?.error || choice?.error || content === undefined || content === null) {
+    throw new Error('no answer')
+  }
+  return typeof content === 'string' ? content : JSON.stringify(content)
 }
 
 /** The JSON object in an answer, with or without words or a code fence around it. */
@@ -138,6 +143,7 @@ async function askWorkersAi(env: Env, image: string, today: string): Promise<str
   }
 }
 
+/** An answer nobody can use is an unclear photo. Only when no model answered does this fail. */
 async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<ScanResult> {
   const image = `data:${mime};base64,${toBase64(bytes)}`
   const today = dateOf(Date.now())
@@ -145,9 +151,12 @@ async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<Sca
     ...(env.OPENROUTER_API_KEY ? [askOpenRouter] : []),
     ...(env.AI ? [askWorkersAi] : []),
   ]
+  let answered = false
   for (const ask of readers) {
     try {
-      const raw = parseAnswer(await ask(env, image, today))
+      const text = await ask(env, image, today)
+      answered = true
+      const raw = parseAnswer(text)
       if (raw === null) throw new Error('no JSON in the answer')
       // "I cannot read this" is an answer. Only a reader that fails is asked round.
       return normaliseScan(raw)
@@ -156,6 +165,7 @@ async function readPhoto(env: Env, bytes: Uint8Array, mime: string): Promise<Sca
       console.error('[kete-api] photo reader failed', error instanceof Error ? error.message : '?')
     }
   }
+  if (answered) return { ...EMPTY_SCAN }
   throw new HttpError(503, 'reader_unavailable')
 }
 
