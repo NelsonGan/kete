@@ -8,6 +8,7 @@ import {
   formatRmShort,
   newId,
   type Reminder,
+  remindersOf,
   SERVICE,
   type Vehicle,
 } from '@kete/shared'
@@ -139,7 +140,7 @@ function CareForm({
     const job = careJobs.find((j) => j.id === id)
     return vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car
   }
-  const mine = Object.values(reminders).filter((r) => r.vehicle_id === vehicle.id)
+  const mine = remindersOf(vehicle, Object.values(reminders))
   const oil = items.some((i) => [SERVICE, 'engine_oil', 'oil_filter'].includes(i.id))
   const service = mine.find((r) => r.item === SERVICE)
   /** What doing these starts counting: jobs with a usual interval that nothing watches yet. */

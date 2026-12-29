@@ -8,6 +8,7 @@ import {
   firstCare,
   newId,
   type Reminder,
+  remindersOf,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, V } from './helpers.ts'
 
@@ -169,30 +170,52 @@ test('a real reading replaces the guessed start for service and other jobs', () 
   }
 })
 
-test('a petrol car corrected to an EV swaps the reminders nobody has touched', () => {
-  const car = { kind: 'car', power: 'petrol', body: 'hatch' } as const
+const car = { ...myvi, body: 'hatch' as const }
+const ev = { ...car, power: 'ev' as const }
+const items = (list: readonly { item: string }[]) => list.map((x) => x.item).sort()
+
+test('a petrol car corrected to an EV gains its jobs, and hides the others without losing them', () => {
   const before = firstCare(car, null, [])
-  const after = firstCare({ ...car, power: 'ev' }, null, [])
+  const after = firstCare(ev, null, [])
   const all = before.map((w) => reminder({ ...w }))
-  const { add, drop, change } = adjustCare(all, before, after)
-  const items = (list: { item: string }[]) => list.map((x) => x.item).sort()
-  const was = new Set(items(before))
-  const now = new Set(items(after))
-  assert.deepEqual(
-    items(add),
-    [...now].filter((x) => !was.has(x)),
-  )
-  assert.deepEqual(
-    items(drop),
-    [...was].filter((x) => !now.has(x)),
-  )
-  assert.ok(items(drop).includes('service'))
+  const { add, change } = adjustCare(all, before, after)
+  assert.deepEqual(items(add), ['tyre_rotation'])
   assert.deepEqual(change, [])
-  const told = all.map((r) => (r.item === 'service' ? { ...r, last_on: '2026-07-14' } : r))
-  assert.ok(!items(adjustCare(told, before, after).drop).includes('service'))
+  const told = [
+    ...all.map((r) => (r.item === 'service' ? { ...r, last_on: '2026-07-14' } : r)),
+    ...add.map((w) => reminder({ ...w })),
+  ]
+  assert.deepEqual(items(remindersOf(ev, told)), items(after))
+  // Corrected back, what somebody said about the service is still there.
+  const back = remindersOf(car, told)
+  assert.equal(back.find((r) => r.item === 'service')?.last_on, '2026-07-14')
 })
 
-test('another engine moves an untouched interval and leaves one the driver chose', () => {
+test('a chain motorcycle corrected to a scooter is not told to lube a chain', () => {
+  const chain = { ...myvi, kind: 'motorcycle' as const, body: 'kapcai' as const }
+  const scooter = { ...chain, body: 'scooter' as const }
+  const before = firstCare(chain, null, [])
+  const after = firstCare(scooter, null, [])
+  const all = before.map((w) => reminder({ ...w }))
+  const { add } = adjustCare(all, before, after)
+  const now = [...all, ...add.map((w) => reminder({ ...w }))]
+  assert.deepEqual(items(remindersOf(scooter, now)), items(after))
+  // One of the few with a chain keeps it.
+  assert.ok(items(remindersOf(scooter, all)).includes('chain_lube'))
+})
+
+test('two phones that added the same job show it once, and agree on which', () => {
+  const one = { ...reminder({ item: 'tyre_rotation' }), id: newId(1_000) }
+  const two = { ...reminder({ item: 'tyre_rotation' }), id: newId(2_000) }
+  assert.deepEqual(remindersOf(ev, [two, one]), [one])
+  assert.deepEqual(remindersOf(ev, [one, two]), [one])
+  const off = { ...one, enabled: false }
+  assert.deepEqual(remindersOf(ev, [two, off]), [off])
+  const own = [1, 2].map(() => reminder({ item: 'other', title: 'Dashcam' }))
+  assert.equal(remindersOf(ev, own).length, 2)
+})
+
+test('another maker’s interval moves a default one and leaves one the driver chose', () => {
   const before = [{ item: 'service', every_km: 10_000, every_months: 6 }]
   const after = [{ item: 'service', every_km: 15_000, every_months: 12 }]
   assert.equal(adjustCare([reminder({})], before, after).change[0]?.every_km, 15_000)

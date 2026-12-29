@@ -145,21 +145,9 @@ export function LastFillCard({
 }
 
 /** What the car has done, which everything else is counted from. An estimate says it is one. */
-export function OdometerCard({
-  vehicle,
-  entries,
-  summary,
-}: {
-  vehicle: Vehicle
-  entries: Entry[]
-  summary: VehicleSummary
-}) {
+export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: VehicleSummary }) {
   const { t } = useTranslation()
   const router = useRouter()
-  // What a driver read off the dash, and not what was worked out from how far cars go.
-  const typed =
-    entries.find((e) => e.odo_km !== null && e.odo_source !== 'guess')?.at ??
-    (vehicle.start_km > 0 ? vehicle.start_at : null)
   return (
     <Press
       className={`${HALF} bg-card`}
@@ -180,7 +168,7 @@ export function OdometerCard({
       <View>
         <Num variant="title" value={formatKm(summary.odo.km)} unit="km" />
         <Text variant="support" tone="ink2" numberOfLines={2}>
-          {typed && dateOf(typed) === today() ? sayDate(today()) : t('dash.estimated')}
+          {summary.odo.exact ? sayDate(today()) : t('dash.estimated')}
         </Text>
       </View>
     </Press>

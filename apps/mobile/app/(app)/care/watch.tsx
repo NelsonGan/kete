@@ -1,5 +1,13 @@
 import { careJobs } from '@kete/data'
-import { formatKm, newId, type Reminder, SERVICE, type Vehicle } from '@kete/shared'
+import {
+  formatKm,
+  newId,
+  notOn,
+  type Reminder,
+  remindersOf,
+  SERVICE,
+  type Vehicle,
+} from '@kete/shared'
 import { useTranslation } from 'react-i18next'
 import { jobsFor, useActions, useTable } from '@/data'
 import { jobIcon } from '@/features/care/CareCard'
@@ -17,11 +25,13 @@ function Watch({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const words = useWords()
   const { write } = useActions()
-  const mine = Object.values(useTable('reminder')).filter((r) => r.vehicle_id === vehicle.id)
+  const all = Object.values(useTable('reminder'))
+  const mine = remindersOf(vehicle, all)
+  const none = notOn(vehicle, all)
   const jobs = [
     ...(vehicle.power === 'ev' || vehicle.kind === 'motorcycle' ? [] : [SERVICE]),
     ...jobsFor(vehicle).map((j) => j.id),
-  ]
+  ].filter((item) => !none.has(item))
   const usual = (item: string) => {
     if (item === SERVICE) return { km: 10_000, months: 6 }
     const job = careJobs.find((j) => j.id === item)

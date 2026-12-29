@@ -152,6 +152,14 @@ test('another engine brings its own size, another model brings everything', () =
   assert.deepEqual([other.cc, other.grade, other.tank_ml], [998, '95', 33_000])
 })
 
+test('the hybrid of the same model keeps the grade and road tax class, not the tank', () => {
+  const was = spec('vios', '1.5')
+  const mine = { ...kept(was), grade: '97' as const, tank_ml: 43_000, saloon: false }
+  const hybrid = spec('vios', '1.5 Hybrid', { power: 'hybrid', saloon: true })
+  const now = corrected(mine, was, hybrid, 2026)
+  assert.deepEqual([now.power, now.grade, now.saloon, now.tank_ml], ['hybrid', '97', false, 36_000])
+})
+
 test('a battery typed in stays when the catalogue has none', () => {
   const was = spec('i7', 'xDrive60', { power: 'ev', cc: undefined, tank: undefined })
   const mine = { ...kept(was), ev_plate: false, charges_at: 'dc' as const, battery_wh: 101_700 }

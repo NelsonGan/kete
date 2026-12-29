@@ -66,17 +66,13 @@ export function useActions() {
       const specs = [was, next].map((v) =>
         v.catalogue_id ? (findSpec(loadCatalogue(), v.catalogue_id)?.engine ?? null) : null,
       )
-      const { add, drop, change } = adjustCare(
+      const { add, change } = adjustCare(
         Object.values(tables().reminder).filter((r) => r.vehicle_id === was.id),
         firstCare(was, specs[0] ?? null, careJobs),
         firstCare(next, specs[1] ?? null, careJobs),
       )
       write(
         { table: 'vehicle', put: next },
-        ...drop.map((r) => ({
-          table: 'reminder' as const,
-          del: { id: r.id, garage_id: r.garage_id },
-        })),
         ...[...change, ...add.map((w) => asReminder(next, w))].map((put) => ({
           table: 'reminder' as const,
           put,

@@ -8,6 +8,7 @@ import {
   formatSen,
   isCharge,
   isFill,
+  remindersOf,
   roadTaxSen,
   type Vehicle,
 } from '@kete/shared'
@@ -31,7 +32,7 @@ function Day({ vehicle }: { vehicle: Vehicle }) {
   const week = usePriceWeek()
   const summary = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
-  const reminders = Object.values(useTable('reminder')).filter((r) => r.vehicle_id === vehicle.id)
+  const reminders = remindersOf(vehicle, Object.values(useTable('reminder')))
   const [km, setKm] = useState(() => Math.max(5, Math.min(400, Math.round(summary.daily.km))))
   const ev = vehicle.power === 'ev'
 

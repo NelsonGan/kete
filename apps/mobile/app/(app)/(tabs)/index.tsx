@@ -251,7 +251,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       {spent ? <MonthCard summary={summary} /> : null}
       <View className="flex-row gap-3">
         <LastFillCard vehicle={vehicle} entries={entries} summary={summary} />
-        <OdometerCard vehicle={vehicle} entries={entries} summary={summary} />
+        <OdometerCard vehicle={vehicle} summary={summary} />
       </View>
       {vehicle.power === 'ev' ? null : <PriceCard vehicle={vehicle} />}
       <CoverCard vehicle={vehicle} />

@@ -191,6 +191,7 @@ export default function Garage() {
 }
 
 function CarCard({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation()
   const { scheme } = useTheme()
   const words = useWords()
   const router = useRouter()
@@ -222,7 +223,7 @@ function CarCard({ vehicle }: { vehicle: Vehicle }) {
             {words.vehicle(vehicle)}
           </Text>
           <Text variant="support" tone="ink2">
-            {formatKm(summary.odo.km)} km
+            {`${summary.odo.exact ? '' : `${t('about')} `}${t('km', { km: formatKm(summary.odo.km) })}`}
           </Text>
         </View>
       </FacePanel>

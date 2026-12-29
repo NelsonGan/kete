@@ -109,9 +109,10 @@ function FuelForm({
     existing?.detail.grade ?? (draft.grade && drinks(draft.grade) ? draft.grade : usualGrade),
   )
   const [grade, setGrade] = useState(opened)
-  // A motorcycle is only asked when this fill came with another grade than its usual.
+  // A motorcycle is only asked when the grade was said or read, and could be wrong.
+  const asked = !motorcycle || existing !== null || draft.grade != null
   const grades = (['95', '97', 'diesel'] as const).filter(
-    (g) => g === opened || (drinks(g) && (!motorcycle || opened !== usualGrade)),
+    (g) => g === opened || (drinks(g) && asked),
   )
   const [full, setFull] = useState(
     existing?.detail.full ?? draft.full ?? lastFill?.detail.full ?? true,

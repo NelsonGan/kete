@@ -110,11 +110,16 @@ async function languageOf(
   email: string,
   shown: string | null | undefined,
 ): Promise<Language> {
+  // A mail in the wrong language still signs somebody in. No mail does not.
   const kept = await env.DB.prepare(
     `SELECT s.language FROM user u JOIN user_settings s ON s.user_id = u.id WHERE u.email = ?1`,
   )
     .bind(email.toLowerCase())
     .first<{ language: string | null }>()
+    .catch((error: unknown) => {
+      console.error('[kete-api] language lookup', error)
+      return null
+    })
   return [kept?.language, shown].find(isLanguage) ?? 'en'
 }
 

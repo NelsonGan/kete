@@ -37,6 +37,7 @@ import {
   Button,
   Empty,
   Field,
+  Notice,
   PlateBlank,
   Progress,
   plateFont,
@@ -58,7 +59,12 @@ export default function AddVehicle() {
   // The one being added here must not be what closes its own screen.
   const [id] = useState(() => newId())
   const others = mine.filter((v) => v.id !== id).length
-  if (garage && !garage.pro && others >= FREE.vehicles) {
+  const full = Boolean(garage && !garage.pro && others >= FREE.vehicles)
+  // Another phone can take the last place while this is being filled in. That is said
+  // on the form, which keeps what was typed.
+  const [begun, setBegun] = useState(false)
+  if (garage && !full && !begun) setBegun(true)
+  if (full && !begun) {
     return (
       <Screen
         bar={<TopBar close />}
@@ -73,7 +79,7 @@ export default function AddVehicle() {
     )
   }
   return garage ? (
-    <Adding id={id} garageId={garage.id} count={others} />
+    <Adding id={id} garageId={garage.id} count={others} full={full} />
   ) : (
     <Screen bar={<TopBar close />}>
       <GarageLoading />
@@ -83,7 +89,17 @@ export default function AddVehicle() {
 
 const FACES_IN_ORDER = ['kuning', 'malam', 'perak', 'laut', 'merah', 'jalan'] as const
 
-function Adding({ id, garageId, count }: { id: string; garageId: string; count: number }) {
+function Adding({
+  id,
+  garageId,
+  count,
+  full,
+}: {
+  id: string
+  garageId: string
+  count: number
+  full: boolean
+}) {
   const { t } = useTranslation()
   const router = useRouter()
   const toast = useToast()
@@ -179,7 +195,16 @@ function Adding({ id, garageId, count }: { id: string; garageId: string; count: 
 
   if (step === 'style') {
     return (
-      <Screen bar={bar} footer={<Button title={t('done')} onPress={done} />}>
+      <Screen bar={bar} footer={<Button title={t('done')} disabled={full} onPress={done} />}>
+        {full ? (
+          <Notice
+            look="warn"
+            icon="garage-fill"
+            title={t('vehicle.limitTitle')}
+            detail={t('vehicle.limitDetail')}
+            onPress={() => router.push('/settings/pro')}
+          />
+        ) : null}
         <Text variant="title" accessibilityRole="header" style={{ paddingVertical: 6 }}>
           {t('vehicle.styleTitle')}
         </Text>

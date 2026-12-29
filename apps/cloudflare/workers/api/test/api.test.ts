@@ -113,6 +113,28 @@ test('the code email is in one language: the account’s, the app’s, or Englis
   assert.doesNotMatch(kept.text + kept.html, /sign-in code|anda/)
 })
 
+test('a code is still mailed when the account’s language cannot be read', async (t) => {
+  const mailed: { subject: string }[] = []
+  const { call, env } = world(t, {
+    EMAIL: { send: async (m: { subject: string }) => void mailed.push(m) } as unknown as SendEmail,
+    EMAIL_FROM: 'hello@example.test',
+  })
+  const { prepare } = env.DB
+  env.DB.prepare = (sql: string) => {
+    if (!sql.includes('JOIN user_settings')) return prepare.call(env.DB, sql)
+    const broken = {
+      bind: () => broken,
+      first: async () => Promise.reject(new Error('D1 is away')),
+    }
+    return broken as unknown as D1PreparedStatement
+  }
+  await call('POST', '/api/auth/email-otp/send-verification-otp', {
+    body: { email: 'e@example.test', type: 'sign-in' },
+    headers: { 'x-kete-language': 'ms' },
+  })
+  assert.match(mailed[0]?.subject ?? '', /ialah kod Kete anda$/)
+})
+
 test('no token, a made-up token and a signed-out token are all refused', async (t) => {
   const { call, signIn } = world(t)
   assert.equal((await call('GET', '/v1/sync')).status, 401)

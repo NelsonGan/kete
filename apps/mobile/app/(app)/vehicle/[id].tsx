@@ -6,6 +6,7 @@ import {
   isSaloon,
   REGIONS,
   type Vehicle,
+  validateRow,
   wiring,
 } from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -13,6 +14,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 import { loadCatalogue, useActions, usePeople, useVehicle } from '@/data'
+import { Refused } from '@/features/log/parts'
 import { BodyPicker, ChargesAt, GoesIn, goesFor, powerFor } from '@/features/vehicle/details'
 import { ModelRows } from '@/features/vehicle/ModelRows'
 import { StyleEditor } from '@/features/vehicle/StyleEditor'
@@ -81,12 +83,15 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
     setBattery(next.battery_wh ? String(next.battery_wh / 1000) : '')
     setMotor(next.motor_kw ? String(next.motor_kw) : '')
   }
+  // Refused here and not by the server, after the screen has said it is saved.
+  const checked = validateRow('vehicle', {
+    ...typed(),
+    name: draft.name?.trim() || null,
+    model: draft.model?.trim() || null,
+  })
   const save = () => {
-    saveVehicle(vehicle, {
-      ...typed(),
-      name: draft.name?.trim() || null,
-      model: draft.model?.trim() || null,
-    })
+    if (!checked.ok) return
+    saveVehicle(vehicle, checked.row)
     leave()
   }
   const remove = () =>
@@ -106,7 +111,13 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
       keyboard
       className="gap-4"
       bar={<TopBar title={t('vehicle.details')} close />}
-      footer={<Button title={t('save')} disabled={!isPlausiblePlate(draft.plate)} onPress={save} />}
+      footer={
+        <Button
+          title={t('save')}
+          disabled={!isPlausiblePlate(draft.plate) || !checked.ok}
+          onPress={save}
+        />
+      }
     >
       <StyleEditor vehicle={draft} onChange={set} />
       <Field
@@ -146,6 +157,11 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
             cc: null,
             battery_wh: null,
             motor_kw: null,
+            // Half electric is something only the list knows.
+            ...wiring(
+              draft,
+              draft.power === 'ev' || draft.power === 'diesel' ? draft.power : 'petrol',
+            ),
           })
         }
       />
@@ -217,6 +233,7 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
           />
         </>
       )}
+      <Refused field={checked.ok || checked.field === 'plate' ? null : checked.field} />
       <Section title={t('vehicle.region')}>
         <ChipWrap>
           {REGIONS.map((region) => (

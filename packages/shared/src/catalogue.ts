@@ -188,9 +188,9 @@ export const wiring = (
 
 /**
  * A vehicle whose model, year or engine was picked wrong. The catalogue's figures
- * replace its earlier ones, and what the driver set by hand stays: a grade, a tank or
- * a road tax class while it is the same model, a size or a battery while it is also
- * the same engine.
+ * replace its earlier ones, and what the driver set by hand stays while it can still be
+ * true: a grade and a road tax class for the same model on the same fuel, a tank until it
+ * becomes a hybrid, and a size or a battery for the same engine.
  */
 export function corrected<
   T extends Pick<
@@ -208,8 +208,11 @@ export function corrected<
 >(vehicle: T, was: Spec | null, next: Spec, year: number): T & ReturnType<typeof fromSpec> {
   const before = was ? fromSpec(was, year) : null
   const after = fromSpec(next, year)
-  const model = was?.model.id === next.model.id && was.engine.power === next.engine.power
-  const engine = model && was?.engine.label === next.engine.label
+  const burns = (power: Power) => (power === 'ev' || power === 'diesel' ? power : 'petrol')
+  const model = was?.model.id === next.model.id
+  const fuel = model && burns(was.engine.power) === burns(next.engine.power)
+  const power = model && was.engine.power === next.engine.power
+  const engine = power && was.engine.label === next.engine.label
   const pick = <K extends 'grade' | 'tank_ml' | 'saloon' | 'cc' | 'motor_kw' | 'battery_wh'>(
     key: K,
     same: boolean,
@@ -223,9 +226,9 @@ export function corrected<
     ...vehicle,
     ...after,
     ...wiring(vehicle, after.power),
-    grade: pick('grade', model),
-    tank_ml: pick('tank_ml', model),
-    saloon: pick('saloon', model),
+    grade: pick('grade', fuel),
+    tank_ml: pick('tank_ml', power),
+    saloon: pick('saloon', fuel),
     cc: pick('cc', engine),
     motor_kw: pick('motor_kw', engine),
     battery_wh: pick('battery_wh', engine),
