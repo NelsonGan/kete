@@ -1,5 +1,5 @@
 import type { CostGroup, Vehicle } from '@kete/shared'
-import { formatKm, formatRmShort, isCharge, isFill, parseSpoken } from '@kete/shared'
+import { formatRmShort, isCharge, isFill, parseSpoken } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +10,7 @@ import { useCurrentVehicle, useEntries, useSummary } from '@/data'
 import { useMarkDone } from '@/features/care/useMarkDone'
 import { draftFromSpoken, FORM, leaveDraft } from '@/features/log/draft'
 import { useSpeech } from '@/features/log/useSpeech'
+import { useWords } from '@/features/words'
 import { fonts, groupTile, useTheme } from '@/theme'
 import { Chip, ChipWrap, Column, Icon, type IconName, Notice, Press, RoundButton, Text } from '@/ui'
 
@@ -27,6 +28,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   const markDone = useMarkDone()
+  const words = useWords()
   const ev = vehicle.power === 'ev'
   const last = ev ? entries.find(isCharge) : entries.find(isFill)
   const chain = summary.care.some((c) => c.reminder.item === 'chain_lube')
@@ -122,7 +124,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 group={null}
                 icon="gauge-fill"
                 title={t('log.odometerTitle')}
-                detail={`${summary.odo.exact ? '' : `${t('about')} `}${t('km', { km: formatKm(summary.odo.km) })}`}
+                detail={words.odometer(vehicle, summary.odo) ?? t('dash.never')}
                 onPress={() => go('/log/odometer')}
               />
             </View>

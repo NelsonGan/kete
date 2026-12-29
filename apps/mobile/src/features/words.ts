@@ -19,6 +19,12 @@ export function useWords() {
   const { t } = useTranslation()
   return useMemo(() => {
     const vehicle = (v: Vehicle) => v.name ?? v.model ?? t(`bodies.${v.body}`)
+    /** Null while there is nothing to go by: a plate alone says nothing about distance. */
+    const odometer = (v: Vehicle, { km, exact }: { km: number; exact: boolean }) => {
+      if (!exact && v.start_km === 0 && km < 1_000) return null
+      const said = t('km', { km: formatKm(km) })
+      return exact ? said : `${t('about')} ${said}`
+    }
     const job = (item: string, title?: string | null) =>
       title || (item in en.jobs ? t(`jobs.${item as Job}`) : t('jobs.other'))
     /** `in 17 days`, `tomorrow`, `3 days ago`. */
@@ -116,6 +122,6 @@ export function useWords() {
           return { title: t('kinds.odometer'), detail: null }
       }
     }
-    return { vehicle, job, inDays, span, care, careLeft, careDetail, entry }
+    return { vehicle, odometer, job, inDays, span, care, careLeft, careDetail, entry }
   }, [t])
 }

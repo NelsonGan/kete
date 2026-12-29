@@ -148,11 +148,13 @@ export function LastFillCard({
 export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: VehicleSummary }) {
   const { t } = useTranslation()
   const router = useRouter()
+  const words = useWords()
+  const known = words.odometer(vehicle, summary.odo)
   return (
     <Press
       className={`${HALF} bg-card`}
       onPress={() => router.push({ pathname: '/log/odometer', params: { vehicle: vehicle.id } })}
-      accessibilityLabel={`${t('log.odometerTitle')}, ${t('km', { km: formatKm(summary.odo.km) })}`}
+      accessibilityLabel={`${t('log.odometerTitle')}, ${known ?? t('dash.never')}`}
     >
       <View className="flex-row items-start justify-between gap-2">
         <Text variant="label" style={{ flex: 1 }}>
@@ -166,9 +168,13 @@ export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: 
         </View>
       </View>
       <View>
-        <Num variant="title" value={formatKm(summary.odo.km)} unit="km" />
+        <Num
+          variant="title"
+          value={known ? formatKm(summary.odo.km) : '–'}
+          unit={known ? 'km' : undefined}
+        />
         <Text variant="support" tone="ink2" numberOfLines={2}>
-          {summary.odo.exact ? sayDate(today()) : t('dash.estimated')}
+          {!known ? t('dash.never') : summary.odo.exact ? sayDate(today()) : t('dash.estimated')}
         </Text>
       </View>
     </Press>

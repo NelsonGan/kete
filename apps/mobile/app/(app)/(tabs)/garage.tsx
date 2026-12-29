@@ -1,4 +1,4 @@
-import { formatKm, formatLitres, type Person, type Vehicle } from '@kete/shared'
+import { formatLitres, type Person, type Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
@@ -191,7 +191,6 @@ export default function Garage() {
 }
 
 function CarCard({ vehicle }: { vehicle: Vehicle }) {
-  const { t } = useTranslation()
   const { scheme } = useTheme()
   const words = useWords()
   const router = useRouter()
@@ -223,7 +222,7 @@ function CarCard({ vehicle }: { vehicle: Vehicle }) {
             {words.vehicle(vehicle)}
           </Text>
           <Text variant="support" tone="ink2">
-            {`${summary.odo.exact ? '' : `${t('about')} `}${t('km', { km: formatKm(summary.odo.km) })}`}
+            {words.odometer(vehicle, summary.odo) ?? ''}
           </Text>
         </View>
       </FacePanel>
