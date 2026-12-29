@@ -6,6 +6,7 @@ import { KM, monthOfDriving, needleAt, scaleOf, suppliesFor, vehicleHeight } fro
 import { builtRates, jobs, makes, quick, rides, thisYear } from '../rides.ts'
 import { HELP, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import { blank, fill, pumpWords, type Spoken, wordsFor } from '../text.ts'
+import { hold } from './hold.ts'
 import { attribute, barcode, dial, icon, logo, plate, stores, titleBanner } from './parts.ts'
 import { panelColor } from './theme.ts'
 
@@ -138,6 +139,7 @@ ${favicons}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${assets.url(`fonts/${f}.woff2`)}">`).join('\n')}
 <style>${assets.css}</style>
+<script>${hold(assets.script)}</script>
 <script type="application/ld+json">${json(structured)}</script>
 </head>
 <body>

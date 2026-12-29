@@ -225,7 +225,9 @@ picks, and a receipt of what a month costs that ends where only they know the re
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
 - The vehicle, its year, engine and paint, and a typed plate stay in the browser's
   `localStorage` (`src/client/saved.ts`) and are there on the next visit. They are never
-  sent. Until a plate is typed the page shows a made-up one, `KETE 0` and two digits:
+  sent. The car's figures and its last drawing are kept beside them, so a reload begins with
+  that car: `src/page/hold.ts` holds the first paint, for that visitor only, until the
+  script has put it there. Until a plate is typed the page shows a made-up one, `KETE 0` and two digits:
   JPJ issues no number that begins with a nought, so it is never somebody's.
 - No cookies, no analytics, and nothing loaded from another address. A configuration
   rule on the zone keeps Cloudflare from adding its own analytics script.

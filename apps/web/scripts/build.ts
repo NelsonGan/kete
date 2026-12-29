@@ -9,6 +9,7 @@ import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
 import { copies } from '../src/copy/index.ts'
 import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { BORROWED, isBorrowed } from '../src/model.ts'
+import { hold } from '../src/page/hold.ts'
 import { type Assets, FAVICONS, lost, page } from '../src/page/page.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
@@ -111,10 +112,11 @@ put(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${LANGUAGES.map((l) => `<url><loc>${ORIGIN}/${l}/</loc>${links}</url>`).join('')}</urlset>\n`,
 )
+const held = createHash('sha256').update(hold(assets.script)).digest('base64')
 put(
   '_headers',
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${held}'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), geolocation=(), microphone=()
