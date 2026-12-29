@@ -136,7 +136,7 @@ export default function Garage() {
       {!ready ? (
         <GarageLoading />
       ) : vehicles.length === 0 ? (
-        <Empty icon="garage-fill" title={t('garage.empty')} detail={t('garage.emptyDetail')}>
+        <Empty icon="garage-fill" title={t('garage.empty')}>
           <Button title={t('garage.addFirst')} onPress={() => router.push('/vehicle/add')} />
         </Empty>
       ) : null}
@@ -285,7 +285,7 @@ function QuotaLine({ person, index }: { person: Person; index: number }) {
     <View className="flex-row items-center gap-3">
       <Avatar name={person.name} index={index} size={36} />
       <View className="flex-1">
-        <Text variant="small">{`${formatLitres(Math.round(quota.leftMl / 1000) * 1000)} L`}</Text>
+        <Text variant="small">{`~${formatLitres(Math.round(quota.leftMl / 1000) * 1000)} L`}</Text>
         <Progress value={quota.quotaMl ? quota.leftMl / quota.quotaMl : 0} total={24} height={13} />
       </View>
     </View>

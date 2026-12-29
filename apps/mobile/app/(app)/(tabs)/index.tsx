@@ -78,7 +78,6 @@ function NoVehicle() {
         <View className="gap-5 pt-2">
           <View className="gap-1.5">
             <Text variant="title">{t('garage.empty')}</Text>
-            <Text tone="ink2">{t('garage.emptyDetail')}</Text>
           </View>
           <Button
             title={t('garage.addFirst')}

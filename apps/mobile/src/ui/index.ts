@@ -12,6 +12,7 @@ export {
   Toggle,
 } from './Choice'
 export { DashChart, DayBars, Stairs, StepChart } from './charts'
+export { DatePicker, MonthSwitch } from './DatePicker'
 export { Dial, type DialLabel, QuarterDial } from './Dial'
 export { Field, PickField, ReadField } from './Field'
 export { FacePanel, OffFace, useFace } from './face'

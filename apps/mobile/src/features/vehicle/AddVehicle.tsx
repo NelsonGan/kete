@@ -294,7 +294,7 @@ function Adding({
         </>
       ) : null}
       <Field
-        label={`${t('vehicle.odometer')}, ${t('vehicle.odometerUnsure').toLowerCase()}`}
+        label={t('vehicle.odometer')}
         value={odometer}
         onChangeText={(text) => setOdometer(text.replace(/\D/g, ''))}
         keyboardType="number-pad"

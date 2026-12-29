@@ -5,6 +5,8 @@ import {
   type CareStatus,
   formatKm,
   formatRmShort,
+  MAX_KM,
+  MAX_MONTHS,
   odometerRead,
   type Reminder,
   rememberedAs,
@@ -17,22 +19,11 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useActions, useSummary, useTable, useVehicle } from '@/data'
 import { CareCard } from '@/features/care/CareCard'
+import { EveryRow } from '@/features/care/EveryRow'
 import { DateRow } from '@/features/log/DateSheet'
 import { useWords } from '@/features/words'
 import { shortDate, today } from '@/lib/dates'
-import {
-  Button,
-  Card,
-  Chip,
-  ChipScroll,
-  Row,
-  Screen,
-  Section,
-  Text,
-  Toggle,
-  TopBar,
-  useLeave,
-} from '@/ui'
+import { Button, Card, Row, Rows, Screen, Section, Text, Toggle, TopBar, useLeave } from '@/ui'
 
 export default function ReminderRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -45,8 +36,12 @@ export default function ReminderRoute() {
   )
 }
 
-const KM = [500, 1_000, 2_000, 3_000, 5_000, 7_500, 10_000, 15_000, 20_000, 40_000, 50_000, 100_000]
-const MONTHS = [1, 2, 3, 6, 12, 18, 24, 36, 60]
+// One line of each beside the keypad, which takes everything else.
+const KM = {
+  car: [5_000, 10_000, 20_000, 40_000],
+  motorcycle: [1_000, 3_000, 5_000, 10_000],
+}
+const MONTHS = [1, 3, 6, 12, 24, 36, 60]
 
 function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle }) {
   const { t } = useTranslation()
@@ -73,8 +68,6 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
   )
   const price = (vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car)?.price
   const fromLog = status?.last.entryId
-  const chips = (list: number[], value: number | null) =>
-    [...new Set(value === null ? list : [...list, value])].sort((a, b) => a - b)
   return (
     <Screen
       bar={<TopBar title={words.job(reminder.item, reminder.title)} />}
@@ -93,51 +86,36 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
     >
       {status ? <CareCard status={status} vehicle={vehicle} onPress={() => undefined} /> : null}
       <Card className="py-1">
-        <Row
-          title={t('care.remind')}
-          end={
-            <Toggle
-              label={t('care.remind')}
-              on={reminder.enabled}
-              onChange={(enabled) => set({ enabled })}
-            />
-          }
-        />
+        <Rows>
+          <Row
+            title={t('care.remind')}
+            end={
+              <Toggle
+                label={t('care.remind')}
+                on={reminder.enabled}
+                onChange={(enabled) => set({ enabled })}
+              />
+            }
+          />
+          <EveryRow
+            title={t('care.everyKm')}
+            unit="km"
+            value={reminder.every_km}
+            presets={KM[vehicle.kind]}
+            max={MAX_KM}
+            needed={!reminder.every_months}
+            onChange={(every_km) => set({ every_km })}
+          />
+          <EveryRow
+            title={t('care.everyMonths')}
+            value={reminder.every_months}
+            presets={MONTHS}
+            max={MAX_MONTHS}
+            needed={!reminder.every_km}
+            onChange={(every_months) => set({ every_months })}
+          />
+        </Rows>
       </Card>
-      <Section title={t('care.everyKm')}>
-        <ChipScroll>
-          <Chip
-            title="–"
-            on={reminder.every_km === null}
-            onPress={() => reminder.every_months && set({ every_km: null })}
-          />
-          {chips(KM, reminder.every_km).map((km) => (
-            <Chip
-              key={km}
-              title={formatKm(km)}
-              on={reminder.every_km === km}
-              onPress={() => set({ every_km: km })}
-            />
-          ))}
-        </ChipScroll>
-      </Section>
-      <Section title={t('care.everyMonths')}>
-        <ChipScroll>
-          <Chip
-            title="–"
-            on={reminder.every_months === null}
-            onPress={() => reminder.every_km && set({ every_months: null })}
-          />
-          {chips(MONTHS, reminder.every_months).map((m) => (
-            <Chip
-              key={m}
-              title={String(m)}
-              on={reminder.every_months === m}
-              onPress={() => set({ every_months: m })}
-            />
-          ))}
-        </ChipScroll>
-      </Section>
       <Section title={t('care.lastDone')}>
         <Card className="py-1">
           {fromLog && !asking ? (
@@ -149,9 +127,9 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
             />
           ) : (
             <DateRow
-              title={reminder.last_on ? t('care.lastDone') : t('care.guess')}
+              title={t('care.lastDone')}
               value={reminder.last_on}
-              placeholder={t('care.lastAsk')}
+              placeholder={t('care.notSet')}
               max={today()}
               clear={t('care.notSure')}
               quick={[0, 1, 3, 6, 12].map((m) => ({
@@ -164,11 +142,7 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
         </Card>
         {fromLog && !asking ? (
           <Button look="quiet" size="sm" title={t('change')} onPress={() => setAsking(true)} />
-        ) : (
-          <Text variant="caption" tone="ink2" style={{ paddingHorizontal: 4 }}>
-            {t('care.lastAskDetail')}
-          </Text>
-        )}
+        ) : null}
       </Section>
       {price ? (
         <Card className="py-1">

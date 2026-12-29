@@ -31,7 +31,7 @@ export default function Account() {
   const askOut = () =>
     Alert.alert(
       t('settings.signOutTitle'),
-      waiting > 0 ? t('settings.signOutWaiting', { count: waiting }) : t('settings.signOutDetail'),
+      waiting > 0 ? t('settings.signOutWaiting', { count: waiting }) : undefined,
       [
         { text: t('cancel'), style: 'cancel' },
         {

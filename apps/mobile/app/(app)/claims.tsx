@@ -19,7 +19,6 @@ import { blankEntry, useActions, useEntries, usePeople, usePro } from '@/data'
 import { useNow } from '@/data/summary'
 import { recentTrips, tripName, useUsualDriver } from '@/features/claims/trips'
 import { claimHtml } from '@/features/history/html'
-import { MonthSwitch } from '@/features/log/parts'
 import { PersonSwitch } from '@/features/PersonSwitch'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { longDate, monthYear, shortDate } from '@/lib/dates'
@@ -31,6 +30,7 @@ import {
   Dashes,
   Empty,
   Money,
+  MonthSwitch,
   Paper,
   PaperLine,
   Plate,

@@ -125,11 +125,11 @@ export function Num({
 }) {
   const quiet = useToneColor('ink3')
   const base = VARIANTS[variant]
-  const small: TextStyle = {
-    fontSize: base.fontSize * (before ? 0.62 : unitScale(variant)),
+  const small = (scale: number): TextStyle => ({
+    fontSize: base.fontSize * scale,
     letterSpacing: -0.4,
     color: unitColor ?? quiet,
-  }
+  })
   const spoken = [before, value, unit].filter(Boolean).join(' ')
   return (
     <Text
@@ -142,10 +142,11 @@ export function Num({
       minimumFontScale={0.6}
       {...props}
     >
-      {before ? <NativeText style={small}>{before}</NativeText> : null}
+      {before ? <NativeText style={small(0.62)}>{before}</NativeText> : null}
       {value}
       {unit ? (
-        <NativeText style={small}>
+        // Sen are as large as the RM in front. A word is smaller beside a large number.
+        <NativeText style={small(unit.startsWith('.') ? 0.62 : unitScale(variant))}>
           {/* A decimal follows its number. A word stands a little apart. */}
           {unit.startsWith('.') ? unit : `${variant === 'hero' ? '\u200a' : '\u2005'}${unit}`}
         </NativeText>

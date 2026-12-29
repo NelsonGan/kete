@@ -63,7 +63,6 @@ export default function SetupReminders() {
     <Step
       step="reminders"
       title={t('offer.title')}
-      detail={t('reminders.calm')}
       footer={
         <>
           <Button title={t('reminders.allow')} busy={busy} onPress={() => void next(true)} />

@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, useRef, useState } from 'react'
-import { Pressable, TextInput, type TextInputProps, View } from 'react-native'
+import { Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native'
 import { fonts, useTheme } from '@/theme'
 import { Icon } from './Icon'
 import { Press } from './Press'
@@ -64,7 +64,8 @@ export function Field({ label, error, end, suffix, ...props }: FieldProps) {
               ref={input}
               accessibilityLabel={label}
               placeholderTextColor={color.ink4}
-              selectionColor={color.ink}
+              // Android paints this over the text as it is. iOS thins it, and colours the cursor.
+              selectionColor={Platform.OS === 'android' ? `${color.ink}33` : color.ink}
               cursorColor={color.ink}
               keyboardAppearance={scheme}
               maxFontSizeMultiplier={1.25}

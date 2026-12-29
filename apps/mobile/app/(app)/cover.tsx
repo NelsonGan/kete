@@ -272,7 +272,7 @@ function Cover({ vehicle }: { vehicle: Vehicle }) {
         </Rows>
       </Card>
       <Text variant="caption" tone="ink3" center>
-        {`${t('cover.needsInsurance')} ${t('cover.noSticker')}`}
+        {t('cover.needsInsurance')}
       </Text>
       <Button
         look="quiet"

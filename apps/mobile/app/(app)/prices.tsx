@@ -6,7 +6,6 @@ import {
   marketPrice,
   type PriceWeek,
 } from '@kete/shared'
-import * as Linking from 'expo-linking'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -19,11 +18,11 @@ import { askToNotify } from '@/lib/notify'
 import {
   Card,
   Grade,
-  Icon,
   Press,
   Row,
   Rows,
   Screen,
+  Segmented,
   StepChart,
   Text,
   Tile,
@@ -33,7 +32,8 @@ import {
 } from '@/ui'
 
 const GRADES: readonly GradeName[] = ['95', '97', 'diesel']
-const WEEKS = 12
+type Span = 'quarter' | 'year' | 'all'
+const WEEKS: Record<Span, number> = { quarter: 13, year: 52, all: Number.POSITIVE_INFINITY }
 
 export default function Prices() {
   const { t } = useTranslation()
@@ -43,12 +43,13 @@ export default function Prices() {
   const [vehicle] = useCurrentVehicle()
   const { prices: telling } = useChoices()
   const [grade, setGrade] = useState<GradeName>('97')
+  const [span, setSpan] = useState<Span>('quarter')
   const history = useMemo(
     () => [...prices].filter((p) => p.date <= today()).sort((a, b) => (a.date < b.date ? -1 : 1)),
     [prices],
   )
   const before = history.at(-2)
-  const recent = history.slice(-WEEKS)
+  const recent = history.slice(-WEEKS[span])
   const of = (w: PriceWeek, g: GradeName) => marketPrice(w, g, vehicle?.region)
   const values = recent.map((w) => of(w, grade))
   const first = recent[0]
@@ -134,11 +135,22 @@ export default function Prices() {
                   amount: formatRm(Math.abs(moved)),
                 })}
           </Text>
+          <Segmented
+            options={[
+              { value: 'quarter', title: t('months', { count: 3 }) },
+              { value: 'year', title: t('care.years', { count: 1 }) },
+              { value: 'all', title: t('prices.all') },
+            ]}
+            value={span}
+            onChange={setSpan}
+          />
           <StepChart
+            key={span}
+            label={names.grade}
             values={values}
             role={grade === '95' ? 'fuel' : grade === '97' ? 'toll' : 'tick'}
             format={(sen) => (sen / 100).toFixed(2)}
-            from={shortDate(first.date)}
+            dates={recent.map((w) => shortDate(w.date))}
             to={shortDate(addDays(last.date, 6))}
           />
         </Card>
@@ -157,17 +169,6 @@ export default function Prices() {
           />
         </Rows>
       </Card>
-      <Press
-        accessibilityRole="link"
-        hitSlop={10}
-        className="flex-row items-center justify-center gap-1.5"
-        onPress={() => void Linking.openURL('https://data.gov.my/data-catalogue/fuelprice')}
-      >
-        <Icon name="info-fill" size={14} tone="ink3" />
-        <Text variant="caption" tone="ink3" style={{ textDecorationLine: 'underline' }}>
-          {t('prices.source')}
-        </Text>
-      </Press>
     </Screen>
   )
 }

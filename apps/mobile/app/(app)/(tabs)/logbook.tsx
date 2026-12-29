@@ -46,7 +46,7 @@ export default function Logbook() {
   if (vehicle) return <Book key={vehicle.id} vehicle={vehicle} />
   return (
     <Screen tabs bar={<BigTitle>{t('tabs.logbook')}</BigTitle>}>
-      <Empty icon="receipt-fill" title={t('logbook.empty')} detail={t('logbook.emptyDetail')}>
+      <Empty icon="receipt-fill" title={t('logbook.empty')}>
         <Chip title={t('garage.addFirst')} onPress={() => router.push('/vehicle/add')} />
       </Empty>
     </Screen>
@@ -241,7 +241,6 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
             <Empty
               icon="receipt-fill"
               title={entries.length ? t('logbook.noMatch') : t('logbook.empty')}
-              detail={entries.length ? undefined : t('logbook.emptyDetail')}
             />
             {entries.length ? null : (
               <View className="items-center">
