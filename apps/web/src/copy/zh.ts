@@ -173,7 +173,6 @@ export const zh: Copy = {
     message: '内容',
     placeholder: '发生了什么，您原本以为会怎样',
     send: '在邮件应用中打开',
-    note: '表格会帮您写好一封邮件，由您发送。本网站不保存您输入的内容。',
     opened: '请在邮件应用中发送。如果没有打开，请写信到 <a>support@kete.my</a>。',
     mail: '邮件',
     chat: 'Discord',

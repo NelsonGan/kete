@@ -181,7 +181,6 @@ export const ms: Copy = {
     message: 'Mesej',
     placeholder: 'Apa yang berlaku, dan apa yang anda jangka',
     send: 'Buka dalam aplikasi e-mel',
-    note: 'Borang ini mengisi e-mel untuk anda hantar. Laman ini tidak menyimpan apa yang anda taip.',
     opened:
       'Hantar dari aplikasi e-mel anda. Jika tiada apa yang terbuka, tulis kepada <a>support@kete.my</a>.',
     mail: 'E-mel',

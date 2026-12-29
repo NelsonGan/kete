@@ -186,7 +186,6 @@ export const en = {
     message: 'Message',
     placeholder: 'What happened, and what you expected',
     send: 'Open in your mail app',
-    note: 'This fills in an email for you to send. The site keeps nothing you type.',
     opened: 'Send it from your mail app. If nothing opened, write to <a>support@kete.my</a>.',
     mail: 'Email',
     chat: 'Discord',
