@@ -11,9 +11,12 @@ import {
   findRoute,
   type Highways,
   legsOf,
+  POI_KINDS,
+  POWERS,
   type Poi,
   planEv,
   planHomeCharge,
+  poiKindsFor,
   rankNearby,
   sideOf,
   splitEvenly,
@@ -252,6 +255,16 @@ test('a station on the left ahead is on your side, and on the right it is across
   assert.equal(sideOf(me, 0, elsewhere), null)
   // Turn round and the sides swap.
   assert.equal(sideOf(me, 180, right), 'behind')
+})
+
+test('the map opens on what the vehicle runs on, and still offers everything', () => {
+  const first = (power: Parameters<typeof poiKindsFor>[0]) => poiKindsFor(power)[0]
+  assert.equal(first('ev'), 'charge')
+  for (const power of ['petrol', 'diesel', 'hybrid', 'phev', null] as const)
+    assert.equal(first(power), 'fuel')
+  assert.equal(poiKindsFor('phev')[1], 'charge')
+  for (const power of POWERS)
+    assert.deepEqual([...poiKindsFor(power)].sort(), [...POI_KINDS].sort())
 })
 
 test('a nearer station that needs a U-turn drops below one on your side', () => {

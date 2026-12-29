@@ -121,6 +121,11 @@ battery size is shown as an estimate. The trip and the charging timer use the
 same curve. At home, the bill includes energy lost in charging, and the fast
 charger comparison uses what reached the battery.
 
+The Nearby map opens on what the current vehicle runs on: chargers for an EV, petrol
+for everything else, with chargers next for a plug-in hybrid (`poiKindsFor`). Choosing
+another vehicle starts it again, without the old search, and so does changing this one
+between electric and petrol. Otherwise it stays on what the driver picked.
+
 Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded. The rate ruler starts
 at zero so switching rates never moves its origin.
