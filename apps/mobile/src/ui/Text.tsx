@@ -115,6 +115,7 @@ export function Num({
   tone = 'ink',
   color,
   unitColor,
+  style,
   ...props
 }: Omit<TextProps, 'children'> & {
   value: string
@@ -130,6 +131,9 @@ export function Num({
     letterSpacing: -0.4,
     color: unitColor ?? quiet,
   })
+  // Tight spacing also follows the last figure. Given back after it, or a unit slides
+  // under the number, and with no unit the edge of the text cuts the figure off.
+  const tight = 'letterSpacing' in base ? -base.letterSpacing : 0
   const spoken = [before, value, unit].filter(Boolean).join(' ')
   return (
     <Text
@@ -141,6 +145,7 @@ export function Num({
       adjustsFontSizeToFit
       minimumFontScale={0.6}
       {...props}
+      style={[unit ? null : { paddingRight: tight }, style]}
     >
       {before ? <NativeText style={small(0.62)}>{before}</NativeText> : null}
       {value}
@@ -148,7 +153,10 @@ export function Num({
         // Sen are as large as the RM in front. A word is smaller beside a large number.
         <NativeText style={small(unit.startsWith('.') ? 0.62 : unitScale(variant))}>
           {/* A decimal follows its number. A word stands a little apart. */}
-          {unit.startsWith('.') ? unit : `${variant === 'hero' ? '\u200a' : '\u2005'}${unit}`}
+          {unit.startsWith('.') ? null : (
+            <NativeText style={{ letterSpacing: tight }}>{'\u2005'}</NativeText>
+          )}
+          {unit}
         </NativeText>
       ) : null}
     </Text>
