@@ -66,8 +66,23 @@ test('a merge builds for both stores, OTA goes through beta and the soak', () =>
     deploy,
     /store_plan:\s+needs: \[checks, rules\]\s+if: github.ref == 'refs\/heads\/main' && \(github.event_name == 'push' \|\| inputs.profile == 'production'\)/,
   )
+  assert.match(deploy, /platform:"ios"[^}]*profile:"production"/)
+  assert.match(deploy, /platform:"android"[^}]*profile:"production"/)
+  assert.match(deploy, /WILL_SUBMIT: \$\{\{ github\.event_name == 'push' \|\| inputs\.submit \}\}/)
+  assert.match(
+    deploy,
+    /register:[\s\S]*?always\(\) && needs\.store_plan\.result == 'success'[\s\S]*?\(github\.event_name == 'push' \|\| \(inputs\.profile == 'production' && inputs\.submit\)\)\s+&& github\.ref == 'refs\/heads\/main'/,
+  )
+  // An older merge must not build on top of a newer one.
+  assert.match(
+    deploy,
+    /newer-app-change\.sh "\$GITHUB_SHA"[\s\S]*?name: Build app\s+id: build\s+if: steps\.newer\.outputs\.commit == ''/,
+  )
   // A merge submits by itself, so it must never reach further than the testers.
-  assert.equal(JSON.parse(read('apps/mobile/eas.json')).submit.production.android.track, 'internal')
+  assert.deepEqual(JSON.parse(read('apps/mobile/eas.json')).submit.production.android, {
+    track: 'internal',
+    releaseStatus: 'completed',
+  })
   assert.match(deploy, /submit:[\s\S]*?type: boolean\s+default: false/)
   assert.match(deploy, /plan:\s+name: Release · Plan\s+needs: \[checks, rules\]/)
   assert.match(

@@ -299,9 +299,14 @@ with a default, and never rename, narrow or require one.
 ### Store builds
 
 A merge that touches the app also builds iOS and Android, submits them and registers them
-for updates, so a native change needs nothing by hand. iOS goes to TestFlight. Google Play
-rolls it out to the internal testers. Neither is a public release. A merge that changes only the website, the Workers,
-`scripts/`, `.github/` or a Markdown file builds nothing (`NON_APP_PATHS` in `deploy.yml`).
+for updates, so a native change needs nothing by hand. iOS goes to TestFlight, and Google
+Play rolls the build out to the internal testers. Neither is a public release. A merge
+that changes only the website, the Workers, `scripts/`, `.github/` or a Markdown file
+builds nothing (`NON_APP_PATHS` in `deploy.yml`), and one that a newer app change has
+already overtaken leaves the build to it.
+
+The logs of a failed build are an artifact, encrypted because anyone can download it.
+`store-build-handoff.sh open` reads it with the private hand-off key.
 
 GitHub drops a build that finds no free Mac within 15 minutes.
 `retry-unstarted-builds.yml` starts it again, twice at most, unless a later merge has
@@ -313,7 +318,8 @@ changed the app.
 2. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
    public half is `.github/keys/store-build-handoff.pem`.
 3. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
-   registers it for updates. After that, every merge does.
+   registers it for updates. Merges that touch the app do the same by themselves, so set
+   the secrets first.
 
 ## Over-the-air updates
 

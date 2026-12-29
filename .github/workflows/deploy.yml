@@ -351,8 +351,21 @@ jobs:
           eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
           ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
 
+      # Asked here, where builds of one platform run one at a time: the checks of two merges
+      # close together can finish in either order, and an old run can be started again.
+      - name: Leave it to a newer merge
+        id: newer
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newer=$(.github/scripts/newer-app-change.sh "$GITHUB_SHA")
+          [ -n "$newer" ] || exit 0
+          echo "commit=$newer" >> "$GITHUB_OUTPUT"
+          echo "### ${{ matrix.label }}: not built, ${newer:0:7} is newer and its own run builds the app" >> "$GITHUB_STEP_SUMMARY"
       - name: Build app
         id: build
+        if: steps.newer.outputs.commit == ''
         working-directory: apps/mobile
         env:
           EAS_LOCAL_BUILD_SKIP_CLEANUP: "1"
@@ -392,21 +405,21 @@ jobs:
           path: ~/.cache/ccache
           key: ${{ steps.ccache.outputs.cache-primary-key }}
       - name: Save the Swift compilation cache
-        if: matrix.platform == 'ios' && steps.swift-cache.outputs.cache-hit != 'true'
+        if: steps.build.outcome == 'success' && matrix.platform == 'ios' && steps.swift-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/xcode-compilation-cache
           key: ${{ steps.swift-cache.outputs.cache-primary-key }}
       - name: Save CocoaPods downloads
-        if: matrix.platform == 'ios' && steps.pods-cache.outputs.cache-hit != 'true'
+        if: steps.build.outcome == 'success' && matrix.platform == 'ios' && steps.pods-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ~/Library/Caches/CocoaPods
           key: ${{ steps.pods-cache.outputs.cache-primary-key }}
       - name: Save Gradle
-        if: matrix.platform == 'android' && steps.gradle-cache.outputs.cache-hit != 'true'
+        if: steps.build.outcome == 'success' && matrix.platform == 'android' && steps.gradle-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -421,52 +434,35 @@ jobs:
         with:
           path: ~/.npm/_npx
           key: ${{ steps.npx-cache.outputs.cache-primary-key }}
-      # The job log has xcpretty's summary, without the file or the line. The artifact is
-      # public and the raw logs hold the build's environment, so only the lines around each
-      # error are kept.
-      - name: Collect build logs
-        if: failure()
+      # The job log has xcpretty's summary, without the file or the line. The raw logs hold
+      # the build's environment and anyone can download the artifact, so it is sealed like
+      # the binary and `store-build-handoff.sh open` reads it.
+      - name: Seal the build logs
+        id: logs
+        if: failure() && steps.build.outcome == 'failure'
         continue-on-error: true
-        shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/raw-logs" build-logs
-          cp -R ~/Library/Logs/gym "$RUNNER_TEMP/raw-logs/gym" 2>/dev/null || true
-          find "$RUNNER_TEMP/eas-build-local" -maxdepth 6 \
-            \( -name '*.log' -o -name '*.txt' \) \
-            -exec cp {} "$RUNNER_TEMP/raw-logs/" \; 2>/dev/null || true
-          find "$RUNNER_TEMP/raw-logs" -type f | while read -r file; do
-            excerpt="build-logs/$(basename "$file").errors.txt"
-            grep -n -E -B3 -A8 'error:|fatal error|\*\* (ARCHIVE|BUILD) FAILED|Undefined symbols|ld: |PhaseScriptExecution failed|xcodebuild: error' "$file" > "$excerpt" 2>/dev/null || true
-            [ -s "$excerpt" ] || rm -f "$excerpt"
-          done
-          if [ -n "$(ls -A build-logs 2>/dev/null)" ]; then
-            find build-logs -type f -exec perl -ni -e 'print unless /^[0-9]+[-:]\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\\?=/' {} +
-            if [ -n "${EXPO_TOKEN:-}" ]; then
-              find build-logs -type f -exec perl -pi -e 's/\Q$ENV{EXPO_TOKEN}\E/[redacted]/g' {} +
-              if grep -rqF -- "$EXPO_TOKEN" build-logs; then
-                echo "::warning::A build log still held EXPO_TOKEN after scrubbing, so no logs are uploaded."
-                rm -rf build-logs
-              fi
-            fi
-          else
-            echo "::warning::No build errors found in the logs, or the local build tree was already gone."
-          fi
-          ls -la build-logs || true
-      - name: Upload build logs
-        if: failure()
+          mkdir -p "$RUNNER_TEMP/raw-logs"
+          cp -R ~/Library/Logs/gym "$RUNNER_TEMP/raw-logs/" 2> /dev/null || true
+          find "$RUNNER_TEMP/eas-build-local" -maxdepth 6 \( -name '*.log' -o -name '*.txt' \) \
+            -exec cp {} "$RUNNER_TEMP/raw-logs/" \; 2> /dev/null || true
+          tar -czf "$RUNNER_TEMP/build-logs.tar.gz" -C "$RUNNER_TEMP" raw-logs
+          .github/scripts/store-build-handoff.sh seal "$RUNNER_TEMP/build-logs.tar.gz" "$RUNNER_TEMP/sealed-logs"
+      - name: Upload the sealed build logs
+        if: failure() && steps.logs.outcome == 'success'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: build-logs-${{ matrix.platform }}-${{ matrix.profile }}
-          path: build-logs
+          name: build-logs-${{ matrix.platform }}
+          path: ${{ runner.temp }}/sealed-logs
           retention-days: 14
-          if-no-files-found: ignore
+          overwrite: true
       - name: Seal the build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
 
       - name: Keep the sealed build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: store-build-${{ matrix.platform }}
@@ -479,7 +475,7 @@ jobs:
         env:
           ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
           PLATFORM: ${{ matrix.platform }}
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.build.outcome == 'success'
         working-directory: apps/mobile
         run: |
           if [ "$PLATFORM" = ios ]; then
@@ -498,8 +494,9 @@ jobs:
   register:
     name: Production · Register (${{ matrix.label }})
     needs: [store_plan, deploy]
+    # Even when the run was cancelled: one platform may already be in its store.
     if: >-
-      !cancelled() && needs.store_plan.result == 'success'
+      always() && needs.store_plan.result == 'success'
       && needs.store_plan.outputs.store != '[]' && needs.store_plan.outputs.store != ''
       && (github.event_name == 'push' || (inputs.profile == 'production' && inputs.submit))
       && github.ref == 'refs/heads/main'
