@@ -18,6 +18,7 @@ import type { LiveRates } from '../worker.ts'
 import type { Car, Model } from './car.ts'
 import { drawingChanges } from './drawn.ts'
 import { fetchList, type List, openPicker, type Words } from './picker.ts'
+import { keep, recall, type SavedCar } from './saved.ts'
 
 /** `still` is a picture of this very model. Without one its shape stands in. */
 type Shown = Ride & { still?: Picture }
@@ -41,6 +42,7 @@ const { quick, stills, jobs, rates, spoken, legends, picker, list } = JSON.parse
 /** The newest year the page was built with, which a new year's visitor is past. */
 const builtYear = Number(one<HTMLInputElement>('[name=year]')?.value)
 const still = matchMedia('(prefers-reduced-motion: reduce)')
+const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 document.documentElement.classList.add('js')
 
 /** Where the vehicle on the dial came from: the few on the page, or the whole catalogue. */
@@ -154,12 +156,17 @@ plate.addEventListener('input', () => {
   if (plate.selectionStart === plate.value.length) plate.value = formatPlate(plate.value)
   wear(plate.value.toUpperCase())
   own = true
+  keep({ plate: formatPlate(plate.value) || undefined })
   if (shown?.look === ride.look) shown.car.present()
   else due = true
   show()
 })
 plate.addEventListener('blur', () => {
-  plate.value = formatPlate(plate.value) || ride.plate
+  const typed = formatPlate(plate.value)
+  // Left empty, it goes back to the made-up one, and the next vehicle brings its own.
+  if (!typed) own = false
+  if (own) keep({ plate: typed })
+  plate.value = typed || ride.plate
   wear(plate.value)
   show()
 })
@@ -200,14 +207,19 @@ function frame(aspect: number) {
   turns(Boolean(shown))
 }
 
-/** Puts the vehicle on the dial in 3D, or its still. What was there stays until then. */
-async function park(greet = false) {
+/**
+ * Puts the vehicle on the dial in 3D, or its still. What was there stays until then.
+ * `calm` is for one nobody has reached for yet: its own still will do, if it has one,
+ * and for somebody saving data so will its shape.
+ */
+async function park(greet = false, calm = false) {
   const { id, look, engine, drawing } = ride
   const { current, load } = change(look, [id, look, engine, paint].join())
   // An electric one's plate has its own letters, which have to be here before it is.
   const letters =
     ride.grade === null ? document.fonts.load('1em PlateEv').catch(() => {}) : undefined
-  const drawn = await wake()
+  const plain = calm && (saving || (ride.still && paint === ride.paint))
+  const drawn = plain ? null : await wake()
   if (!current()) return
   if (drawn && shown?.look === look) {
     frame(shown.aspect)
@@ -236,7 +248,7 @@ async function park(greet = false) {
     }
   }
   await letters
-  await dress(current)
+  await dress(current, plain)
 }
 
 /** Whether there is anything to turn, for the hand, the hint and a screen reader. */
@@ -262,8 +274,11 @@ function pictures(src: string, plain: boolean) {
   }
 }
 
-/** Only a failed or missing drawing needs a still. Decode it before hiding the canvas. */
-async function dress(current: () => boolean) {
+/**
+ * For a failed or missing drawing, or one that is yet `to come` when it is reached for.
+ * Decodes the still before hiding the canvas.
+ */
+async function dress(current: () => boolean, toCome = false) {
   const own = paint === ride.paint ? ride.still : undefined
   if (!own && !every) every = await fetchList(list).catch(() => null)
   if (!current()) return
@@ -273,11 +288,13 @@ async function dress(current: () => boolean) {
   next.src = src
   // With no picture to be had the space is empty: the old car would be the wrong one.
   await next.decode().catch(() => {})
-  if (!current()) return
+  // The drawing may have been reached for, and have come, while this was on its way.
+  if (!current() || shown?.look === ride.look) return
   shown?.car.clear()
   shown = null
   pictures(src, !own && Boolean(shape))
   frame(ride.aspect)
+  if (toCome) turns(true)
   canvas.hidden = true
   picture.style.visibility = ''
 }
@@ -310,26 +327,32 @@ function chips(name: 'year' | 'engine', all: (string | number)[], on: string | n
       return label
     }),
   )
+  // From the start, unless the one that is on would be out of sight.
   strip.scrollLeft = 0
+  const at = strip.querySelector(':checked')?.parentElement?.getBoundingClientRect()
+  const past = at ? at.right - strip.getBoundingClientRect().right : 0
+  if (past > 0) strip.scrollLeft = past + strip.clientWidth / 2
 }
 
-/** Another model, a few years old, in the paint most of them wear. */
-function pick(id: string, from: Listed) {
+/** Another model, a few years old, in the paint most of them wear, or as it was `kept`. */
+function pick(id: string, from: Listed, kept?: SavedCar) {
   source = from
   const years = from.years(id, thisYear)
-  Object.assign(choice, { id, year: usualYear(years) ?? thisYear, engine: null })
+  const year = kept && years.includes(kept.year) ? kept.year : (usualYear(years) ?? thisYear)
+  Object.assign(choice, { id, year, engine: kept?.engine ?? null })
   const next = chosen()
-  paint = next.paint
+  paint = kept?.paint ?? next.paint
   chips('year', years, choice.year)
   if (!own) state.plate = next.plate
   for (const [i, input] of all<HTMLInputElement>('[name=ride]').entries())
     input.checked = quick.models[i]?.[0] === id
   for (const input of all<HTMLInputElement>('[name=paint]')) input.checked = input.value === paint
-  fit(true)
+  if (kept) one<HTMLInputElement>('[name=any]').value = paint
+  fit(true, Boolean(kept))
 }
 
 /** Puts what is chosen on the dial. Paint and plate stay, whatever the year and engine. */
-function fit(another: boolean) {
+function fit(another: boolean, calm = false) {
   const before = ride
   ride = chosen()
   const engines = source.engines(choice.id, choice.year)
@@ -350,7 +373,24 @@ function fit(another: boolean) {
   one('[data-supply]').textContent = ride.grade ? legends.pump : legends.plug
   show()
   if (!another && before.look === ride.look && before.grade === ride.grade) return
-  void park()
+  void park(false, calm)
+}
+
+/** The car this browser kept is not on the dial yet: the list it is in is on its way. */
+let returning = false
+/** Until then the space is empty, because the first car would be the wrong one. */
+function awaitCar(on: boolean) {
+  returning = on
+  if (canvas.hidden) picture.style.visibility = on ? 'hidden' : ''
+}
+/** What the visitor chose, for the next time. It also outranks a kept one still to come. */
+function keepCar() {
+  if (returning) {
+    returning = false
+    // Nothing else would fill the space after a year of the same shape.
+    void park()
+  }
+  keep({ car: { id: choice.id, year: choice.year, engine: choice.engine, paint } })
 }
 
 rig.addEventListener('input', (e) => {
@@ -375,6 +415,7 @@ rig.addEventListener('input', (e) => {
       for (const other of all<HTMLInputElement>('[name=paint]')) other.checked = false
     void park()
   }
+  if (input.name !== 'supply' && input !== range && input !== plate) keepCar()
 })
 
 /** The whole catalogue, once somebody has asked for it. */
@@ -383,17 +424,18 @@ one('.field').addEventListener('click', () => {
   openPicker(list, picker, ride, (id, opened) => {
     every = opened
     pick(id, opened)
+    keepCar()
   })
 })
 
 // The drawing is about 240 KB, so it waits for the page, and for anybody saving data
 // or motion it waits until they reach for it.
 stage.addEventListener('focus', () => {
-  if (!shown) void park()
+  if (!shown && !returning) void park()
 })
 // The first drag can begin before there is anything to turn, so it is kept and applied.
 stage.addEventListener('pointerdown', (down) => {
-  if (shown) return
+  if (shown || returning) return
   let last = down.clientX
   let moved = 0
   let ready: Car | null = null
@@ -421,11 +463,11 @@ stage.addEventListener('pointerdown', (down) => {
     moved = 0
   })
 })
-const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-if (!still.matches && !saving) {
+const greets = !still.matches && !saving
+if (greets) {
   const later = () =>
     setTimeout(() => {
-      if (!car) void park(true)
+      if (!car && !returning) void park(true)
     }, 1200)
   if (document.readyState === 'complete') later()
   else addEventListener('load', later, { once: true })
@@ -464,4 +506,38 @@ fetch('/prices.json')
 rig.reset()
 range.value = String(KM.start)
 plate.value = ride.plate
-if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near)
+const kept = recall()
+if (kept.plate) {
+  own = true
+  plate.value = kept.plate
+  wear(kept.plate)
+  show()
+}
+const has = (from: Listed, id: string) => from.catalogue.models.some((m) => m.id === id)
+/** The space stays empty until `park` has something to put there. */
+function bringBack(mine: SavedCar, from: Listed) {
+  awaitCar(true)
+  returning = false
+  pick(mine.id, from, mine)
+}
+/** The car the page came with, its years worked out again in a year it was not built for. */
+function stay() {
+  if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near)
+}
+const { car: mine } = kept
+if (!mine) stay()
+else if (has(near, mine.id)) bringBack(mine, near)
+else {
+  awaitCar(true)
+  fetchList(list)
+    .catch(() => null)
+    .then((from) => {
+      if (!returning) return
+      if (from) every = from
+      if (from && has(from, mine.id)) return bringBack(mine, from)
+      // No list, or no such model in it now.
+      awaitCar(false)
+      stay()
+      if (greets) void park(true)
+    })
+}

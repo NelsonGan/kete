@@ -175,7 +175,7 @@ export const en = {
     independent:
       'Kete is an independent app. It is not affiliated with or endorsed by JPJ, the Ministry of Finance or any government agency.',
     sources:
-      'Vehicle list from JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies.',
+      'Vehicle list from JPJ registrations on data.gov.my. Maps © OpenStreetMap contributors. This site sets no cookies. The vehicle you choose and the plate you type are kept only in this browser.',
     privacy: 'Privacy',
     terms: 'Terms',
     help: 'Help',

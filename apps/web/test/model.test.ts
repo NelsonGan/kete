@@ -62,7 +62,9 @@ test('every model in the catalogue has figures and a needle on the scale', () =>
     assert.ok(r.goes > 2 && r.goes < 90, `${r.look} ${r.goes}`)
     assert.ok(r.tax.peninsular === null || r.tax.peninsular > 0, r.look)
     assert.equal(r.tax.sabah, r.tax.sarawak)
-    assert.ok(regionOfPlate(r.plate), r.look)
+    assert.equal(regionOfPlate(r.plate), 'peninsular', r.look)
+    // A real plate never has a number that begins with a nought.
+    assert.match(r.plate, /^KETE 0\d{2}$/, r.look)
     for (const supply of suppliesFor(r))
       for (const km of [KM.min, KM.start, KM.max]) {
         const m = month(r, km, supply)
