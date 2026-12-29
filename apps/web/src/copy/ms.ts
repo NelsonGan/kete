@@ -2,7 +2,7 @@ import type { Copy } from './en.ts'
 
 /** Halaman yang sama dalam Bahasa Malaysia. */
 export const ms: Copy = {
-  title: 'Aplikasi Kete: kos minyak, cas EV, servis dan roadtax',
+  title: 'Aplikasi Kete: Kos Minyak, Cas EV, Servis dan Roadtax',
   description:
     'Log minyak, cas EV, km/L sebenar, servis, roadtax, tol dan liter BUDI95 untuk kereta atau motor anda di Malaysia. Akan datang ke iPhone dan Android.',
   skip: 'Terus ke halaman',
