@@ -64,7 +64,7 @@ function withFiles(config, appGroup) {
         path.join(target, `${TARGET}.entitlements`),
         plist(`  <key>${GROUPS_KEY}</key>\n${array([appGroup])}`),
       )
-      fs.writeFileSync(path.join(target, PRIVACY), GROUP_PRIVACY)
+      fs.writeFileSync(path.join(target, PRIVACY), privacyManifest({ UserDefaults: '1C8F.1' }))
       return cfg
     },
   ])
@@ -160,23 +160,28 @@ function infoPlist(config, appGroup) {
   )
 }
 
-/** For an extension that only uses the App Group it shares with the app, and collects nothing. */
-const GROUP_PRIVACY = plist(`  <key>NSPrivacyTracking</key>
+/** A privacy manifest for an extension that collects nothing: only which guarded APIs it uses, and why. */
+const privacyManifest = (apis) =>
+  plist(`  <key>NSPrivacyTracking</key>
   <false/>
   <key>NSPrivacyCollectedDataTypes</key>
   <array/>
   <key>NSPrivacyAccessedAPITypes</key>
   <array>
-    <dict>
+${Object.entries(apis)
+  .map(
+    ([api, reason]) => `    <dict>
       <key>NSPrivacyAccessedAPIType</key>
-      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <string>NSPrivacyAccessedAPICategory${api}</string>
       <key>NSPrivacyAccessedAPITypeReasons</key>
       <array>
-        <string>1C8F.1</string>
+        <string>${reason}</string>
       </array>
-    </dict>
+    </dict>`,
+  )
+  .join('\n')}
   </array>`)
-module.exports.GROUP_PRIVACY = GROUP_PRIVACY
+module.exports.privacyManifest = privacyManifest
 
 /** For `app.config.ts`: EAS signs the extension before the Xcode project exists. */
 module.exports.easExtension = (bundleId) => ({

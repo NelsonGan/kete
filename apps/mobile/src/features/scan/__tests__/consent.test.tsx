@@ -5,6 +5,14 @@ import Scan from '../../../../app/(app)/scan'
 const mockSend = jest.fn(async () => ({ result: { kind: 'unclear' } }))
 const mockStored = new Map<string, string>()
 let mockUser = 'a'
+let mockToken = true
+let mockRemove = () => {}
+const mockNavigation = {
+  addListener: (_: string, listener: () => void) => {
+    mockRemove = listener
+    return () => {}
+  },
+}
 let mockShrink: () => Promise<void> = async () => {}
 
 jest.mock('react-native-mmkv', () => ({
@@ -20,6 +28,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: jest.fn(), back: jest.fn() }),
+  useNavigation: () => mockNavigation,
 }))
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 jest.mock('expo-image', () => ({ Image: () => null }))
@@ -36,6 +45,9 @@ jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn(), done: jest.fn() }
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }))
 jest.mock('@/lib/dates', () => ({}))
 jest.mock('@/theme', () => ({ YELLOW: '#FFCB05' }))
+jest.mock('@/data/api', () => ({
+  authHeader: () => (mockToken ? { authorization: 'Bearer t' } : {}),
+}))
 jest.mock('@/data', () => ({
   ApiError: class extends Error {},
   photoForReading: async (uri: string) => {
@@ -83,14 +95,18 @@ test('no photo is sent until this account has agreed, and then it is not asked a
   expect(mockSend).toHaveBeenCalledTimes(2)
 })
 
-test('a scanner that was closed while the photo was made smaller sends nothing', async () => {
-  mockUser = 'c'
+test.each([
+  ['closed', () => mockRemove()],
+  ['signed out', () => (mockToken = false)],
+])('a photo is not sent when the scanner was %s while it was made smaller', async (_, happen) => {
+  mockUser = `late ${_}`
+  mockToken = true
   let finish = () => {}
   mockShrink = () => new Promise((resolve) => (finish = resolve))
   mockSend.mockClear()
   const root = await open()
   await act(async () => button(root, 'scan.consentAllow')?.props.onPress())
-  await act(async () => root.unmount())
+  happen()
   await act(async () => finish())
   expect(mockSend).not.toHaveBeenCalled()
 })

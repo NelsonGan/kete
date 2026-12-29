@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { withDangerousMod, withXcodeProject } = require('expo/config-plugins')
-const { GROUP_PRIVACY } = require('./withWidgets')
+const { privacyManifest } = require('./withWidgets')
 
 /**
  * Gives expo-sharing's share extension the privacy manifest it comes without. It leaves
@@ -12,6 +12,8 @@ const { GROUP_PRIVACY } = require('./withWidgets')
  */
 const TARGET = 'expo-sharing-extension'
 const FILE = 'PrivacyInfo.xcprivacy'
+/** The App Group's own settings, and the dates of the files it left there, to clear old ones. */
+const APIS = { UserDefaults: '1C8F.1', FileTimestamp: 'C617.1' }
 
 module.exports = function withSharePrivacy(config) {
   const next = withDangerousMod(config, [
@@ -19,7 +21,7 @@ module.exports = function withSharePrivacy(config) {
     (cfg) => {
       const folder = path.join(cfg.modRequest.platformProjectRoot, TARGET)
       fs.mkdirSync(folder, { recursive: true })
-      fs.writeFileSync(path.join(folder, FILE), GROUP_PRIVACY)
+      fs.writeFileSync(path.join(folder, FILE), privacyManifest(APIS))
       return cfg
     },
   ])

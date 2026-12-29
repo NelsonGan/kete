@@ -1,4 +1,4 @@
-import { FREE, GARAGE_SEATS, PRO } from '@kete/shared'
+import { FREE, formatKm, GARAGE_SEATS, PRO } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
@@ -56,6 +56,10 @@ export default function Pro() {
   })
   const own = useOwnGarage()
   const pro = account?.personalPro ?? own?.pro ?? false
+  // Bought once, or a gift: there is nothing at the store to manage.
+  const manageable =
+    typeof account?.subscription?.expires_at === 'number' &&
+    account.subscription.store !== 'promotional'
   const seen = useRef(false)
   useEffect(() => {
     if (!account || seen.current) return
@@ -130,7 +134,10 @@ export default function Pro() {
     {
       icon: 'scan-fill',
       title: t('pro.scans'),
-      detail: t('pro.scansDetail', { count: FREE.scansPerMonth, most: PRO.scansPerMonth }),
+      detail: t('pro.scansDetail', {
+        count: FREE.scansPerMonth,
+        most: formatKm(PRO.scansPerMonth),
+      }),
     },
     {
       icon: 'garage-fill',
@@ -163,14 +170,13 @@ export default function Pro() {
       }
       footer={
         pro ? (
-          // Bought once: there is nothing to manage.
-          account?.subscription?.expires_at === null ? undefined : (
+          manageable ? (
             <Button
               look="quiet"
               title={t('pro.manage')}
               onPress={() => void manageSubscription(account?.subscription?.store)}
             />
-          )
+          ) : undefined
         ) : unconfirmed ? (
           <Button busy={busy} title={t('retry')} onPress={() => void askAgain()} />
         ) : pick ? (

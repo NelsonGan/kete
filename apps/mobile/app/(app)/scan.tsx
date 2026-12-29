@@ -3,7 +3,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import {
   useScan,
   useSession,
 } from '@/data'
+import { authHeader } from '@/data/api'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
 import { PhotoConsentWords, photoAllowed, usePhotoConsent } from '@/features/scan/PhotoConsent'
 import { takeShared } from '@/features/share-in/useSharedIn'
@@ -63,17 +64,24 @@ export default function Scan() {
   const [allowed, allow] = usePhotoConsent()
   const [asking, setAsking] = useState(false)
   const id = useSession().user?.id ?? ''
+  // Its own types leave out the events every screen in a stack has.
+  const navigation = useNavigation<{
+    addListener: (event: 'beforeRemove', listener: () => void) => () => void
+  }>()
   const open = useRef(true)
   useEffect(() => {
     open.current = true
-    return () => {
+    const shut = () => {
       open.current = false
     }
-  }, [])
-  const close = () => {
-    open.current = false
-    router.back()
-  }
+    // Before it has slid away, whichever way it was closed.
+    const stop = navigation.addListener('beforeRemove', shut)
+    return () => {
+      stop()
+      shut()
+    }
+  }, [navigation])
+  const close = () => router.back()
   const [shared] = useState(() => takeShared('picture'))
 
   /** Shows the photo. It is sent only once the driver has agreed to who reads it. */
@@ -93,7 +101,7 @@ export default function Scan() {
     try {
       const bytes = await photoForReading(uri)
       // Closed, signed out or no longer allowed while the photo was made smaller.
-      if (!open.current) return
+      if (!open.current || !authHeader().authorization) return
       if (!photoAllowed(id)) return setAsking(true)
       const { result } = await scan.mutateAsync(bytes)
       track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
@@ -370,7 +378,7 @@ function Answer({
                   : problem === 'failed'
                     ? 'scan.failed'
                     : 'scan.unclearDetail',
-              { most: PRO.scansPerMonth },
+              { most: formatKm(PRO.scansPerMonth) },
             )}
           />
           {problem === 'limit' && pro ? null : problem === 'limit' ? (
