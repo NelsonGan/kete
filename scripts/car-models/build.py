@@ -21,7 +21,9 @@ def glass(image):
     idx = np.where(dark[: int(h * 0.44)])[0]
     if len(idx) < h * 0.06:
         raise ValueError("end glass not found")
-    return 1 - idx[-1] / h, np.clip(1 - idx[0] / h, 0.90, 0.97)
+    # A tall grille or the line of the bonnet is dark too, further down.
+    foot = max(np.split(idx, np.flatnonzero(np.diff(idx) > h * 0.012) + 1), key=len)[-1]
+    return 1 - foot / h, np.clip(1 - idx[0] / h, 0.90, 0.97)
 
 
 def calibrate(rgb, mask, L, H):
@@ -764,9 +766,18 @@ def build(row, sheet, path):
     shapes = [shape + (cabin[:, 0] - shape) * share for shape in shapes]
     over = gutter(rgb, mask)
     joins, posts = screens(told, levels)
+    # On an upright tail the round corner below the glass squares off on its way up to it.
+    # All at once it leaves a ledge, which cuts the lamps in two.
+    square = [screen for _, _, screen in joins]
+    if told.get("rear", {}).get("rows"):
+        foot = told["rear"]["rows"][0][0] / 100
+        below, at = np.interp([foot - 0.1, foot], levels, limits[:, 0])
+        if at - below < 0.02:
+            square[0] = np.maximum(square[0], smoothstep(foot - 0.06, foot + 0.02, levels))
     if pickup:
         # The back of the cab has its glass well clear of the bed.
         joins[0][2][levels < rail + 0.02] = 0
+        square[0] = joins[0][2]
     anchor = told["mirror"]
     surface = W / 2 * float(np.interp(1 - anchor[1], levels, cabin[:, 0]))
     for sign in [1, -1]:
@@ -790,6 +801,7 @@ def build(row, sheet, path):
                 radius * (1 + 0.36 * smoothstep(0.52, 0.8, levels[:, None])),
             )
             back, out, screen = (v[:, None] for v in joins[face])
+            shaped = square[face][:, None]
             # Round the glass to where it ends, then across the pillar, which takes its
             # colour from the middle of itself in the side drawing.
             turn = np.array([0, 0.36, 0.62, 0.79, 0.9, 0.97, 1])
@@ -799,7 +811,7 @@ def build(row, sheet, path):
             spread = np.c_[turn * out, out + side * (1 - out)]
             depth = np.c_[bow * back, back + np.array([0.02, 0.75, 1]) * post]
             q = q + (spread - q) * screen
-            x = edge + direction * (rad * qx + (depth - rad * qx) * screen)
+            x = edge + direction * (rad * qx + (depth - rad * qx) * shaped)
             rad = x[:, -1:] * direction - edge * direction
             x = np.c_[x, x[:, -1:] + (midx - x[:, -1:]) * np.linspace(0.18, 1, 5)]
             z = np.c_[q, np.ones((len(levels), 5))]

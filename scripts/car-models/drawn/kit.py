@@ -56,6 +56,12 @@ value "c" makes a point a sharp corner, and a number is that corner's radius in 
 
 What shows in two views has to agree in both: a dark bumper reaches the same height at
 the corner, and lamps start and end at the same heights.
+
+An end view is laid on the car from straight ahead, so it is drawn out wherever the
+body leans away. Keep the side outline upright as far up as the grille and lamps go, and
+turn it into the bonnet above them. A lamp that goes round the corner reaches the
+outline of the end view at every height it has in `side`, but its clear, amber and light
+strips stop 5 short of it, or they are smeared along the side.
 """
 
 import json
@@ -373,6 +379,8 @@ def glazing(car):
     for name, x, sign in (("front", s["windscreen"], 1), ("rear", s["rearscreen"], -1)):
         glass, body = car[name]["glass"], [[p[0], p[1]] for p in along(car[name]["outline"])]
         foot, top = min(p[1] for p in glass), max(p[1] for p in glass)
+        # Its lower edge curves in to the middle, but the pillar beside it goes straight on.
+        broad = max(glass, key=lambda p: p[0])[1]
         if x[0] is None:
             continue
         deep = car.get("wrap", [2.6, 1.0])[0 if sign > 0 else 1]
@@ -382,7 +390,7 @@ def glazing(car):
             edge = reach(line, y, sign)
             window = reach(s["windows"], y, sign)
             wide = reach([*body, [0, body[-1][1]]], y, 1)
-            clear = reach([*glass, [0, foot]], min(y, top - 1.5), 1)
+            clear = reach([*glass, [0, foot]], min(max(y, broad), top - 1.5), 1)
             if edge is None or not wide or clear is None:
                 continue
             back = deep * min(1, 0.55 + 0.045 * (y - foot))
@@ -687,10 +695,81 @@ def seat_glass(car):
     return car
 
 
+def join_lamps(car):
+    """Carries a lamp that stops just short of the corner of the car out to it.
+
+    The end views reach almost to the corner and the side view goes on from there, so
+    a lamp drawn in both shows a strip of paint between its halves otherwise.
+    """
+    for end, key in (("front", "lamp"), ("rear", "tail")):
+        beside, view = car["side"].get(key), car[end]
+        if not beside:
+            continue
+        low, high = min(p[1] for p in beside["at"]), max(p[1] for p in beside["at"])
+        body = [[p[0], p[1]] for p in along(view["outline"])]
+        body.append([0, body[-1][1]])
+
+        def out(lamp):
+            tip = max(lamp["at"], key=lambda p: p[0])
+            # One that ends well inside the corner, like a round one, is meant to.
+            if (reach(body, tip[1], 1) or 0) - tip[0] > 7:
+                return lamp
+            at = []
+            for p in lamp["at"]:
+                edge = reach(body, p[1], 1) or 0
+                outer = p[0] > reach(lamp["at"], p[1], 1) - 0.5
+                short = low - 2 < p[1] < high + 2 and 1.5 < edge - p[0] < 6
+                at.append([round(edge + 1, 2), *p[1:]] if outer and short else p)
+            return {**lamp, "at": at}
+
+        view = {**view, "lamps": [out(lamp) for lamp in view.get("lamps") or []]}
+        if view.get("lamp"):
+            view["lamp"] = out(view["lamp"])
+        car = {**car, end: view}
+    return car
+
+
+def stand_nose(car):
+    """Brings the nose forward under a grille that would otherwise lie on the bonnet.
+
+    The front view is laid on the car from straight ahead, so whatever it has above the
+    place where the nose turns into the bonnet is drawn out along the bonnet.
+    """
+    L, _, H = car["size"]
+    line, foot = car["side"]["outline"], car["side"]["windscreen"][1]
+    lamps = [p[1] for lamp in [car["front"].get("lamp"), *(car["front"].get("lamps") or [])] if lamp for p in lamp["at"]]
+    limit = min((height_at(along(line), foot) or 0) - 4, max(lamps, default=60) + 4)
+    # The grille and whatever else is dark over the middle, but not a bonnet or a roof.
+    grilles = [[q[1] for q in p["at"]] for p in car["front"].get("panels", []) if min(abs(q[0]) for q in p["at"]) < 25]
+    grille = max((ys for ys in grilles if 35 < max(ys) < limit), key=max, default=None)
+    if grille is None:
+        return car
+    # A bumper may stand well ahead of the grille, so it is not what to go by.
+    top, low = max(grille), min(*grille, max(grille) - 10)
+    # Leaning back this much for each percent of height is upright enough.
+    lean = 0.6 * H / L
+    dense = along(line)
+    nose = [p for p in dense if p[0] > foot and low <= p[1] < top]
+    ahead, at = max((p[0] + lean * p[1], p[1]) for p in nose)
+    short = ahead - lean * top - reach(dense, top, 1)
+    if short < 1:
+        return car
+    # Any further and it would be another car.
+    corner = [reach(dense, top, 1) + min(short, 4), top]
+    # From the grille the bonnet runs straight to where it is as high already.
+    bonnet = [p for p in line if foot < p[0] < corner[0] and p[1] > top]
+    if not bonnet:
+        return car
+    meets = max(bonnet, key=lambda p: (p[1] - top) / (corner[0] - p[0]))
+    turn = line.index(meets) + 1
+    outline = [*line[:turn], [round(corner[0], 2), top], *[p for p in line[turn:] if p[1] <= at]]
+    return {**car, "side": {**car["side"], "outline": outline}}
+
+
 def read(path):
     """A description as it is to be drawn."""
     car = described(path)
-    return seat_glass(car) if "outline" in car.get("side", {}) else car
+    return join_lamps(stand_nose(seat_glass(car))) if "outline" in car.get("side", {}) else car
 
 
 def described(path, below=()):
