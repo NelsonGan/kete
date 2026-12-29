@@ -14,7 +14,7 @@ import {
   Notice,
   OffFace,
   Text,
-  TitlePlate,
+  TitleBanner,
   VehicleArt,
 } from '@/ui'
 
@@ -39,7 +39,7 @@ export default function Welcome() {
         style={{ paddingTop: insets.top + 26, paddingBottom: Math.max(18, insets.bottom + 4) }}
       >
         <Column className="gap-4 px-7">
-          <TitlePlate />
+          <TitleBanner />
           <Text
             variant="title"
             accessibilityRole="header"

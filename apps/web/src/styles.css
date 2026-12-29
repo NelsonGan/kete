@@ -195,7 +195,7 @@ main:focus {
   stroke-width: 3.4;
   stroke-linecap: round;
 }
-.title-plate {
+.title-banner {
   display: block;
   width: clamp(124px, 38vw, 190px);
   height: auto;

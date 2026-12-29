@@ -1,10 +1,10 @@
-// Puts the number plate (plate.mjs) on every icon, splash and title the app, the website
-// and the API's web pages need.
+// Puts the car with the P sticker (car.mjs) on every icon, splash and title the app, the
+// website and the API's web pages need.
 //   node scripts/app-icons/build.mjs
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { ADDRESS, plateSvg, stencilSvg } from './plate.mjs'
+import { bannerSvg, iconSvg, stencilSvg } from './car.mjs'
 
 const at = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 const ICONS = 'apps/mobile/assets/icons'
@@ -15,43 +15,37 @@ const YELLOW = '#FFCB05'
 const draw = (svg) => sharp(Buffer.from(svg))
 const png = (path, image) => image.png({ compressionLevel: 9 }).toFile(at(path))
 
-/** The plate in the middle of a square, `share` of it wide. */
-const square = (size, share, options) =>
-  plateSvg({
-    width: size,
-    height: size,
-    plate: [size * share, size * share * 0.544],
-    cap: size * share * 0.375,
-    ...options,
-  })
+/** Cut off above the wheels, so the sticker and the plate are large enough to read. */
+const CLOSE = { zoom: 1.25, ground: 1206, near: true }
+/** Android crops an adaptive icon to its middle two thirds, often to a circle. */
+const ADAPTIVE = { zoom: 0.79, ground: 884, near: true }
+const WHOLE = { zoom: 1, ground: 930 }
 
-/** Few pixels to spend: a flat plate from edge to edge, and nothing on it but the name. */
-const tiny = (size) =>
-  plateSvg({
-    width: size,
-    height: size,
-    plate: [size, size * 0.625],
-    cap: size * 0.44,
-    gap: 8,
-    plain: true,
-    body: YELLOW,
-  })
-
-/** At 16 px the letters are two to four pixels wide, so each pixel is put down by hand. */
+/** At 16 px there is one pixel for each thing, so each is put down by hand. */
 function dots() {
+  const colours = { y: YELLOW, w: '#F7F8FA', g: '#1B2733', r: '#E5281E', k: '#0B0C0E' }
   const rows = [
-    '#..#.##.###.##',
-    '#..#.#...#..#.',
-    '#.#..#...#..#.',
-    '##...##..#..##',
-    '#.#..#...#..#.',
-    '#..#.#...#..#.',
-    '#..#.##..#..##',
+    'yyyyyyyyyyyyyyyy',
+    'yyyyyyyyyyyyyyyy',
+    'yyywwwwwwwwwwyyy',
+    'yywwwwwwwwwwwwyy',
+    'yywrggggggggrwyy',
+    'yywrgrrrggggrwyy',
+    'yywrgrwrggggrwyy',
+    'ywwrgrrrggggrwwy',
+    'ywwrgrggggggrwwy',
+    'ywwrwwwwwwwwrwwy',
+    'wwwrwwwwwwwwrwww',
+    'wwwwwwwwwwwwwwww',
+    'wwwwkkkkkkkkwwww',
+    'wwwwkkkkkkkkwwww',
+    'wwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwww',
   ]
-  const ink = rows.flatMap((row, y) =>
-    [...row].flatMap((dot, x) => (dot === '#' ? `M${x + 1} ${y + 5}h1v1h-1z` : [])),
+  const cells = rows.flatMap((row, y) =>
+    [...row].map((c, x) => `<path fill="${colours[c]}" d="M${x} ${y}h1v1h-1z"/>`),
   )
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="${YELLOW}"/><rect y="3" width="16" height="11" fill="#0B0C0E"/><path d="${ink.join('')}" fill="#fff"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" shape-rendering="crispEdges">${cells.join('')}</svg>`
 }
 
 /** Browser tabs and search results do not round an icon, so it comes with its corners cut. */
@@ -65,50 +59,37 @@ const cut = (size, svg) =>
     },
   ])
 
-/** The long plate with the address on it, for where the name is a title. */
-const title = (light) =>
-  draw(
-    plateSvg({
-      width: 1080,
-      height: 256,
-      plate: [1072, 248],
-      cap: 160,
-      gap: 24,
-      text: ADDRESS,
-      light,
-      shadow: false,
-    }),
-  ).webp({ quality: 90, alphaQuality: 100 })
-
 for (const folder of [ICONS, TITLES, WEB]) mkdirSync(at(folder), { recursive: true })
 await Promise.all([
-  png(`${ICONS}/icon.png`, draw(square(1024, 0.9, { body: 'yellow' })).removeAlpha()),
-  png(`${ICONS}/icon-dark.png`, draw(square(1024, 0.9, { light: 'night', shadow: false }))),
+  png(`${ICONS}/icon.png`, draw(iconSvg({ ...CLOSE, paper: YELLOW })).removeAlpha()),
+  // iOS puts its own dark background behind this one and the next.
+  png(`${ICONS}/icon-dark.png`, draw(iconSvg(CLOSE))),
   // iOS wants this one with no colour of its own at all.
-  png(
-    `${ICONS}/icon-tinted.png`,
-    draw(square(1024, 0.9, { light: 'tinted', shadow: false }))
-      .grayscale()
-      .toColourspace('srgb'),
-  ),
-  // Android crops an adaptive icon to its middle two thirds, often to a circle.
-  png(`${ICONS}/android-foreground.png`, draw(square(1024, 0.56))),
-  png(
-    `${ICONS}/android-monochrome.png`,
-    draw(stencilSvg({ size: 1024, plate: [573, 312], cap: 215 })),
-  ),
-  png(`${ICONS}/splash.png`, draw(square(1024, 0.94))),
-  png(`${ICONS}/splash-dark.png`, draw(square(1024, 0.94, { light: 'night', shadow: false }))),
+  png(`${ICONS}/icon-tinted.png`, draw(iconSvg(CLOSE)).grayscale().toColourspace('srgb')),
+  png(`${ICONS}/android-foreground.png`, draw(iconSvg(ADAPTIVE))),
+  png(`${ICONS}/android-monochrome.png`, draw(stencilSvg(ADAPTIVE))),
+  png(`${ICONS}/splash.png`, draw(iconSvg(WHOLE))),
+  // Black tyres would be lost on a black screen.
+  png(`${ICONS}/splash-dark.png`, draw(iconSvg({ ...WHOLE, tyre: '#49515C' }))),
   png(
     `${ICONS}/notification.png`,
-    draw(stencilSvg({ size: 96, plate: [94, 58], cap: 40, gap: 8 })),
+    draw(stencilSvg({ size: 96, zoom: 1.08, ground: 964, plain: true })),
   ),
-  title('day').toFile(at(`${TITLES}/title.webp`)),
-  title('night').toFile(at(`${TITLES}/title-night.webp`)),
+  draw(bannerSvg())
+    .webp({ quality: 90, alphaQuality: 100 })
+    .toFile(at(`${TITLES}/title.webp`)),
   png(`${WEB}/favicon-16.png`, cut(16, dots())),
-  ...[32, 48, 96].map((size) => png(`${WEB}/favicon-${size}.png`, cut(size, tiny(size)))),
+  ...[32, 48, 96].map((size) =>
+    png(
+      `${WEB}/favicon-${size}.png`,
+      cut(
+        size,
+        iconSvg({ ...CLOSE, size, paper: YELLOW, plain: size < 48, badge: size < 96 ? 1.2 : 1 }),
+      ),
+    ),
+  ),
 ])
-const small = await draw(square(256, 0.9, { body: 'yellow' }))
+const small = await draw(iconSvg({ ...CLOSE, size: 256, paper: YELLOW }))
   .webp({ quality: 88 })
   .toBuffer()
 writeFileSync(

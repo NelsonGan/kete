@@ -15,7 +15,7 @@ const assets = {
   },
   css: '',
   script: '/_a/main.js',
-  title: ['/_a/title.webp', '/_a/title-night.webp'] as [string, string],
+  title: '/_a/title.webp',
   icon: '/_a/icon.webp',
   list: '/_a/vehicles.json',
 }

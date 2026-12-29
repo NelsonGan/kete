@@ -32,9 +32,9 @@ export const stores = ([apple, google]: [string, string], badge: string): string
     )
     .join('')}</ul>`
 
-/** kete.my on the long number plate, for the top of a page. */
-export const titlePlate = (day: string, night: string): string =>
-  `<picture><source srcset="${night}" media="(prefers-color-scheme:dark)"><img class="title-plate" src="${day}" width="1080" height="256" alt="kete.my"></picture>`
+/** The car and kete.my on the banner, for the top of a page. */
+export const titleBanner = (src: string): string =>
+  `<img class="title-banner" src="${src}" width="1080" height="256" alt="kete.my">`
 
 export function dial(value: number, labels: string[]): string {
   const { on, off } = dialTicks(value)
