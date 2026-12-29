@@ -316,12 +316,14 @@ def mirror_end(v, at, black):
     )
 
 
-def seats(v, y0, y1, front=True):
-    """The headrests behind a windscreen, and the mirror hung in it."""
+def seats(v, y0, y1, front=True, opened=False):
+    """The headrests behind a windscreen, and the mirror hung in it. An open car has
+    real seats, which would show beside painted ones."""
     out = []
     foot, top = v.y - y0 * v.sy, v.y - (y0 + (y1 - y0) * 0.62) * v.sy
     x, w = v.x + 36 * v.sx, 10.5 * v.sx
-    out.append(f'<path d="M{x - w * 1.35:.0f} {foot:.0f}Q{x - w * 1.3:.0f} {top + 20:.0f} {x - w * 0.8:.0f} {top + 15:.0f}L{x - w * 0.72:.0f} {top + 6:.0f}Q{x - w * 0.6:.0f} {top:.0f} {x:.0f} {top:.0f}Q{x + w * 0.6:.0f} {top:.0f} {x + w * 0.72:.0f} {top + 6:.0f}L{x + w * 0.8:.0f} {top + 15:.0f}Q{x + w * 1.3:.0f} {top + 20:.0f} {x + w * 1.35:.0f} {foot:.0f}Z" fill="#1f2427"/>')
+    if not opened:
+        out.append(f'<path d="M{x - w * 1.35:.0f} {foot:.0f}Q{x - w * 1.3:.0f} {top + 20:.0f} {x - w * 0.8:.0f} {top + 15:.0f}L{x - w * 0.72:.0f} {top + 6:.0f}Q{x - w * 0.6:.0f} {top:.0f} {x:.0f} {top:.0f}Q{x + w * 0.6:.0f} {top:.0f} {x + w * 0.72:.0f} {top + 6:.0f}L{x + w * 0.8:.0f} {top + 15:.0f}Q{x + w * 1.3:.0f} {top + 20:.0f} {x + w * 1.35:.0f} {foot:.0f}Z" fill="#1f2427"/>')
     x, y = v.x, v.y - y1 * v.sy
     out.append(f'<rect x="{x - 24:.0f}" y="{y + 6:.0f}" width="48" height="15" rx="5" fill="#14171a"/>' if front else "")
     return "".join(out)
@@ -457,7 +459,7 @@ def draw_side(s, L, H, tyre, screens):
     return v, v.y
 
 
-def draw_end(s, W, H, cx, top, rear=False, tyre=300):
+def draw_end(s, W, H, cx, top, rear=False, tyre=300, opened=False):
     scale = END_HALF * 2 / W
     v = View(cx, top + H * scale, END_HALF / 100, H * scale / 100, True)
     ground = v.y
@@ -501,7 +503,7 @@ def draw_end(s, W, H, cx, top, rear=False, tyre=300):
     v.add(f'<path d="{g}" fill="#15171a" stroke="#15171a" stroke-width="5" stroke-linejoin="round"/><path d="{g}" fill="url(#glass)"/>')
     inside = v.clip(g)
     ys = [p[1] for p in s["glass"]]
-    v.both(f'<g clip-path="url(#{inside})" opacity=".75">{seats(v, min(ys), max(ys), not rear)}</g>')
+    v.both(f'<g clip-path="url(#{inside})" opacity=".75">{seats(v, min(ys), max(ys), not rear, opened)}</g>')
     for line in s.get("gaps", []):
         middle = abs(line[0][0]) < 0.01 or abs(line[-1][0]) < 0.01
         v.both(f'<path d="{v.path(line, False)}" {gap()}/>')
@@ -620,8 +622,8 @@ def sheet(car):
     tyre = car.get("tyre", 310)
     side, y = draw_side(car["side"], L, H, tyre, glazing(car))
     ends = y + 46
-    front = draw_end(car["front"], W, H, 256, ends, False, tyre)
-    rear = draw_end(car["rear"], W, H, 788, ends, True, tyre)
+    front = draw_end(car["front"], W, H, 256, ends, False, tyre, "open" in car)
+    rear = draw_end(car["rear"], W, H, 788, ends, True, tyre, "open" in car)
     y = ends + H * END_HALF * 2 / W + 46
     plan, y = draw_top(car, L, W, y)
     height = round(y + 40)
