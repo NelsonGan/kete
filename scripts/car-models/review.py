@@ -151,7 +151,9 @@ def check_parts(mesh, side, told):
     column = lambda mm: int((mm + over) / length * w)
     if spare := told.get("spare"):
         y, r = spare["at"][1] / 100 * height, spare["r"]
-        behind = side[:, 2 : column(0) - 2]
+        # A thin spare is only a few pixels deep here: keep at least its middle column.
+        edge = min(2, (column(0) - 1) // 2)
+        behind = side[:, edge : column(0) - edge]
         if behind[row(y + 0.9 * r) : row(y - 0.9 * r)].mean() < 0.95:
             raise ValueError("spare wheel missing")
         if behind[: row(y + r) - 3].any() or behind[row(y - r) + 3 :].any():
