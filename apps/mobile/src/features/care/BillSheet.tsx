@@ -1,9 +1,9 @@
 import { ALL_PARTS, formatKm, formatRm, type ServiceVisit, visitNote } from '@kete/shared'
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useWords } from '@/features/words'
 import { Divider, Sheet, Text } from '@/ui'
+import { useLast } from './useLast'
 
 /** One line of the maker's bill: our word for the job, and theirs under it. */
 function Line({ title, detail, sen }: { title: string; detail?: string; sen: number | null }) {
@@ -26,10 +26,7 @@ function Line({ title, detail, sen }: { title: string; detail?: string; sen: num
 export function BillSheet({ visit, onClose }: { visit: ServiceVisit | null; onClose: () => void }) {
   const { t } = useTranslation()
   const words = useWords()
-  // Kept while the sheet slides away, so it does not empty on the way down.
-  const last = useRef(visit)
-  if (visit) last.current = visit
-  const shown = visit ?? last.current
+  const shown = useLast(visit)
   if (!shown) return null
   const note = visitNote(shown)
   return (
@@ -39,15 +36,10 @@ export function BillSheet({ visit, onClose }: { visit: ServiceVisit | null; onCl
       title={t('care.service', { km: formatKm(shown.km) })}
     >
       <View className="pb-2">
-        {shown.parts.length ? (
-          <Text variant="caption" tone="ink3">
-            {t('care.included')}
-          </Text>
-        ) : null}
         {shown.parts.map((part) => {
           const all = part.name === ALL_PARTS
           const title = all ? t('care.allParts') : part.job ? words.job(part.job) : part.name
-          const same = all || title.toLowerCase() === part.name.toLowerCase()
+          const same = all || part.name.toLowerCase().includes(title.toLowerCase())
           return (
             <Line
               key={`${part.name}${part.sen}`}

@@ -113,7 +113,6 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
           <Row
             start={<Tile icon="coins-fill" />}
             title={t('care.prices')}
-            detail={t('care.pricesDetail', { make: vehicle.make })}
             chevron
             onPress={() =>
               router.push({ pathname: '/care/prices', params: { vehicle: vehicle.id } })
