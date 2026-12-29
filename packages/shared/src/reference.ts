@@ -34,6 +34,8 @@ export interface Reference {
 export interface CatalogueEngine {
   /** Tells two of the same car apart: `1.5`, `Premium 60 kWh`. */
   label: string
+  /** Its own drawing, where it was sold with another roof than the rest of its shape. */
+  look?: string
   power: Power
   cc?: number
   kw?: number

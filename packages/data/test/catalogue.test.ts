@@ -18,7 +18,9 @@ const models: (CatalogueModel & { alias?: string })[] = catalogue.models
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8')
 const cars = models.filter((m) => m.kind === 'car')
 const bikes = models.filter((m) => m.kind === 'motorcycle')
-const looks = models.flatMap((m) => m.gens.map((g) => g.look))
+const looks = models.flatMap((m) =>
+  m.gens.flatMap((g) => [g.look, ...g.engines.flatMap((e) => e.look ?? [])]),
+)
 
 test('unique makes, models and drawings in the same order as the drawing list', () => {
   for (const ids of [makes.map((m) => m.id), models.map((m) => m.id), looks]) {
@@ -50,6 +52,7 @@ test('unique makes, models and drawings in the same order as the drawing list', 
       assert.ok(!('source' in g))
       for (const e of g.engines) {
         assert.ok(e.label)
+        if (e.look) assert.ok(e.look.startsWith(`${m.id}-`), e.look)
         assert.ok(POWERS.some((power) => power === e.power))
         if (e.grade) assert.ok(GRADES.some((grade) => grade === e.grade))
         for (let y = g.from; y <= (g.to ?? 2100); y++) {

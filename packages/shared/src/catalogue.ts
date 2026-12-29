@@ -14,6 +14,10 @@ export interface Spec {
 export const specId = (gen: CatalogueGen, engine: CatalogueEngine): string =>
   `${gen.look}/${engine.label}`.slice(0, 80)
 
+/** The drawing of one exact vehicle. */
+export const lookOf = (gen: CatalogueGen, engine: CatalogueEngine): string =>
+  engine.look ?? gen.look
+
 const makeName = (catalogue: Catalogue, id: string) =>
   catalogue.makes.find((m) => m.id === id)?.name ?? id
 
@@ -165,7 +169,7 @@ export function fromSpec({ id, make, model, gen, engine }: Spec, year: number) {
     year,
     catalogue_id: id,
     body: gen.body,
-    look: gen.look ?? null,
+    look: lookOf(gen, engine) ?? null,
     power,
     grade: power === 'ev' ? null : (engine.grade ?? (power === 'diesel' ? 'diesel' : '95')),
     cc: engine.cc ?? null,
