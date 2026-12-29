@@ -45,7 +45,9 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   ) => router.replace({ pathname: path, params: { vehicle: vehicle.id } })
   const detail = last
     ? t('quick.likeLast', { amount: formatRmShort(last.amount_sen) })
-    : t(ev ? 'quick.chargeDetail' : 'quick.fillDetail')
+    : ev
+      ? t('quick.chargeDetail')
+      : t(`grades.${vehicle.grade ?? '95'}`)
   return (
     <View className="flex-1">
       <Pressable

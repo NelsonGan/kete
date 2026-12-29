@@ -254,7 +254,6 @@ export const core = {
     toll: '过路费',
     chain: '链条',
     likeLast: '和上次一样 {{amount}}？',
-    fillDetail: '汽油或柴油',
     chargeDetail: '在家或充电站',
     careDetail: '维修、轮胎',
     tollDetail: '还有停车费',

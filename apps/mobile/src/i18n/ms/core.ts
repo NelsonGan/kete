@@ -255,7 +255,6 @@ export const core: Core = {
     toll: 'Tol',
     chain: 'Rantai',
     likeLast: '{{amount}} macam hari itu?',
-    fillDetail: 'Petrol atau diesel',
     chargeDetail: 'Di rumah atau stesen',
     careDetail: 'Baiki, tayar',
     tollDetail: 'Dan parkir',

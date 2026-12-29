@@ -257,7 +257,6 @@ export const core = {
     toll: 'Toll',
     chain: 'Chain',
     likeLast: '{{amount}} like last time?',
-    fillDetail: 'Petrol or diesel',
     chargeDetail: 'At home or a station',
     careDetail: 'Repairs, tyres',
     tollDetail: 'And parking',
