@@ -151,7 +151,7 @@ ${['KeteWide-SemiBold', 'KeteText-Regular'].map((f) => `<link rel="preload" as="
 <div class="words">
 <h1>${copy.heading}</h1>
 <p class="lede">${copy.lede}</p>
-${stores(copy.storeBadge)}
+${stores(copy.storeLines, copy.storeBadge)}
 </div>
 <section class="gauge" aria-label="${attribute(copy.heading)}">
 <label class="tag">${plate(`<span class="letters"><span data-plate>${ride.plate}</span><input id="plate" type="text" value="${ride.plate}" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="${d.plate}"></span>`)}<span class="hint">${icon('pencil-simple-fill')}${d.plateHint}</span></label>
@@ -261,7 +261,7 @@ ${barcode(ride.plate)}
 
 <section class="wrap"><div class="end" data-face="kuning">
 <img class="app" src="${assets.icon}" width="88" height="88" alt="" loading="lazy">
-<h2>${copy.end.heading}</h2>${stores(copy.storeBadge)}<a class="button" href="#main">${copy.end.top}</a>
+<h2>${copy.end.heading}</h2>${stores(copy.storeLines, copy.storeBadge)}<a class="button" href="#main">${copy.end.top}</a>
 <div class="face">${dial(1, [])}<img src="${car(ride.look, '640')}" style="--w:${ride.width}" width="1000" height="${vehicleHeight(ride)}" alt="" loading="lazy" decoding="async"></div>
 </div></section>
 

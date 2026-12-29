@@ -11,6 +11,7 @@ export const ms: Copy = {
   lede: 'Aplikasi untuk kereta, motor dan EV di Malaysia.',
   soon: 'Akan datang ke iPhone dan Android',
   storeBadge: 'Akan datang',
+  storeLines: ['Muat turun di', 'Dapatkan di'],
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
   sen: 'sen',

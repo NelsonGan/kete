@@ -14,6 +14,8 @@ export const en = {
   soon: 'Coming to iPhone and Android',
   /** The badge on each store. */
   storeBadge: 'Coming soon',
+  /** Above the name of each store. */
+  storeLines: ['Download on the', 'Get it on'] as [apple: string, google: string],
   date: '{day} {month}',
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   sen: 'sen',
