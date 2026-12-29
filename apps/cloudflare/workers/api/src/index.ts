@@ -1,3 +1,4 @@
+import { networkOf } from '../../network.ts'
 import { accountInfo, deleteAccount, updateAccount } from './account.ts'
 import { keepAppleToken } from './apple.ts'
 import { canMail, getAuth, isReviewer, mailed } from './auth.ts'
@@ -12,7 +13,7 @@ import {
   removeMember,
 } from './garages.ts'
 import { HttpError, json, readJson } from './http.ts'
-import { networkOf, takeDaily } from './limits.ts'
+import { takeDaily } from './limits.ts'
 import { getMedia, putMedia } from './media.ts'
 import { homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
 import { nearby, searchPlaces } from './places.ts'

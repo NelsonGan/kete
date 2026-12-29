@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { networkOf } from '../../network.ts'
 import { FREE_MISSES } from '../src/billing.ts'
-import { DAILY, networkOf } from '../src/limits.ts'
+import { DAILY } from '../src/limits.ts'
 import { REVIEWER, world } from './fixture.ts'
 
 const realFetch = globalThis.fetch
