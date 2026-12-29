@@ -312,7 +312,8 @@ The logs of a failed build are an artifact, encrypted because anyone can downloa
 
 The builds start beside the checks, and submit once the checks have passed and the backend
 is deployed. To try a change to the store build itself, dispatch `deploy.yml` from its
-branch with `production` and `submit` off, which only builds.
+branch with `production` and `submit` off, which only builds. It runs that branch's code
+with the production `EXPO_TOKEN`, so only do it for a branch you trust.
 
 GitHub drops a build that finds no free Mac within 15 minutes.
 `retry-unstarted-builds.yml` starts it again, twice at most, unless a later merge has
@@ -323,7 +324,7 @@ changed the app.
 1. Create the client key with `hot-updater`, and set it in EAS.
 2. Fill in the secrets above. The private half of the hand-off key is in `.secrets/`; its
    public half is `.github/keys/store-build-handoff.pem`.
-3. Dispatch `deploy.yml` with `production`. `submit` sends it to the stores and
+3. Dispatch `deploy.yml` with `production` and the platform `all`. `submit` sends it to the stores and
    registers it for updates. Merges that touch the app do the same by themselves, so set
    the secrets first.
 

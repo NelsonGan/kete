@@ -19,16 +19,20 @@ max_attempts=3
 read -r sha event attempt < <(gh api "$repo/actions/runs/$run" --jq '[.head_sha, .event, .run_attempt] | @tsv')
 if [ "$event" != push ]; then echo "Run $run is not a push to main ($event)."; exit 0; fi
 
-job=$(gh api "$repo/actions/runs/$run/jobs?filter=latest&per_page=100" --jq '
-  [.jobs[] | select((.name | startswith("Production · App ("))
-    and .conclusion == "cancelled" and (.runner_id // 0) == 0 and (.steps | length) == 0)][0].id // empty')
-if [ -z "$job" ]; then echo "Every store build of run $run got a machine; nothing to retry."; exit 0; fi
+jobs=$(gh api "$repo/actions/runs/$run/jobs?filter=latest&per_page=100" --jq '
+  .jobs[] | select((.name | startswith("Production · App ("))
+    and .conclusion == "cancelled" and (.runner_id // 0) == 0 and (.steps | length) == 0) | .id')
+if [ -z "$jobs" ]; then echo "Every store build of run $run got a machine; nothing to retry."; exit 0; fi
 
 # A person who cancels a run while a build still waits for a machine leaves the
 # same trace, so GitHub's own message has to be there too.
-messages=$(gh api "$repo/check-runs/$job/annotations" --jq '.[].message')
-if ! grep -q 'not acquired by Runner' <<< "$messages"; then
-  echo "Job $job was cancelled by hand; not retried."
+job=""
+for candidate in $jobs; do
+  messages=$(gh api "$repo/check-runs/$candidate/annotations" --jq '.[].message')
+  if grep -q 'not acquired by Runner' <<< "$messages"; then job=$candidate; break; fi
+done
+if [ -z "$job" ]; then
+  echo "The builds of run $run were cancelled by hand; not retried."
   exit 0
 fi
 if [ "$attempt" -ge "$max_attempts" ]; then
