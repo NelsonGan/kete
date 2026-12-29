@@ -135,6 +135,9 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - Colours are roles in `src/theme/tokens.ts`, with a day and a night value.
 - The tab bar is Apple's Liquid Glass on iOS 26 and later, and a solid panel elsewhere.
 - A ruler is for amounts. Give a large one a `step`.
+- Stations, chargers and map apps wear their own signs (`assets/brands`), which belong
+  to their companies and only say whose place it is. A brand without one gets an icon.
+- A toast is drawn under a modal screen, so `add` says what went wrong in place.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.

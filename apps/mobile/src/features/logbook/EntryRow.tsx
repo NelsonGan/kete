@@ -79,7 +79,9 @@ export const EntryRow = memo(function EntryRow({
               ? 'gauge-fill'
               : entry.kind === 'work'
                 ? 'briefcase-fill'
-                : undefined
+                : entry.kind === 'parking'
+                  ? 'letter-circle-p-fill'
+                  : undefined
         }
       />
       <View className="min-w-0 flex-1 px-3">

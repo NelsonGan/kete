@@ -1,12 +1,13 @@
 import type { ChargePlace, CostGroup, Grade as GradeName } from '@kete/shared'
-import { View } from 'react-native'
+import { Image, View } from 'react-native'
 import { fonts, groupTile, INK, useTheme, YELLOW } from '@/theme'
 import { Icon, type IconName } from './Icon'
+import { BRAND_LOGOS } from './logos'
 import { Text } from './Text'
 
 const GROUP_ICON: Record<CostGroup, IconName> = {
   fuel: 'gas-pump-fill',
-  toll: 'letter-circle-p-fill',
+  toll: 'road-horizon-fill',
   care: 'wrench-fill',
   cover: 'shield-check-fill',
   wash: 'drop-fill',
@@ -120,21 +121,10 @@ export function Plug({ place, size = 34 }: { place: ChargePlace; size?: number }
   )
 }
 
-/** Station colours, with initials instead of anybody's logo. */
-const BRANDS: Record<string, { text: string; background: string; ink: string }> = {
-  petronas: { text: 'P', background: '#00A19C', ink: '#FFFFFF' },
-  shell: { text: 'S', background: '#FBCE07', ink: '#C4161C' },
-  petron: { text: 'Pn', background: '#1C3F94', ink: '#FFFFFF' },
-  bhp: { text: 'BH', background: '#F26A21', ink: '#FFFFFF' },
-  caltex: { text: 'C', background: '#D8262F', ink: '#FFFFFF' },
-  five: { text: '5', background: '#E4002B', ink: '#FFFFFF' },
-  gentari: { text: 'G', background: '#00B140', ink: '#FFFFFF' },
-  chargev: { text: 'cE', background: '#0077C8', ink: '#FFFFFF' },
-  jomcharge: { text: 'J', background: '#7AC143', ink: '#15181D' },
-  tnb: { text: 'T', background: '#E2231A', ink: '#FFFFFF' },
-  tesla: { text: 'T', background: '#15181D', ink: '#FFFFFF' },
-}
+/** Whether there is a sign to show for this brand, and not only a first letter. */
+export const hasLogo = (brand: string | null | undefined) => Boolean(brand && BRAND_LOGOS[brand])
 
+/** The station's own sign, or what kind of place it is. */
 export function Brand({
   brand,
   name,
@@ -147,23 +137,34 @@ export function Brand({
   icon?: IconName
 }) {
   const { color } = useTheme()
-  const known = brand ? BRANDS[brand] : undefined
-  const look = known ?? {
-    text: (name ?? '').trim().charAt(0).toUpperCase(),
-    background: color.fill,
-    ink: color.ink,
+  const logo = brand ? BRAND_LOGOS[brand] : undefined
+  const letter = (name ?? '').trim().charAt(0).toUpperCase()
+  if (logo) {
+    return (
+      <Image
+        source={logo}
+        accessible={false}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: 1,
+          borderColor: color.line,
+          flexShrink: 0,
+        }}
+      />
+    )
   }
   return (
     <View
       className="items-center justify-center rounded-full"
-      style={{ width: size, height: size, backgroundColor: look.background, flexShrink: 0 }}
+      style={{ width: size, height: size, backgroundColor: color.fill, flexShrink: 0 }}
     >
-      {!known && (icon || !look.text) ? (
-        <Icon name={icon ?? 'map-pin-fill'} size={size * 0.5} color={look.ink} />
+      {icon || !letter ? (
+        <Icon name={icon ?? 'map-pin-fill'} size={size * 0.5} />
       ) : (
         <Text
           allowFontScaling={false}
-          color={look.ink}
           style={{
             fontFamily: fonts.bold,
             fontSize: size * 0.42,
@@ -171,7 +172,7 @@ export function Brand({
             letterSpacing: -0.5,
           }}
         >
-          {look.text}
+          {letter}
         </Text>
       )}
     </View>

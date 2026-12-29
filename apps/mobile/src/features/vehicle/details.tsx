@@ -52,18 +52,29 @@ function MarkTile({
 
 export type Goes = GradeName | 'electric'
 
+/** What can go in it. A known engine leaves petrol its two grades and the others no choice. */
+export const goesFor = (kind: VehicleKind, known: Power | null): readonly Goes[] =>
+  known === 'ev'
+    ? ['electric']
+    : known === 'diesel'
+      ? ['diesel']
+      : known
+        ? ['95', '97']
+        : kind === 'motorcycle'
+          ? ['95', '97', 'electric']
+          : ['95', '97', 'diesel', 'electric']
+
 export function GoesIn({
   value,
   onChange,
-  moto,
+  choices,
 }: {
   value: Goes
   onChange: (value: Goes) => void
-  moto?: boolean
+  choices: readonly Goes[]
 }) {
   const { t } = useTranslation()
   const { color } = useTheme()
-  const choices: Goes[] = moto ? ['95', '97', 'electric'] : ['95', '97', 'diesel', 'electric']
   return (
     <View className="flex-row gap-2">
       {choices.map((g) => (
@@ -75,8 +86,8 @@ export function GoesIn({
           mark={
             g === 'electric' ? (
               <View
-                className="h-11 w-11 items-center justify-center rounded-full"
-                style={{ backgroundColor: color.fill }}
+                className="items-center justify-center rounded-full"
+                style={{ width: 44, height: 44, backgroundColor: color.fill }}
               >
                 <Icon name="lightning-fill" size={24} />
               </View>

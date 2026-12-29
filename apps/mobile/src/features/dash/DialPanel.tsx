@@ -1,16 +1,18 @@
 import { dateOf, formatLitres, type Vehicle } from '@kete/shared'
+import { useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useGauge } from '@/data'
 import { sayDate } from '@/lib/dates'
 import { useTheme } from '@/theme'
-import { Dial, MAX_WIDTH, Num, SpinArt, Text } from '@/ui'
+import { Dial, Icon, MAX_WIDTH, Num, Press, SpinArt, Text } from '@/ui'
 import { gaugeLabels } from './gauge'
 
 /** The number that runs out first, with the driver's own vehicle parked in front of the dial. */
 export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const { scheme } = useTheme()
   const window = useWindowDimensions()
   const { gauge } = useGauge(vehicle)
@@ -19,7 +21,7 @@ export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
   const said = {
     quota: () => ({
       label: t(vehicle.grade === 'diesel' ? 'dash.quotaDiesel' : 'dash.quota'),
-      rest: t('dash.until', { day: gauge.kind === 'quota' ? sayDate(gauge.resetsOn) : '' }),
+      rest: t('dash.until'),
       value: gauge.kind === 'quota' ? formatLitres(Math.round(gauge.leftMl / 1000) * 1000) : '',
       unit: 'L',
     }),
@@ -41,16 +43,24 @@ export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
   }[gauge.kind]()
   return (
     <View className="px-[18px] pb-7">
-      <View className="px-1 pt-3">
-        <Text variant="label" numberOfLines={1}>
-          {said.label}
-          <Text variant="body" tone="ink2" style={{ fontSize: 17 }}>
-            {' '}
-            {said.rest}
+      <Press
+        className="px-1 pt-3"
+        disabled={gauge.kind !== 'quota'}
+        onPress={() => router.push('/quota')}
+        accessibilityLabel={`${said.label}, ${t('about')} ${said.value} ${said.unit}`}
+      >
+        <View className="flex-row items-center gap-1.5">
+          <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {said.label}
+            <Text variant="body" tone="ink2" style={{ fontSize: 17 }}>
+              {' '}
+              {said.rest}
+            </Text>
           </Text>
-        </Text>
+          {gauge.kind === 'quota' ? <Icon name="caret-right-bold" size={15} tone="ink2" /> : null}
+        </View>
         <Num variant="hero" value={said.value} unit={said.unit} style={{ marginTop: -4 }} />
-      </View>
+      </Press>
       <View className="items-center" style={{ marginTop: -14 }}>
         <Dial
           value={gauge.value}

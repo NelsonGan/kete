@@ -100,7 +100,7 @@ function WashForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry)) finish(entry.id)
+    if (form.save(entry)) finish(entry)
   }
   return (
     <Screen

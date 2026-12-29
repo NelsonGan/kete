@@ -74,22 +74,8 @@ function Quota({ person }: { person: Person }) {
   }, [quota?.fills])
   if (!quota) return null
 
-  // One tick is five litres, grouped by fill. What the portal knows and the log
-  // does not comes first, as its own group.
+  // One tick is five litres.
   const total = Math.max(20, Math.min(70, Math.round(quota.quotaMl / PER_TICK)))
-  const scale = quota.quotaMl / total
-  const groups = [
-    quota.unexplainedMl > QUOTA_TOLERANCE_ML ? quota.unexplainedMl : 0,
-    ...quota.fills.map((f) => f.ml),
-  ]
-    .map((ml) => Math.round(ml / scale))
-    .filter((n) => n > 0)
-  const gaps: number[] = []
-  let at = 0
-  for (const n of groups) {
-    at += n
-    if (at < total) gaps.push(at)
-  }
   const ordinary = reference.budi95.quota
     .filter((q) => q.from <= today())
     .reduce((a, b) => (a.from > b.from ? a : b)).litres
@@ -108,8 +94,14 @@ function Quota({ person }: { person: Person }) {
     <>
       <View className="gap-2.5 px-1 pt-1">
         <View className="flex-row items-end gap-1.5">
-          <Num variant="large" value={formatLitres(Math.round(quota.usedMl / 1000) * 1000)} />
-          <Text variant="heading" tone="ink3" style={{ paddingBottom: 7 }}>
+          <Num variant="large" value={formatLitres(Math.round(quota.leftMl / 1000) * 1000)} />
+          <Text
+            variant="heading"
+            tone="ink3"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ paddingBottom: 7, flexShrink: 1 }}
+          >
             {t('quota.of', { litres: formatLitres(quota.quotaMl) })}
           </Text>
         </View>
@@ -117,14 +109,9 @@ function Quota({ person }: { person: Person }) {
           total={total}
           height={36}
           stroke={3.2}
-          gapAfter={gaps}
-          // More logged than the portal says: the bar goes by the portal, as the number does.
           runs={[
             {
-              count: Math.min(
-                total,
-                quota.unexplainedMl < 0 ? Math.round(quota.usedMl / scale) : at,
-              ),
+              count: Math.round(quota.quotaMl ? (quota.leftMl / quota.quotaMl) * total : 0),
               color: color.fuel,
             },
           ]}

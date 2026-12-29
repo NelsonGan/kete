@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import {
   useCurrentVehicle,
+  useEntries,
   useGauge,
   usePeople,
   useQuota,
@@ -50,6 +51,7 @@ export default function Garage() {
   const bikes = vehicles.filter((v) => v.kind === 'motorcycle')
   const quota = people.length > 0 && vehicles.some((v) => v.power !== 'ev')
   const year = +today().slice(0, 4)
+  const logged = useEntries(current?.id ?? '').length >= 5
   // Small cards go in pairs: motorcycles, and the quota as the odd one out.
   const small = [
     ...bikes.map((v) => ({ key: v.id, vehicle: v })),
@@ -74,10 +76,10 @@ export default function Garage() {
     ...(current
       ? [
           {
-            icon: 'coins-fill' as const,
-            title: t('garage.dayCost'),
-            detail: t('garage.dayCostDetail'),
-            to: '/day',
+            icon: 'drop-fill' as const,
+            title: t('wash.title'),
+            detail: t('garage.washDetail'),
+            to: '/wash',
           },
           {
             icon: 'briefcase-fill' as const,
@@ -93,12 +95,17 @@ export default function Garage() {
       detail: t('garage.toolsDetail'),
       to: '/tools',
     },
-    {
-      icon: 'star-fill',
-      title: t('garage.year', { year }),
-      detail: t('garage.yearDetail'),
-      to: '/year',
-    },
+    // Nothing to look back on until something has been logged.
+    ...(logged
+      ? [
+          {
+            icon: 'star-fill' as const,
+            title: t('garage.year', { year }),
+            detail: t('garage.yearDetail'),
+            to: '/year',
+          },
+        ]
+      : []),
   ]
   return (
     <Screen

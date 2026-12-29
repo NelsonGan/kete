@@ -42,28 +42,29 @@ import {
 /** What most people come here for, so nobody reads a list of thirty. */
 const FIRST: Record<'car' | 'ev' | 'motorcycle', readonly string[]> = {
   car: [
+    SERVICE,
     'engine_oil',
-    'oil_filter',
-    'cabin_filter',
     'tyres',
     'battery',
     'brake_pads',
     'aircon',
     'wipers',
     'alignment',
+    'cabin_filter',
   ],
   ev: [
+    SERVICE,
     'tyres',
     'tyre_rotation',
     'cabin_filter',
     'battery',
     'brake_pads',
     'brake_fluid',
-    'aircon',
     'wipers',
     'alignment',
   ],
   motorcycle: [
+    SERVICE,
     'engine_oil',
     'chain_lube',
     'chain_set',
@@ -72,7 +73,6 @@ const FIRST: Record<'car' | 'ev' | 'motorcycle', readonly string[]> = {
     'tyre_rear',
     'tyre_front',
     'battery',
-    'spark_plugs',
   ],
 }
 
@@ -109,7 +109,6 @@ function CareForm({
   const [items, setItems] = useState<CareItem[]>(() => {
     if (existing) return existing.detail.items
     if (draft.items?.length) return draft.items
-    if (params.item === SERVICE) return [{ id: 'engine_oil' }, { id: 'oil_filter' }]
     return params.item ? [{ id: params.item }] : []
   })
   const [all, setAll] = useState(false)
@@ -131,10 +130,9 @@ function CareForm({
       list.some((i) => i.id === id) ? list.filter((i) => i.id !== id) : [...list, { id }],
     )
   const shown = [
-    ...first.filter((id) => jobs.includes(id)),
+    ...first.filter((id) => id === SERVICE || jobs.includes(id)),
     ...items.map((i) => i.id).filter((id) => !first.includes(id)),
-    ...(all ? jobs.filter((id) => !first.includes(id)) : []),
-    'other',
+    ...(all ? [...jobs.filter((id) => !first.includes(id)), 'other'] : []),
   ].filter((id, i, list) => list.indexOf(id) === i)
 
   const usual = (id: string) => {
@@ -142,7 +140,7 @@ function CareForm({
     return vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car
   }
   const mine = Object.values(reminders).filter((r) => r.vehicle_id === vehicle.id)
-  const oil = items.some((i) => i.id === 'engine_oil' || i.id === 'oil_filter')
+  const oil = items.some((i) => [SERVICE, 'engine_oil', 'oil_filter'].includes(i.id))
   const service = mine.find((r) => r.item === SERVICE)
   /** What doing these starts counting: jobs with a usual interval that nothing watches yet. */
   const toWatch = items
@@ -224,7 +222,7 @@ function CareForm({
         } satisfies Reminder,
       })),
     )
-    if (saved) finish(entry.id)
+    if (saved) finish(entry)
   }
   const priced = pricing === null ? null : items[pricing]
   return (

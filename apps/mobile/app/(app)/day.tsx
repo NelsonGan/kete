@@ -86,12 +86,9 @@ function Day({ vehicle }: { vehicle: Vehicle }) {
               color: color[groupRole[p.group]],
             }))}
           />
-          <View className="flex-row justify-between pt-1">
-            <Text variant="small">{per === 10 ? t('day.tick') : ''}</Text>
-            <Text variant="small">
-              {t('day.perDay', { km, sen: formatSen(day.totalSen / km) })}
-            </Text>
-          </View>
+          <Text variant="small" style={{ paddingTop: 4 }}>
+            {t('day.perDay', { km, sen: formatSen(day.totalSen / km) })}
+          </Text>
         </View>
       }
     >

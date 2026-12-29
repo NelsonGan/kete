@@ -88,7 +88,7 @@ export default function Family() {
             />
           ) : (
             <Button
-              title={t('pro.title')}
+              title={t('pro.buy')}
               icon="crown-simple-fill"
               onPress={() => router.push('/settings/pro')}
             />

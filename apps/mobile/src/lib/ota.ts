@@ -215,7 +215,7 @@ function deferIfInactive(isRetry: boolean): boolean {
  * Asks once, downloads in the background, stages. Never throws, and never
  * runs two at a time. `now` is for tests.
  */
-function checkForUpdate(
+export function checkForUpdate(
   now: number = Date.now(),
   { manual = false }: { manual?: boolean } = {},
 ): Promise<void> {

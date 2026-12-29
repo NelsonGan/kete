@@ -111,7 +111,7 @@ function TollForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry)) finish(entry.id)
+    if (form.save(entry)) finish(entry)
   }
   return (
     <Screen
@@ -119,7 +119,7 @@ function TollForm({
       bar={<FormBar vehicle={vehicle} setVehicle={setVehicle} existing={existing} />}
       footer={
         <Button
-          title={t('log.saveAmount', { amount: formatRm(amount) })}
+          title={amount > 0 ? t('log.saveAmount', { amount: formatRm(amount) }) : t('save')}
           disabled={amount <= 0 || wrong !== null}
           onPress={save}
         />
@@ -157,6 +157,7 @@ function TollForm({
                 <Pick
                   key={`${r.name}${r.sen}`}
                   {...r}
+                  parking={kind === 'parking'}
                   on={name === r.name && amount === r.sen}
                   onPress={() => pick(r)}
                 />
@@ -197,7 +198,9 @@ function Pick({
   sen,
   on,
   onPress,
+  parking,
 }: {
+  parking?: boolean
   name: string
   sen: number
   on: boolean
@@ -205,7 +208,7 @@ function Pick({
 }) {
   return (
     <Row
-      start={<Tile group="toll" size={40} />}
+      start={<Tile group="toll" icon={parking ? 'letter-circle-p-fill' : undefined} size={40} />}
       title={name}
       end={
         on ? (

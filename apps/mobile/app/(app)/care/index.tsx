@@ -44,16 +44,7 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Screen
       face={vehicle.face === 'kuning' ? 'perak' : vehicle.face}
-      bar={
-        <TopBar
-          title={t('care.title')}
-          action={{
-            icon: 'plus-bold',
-            label: t('log.careTitle'),
-            onPress: () => router.push({ pathname: '/log/care', params: { vehicle: vehicle.id } }),
-          }}
-        />
-      }
+      bar={<TopBar title={t('care.title')} />}
       hero={
         <View className="px-3 pt-2 pb-6">
           <Parts vehicle={vehicle} care={care} onPick={open} />

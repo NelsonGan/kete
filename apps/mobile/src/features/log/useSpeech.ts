@@ -21,7 +21,11 @@ const VOICES: Record<Language, string> = {
  * What the driver says, as words. The phone's own recogniser does it, so there is
  * nothing to pay for and nothing of ours to send a voice to.
  */
-export function useSpeech(onWords: (words: string, final: boolean) => void) {
+export function useSpeech(
+  onWords: (words: string, final: boolean) => void,
+  /** It could not listen, and not because nobody spoke. */
+  onFail: () => void,
+) {
   const [listening, setListening] = useState(false)
   useSpeechRecognitionEvent('start', () => setListening(true))
   useSpeechRecognitionEvent('end', () => setListening(false))
@@ -29,6 +33,7 @@ export function useSpeech(onWords: (words: string, final: boolean) => void) {
     setListening(false)
     if (event.error !== 'no-speech' && event.error !== 'aborted') {
       reportError(new Error(event.message), { where: 'speech', code: event.error })
+      onFail()
     }
   })
   useSpeechRecognitionEvent('result', (event) => {

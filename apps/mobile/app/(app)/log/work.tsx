@@ -73,7 +73,7 @@ function WorkForm({
     // The rate is the employer's, so it is asked for once. Fixing an old trip leaves it alone.
     const keep = !existing && rate !== null && rate !== vehicle.claim_sen
     const also = keep ? [{ table: 'vehicle' as const, put: { ...vehicle, claim_sen: rate } }] : []
-    if (form.save(entry, also)) finish(entry.id)
+    if (form.save(entry, also)) finish(entry)
   }
   return (
     <Screen
@@ -143,7 +143,7 @@ function WorkForm({
             onPress={() => setSheet('rate')}
           />
           <Row
-            start={<Dot icon="letter-circle-p-fill" />}
+            start={<Dot icon="road-horizon-fill" />}
             title={extras > 0 ? formatRm(extras) : t('claims.addExtras')}
             detail={extras > 0 ? t('claims.extras') : t('optional')}
             chevron

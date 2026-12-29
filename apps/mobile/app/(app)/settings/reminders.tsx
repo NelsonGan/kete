@@ -52,15 +52,17 @@ export default function Reminders() {
           />
         </Empty>
       ) : null}
-      <Card className="py-1">
-        <Rows>
-          {row('care', t('reminders.care'), null)}
-          {row('cover', t('reminders.cover'), null)}
-          {row('prices', t('reminders.prices'), t('reminders.pricesDetail'))}
-          {row('quota', t('reminders.quota'), null)}
-          {row('odometer', t('reminders.odometer'), t('reminders.odometerDetail'))}
-        </Rows>
-      </Card>
+      {state === 'allowed' ? (
+        <Card className="py-1">
+          <Rows>
+            {row('care', t('reminders.care'), null)}
+            {row('cover', t('reminders.cover'), null)}
+            {row('prices', t('reminders.prices'), t('reminders.pricesDetail'))}
+            {row('quota', t('reminders.quota'), t('reminders.quotaDetail'))}
+            {row('odometer', t('reminders.odometer'), t('reminders.odometerDetail'))}
+          </Rows>
+        </Card>
+      ) : null}
       <Text variant="caption" tone="ink3" center>
         {t('reminders.calm')}
       </Text>

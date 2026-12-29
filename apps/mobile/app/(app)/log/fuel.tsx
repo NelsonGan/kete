@@ -105,6 +105,10 @@ function FuelForm({
   const [grade, setGrade] = useState<GradeName>(
     existing?.detail.grade ?? draft.grade ?? vehicle.grade ?? '95',
   )
+  // Diesel in a petrol car is a mistake to prevent, not a choice to offer. One logged so stays.
+  const grades = (['95', '97', 'diesel'] as const).filter(
+    (g) => g === grade || (motorcycle ? false : (g === 'diesel') === (vehicle.power === 'diesel')),
+  )
   const [full, setFull] = useState(
     existing?.detail.full ?? draft.full ?? lastFill?.detail.full ?? true,
   )
@@ -230,7 +234,7 @@ function FuelForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry)) finish(entry.id)
+    if (form.save(entry)) finish(entry)
   }
 
   const rmText =
@@ -375,9 +379,9 @@ function FuelForm({
             </>
           )}
 
-          {motorcycle ? null : (
+          {grades.length < 2 ? null : (
             <View className="flex-row gap-2">
-              {(['95', '97', 'diesel'] as const).map((g) => {
+              {grades.map((g) => {
                 const on = g === grade
                 const look = gradeLook(g)
                 return (

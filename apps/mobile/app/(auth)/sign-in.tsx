@@ -11,7 +11,17 @@ import { appVariant } from '@/lib/app'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { useOnline } from '@/lib/online'
-import { Button, Field, Notice, Screen, Text, TopBar } from '@/ui'
+import {
+  AppleSignIn,
+  Button,
+  EmailSignIn,
+  Field,
+  GoogleSignIn,
+  Notice,
+  Screen,
+  Text,
+  TopBar,
+} from '@/ui'
 
 type Busy = 'apple' | 'google' | 'email' | null
 
@@ -102,18 +112,11 @@ export default function SignIn() {
       ) : null}
       {problem ? <Notice look="bad" icon="warning-circle-fill" title={problem} /> : null}
       {showApple ? (
-        <Button
-          title={t('signIn.apple')}
-          icon="apple-logo-fill"
-          busy={busy === 'apple'}
-          onPress={() => void provider('apple')}
-        />
+        <AppleSignIn busy={busy === 'apple'} onPress={() => void provider('apple')} />
       ) : null}
       {showGoogle ? (
-        <Button
-          look="card"
+        <GoogleSignIn
           title={t('signIn.google')}
-          icon="google-logo-bold"
           busy={busy === 'google'}
           onPress={() => void provider('google')}
         />
@@ -145,12 +148,7 @@ export default function SignIn() {
             />
           </View>
         ) : (
-          <Button
-            look="card"
-            title={t('signIn.email')}
-            icon="envelope-simple-fill"
-            onPress={() => setByMail(true)}
-          />
+          <EmailSignIn title={t('signIn.email')} onPress={() => setByMail(true)} />
         )
       ) : null}
       <Text variant="caption" tone="ink3" center>

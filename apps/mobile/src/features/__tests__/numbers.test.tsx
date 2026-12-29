@@ -30,7 +30,11 @@ jest.mock('@/data', () => ({
   useCurrentVehicle: () => [null, jest.fn()],
   useReference: () => ({ reference: jest.requireActual('@kete/data').reference }),
 }))
-jest.mock('../vehicle/details', () => ({ GoesIn: 'GoesIn', powerFor: () => 'petrol' }))
+jest.mock('../vehicle/details', () => ({
+  GoesIn: 'GoesIn',
+  goesFor: () => ['95', '97'],
+  powerFor: () => 'petrol',
+}))
 jest.mock('../vehicle/ModelSheet', () => ({ ModelSheet: 'ModelSheet' }))
 jest.mock('../vehicle/StyleEditor', () => ({ StyleEditor: 'StyleEditor' }))
 jest.mock('../log/parts', () => ({ Refused: 'Refused' }))

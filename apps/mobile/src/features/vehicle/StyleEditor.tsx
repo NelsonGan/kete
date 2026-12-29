@@ -20,7 +20,7 @@ import { useCar } from '@/ui/car/library'
 
 export type Styled = Pick<Vehicle, 'body' | 'look' | 'paint' | 'face' | 'plate' | 'ev_plate'>
 
-/** Paint and dial, with the vehicle turning on its own panel above them. */
+/** The vehicle's colour and the home screen's, with the vehicle turning on its own panel above them. */
 export function StyleEditor({
   vehicle,
   onChange,
@@ -59,11 +59,7 @@ export function StyleEditor({
           </View>
         ) : null}
       </FacePanel>
-      <Section
-        title={t('vehicle.paint')}
-        action={t('vehicle.anyColour')}
-        onAction={() => setAnyColour(true)}
-      >
+      <Section title={t('vehicle.paint')}>
         <Swatches>
           {(Object.entries(PAINTS) as [keyof typeof PAINTS, string][]).map(([name, hex]) => (
             <Swatch
@@ -82,6 +78,14 @@ export function StyleEditor({
               onPress={() => setAnyColour(true)}
             />
           )}
+          <Press
+            onPress={() => setAnyColour(true)}
+            accessibilityLabel={t('vehicle.anyColour')}
+            className="items-center justify-center rounded-full bg-card"
+            style={{ width: 50, height: 50 }}
+          >
+            <Icon name="plus-bold" size={20} />
+          </Press>
         </Swatches>
       </Section>
       <Section title={t('vehicle.dial')}>

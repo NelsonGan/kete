@@ -38,7 +38,7 @@ export function FormBar({
                 router.dismissTo('/logbook')
               },
             }
-          : { icon: 'scan-bold', label: t('quick.scan'), onPress: () => router.push('/scan') }
+          : { icon: 'camera-fill', label: t('quick.scan'), onPress: () => router.push('/scan') }
       }
     />
   )

@@ -87,8 +87,8 @@ export function DateRow({
             <Icon name="calendar-dots-fill" size={21} />
           </View>
         }
-        title={value ? longDate(value) : placeholder}
-        detail={title}
+        title={value ? longDate(value) : title}
+        detail={value ? title : placeholder}
         chevron
         onPress={() => setOpen(true)}
       />

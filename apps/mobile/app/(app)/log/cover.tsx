@@ -74,7 +74,7 @@ function CoverForm({
   const wrong = form.refused(made())
   const save = () => {
     const entry = made()
-    if (form.save(entry, settle(existing, entry))) finish(entry.id)
+    if (form.save(entry, settle(existing, entry))) finish(entry)
   }
   return (
     <Screen

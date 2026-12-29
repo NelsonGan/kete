@@ -1,5 +1,5 @@
 import type { CostGroup, Vehicle } from '@kete/shared'
-import { dateOf, daysBetween, formatRmShort, isCharge, isFill, parseSpoken } from '@kete/shared'
+import { formatKm, formatRmShort, isCharge, isFill, parseSpoken } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,26 +10,15 @@ import { useCurrentVehicle, useEntries, useSummary } from '@/data'
 import { useMarkDone } from '@/features/care/useMarkDone'
 import { draftFromSpoken, FORM, leaveDraft } from '@/features/log/draft'
 import { useSpeech } from '@/features/log/useSpeech'
-import { today } from '@/lib/dates'
 import { fonts, groupTile, useTheme } from '@/theme'
-import {
-  Chip,
-  ChipWrap,
-  Column,
-  Icon,
-  type IconName,
-  Press,
-  RoundButton,
-  Text,
-  useToast,
-} from '@/ui'
+import { Chip, ChipWrap, Column, Icon, type IconName, Notice, Press, RoundButton, Text } from '@/ui'
 
 export default function QuickAdd() {
   const [vehicle] = useCurrentVehicle()
   return vehicle ? <Choices vehicle={vehicle} /> : null
 }
 
-/** Four jobs behind one button. They follow the vehicle, and the rest is one line below. */
+/** The four things logged most, and the rest one line below. They follow the vehicle. */
 function Choices({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
@@ -40,7 +29,6 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   const markDone = useMarkDone()
   const ev = vehicle.power === 'ev'
   const last = ev ? entries.find(isCharge) : entries.find(isFill)
-  const wash = entries.find((e) => e.kind === 'wash')
   const chain = summary.care.some((c) => c.reminder.item === 'chain_lube')
   const go = (
     path:
@@ -57,7 +45,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   ) => router.replace({ pathname: path, params: { vehicle: vehicle.id } })
   const detail = last
     ? t('quick.likeLast', { amount: formatRmShort(last.amount_sen) })
-    : t('quick.firstOne')
+    : t(ev ? 'quick.chargeDetail' : 'quick.fillDetail')
   return (
     <View className="flex-1">
       <Pressable
@@ -101,26 +89,6 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                   onPress={() => go('/log/fuel')}
                 />
               )}
-              <Choice
-                group="wash"
-                title={t('quick.wash')}
-                detail={
-                  wash
-                    ? t('quick.washSince', {
-                        days: t('days', { count: daysBetween(dateOf(wash.at), today()) }),
-                      })
-                    : t('quick.firstOne')
-                }
-                onPress={() => go('/log/wash')}
-              />
-            </View>
-            <View className="flex-row gap-3">
-              <Choice
-                group="care"
-                title={t('quick.care')}
-                detail={t('quick.careDetail')}
-                onPress={() => go('/log/care')}
-              />
               {chain ? (
                 <Choice
                   group="other"
@@ -141,6 +109,21 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
                 />
               )}
             </View>
+            <View className="flex-row gap-3">
+              <Choice
+                group="care"
+                title={t('quick.care')}
+                detail={t('quick.careDetail')}
+                onPress={() => go('/log/care')}
+              />
+              <Choice
+                group={null}
+                icon="gauge-fill"
+                title={t('log.odometerTitle')}
+                detail={t('km', { km: formatKm(summary.odo.km) })}
+                onPress={() => go('/log/odometer')}
+              />
+            </View>
             <ChipWrap>
               {vehicle.power === 'phev' ? (
                 <Chip
@@ -152,19 +135,15 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
               {chain ? (
                 <Chip
                   title={t('groups.toll')}
-                  icon="letter-circle-p-fill"
+                  icon="road-horizon-fill"
                   onPress={() => go('/log/toll')}
                 />
               ) : null}
+              <Chip title={t('quick.wash')} icon="drop-fill" onPress={() => go('/log/wash')} />
               <Chip
                 title={t('park.here')}
                 icon="map-pin-fill"
                 onPress={() => router.replace('/park')}
-              />
-              <Chip
-                title={t('log.odometerTitle')}
-                icon="gauge-fill"
-                onPress={() => go('/log/odometer')}
               />
               <Chip
                 title={t('kinds.cover')}
@@ -199,18 +178,20 @@ function Choice({
   detail,
   onPress,
 }: {
-  group: CostGroup
+  /** Null for something that costs nothing. */
+  group: CostGroup | null
   icon?: IconName
   title: string
   detail: string
   onPress: () => void
 }) {
-  const look = groupTile[group]
+  const { color } = useTheme()
+  const look = group ? groupTile[group] : { background: color.cta, ink: color['on-cta'] }
   const icons: Record<CostGroup, IconName> = {
     fuel: 'gas-pump-fill',
     wash: 'drop-fill',
     care: 'wrench-fill',
-    toll: 'letter-circle-p-fill',
+    toll: 'road-horizon-fill',
     cover: 'shield-check-fill',
     other: 'tag-fill',
   }
@@ -221,7 +202,7 @@ function Choice({
       className="min-h-[136px] flex-1 justify-between rounded-[30px] p-[18px]"
       style={{ backgroundColor: look.background }}
     >
-      <Icon name={icon ?? icons[group]} size={34} color={look.ink} />
+      <Icon name={icon ?? icons[group ?? 'other']} size={34} color={look.ink} />
       <View className="gap-0.5">
         <Text variant="heading" color={look.ink} numberOfLines={1}>
           {title}
@@ -238,13 +219,14 @@ function Choice({
 function SayIt({ onScan, vehicle }: { onScan: () => void; vehicle: Vehicle }): ReactNode {
   const { t } = useTranslation()
   const router = useRouter()
-  const toast = useToast()
   const { color, scheme } = useTheme()
   const [words, setWords] = useState('')
+  // Said here and not in a toast, which would be behind this screen.
+  const [problem, setProblem] = useState<string | null>(null)
   const understand = (text: string) => {
     const said = parseSpoken(text)
     if (!said) {
-      toast({ title: t('quick.notUnderstood'), icon: 'question-fill' })
+      setProblem(t('quick.notUnderstood'))
       return
     }
     // "Full tank" said beside an EV means the battery.
@@ -254,55 +236,65 @@ function SayIt({ onScan, vehicle }: { onScan: () => void; vehicle: Vehicle }): R
     leaveDraft({ ...draft, kind })
     router.replace(FORM[kind] as '/log/fuel')
   }
-  const speech = useSpeech((text, final) => {
-    setWords(text)
-    if (final) understand(text)
-  })
+  const speech = useSpeech(
+    (text, final) => {
+      setWords(text)
+      if (final) understand(text)
+    },
+    () => setProblem(t('somethingWrong')),
+  )
   const speak = async () => {
+    setProblem(null)
     if (speech.listening) speech.stop()
-    else if (!(await speech.start())) toast({ title: t('quick.noMic'), icon: 'microphone-fill' })
+    else if (!(await speech.start())) setProblem(t('quick.noMic'))
   }
   return (
-    <View
-      className="flex-row items-center gap-2 rounded-full py-2 pr-2 pl-5"
-      style={{ backgroundColor: color.card }}
-    >
-      <TextInput
-        value={words}
-        onChangeText={setWords}
-        placeholder={speech.listening ? t('quick.listening') : t('quick.say')}
-        accessibilityLabel={t('quick.say')}
-        placeholderTextColor={color.ink3}
-        selectionColor={color.ink}
-        cursorColor={color.ink}
-        keyboardAppearance={scheme}
-        returnKeyType="go"
-        submitBehavior="submit"
-        onSubmitEditing={() => words.trim() && understand(words)}
-        maxFontSizeMultiplier={1.2}
-        style={{
-          flex: 1,
-          minHeight: 46,
-          padding: 0,
-          fontFamily: fonts.text,
-          fontSize: 16,
-          color: color.ink,
-        }}
-      />
-      <RoundButton
-        look="quiet"
-        icon="scan-bold"
-        label={t('quick.scan')}
-        onPress={onScan}
-        size={46}
-      />
-      <RoundButton
-        look={speech.listening ? 'yellow' : 'quiet'}
-        icon="microphone-fill"
-        label={t('quick.speak')}
-        onPress={() => void speak()}
-        size={46}
-      />
-    </View>
+    <>
+      {problem ? <Notice look="warn" icon="warning-fill" title={problem} /> : null}
+      <View
+        className="flex-row items-center gap-2 rounded-full py-2 pr-2 pl-5"
+        style={{ backgroundColor: color.card }}
+      >
+        <TextInput
+          value={words}
+          onChangeText={(text) => {
+            setWords(text)
+            setProblem(null)
+          }}
+          placeholder={speech.listening ? t('quick.listening') : t('quick.say')}
+          accessibilityLabel={t('quick.say')}
+          placeholderTextColor={color.ink3}
+          selectionColor={color.ink}
+          cursorColor={color.ink}
+          keyboardAppearance={scheme}
+          returnKeyType="go"
+          submitBehavior="submit"
+          onSubmitEditing={() => words.trim() && understand(words)}
+          maxFontSizeMultiplier={1.2}
+          style={{
+            flex: 1,
+            minHeight: 46,
+            padding: 0,
+            fontFamily: fonts.text,
+            fontSize: 16,
+            color: color.ink,
+          }}
+        />
+        <RoundButton
+          look="quiet"
+          icon="camera-fill"
+          label={t('quick.scan')}
+          onPress={onScan}
+          size={46}
+        />
+        <RoundButton
+          look={speech.listening ? 'yellow' : 'quiet'}
+          icon="microphone-fill"
+          label={t('quick.speak')}
+          onPress={() => void speak()}
+          size={46}
+        />
+      </View>
+    </>
   )
 }

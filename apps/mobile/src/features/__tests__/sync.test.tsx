@@ -56,9 +56,9 @@ test('only an active vehicle that synced is offered for archiving', async () => 
 })
 test('only the owner can buy more places for a full garage', async () => {
   const member = await render()
-  expect(member('Button').map((b) => b.title)).not.toContain('pro.title')
+  expect(member('Button').map((b) => b.title)).not.toContain('pro.buy')
   const owner = await render(true, 'owner')
-  expect(owner('Button').map((b) => b.title)).toContain('pro.title')
+  expect(owner('Button').map((b) => b.title)).toContain('pro.buy')
 })
 test('offline before the first pull the dash offers a retry instead of an empty garage', async () => {
   const nodes = await render(false)

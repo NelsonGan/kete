@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import { en } from './en'
 import { currentLanguage, onLanguageChange } from './language'
 import { ms } from './ms'
+import { withOnes } from './ones'
 import { zh } from './zh'
 
 // Ready before the first component asks for a word: everything is in the bundle,
@@ -10,7 +11,11 @@ import { zh } from './zh'
 void i18next.use(initReactI18next).init({
   lng: currentLanguage(),
   fallbackLng: 'en',
-  resources: { en: { translation: en }, ms: { translation: ms }, zh: { translation: zh } },
+  resources: {
+    en: { translation: en },
+    ms: { translation: withOnes(ms) },
+    zh: { translation: withOnes(zh) },
+  },
   interpolation: { escapeValue: false },
   returnNull: false,
 })

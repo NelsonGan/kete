@@ -1,10 +1,18 @@
-import { formatPlate, isPlausiblePlate, isSaloon, REGIONS, type Vehicle } from '@kete/shared'
+import {
+  findSpec,
+  formatPlate,
+  isPlausiblePlate,
+  isSaloon,
+  REGIONS,
+  type Vehicle,
+} from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
-import { useActions, usePeople, useVehicle } from '@/data'
-import { ChargesAt, GoesIn, powerFor } from '@/features/vehicle/details'
+import { loadCatalogue, useActions, usePeople, useVehicle } from '@/data'
+import { ChargesAt, GoesIn, goesFor, powerFor } from '@/features/vehicle/details'
+import { fromSpec, ModelRows } from '@/features/vehicle/ModelRows'
 import { StyleEditor } from '@/features/vehicle/StyleEditor'
 import {
   Button,
@@ -47,6 +55,10 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
   const set = (change: Partial<Vehicle>) => setDraft((d) => ({ ...d, ...change }))
   const ev = draft.power === 'ev'
   const plugs = ev || draft.power === 'phev'
+  const [picking, setPicking] = useState(false)
+  const spec = draft.catalogue_id ? findSpec(loadCatalogue(), draft.catalogue_id) : null
+
+  const choices = goesFor(draft.kind, spec?.engine.power ?? null)
 
   const save = () => {
     const litres = Number(tank.replace(/[^\d.]/g, ''))
@@ -99,15 +111,47 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
         autoCorrect={false}
         maxLength={16}
       />
-      <Section title={t('vehicle.goesIn')}>
-        <GoesIn
-          moto={draft.kind === 'motorcycle'}
-          value={ev ? 'electric' : (draft.grade ?? '95')}
-          onChange={(goes) =>
-            set({ grade: goes === 'electric' ? null : goes, power: powerFor(goes, draft.power) })
-          }
-        />
-      </Section>
+      <ModelRows
+        kind={draft.kind}
+        spec={spec}
+        year={draft.year ?? 0}
+        name={[draft.make, draft.model].filter(Boolean).join(' ') || null}
+        open={picking}
+        onOpen={setPicking}
+        onSpec={(next, year) => {
+          const known = fromSpec(next, year)
+          const wired = known.power === 'ev' || known.power === 'phev'
+          set({
+            ...known,
+            ev_plate: known.power === 'ev' ? draft.ev_plate || !ev : false,
+            charges_at: wired ? (draft.charges_at ?? 'home') : null,
+          })
+          setTank(known.tank_ml ? String(known.tank_ml / 1000) : '')
+          setCc(known.cc ? String(known.cc) : '')
+          setBattery(known.battery_wh ? String(known.battery_wh / 1000) : '')
+          setMotor(known.motor_kw ? String(known.motor_kw) : '')
+        }}
+        onOther={(model) =>
+          set({
+            make: null,
+            model: model.trim() || null,
+            year: null,
+            catalogue_id: null,
+            look: null,
+          })
+        }
+      />
+      {choices.length > 1 ? (
+        <Section title={t('vehicle.goesIn')}>
+          <GoesIn
+            choices={choices}
+            value={ev ? 'electric' : (draft.grade ?? '95')}
+            onChange={(goes) =>
+              set({ grade: goes === 'electric' ? null : goes, power: powerFor(goes, draft.power) })
+            }
+          />
+        </Section>
+      ) : null}
       {plugs ? (
         <>
           <Section title={t('vehicle.chargeMost')}>
