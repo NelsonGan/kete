@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVehicles } from '@/data'
-import { getChoices, setChoice } from '@/features/reminders/choices'
+import { setChoice } from '@/features/reminders/choices'
 import { offerAnswered } from '@/features/reminders/Offer'
 import { watchPrices } from '@/features/reminders/prices'
 import { Step } from '@/features/setup/Step'
@@ -12,7 +12,7 @@ import { askToNotify } from '@/lib/notify'
 import { Button, Card, Row, Rows, Toggle } from '@/ui'
 
 /** Coming back to this step shows what was chosen, not what was suggested. */
-let answered = false
+let last: { care: boolean; cover: boolean; prices: boolean } | null = null
 
 /** What to be told about. The phone's own question only follows a yes here: it is asked once. */
 export default function SetupReminders() {
@@ -20,14 +20,13 @@ export default function SetupReminders() {
   const router = useRouter()
   const tracks = useTracks()
   const petrol = useVehicles().some((v) => v.power !== 'ev')
-  const [on, setOn] = useState(() => {
-    const chosen = getChoices()
-    return {
-      care: answered ? chosen.care : tracks.includes('care'),
-      cover: answered ? chosen.cover : tracks.includes('cover'),
-      prices: petrol && (answered ? chosen.prices : tracks.includes('prices')),
-    }
-  })
+  const [on, setOn] = useState(
+    last ?? {
+      care: tracks.includes('care'),
+      cover: tracks.includes('cover'),
+      prices: petrol && tracks.includes('prices'),
+    },
+  )
   const [busy, setBusy] = useState(false)
   const next = async (yes: boolean) => {
     setBusy(true)
@@ -39,10 +38,10 @@ export default function SetupReminders() {
     }
     setChoice('care', on.care)
     setChoice('cover', on.cover)
-    setChoice('prices', allowed && on.prices)
-    void watchPrices(allowed && on.prices)
+    setChoice('prices', allowed && petrol && on.prices)
+    void watchPrices(allowed && petrol && on.prices)
     offerAnswered()
-    answered = true
+    last = on
     setBusy(false)
     router.push('/setup/ready')
   }
