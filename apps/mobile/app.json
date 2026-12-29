@@ -192,6 +192,7 @@
           "microphonePermission": "Kete listens when you tap the microphone, so you can say a fill instead of typing it."
         }
       ],
+      "./plugins/withSharePrivacy",
       [
         "expo-sharing",
         {

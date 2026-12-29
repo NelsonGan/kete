@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "930f4ff52bb0d13258df337c6ffed694b442923aa6c6a7a5bd866000d7fab128",
+    "hash": "729349416369dd813e5896ae29bb49ce8283f4e83fa29da53ba57c63b6487cb3",
     "sources": [
       {
         "type": "contents",
@@ -634,7 +634,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "a9d26674b85e8c93468b934d3be1418820d909e0a56e139ae87e5f313e72d7fe"
+        "hash": "2d111d011f85abfc1fcf17aebd70924d1bd07edb5a5325170adc85ff39443b06"
       },
       {
         "type": "file",
@@ -958,11 +958,19 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withSharePrivacy.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "82b335b7bfbfe7db1fe14e44991e096a2230e4123e0356ea3782f1bf71bb0c34"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withWidgets.js",
         "reasons": [
           "extra-source"
         ],
-        "hash": "aa39f5a83fdae9f3e259a2d3de7e93e7977243b4a33c61528ae36a94cc9b66ac"
+        "hash": "78625916ad7d52c7b47359b34c24c76bf28c9176db8bb7f0061b3a7119cba8de"
       },
       {
         "type": "file",
@@ -1104,7 +1112,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "51fdd52784adcf34c3211184dc7e79bba85cc62a571c950d0e4a64dfd92a96e2",
+    "hash": "ff2f23d1d7ce57661ef663fa1e99781990f6d02e2694690005f653484b74f183",
     "sources": [
       {
         "type": "contents",
@@ -1710,7 +1718,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "a9d26674b85e8c93468b934d3be1418820d909e0a56e139ae87e5f313e72d7fe"
+        "hash": "2d111d011f85abfc1fcf17aebd70924d1bd07edb5a5325170adc85ff39443b06"
       },
       {
         "type": "file",
@@ -2042,11 +2050,19 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withSharePrivacy.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "82b335b7bfbfe7db1fe14e44991e096a2230e4123e0356ea3782f1bf71bb0c34"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withWidgets.js",
         "reasons": [
           "extra-source"
         ],
-        "hash": "aa39f5a83fdae9f3e259a2d3de7e93e7977243b4a33c61528ae36a94cc9b66ac"
+        "hash": "78625916ad7d52c7b47359b34c24c76bf28c9176db8bb7f0061b3a7119cba8de"
       },
       {
         "type": "file",

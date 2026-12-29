@@ -64,25 +64,7 @@ function withFiles(config, appGroup) {
         path.join(target, `${TARGET}.entitlements`),
         plist(`  <key>${GROUPS_KEY}</key>\n${array([appGroup])}`),
       )
-      // The widget reads what the app left in the App Group, and collects nothing itself.
-      fs.writeFileSync(
-        path.join(target, PRIVACY),
-        plist(`  <key>NSPrivacyTracking</key>
-  <false/>
-  <key>NSPrivacyCollectedDataTypes</key>
-  <array/>
-  <key>NSPrivacyAccessedAPITypes</key>
-  <array>
-    <dict>
-      <key>NSPrivacyAccessedAPIType</key>
-      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-      <key>NSPrivacyAccessedAPITypeReasons</key>
-      <array>
-        <string>1C8F.1</string>
-      </array>
-    </dict>
-  </array>`),
-      )
+      fs.writeFileSync(path.join(target, PRIVACY), GROUP_PRIVACY)
       return cfg
     },
   ])
@@ -177,6 +159,24 @@ function infoPlist(config, appGroup) {
     ].join('\n'),
   )
 }
+
+/** For an extension that only uses the App Group it shares with the app, and collects nothing. */
+const GROUP_PRIVACY = plist(`  <key>NSPrivacyTracking</key>
+  <false/>
+  <key>NSPrivacyCollectedDataTypes</key>
+  <array/>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+    <dict>
+      <key>NSPrivacyAccessedAPIType</key>
+      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key>
+      <array>
+        <string>1C8F.1</string>
+      </array>
+    </dict>
+  </array>`)
+module.exports.GROUP_PRIVACY = GROUP_PRIVACY
 
 /** For `app.config.ts`: EAS signs the extension before the Xcode project exists. */
 module.exports.easExtension = (bundleId) => ({

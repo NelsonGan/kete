@@ -87,12 +87,14 @@ export async function offers(userId: string): Promise<Offer[]> {
 const active = (info: CustomerInfo) => Boolean(info.entitlements.active[ENTITLEMENT])
 
 /** Where a subscription is changed or cancelled: the store it was bought from, whatever this phone is. */
-export const manageSubscription = (store?: string | null) =>
-  Linking.openURL(
-    (store ?? (Platform.OS === 'ios' ? 'app_store' : 'play_store')) === 'play_store'
+export function manageSubscription(store?: string | null) {
+  const google = store === 'play_store' || (store !== 'app_store' && Platform.OS === 'android')
+  return Linking.openURL(
+    google
       ? 'https://play.google.com/store/account/subscriptions'
       : 'https://apps.apple.com/account/subscriptions',
   )
+}
 
 /** `null` when the driver closed the store's sheet, which is not a failure. */
 export async function buy(userId: string, item: PurchasesPackage): Promise<boolean | null> {

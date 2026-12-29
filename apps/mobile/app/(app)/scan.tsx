@@ -70,7 +70,10 @@ export default function Scan() {
       open.current = false
     }
   }, [])
-  const close = () => router.back()
+  const close = () => {
+    open.current = false
+    router.back()
+  }
   const [shared] = useState(() => takeShared('picture'))
 
   /** Shows the photo. It is sent only once the driver has agreed to who reads it. */
