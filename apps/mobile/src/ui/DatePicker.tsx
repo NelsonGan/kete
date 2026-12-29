@@ -36,6 +36,8 @@ export function MonthSwitch({
         disabled={off || choosing}
         onPress={() => onChange(next)}
         accessibilityLabel={t(by === 1 ? 'next' : 'back')}
+        accessibilityElementsHidden={Boolean(choosing)}
+        importantForAccessibility={choosing ? 'no-hide-descendants' : 'auto'}
         className="p-2"
         style={{ opacity: choosing ? 0 : 1 }}
       >
@@ -89,7 +91,10 @@ export function DatePicker({
 }) {
   const { color } = useTheme()
   const now = today()
-  const [month, setMonth] = useState<MonthString>(monthOf(value ?? start ?? now))
+  const [month, setMonth] = useState<MonthString>(() => {
+    const wanted = value ?? start ?? now
+    return monthOf(max && wanted > max ? max : wanted)
+  })
   const [choosing, setChoosing] = useState(false)
   const [width, setWidth] = useState(0)
   const pages = useRef<FlatList<MonthString>>(null)
@@ -120,7 +125,9 @@ export function DatePicker({
   const turn = useRef(go)
   turn.current = go
   useEffect(() => {
-    if (value) turn.current(monthOf(value))
+    if (!value) return
+    turn.current(monthOf(value))
+    setChoosing(false)
   }, [value])
 
   const page = (shown: MonthString) => (

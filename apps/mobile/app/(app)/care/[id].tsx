@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, View } from 'react-native'
 import { useKeyboardState } from 'react-native-keyboard-controller'
-import { useActions, useSummary, useTable, useVehicle } from '@/data'
+import { useActions, useSummary, useTable, useTablesNow, useVehicle } from '@/data'
 import { CareCard } from '@/features/care/CareCard'
 import { DateRow } from '@/features/log/DateSheet'
 import { useWords } from '@/features/words'
@@ -62,8 +62,14 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
   const status: CareStatus | undefined = care.find((c) => c.reminder.id === reminder.id)
   const [asking, setAsking] = useState(false)
   const typing = useKeyboardState((keyboard) => keyboard.isVisible)
+  const tablesNow = useTablesNow()
+  // On top of the row as it is now. A figure still being typed is saved as the screen
+  // closes, and must not undo the button that closed it.
   const set = (change: Partial<Reminder>) =>
-    write({ table: 'reminder', put: { ...reminder, ...change } })
+    write({
+      table: 'reminder',
+      put: { ...(tablesNow().reminder[reminder.id] ?? reminder), ...change },
+    })
   // A date they remember, and where the odometer must have been about then.
   const doneOn = (on: string | null) =>
     set(
@@ -87,14 +93,14 @@ function Detail({ reminder, vehicle }: { reminder: Reminder; vehicle: Vehicle })
           title={t('care.done')}
           icon="check-bold"
           // Right above the number pad, this can only mean that they have finished typing.
-          onPress={() =>
-            typing
-              ? Keyboard.dismiss()
-              : router.push({
-                  pathname: '/log/care',
-                  params: { vehicle: vehicle.id, item: reminder.item },
-                })
-          }
+          onPress={() => {
+            Keyboard.dismiss()
+            if (typing) return
+            router.push({
+              pathname: '/log/care',
+              params: { vehicle: vehicle.id, item: reminder.item },
+            })
+          }}
         />
       }
     >
@@ -224,6 +230,11 @@ function Interval({
   const leaving = useRef(finish)
   leaving.current = finish
   useEffect(() => () => leaving.current(), [])
+  // Android can put the keyboard away and leave the field focused.
+  const typing = useKeyboardState((keyboard) => keyboard.isVisible)
+  useEffect(() => {
+    if (!typing) leaving.current()
+  }, [typing])
   const shown = typed === null ? value : Number(typed) || null
   return (
     <View className="gap-2">

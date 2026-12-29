@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Svg, { Circle, Line, Path } from 'react-native-svg'
@@ -228,10 +228,12 @@ export function StepChart({
 }) {
   const height = 130
   const READOUT = 24
-  const BUBBLE = 120
+  const BUBBLE = 180
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
   const [picked, setPicked] = useState<number | null>(null)
+  // Two moves can arrive before the next render, and one week is one tick in the hand.
+  const felt = useRef<number | null>(null)
   if (values.length < 2) return null
   const LEFT = 40
   const high = Math.max(...values)
@@ -255,7 +257,8 @@ export function StepChart({
   const dot = LEFT + slot * (picked === null ? values.length : at + 0.5)
   const pick = (index: number) => {
     const next = Math.max(0, Math.min(values.length - 1, index))
-    if (next === picked) return
+    if (next === felt.current) return
+    felt.current = next
     haptic.tick()
     setPicked(next)
   }
@@ -270,6 +273,7 @@ export function StepChart({
   const tap = Gesture.Tap()
     .runOnJS(true)
     .onEnd((event) => pick(weekAt(event.x)))
+  const left = Math.max(LEFT, Math.min(width - BUBBLE, dot - BUBBLE / 2))
   const said = `${format(value)}, ${dates[at]}`
   return (
     <GestureDetector gesture={Gesture.Exclusive(slide, tap)}>
@@ -289,10 +293,19 @@ export function StepChart({
             style={{
               position: 'absolute',
               width: BUBBLE,
-              left: Math.max(LEFT, Math.min(width - BUBBLE, dot - BUBBLE / 2)),
+              left,
             }}
           >
-            <Text variant="small" center numberOfLines={1} maxFontSizeMultiplier={1.1}>
+            <Text
+              variant="small"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.1}
+              // Over the dot, or against the edge that the dot is near.
+              style={{
+                textAlign:
+                  left < dot - BUBBLE / 2 ? 'right' : left > dot - BUBBLE / 2 ? 'left' : 'center',
+              }}
+            >
               {said}
             </Text>
           </View>

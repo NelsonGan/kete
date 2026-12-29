@@ -123,6 +123,12 @@ export default function Nearby() {
       )
   }, [picked])
 
+  // Another list starts at its top, with nothing picked in it.
+  const search = (text: string) => {
+    setQuery(text)
+    setPicked(null)
+  }
+
   const panel = Math.round(window.height * 0.5)
   const go = (place: NearbyResult) => {
     rememberPlace(place)
@@ -205,7 +211,7 @@ export default function Nearby() {
           <Icon name="magnifying-glass-bold" size={21} />
           <TextInput
             value={query}
-            onChangeText={setQuery}
+            onChangeText={search}
             onFocus={() => setSearching(true)}
             placeholder={t(ev ? 'nearby.searchEv' : 'nearby.searchFuel')}
             accessibilityLabel={t(ev ? 'nearby.searchEv' : 'nearby.searchFuel')}
@@ -225,7 +231,7 @@ export default function Nearby() {
             }}
           />
           {query ? (
-            <Press onPress={() => setQuery('')} accessibilityLabel={t('close')} hitSlop={10}>
+            <Press onPress={() => search('')} accessibilityLabel={t('close')} hitSlop={10}>
               <Icon name="x-bold" size={18} tone="ink3" />
             </Press>
           ) : null}
@@ -325,13 +331,14 @@ export default function Nearby() {
                       key={f}
                       title={t(`nearby.${f}`)}
                       on={filters.has(f)}
-                      onPress={() =>
+                      onPress={() => {
+                        setPicked(null)
                         setFilters((before) => {
                           const next = new Set(before)
                           if (!next.delete(f)) next.add(f)
                           return next
                         })
-                      }
+                      }}
                     />
                   ))}
                 </ChipScroll>
