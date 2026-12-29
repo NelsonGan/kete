@@ -165,7 +165,6 @@ plate.addEventListener('blur', () => {
   const typed = formatPlate(plate.value)
   // Left empty, it goes back to the made-up one, and the next vehicle brings its own.
   if (!typed) own = false
-  if (own) keep({ plate: typed })
   plate.value = typed || ride.plate
   wear(plate.value)
   show()
@@ -245,6 +244,11 @@ async function park(greet = false, calm = false) {
       return
     } catch {
       if (!current()) return
+      // It loaded and then could not be drawn, so it is not the one to leave there.
+      if (shown?.look === look) {
+        shown.car.clear()
+        shown = null
+      }
     }
   }
   await letters
@@ -335,7 +339,7 @@ function chips(name: 'year' | 'engine', all: (string | number)[], on: string | n
 }
 
 /** Another model, a few years old, in the paint most of them wear, or as it was `kept`. */
-function pick(id: string, from: Listed, kept?: SavedCar) {
+function pick(id: string, from: Listed, kept?: SavedCar, calm = Boolean(kept)) {
   source = from
   const years = from.years(id, thisYear)
   const year = kept && years.includes(kept.year) ? kept.year : (usualYear(years) ?? thisYear)
@@ -348,7 +352,7 @@ function pick(id: string, from: Listed, kept?: SavedCar) {
     input.checked = quick.models[i]?.[0] === id
   for (const input of all<HTMLInputElement>('[name=paint]')) input.checked = input.value === paint
   if (kept) one<HTMLInputElement>('[name=any]').value = paint
-  fit(true, Boolean(kept))
+  fit(true, calm)
 }
 
 /** Puts what is chosen on the dial. Paint and plate stay, whatever the year and engine. */
@@ -514,15 +518,18 @@ if (kept.plate) {
   show()
 }
 const has = (from: Listed, id: string) => from.catalogue.models.some((m) => m.id === id)
+/** Whether somebody went to the stage while there was nothing on it to turn. */
+const reached = () => document.activeElement === stage
 /** The space stays empty until `park` has something to put there. */
 function bringBack(mine: SavedCar, from: Listed) {
   awaitCar(true)
   returning = false
   pick(mine.id, from, mine)
+  if (reached()) void park()
 }
 /** The car the page came with, its years worked out again in a year it was not built for. */
 function stay() {
-  if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near)
+  if (source.years(choice.id, thisYear)[0] !== builtYear) pick(choice.id, near, undefined, true)
 }
 const { car: mine } = kept
 if (!mine) stay()
@@ -538,6 +545,6 @@ else {
       // No list, or no such model in it now.
       awaitCar(false)
       stay()
-      if (greets) void park(true)
+      if (greets || reached()) void park(greets)
     })
 }
