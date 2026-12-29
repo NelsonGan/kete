@@ -303,6 +303,7 @@ export const more = {
     thisMonth: '这个月',
     everyKm: '公里',
     everyMonths: '月数',
+    off: '不设',
     remind: '提醒我',
     history: '以前做过',
     stop: '不再提醒这项',

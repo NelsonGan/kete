@@ -10,7 +10,6 @@ export {
   useSync,
   useSyncStatus,
   useTable,
-  useTablesNow,
   useVehicle,
   useVehicles,
 } from './garage'

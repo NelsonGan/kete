@@ -308,6 +308,7 @@ export const more: Words<typeof English> = {
     thisMonth: 'Bulan ini',
     everyKm: 'Kilometer',
     everyMonths: 'Bulan',
+    off: 'Tiada',
     remind: 'Ingatkan saya',
     history: 'Pernah dibuat',
     stop: 'Berhenti pantau',

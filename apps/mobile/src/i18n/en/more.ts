@@ -312,6 +312,7 @@ export const more = {
     thisMonth: 'This month',
     everyKm: 'Kilometres',
     everyMonths: 'Months',
+    off: 'Off',
     remind: 'Remind me',
     history: 'Done before',
     stop: 'Stop tracking this',
