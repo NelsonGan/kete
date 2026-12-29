@@ -4,10 +4,14 @@ import { create, type Model } from '../../../mobile/src/ui/car/renderer.ts'
 
 import { drawnCars } from './drawn.ts'
 
+export type { Model }
+
 /** The app's own drawing of a vehicle, on a web page: the same file and the same shader. */
 export interface Car {
-  /** Its length over its height, or null when another was asked for before it arrived. */
-  load(look: string, body: Body): Promise<number | null>
+  /** Fetches and decodes it, and leaves the one on screen alone. */
+  load(look: string, body: Body): Promise<Model>
+  /** Puts a loaded one in place of the last. It shows from the next `face`. */
+  install(model: Model): void
   face(paint: string, fade: boolean): void
   /** Puts a number plate on both ends, on this vehicle and on any after it. */
   wear(text: string, ev: boolean): void
@@ -37,14 +41,10 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   /** Counts what is moving it, so a new touch puts an end to whatever ran before. */
   let turn = 0
   let asked = false
-  /** Counts what is asked for, so that only the last to be asked is ever drawn. */
-  let request = 0
   let fading = 0
   let model: Model | null = null
   let held: number | null = null
   let plate = { text: '', ev: false }
-  /** Asked to show the plate before there was a vehicle to turn. */
-  let due = false
   let presenting = false
 
   const draw = () => {
@@ -62,8 +62,11 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     stage.setAttribute('aria-valuenow', String(degrees))
   }
   const make = (from: Model) => {
-    drawing = create(gl, from)
-    drawing.wear(plate.text ? plate : null)
+    if (gl.isContextLost()) throw new Error('WebGL unavailable')
+    const next = create(gl, from)
+    next.wear(plate.text ? plate : null)
+    drawing?.dispose()
+    drawing = next
   }
   const ask = () => {
     if (asked) return
@@ -150,10 +153,7 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
   })
   new ResizeObserver(ask).observe(stage)
   const present = () => {
-    if (!model) {
-      due = true
-      return
-    }
+    if (!model) return
     // A motorcycle wears its plate at the back only, so it turns the other way.
     const [front, rear] = model.plates.map((place) => place.y > 0)
     if (!(front || rear) || held !== null) return
@@ -188,8 +188,6 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
 
   return {
     async load(wanted, body) {
-      request += 1
-      const mine = request
       const drawn = await drawnCars()
       // Its own drawing, or as the app does: another version of the model, or its sort.
       const look = drawnLook(wanted, drawn, body)
@@ -209,18 +207,16 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
             createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }),
           ),
       ])
-      if (mine !== request) return null
+      return { ...load(mesh), texture }
+    },
+    install(next) {
+      make(next)
+      model = next
       fading += 1
-      drawing?.dispose()
-      const geometry = load(mesh)
-      model = { ...geometry, texture }
-      make(model)
       turn += 1
-      yaw = 0
+      // A hand that is turning the old one goes on to turn this one.
+      if (held === null) yaw = 0
       presenting = false
-      if (due) present()
-      due = false
-      return geometry.length / geometry.height
     },
     face(next, fade) {
       fading += 1
@@ -250,7 +246,6 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
     },
     present,
     clear() {
-      request += 1
       fading += 1
       turn += 1
       drawing?.dispose()
@@ -262,8 +257,10 @@ export function open(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boo
       yaw = 0
       draw()
       const url = canvas.toDataURL('image/webp', 0.85)
-      yaw = was
-      draw()
+      if (was !== 0) {
+        yaw = was
+        draw()
+      }
       return url
     },
     slide(pixels) {
