@@ -165,7 +165,7 @@ export const ms: Copy = {
 
   contact: {
     heading: 'Lapor masalah atau cadang ciri baharu',
-    body: 'Di pelayan Discord kami, dikongsi dengan Money2Time dan RiceCal, aplikasi kami yang lain.',
+    body: 'Di pelayan Discord kami, kami menjawab soalan dan memutuskan apa yang dibina seterusnya.',
     discord: 'Buka Discord',
     email: 'Untuk akaun atau bayaran, tulis kepada <a>support@kete.my</a>.',
   },

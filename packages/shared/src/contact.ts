@@ -1,4 +1,2 @@
-/** Where bugs and ideas go: the Discord server Kete shares with Money2Time and RiceCal. */
+/** The Discord server, where bugs and ideas go. */
 export const DISCORD_INVITE = 'https://discord.gg/rFYCpcJhxd'
-/** For anything private, such as an account or a payment. */
-export const SUPPORT_EMAIL = 'support@kete.my'

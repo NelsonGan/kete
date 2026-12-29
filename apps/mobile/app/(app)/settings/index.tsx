@@ -12,19 +12,17 @@ import {
   useUnsentMedia,
   useVehicles,
 } from '@/data'
-import { api } from '@/data/api'
 import { HelpSheet } from '@/features/HelpSheet'
 import { entriesCsv } from '@/features/logbook/csv'
 import { useWords } from '@/features/words'
-import { chooseLanguage, LANGUAGES, useLanguage } from '@/i18n'
+import { useLanguage } from '@/i18n'
 import { appVersion } from '@/lib/app'
 import { today } from '@/lib/dates'
 import { env } from '@/lib/env'
-import { reportError } from '@/lib/errors'
 import { restartToApplyUpdate } from '@/lib/ota'
 import { useOtaStatus } from '@/lib/ota-status'
 import { shareText } from '@/lib/share'
-import { type ThemeChoice, useTheme } from '@/theme'
+import { useTheme } from '@/theme'
 import {
   Button,
   Card,
@@ -37,7 +35,6 @@ import {
   Rows,
   Screen,
   Section,
-  Segmented,
   Tile,
   TopBar,
 } from '@/ui'
@@ -49,7 +46,7 @@ export default function Settings() {
   const { user, signOut } = useSession()
   const photos = useUnsentMedia()
   const waiting = useSyncStatus().waiting + photos.waiting
-  const { choice, setChoice } = useTheme()
+  const { choice } = useTheme()
   const language = useLanguage()
   const pro = usePro()
   const ota = useOtaStatus()
@@ -93,12 +90,6 @@ export default function Settings() {
       'text/csv',
     )
   }
-  const pickLanguage = (next: (typeof LANGUAGES)[number]) => {
-    chooseLanguage(next)
-    api('/v1/account', { method: 'PATCH', json: { language: next } }).catch((error) =>
-      reportError(error, { where: 'save language' }),
-    )
-  }
   const row = (icon: IconName, title: string, detail: string | null, onPress: () => void) => (
     <Row start={<Tile icon={icon} />} title={title} detail={detail} chevron onPress={onPress} />
   )
@@ -138,26 +129,14 @@ export default function Settings() {
           {row('bell-fill', t('settings.reminders'), null, () =>
             router.push('/settings/reminders'),
           )}
+          {row(
+            'sun-fill',
+            t('settings.display'),
+            `${t(`settings.languages.${language}`)} · ${t(`settings.looks.${choice}`)}`,
+            () => router.push('/settings/display'),
+          )}
         </Rows>
       </Card>
-      <Section title={t('settings.language')}>
-        <Segmented
-          value={language}
-          onChange={pickLanguage}
-          options={LANGUAGES.map((l) => ({ value: l, title: t(`settings.languages.${l}`) }))}
-        />
-      </Section>
-      <Section title={t('settings.look')}>
-        <Segmented<ThemeChoice>
-          value={choice}
-          onChange={setChoice}
-          options={[
-            { value: 'system', title: t('settings.looks.system') },
-            { value: 'light', title: t('settings.looks.light'), icon: 'sun-fill' },
-            { value: 'dark', title: t('settings.looks.dark'), icon: 'moon-stars-fill' },
-          ]}
-        />
-      </Section>
       <Card className="py-1.5">
         <Rows>
           {row('export-bold', t('settings.export'), t('settings.exportDetail'), exportAll)}

@@ -635,6 +635,7 @@ export const more: Words<typeof English> = {
     family: 'Kongsi dengan keluarga',
     familyDetail: 'Kenderaan dan log yang sama di telefon mereka',
     reminders: 'Peringatan',
+    display: 'Bahasa dan paparan',
     language: 'Bahasa',
     languages: { en: 'English', ms: 'Melayu', zh: '中文' },
     look: 'Paparan',
@@ -683,15 +684,13 @@ export const more: Words<typeof English> = {
     },
   },
   help: {
-    shared:
-      'Kami berkongsi pelayan Discord dengan Money2Time dan RiceCal, aplikasi kami yang lain.',
+    title: 'Hubungi kami di Discord',
+    body: 'Di situ kami menjawab soalan dan memutuskan apa yang dibina seterusnya.',
     bug: 'Lapor masalah',
     idea: 'Cadang ciri baharu',
     ask: 'Tanya tentang Kete',
     discord: 'Buka Discord',
-    email: 'E-mel kami',
-    discordFailed: 'Tidak dapat membuka Discord',
-    emailFailed: 'Tiada aplikasi e-mel. Tulis kepada {{email}}',
+    failed: 'Tidak dapat membuka Discord',
   },
   drivers: {
     title: 'Pemandu',

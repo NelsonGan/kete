@@ -158,7 +158,7 @@ export const zh: Copy = {
 
   contact: {
     heading: '报告问题或提功能建议',
-    body: '请到我们的 Discord 服务器，它和我们的另外两个应用 Money2Time、RiceCal 共用。',
+    body: '我们在 Discord 服务器上回答问题，也在那里决定接下来做什么。',
     discord: '打开 Discord',
     email: '账号或付款的问题，请写信到 <a>support@kete.my</a>。',
   },

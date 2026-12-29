@@ -141,8 +141,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
   the plate's millimetres by `scripts/fonts/plate.py`.
-- Bugs and ideas go to Discord, from Help in Settings and from the website. The invite and
-  the support address are in `packages/shared/src/contact.ts`.
+- Bugs and ideas go to Discord, from Help in Settings and from the website. The invite is
+  in `packages/shared/src/contact.ts`.
 - Copy says what is true and useful. No reassurance and no cheering. English uses
   both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
 

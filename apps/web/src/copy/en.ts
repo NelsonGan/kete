@@ -169,7 +169,7 @@ export const en = {
 
   contact: {
     heading: 'Report a bug or suggest a feature',
-    body: 'On our Discord server, shared with Money2Time and RiceCal, our other apps.',
+    body: 'We answer questions on our Discord server and decide there what to build next.',
     discord: 'Open Discord',
     email: 'For your account or a payment, write to <a>support@kete.my</a>.',
   },
