@@ -63,6 +63,41 @@ test('a kept car brings its own figures and picture, and only its own', () => {
   assert.equal(recallShown(mine, at)?.drawn, undefined)
 })
 
+test('figures the page could not work with are left out', () => {
+  const all = unpack(pack(everyModel, makes))
+  const city = { ...car, id: 'honda-city', year: 2023, engine: null }
+  const spoilt = (spoil: (packed: ReturnType<typeof all.only>) => void) => {
+    const packed = structuredClone(all.only(city.id))
+    spoil(packed)
+    const at = browser()
+    keepShown({ list: '/a.json', packed }, at)
+    return recallShown(city, at)
+  }
+  assert.ok(spoilt(() => {}))
+  // Counting up from here by one would never end.
+  assert.equal(
+    spoilt(({ models }) => {
+      for (const shape of models[0]?.[6] ?? []) shape[0] = -1e20
+    }),
+    null,
+  )
+  assert.equal(
+    spoilt(({ wears }) => {
+      wears[0] = [null as never]
+    }),
+    null,
+  )
+})
+
+test('every model can be kept', () => {
+  const all = unpack(pack(everyModel, makes))
+  for (const { model } of everyModel) {
+    const at = browser()
+    keepShown({ list: '/a.json', packed: all.only(model.id) }, at)
+    assert.ok(recallShown({ ...car, id: model.id }, at), model.id)
+  }
+})
+
 test('figures that are not as they were written are left out', () => {
   for (const bad of [
     '',

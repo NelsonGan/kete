@@ -61,6 +61,21 @@ export interface Shown {
   drawn?: Drawn
 }
 
+const isYear = (year: unknown) =>
+  Number.isInteger(year) && Number(year) > 1900 && Number(year) < 2200
+const isAmount = (value: unknown) => typeof value === 'number' && value > 0
+const isCount = (value: unknown) => value == null || (typeof value === 'number' && value >= 0)
+/** The years are counted through and the rest is worked with, so neither can be nonsense. */
+const isShape = ([from, to, , , aspect, width, engines]: Packed['models'][number][6][number]) =>
+  isYear(from) &&
+  (to === null || isYear(to)) &&
+  isAmount(aspect) &&
+  isAmount(width) &&
+  engines.length > 0 &&
+  engines.every(([, goes, , , , west, east]) => isAmount(goes) && isCount(west) && isCount(east))
+const isWear = (wear: Packed['wears'][number][number]) =>
+  typeof wear.item === 'string' && isCount(wear.every_km) && isCount(wear.every_months)
+
 /** The car's own figures and picture. Nothing when they are not of this car, or not sound. */
 export function recallShown(
   car: SavedCar,
@@ -69,8 +84,10 @@ export function recallShown(
   try {
     const { list, packed, drawn } = JSON.parse(from().getItem(SHOWN) ?? 'null') as Shown
     const listed = unpack(packed)
-    const { goes, width } = listed.ride(car.id, car.year, car.engine)
-    if (!(goes > 0 && width > 0)) return null
+    if (!packed.models.every((row) => row[6].length > 0 && row[6].every(isShape))) return null
+    if (!packed.wears.every((all) => all.every(isWear))) return null
+    // Throws when it is another car's.
+    listed.ride(car.id, car.year, car.engine)
     const sound =
       typeof drawn?.of === 'string' && drawn.aspect > 0 && /^data:image\//.test(drawn.src)
     return { list: String(list), from: listed, drawn: sound ? drawn : undefined }

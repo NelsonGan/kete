@@ -187,9 +187,13 @@ const picture = one<HTMLImageElement>('.stage img')
 const canvas = one<HTMLCanvasElement>('.stage canvas')
 let shown: { look: string; aspect: number; car: Car } | null = null
 let worn = 0
+/** Done when the last vehicle to be picked is on the dial. */
+let parked: Promise<void> = Promise.resolve()
 /** The picture kept of the car, for the next visit to begin with. */
 let drawnLast: Drawn | undefined
-const chosenNow = () => [ride.id, ride.look, ride.engine, paint, state.plate].join()
+/** All that can be seen of it: another engine in the same body is the same picture. */
+const chosenNow = () => [ride.look, ride.grade === null, paint, state.plate].join()
+const kept3d = () => (drawnLast?.of === chosenNow() ? drawnLast : undefined)
 /** A car the browser kept, whose figures are from a list there has been another of since. */
 let old: { from: Listed; list: string } | null = null
 
@@ -199,7 +203,7 @@ function remember() {
   keepShown({
     list: old?.from === source ? old.list : list,
     packed: source.only(ride.id),
-    drawn: drawnLast?.of === chosenNow() ? drawnLast : undefined,
+    drawn: kept3d(),
   })
 }
 
@@ -246,7 +250,9 @@ async function park(greet = false, calm = false) {
   // An electric one's plate has its own letters, which have to be here before it is.
   const letters =
     ride.grade === null ? document.fonts.load('1em PlateEv').catch(() => {}) : undefined
-  const plain = calm && (saving || (ride.still && paint === ride.paint))
+  const plain =
+    calm &&
+    (saving || Boolean(ride.still && paint === ride.paint) || Boolean(still.matches && kept3d()))
   const drawn = plain ? null : await wake()
   if (!current()) return
   if (drawn && shown?.look === look) {
@@ -281,9 +287,30 @@ async function park(greet = false, calm = false) {
     }
   }
   await letters
-  // The picture from the last visit is of this very car, so nothing else is wanted.
-  if (current() && canvas.hidden && drawnLast?.of === chosenNow()) turns(true)
-  else await dress(current, plain)
+  if (!(await redress(current))) await dress(current, plain)
+}
+
+/** Puts the kept picture of this very car there, if there is one and it can be shown. */
+async function redress(current: () => boolean): Promise<boolean> {
+  const known = kept3d()
+  if (!known || !canvas.hidden) return false
+  const next = new Image()
+  next.src = known.src
+  const sound = await next.decode().then(
+    () => true,
+    () => false,
+  )
+  if (!current()) return true
+  if (!sound) {
+    drawnLast = undefined
+    return false
+  }
+  if (!canvas.hidden) return true
+  picture.style.visibility = ''
+  pictures(known.src, false)
+  frame(known.aspect)
+  turns(true)
+  return true
 }
 
 /** Whether there is anything to turn, for the hand, the hint and a screen reader. */
@@ -409,7 +436,7 @@ function fit(another: boolean, calm = false) {
   one('[data-supply]').textContent = ride.grade ? legends.pump : legends.plug
   show()
   if (!another && before.look === ride.look && before.grade === ride.grade) return
-  void park(false, calm)
+  parked = park(false, calm)
 }
 
 /** The car this browser kept is not on the dial yet: the list it is in is on its way. */
@@ -567,7 +594,7 @@ function bringBack(mine: SavedCar, from: Listed, last?: Drawn) {
   returning = false
   drawnLast = last
   pick(mine.id, from, mine)
-  const known = last?.of === chosenNow() ? last : undefined
+  const known = kept3d()
   frame(known?.aspect ?? ride.aspect)
   if (known) {
     picture.style.visibility = ''
@@ -575,7 +602,9 @@ function bringBack(mine: SavedCar, from: Listed, last?: Drawn) {
     turns(true)
   }
   if (reached()) void park()
-  letGo()
+  if (known) letGo()
+  // Its picture is on its way, and the page comes with it unless that takes too long.
+  else void Promise.race([parked, new Promise((late) => setTimeout(late, 600))]).then(letGo)
 }
 /** The figures of a kept car, when there is a newer list than the one they came from. */
 function renew(mine: SavedCar, was: Listed) {
