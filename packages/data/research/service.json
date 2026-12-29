@@ -678,52 +678,42 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 17740
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 30068
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 23356
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 43102
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 23356
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 30068
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 23356
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 43102
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 23356
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
@@ -733,8 +723,7 @@
             "cabin_filter",
             "spark_plugs_iridium",
             "transmission_cvt"
-          ],
-          "listPriceSen": 72066
+          ]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
@@ -750,52 +739,42 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 18470
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 30798
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24086
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 43832
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24086
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 30798
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24086
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 43832
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24086
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
@@ -805,8 +784,7 @@
             "cabin_filter",
             "spark_plugs_iridium",
             "transmission_cvt"
-          ],
-          "listPriceSen": 72796
+          ]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
@@ -822,22 +800,18 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 15680
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"],
-          "listPriceSen": 33322
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22700
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
@@ -848,23 +822,19 @@
             "spark_plugs",
             "air_filter",
             "brake_fluid"
-          ],
-          "listPriceSen": 42472
+          ]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22700
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"],
-          "listPriceSen": 33322
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22700
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
@@ -875,18 +845,15 @@
             "spark_plugs",
             "air_filter",
             "brake_fluid"
-          ],
-          "listPriceSen": 42472
+          ]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22700
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs", "transmission_cvt"],
-          "listPriceSen": 48528
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs", "transmission_cvt"]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free.",
@@ -902,22 +869,18 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 15680
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 28526
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 26956
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
@@ -928,23 +891,19 @@
             "air_filter",
             "brake_fluid",
             "spark_plugs"
-          ],
-          "listPriceSen": 64114
+          ]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 21620
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 33862
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 21620
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
@@ -955,18 +914,15 @@
             "air_filter",
             "brake_fluid",
             "spark_plugs"
-          ],
-          "listPriceSen": 64114
+          ]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 26956
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 28526
+          "items": ["engine_oil", "oil_filter"]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
@@ -982,57 +938,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 17740
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22492
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 27828
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"],
-          "listPriceSen": 66010
+          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22492
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 27828
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 22492
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"],
-          "listPriceSen": 66010
+          "items": ["engine_oil", "oil_filter", "transmission_at", "air_filter", "brake_fluid"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 27828
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 52416
+          "items": ["engine_oil", "oil_filter"]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
@@ -1048,57 +993,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 18470
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 32296
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 25166
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 42800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 25166
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 32296
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 25166
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 42800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 25166
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 74942
+          "items": ["engine_oil", "oil_filter"]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
@@ -1114,57 +1048,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-11-27",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 18390
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 30488
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24006
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 42612
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24006
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 30488
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24006
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 42612
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 24006
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 93316
+          "items": ["engine_oil", "oil_filter"]
         }
       ],
       "note": "Peninsular price with parts, labour and SST, read from an authorised dealer's copy of the Perodua table. The 1,000 km inspection is free. Items are the common oil and filter only; the extra items for this variant were not found.",
@@ -1270,37 +1193,30 @@
       "everyKm": 20000,
       "everyMonths": 12,
       "firstServiceKm": 5000,
-      "priceDate": "2026",
       "milestones": [
         {
           "km": 5000,
-          "items": null,
-          "listPriceSen": 21220
+          "items": null
         },
         {
           "km": 25000,
-          "items": null,
-          "listPriceSen": 9187
+          "items": null
         },
         {
           "km": 45000,
-          "items": null,
-          "listPriceSen": 38935
+          "items": null
         },
         {
           "km": 65000,
-          "items": null,
-          "listPriceSen": 9187
+          "items": null
         },
         {
           "km": 85000,
-          "items": null,
-          "listPriceSen": 71116
+          "items": null
         },
         {
           "km": 105000,
-          "items": null,
-          "listPriceSen": 9187
+          "items": null
         }
       ],
       "note": "First visit at 3 months or 5,000 km, then 25,000, 45,000 km and so on. Items per visit were not readable, so they are null. The page blocks direct access; figures come from its search copy and the totals match SoyaCincau.",
@@ -1315,37 +1231,30 @@
       "everyKm": 20000,
       "everyMonths": 12,
       "firstServiceKm": 5000,
-      "priceDate": "2026",
       "milestones": [
         {
           "km": 5000,
-          "items": null,
-          "listPriceSen": 19509
+          "items": null
         },
         {
           "km": 25000,
-          "items": null,
-          "listPriceSen": 8982
+          "items": null
         },
         {
           "km": 45000,
-          "items": null,
-          "listPriceSen": 22119
+          "items": null
         },
         {
           "km": 65000,
-          "items": null,
-          "listPriceSen": 25575
+          "items": null
         },
         {
           "km": 85000,
-          "items": null,
-          "listPriceSen": 42636
+          "items": null
         },
         {
           "km": 105000,
-          "items": null,
-          "listPriceSen": 8982
+          "items": null
         }
       ],
       "note": "First visit at 3 months or 5,000 km, then 25,000, 45,000 km and so on. Items per visit were not readable, so they are null. The page blocks direct access; figures come from its search copy and the totals match SoyaCincau.",
@@ -1372,57 +1281,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-09-01",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil"],
-          "listPriceSen": 31840
+          "items": ["engine_oil"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 49677
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "air_filter"],
-          "listPriceSen": 28709
+          "items": ["engine_oil", "air_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"],
-          "listPriceSen": 72295
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil"],
-          "listPriceSen": 31840
+          "items": ["engine_oil"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 48332
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil"],
-          "listPriceSen": 31840
+          "items": ["engine_oil"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"],
-          "listPriceSen": 72295
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "transmission_cvt"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "air_filter"],
-          "listPriceSen": 28709
+          "items": ["engine_oil", "air_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"],
-          "listPriceSen": 72892
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"]
         }
       ],
       "note": "Labour, parts, SST and the maker's 15% discount included. 1,000 km visit is free.",
@@ -1438,57 +1336,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-09-01",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil"],
-          "listPriceSen": 28609
+          "items": ["engine_oil"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 45432
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "air_filter"],
-          "listPriceSen": 31745
+          "items": ["engine_oil", "air_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 45432
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil"],
-          "listPriceSen": 28609
+          "items": ["engine_oil"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 51218
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil"],
-          "listPriceSen": 28609
+          "items": ["engine_oil"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter"],
-          "listPriceSen": 45432
+          "items": ["engine_oil", "oil_filter", "cabin_filter"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "air_filter"],
-          "listPriceSen": 31745
+          "items": ["engine_oil", "air_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"],
-          "listPriceSen": 70375
+          "items": ["engine_oil", "oil_filter", "cabin_filter", "spark_plugs_iridium"]
         }
       ],
       "note": "Labour, parts, SST and the maker's 15% discount included. 1,000 km visit is free.",
@@ -1514,57 +1401,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2026-07-01",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid"],
-          "listPriceSen": 56800
+          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid", "fuel_filter"],
-          "listPriceSen": 56800
+          "items": ["engine_oil", "oil_filter", "air_filter", "brake_fluid", "fuel_filter"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter", "spark_plugs_iridium", "transmission_cvt"],
-          "listPriceSen": 36800
+          "items": ["engine_oil", "oil_filter", "spark_plugs_iridium", "transmission_cvt"]
         }
       ],
       "note": "Package price with synthetic oil; full synthetic adds RM30. Fuel filter, spark plugs (RM270) and CVT fluid (RM320) are charged on top. The list also shows a basic oil visit at 15,000, 25,000 km and so on.",
@@ -1592,57 +1468,46 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 10000,
-      "priceDate": "2026-01-01",
       "milestones": [
         {
           "km": 10000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 26930
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 20000,
-          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter"],
-          "listPriceSen": 61720
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter"]
         },
         {
           "km": 30000,
-          "items": ["engine_oil", "oil_filter", "air_filter"],
-          "listPriceSen": 37930
+          "items": ["engine_oil", "oil_filter", "air_filter"]
         },
         {
           "km": 40000,
-          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"],
-          "listPriceSen": 97000
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"]
         },
         {
           "km": 50000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 26930
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 60000,
-          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "air_filter"],
-          "listPriceSen": 72720
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "air_filter"]
         },
         {
           "km": 70000,
-          "items": ["engine_oil", "oil_filter"],
-          "listPriceSen": 26930
+          "items": ["engine_oil", "oil_filter"]
         },
         {
           "km": 80000,
-          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"],
-          "listPriceSen": 97000
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "transmission_at"]
         },
         {
           "km": 90000,
-          "items": ["engine_oil", "oil_filter", "air_filter"],
-          "listPriceSen": 37930
+          "items": ["engine_oil", "oil_filter", "air_filter"]
         },
         {
           "km": 100000,
-          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "spark_plugs"],
-          "listPriceSen": 104420
+          "items": ["engine_oil", "oil_filter", "brake_fluid", "cabin_filter", "spark_plugs"]
         }
       ],
       "note": "Prices exclude 8% service tax.",
@@ -1691,32 +1556,26 @@
       "everyKm": 10000,
       "everyMonths": 6,
       "firstServiceKm": 1000,
-      "priceDate": "2020",
       "milestones": [
         {
           "km": 1000,
-          "items": null,
-          "listPriceSen": 3710
+          "items": null
         },
         {
           "km": 10000,
-          "items": null,
-          "listPriceSen": 21918
+          "items": null
         },
         {
           "km": 20000,
-          "items": null,
-          "listPriceSen": 32239
+          "items": null
         },
         {
           "km": 40000,
-          "items": null,
-          "listPriceSen": 54664
+          "items": null
         },
         {
           "km": 60000,
-          "items": null,
-          "listPriceSen": 91141
+          "items": null
         }
       ],
       "note": "2020 prices with 6% tax, so likely higher now.",

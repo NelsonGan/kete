@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./catalogue": "./src/catalogue.ts",
-    "./highways": "./src/highways.ts"
+    "./highways": "./src/highways.ts",
+    "./service-prices": "./src/service-prices.ts"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

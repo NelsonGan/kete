@@ -11,6 +11,7 @@ import {
   type QuotaState,
   quotaState,
   type Reminder,
+  type ServicePrices,
   type Spec,
   summarise,
   type Vehicle,
@@ -41,6 +42,10 @@ export function useNow(): number {
 /** The whole catalogue, read off the disk only when something needs it. */
 export const loadCatalogue = (): Catalogue =>
   (require('@kete/data/catalogue') as { catalogue: Catalogue }).catalogue
+
+/** What makers charge for each service, read off the disk only when something needs it. */
+export const loadServicePrices = (): ServicePrices =>
+  (require('@kete/data/service-prices') as { servicePrices: ServicePrices }).servicePrices
 
 /** What the maker says about a vehicle that was picked from the catalogue. */
 export const claimedFor = (vehicle: Vehicle): Spec | null =>
