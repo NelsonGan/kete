@@ -662,8 +662,16 @@ export const more = {
       ready: '更新已准备好',
       failed: '无法检查，请再试。',
     },
-    about: '独立应用，与 JPJ、财政部或任何政府机构无关。',
-    data: '油价来自 data.gov.my。地点和地图 © OpenStreetMap 贡献者。天气来自马来西亚气象局。',
+    about: '关于',
+    independent: '独立应用，与 JPJ、财政部或任何政府机构无关。',
+    sources: {
+      fuel: '油价',
+      fuelFrom: 'data.gov.my',
+      map: '地点和地图',
+      mapFrom: '© OpenStreetMap',
+      weather: '天气',
+      weatherFrom: '马来西亚气象局',
+    },
   },
   drivers: {
     title: '司机',

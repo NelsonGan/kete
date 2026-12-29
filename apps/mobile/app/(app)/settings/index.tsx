@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, View } from 'react-native'
+import { Alert } from 'react-native'
 import {
   retryUploads,
   usePro,
@@ -27,6 +27,8 @@ import { type ThemeChoice, useTheme } from '@/theme'
 import {
   Button,
   Card,
+  Divider,
+  FinePrint,
   Icon,
   type IconName,
   Notice,
@@ -35,7 +37,6 @@ import {
   Screen,
   Section,
   Segmented,
-  Text,
   Tile,
   TopBar,
 } from '@/ui'
@@ -195,14 +196,27 @@ export default function Settings() {
           </Rows>
         </Card>
       </Section>
-      <View className="gap-2 px-2 pt-1">
-        <Text variant="caption" tone="ink3" center>
-          {t('settings.about')}
-        </Text>
-        <Text variant="caption" tone="ink3" center>
-          {t('settings.data')}
-        </Text>
-      </View>
+      <Section title={t('settings.about')}>
+        <Card className="gap-2.5 py-4">
+          <FinePrint icon="info-fill" title={t('settings.independent')} />
+          <Divider />
+          <FinePrint
+            icon="gas-pump-fill"
+            title={t('settings.sources.fuel')}
+            end={t('settings.sources.fuelFrom')}
+          />
+          <FinePrint
+            icon="map-pin-fill"
+            title={t('settings.sources.map')}
+            end={t('settings.sources.mapFrom')}
+          />
+          <FinePrint
+            icon="cloud-sun-fill"
+            title={t('settings.sources.weather')}
+            end={t('settings.sources.weatherFrom')}
+          />
+        </Card>
+      </Section>
     </Screen>
   )
 }

@@ -669,9 +669,17 @@ export const more: Words<typeof English> = {
       ready: 'Kemas kini sudah sedia',
       failed: 'Tidak dapat menyemak. Cuba lagi.',
     },
-    about:
+    about: 'Perihal',
+    independent:
       'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
-    data: 'Harga minyak dari data.gov.my. Tempat dan peta © penyumbang OpenStreetMap. Cuaca oleh MET Malaysia.',
+    sources: {
+      fuel: 'Harga minyak',
+      fuelFrom: 'data.gov.my',
+      map: 'Tempat dan peta',
+      mapFrom: '© OpenStreetMap',
+      weather: 'Cuaca',
+      weatherFrom: 'MET Malaysia',
+    },
   },
   drivers: {
     title: 'Pemandu',

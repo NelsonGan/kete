@@ -688,9 +688,17 @@ export const more = {
       ready: 'An update is ready',
       failed: 'Could not check. Try again.',
     },
-    about:
+    about: 'About',
+    independent:
       'Independent app. Not affiliated with JPJ, the Ministry of Finance or any government agency.',
-    data: 'Fuel prices from data.gov.my. Places and map © OpenStreetMap contributors. Weather by MET Malaysia.',
+    sources: {
+      fuel: 'Fuel prices',
+      fuelFrom: 'data.gov.my',
+      map: 'Places and map',
+      mapFrom: '© OpenStreetMap',
+      weather: 'Weather',
+      weatherFrom: 'MET Malaysia',
+    },
   },
   drivers: {
     title: 'Drivers',
