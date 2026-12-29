@@ -35,7 +35,7 @@ ${top(language, copy, assets, PATH)}
 <main id="main" tabindex="-1" class="wrap write">
 <form>
 <label>${w.name}<input name="name" type="text" autocomplete="name" maxlength="${LIMITS.name}" required></label>
-<label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="${LIMITS.email}" required></label>
+<label>${w.email}<input name="email" type="email" autocomplete="email" maxlength="${LIMITS.email}" pattern=".+@.+[.].+" title="name@example.com" required></label>
 <label class="wide">${w.message}<textarea name="message" rows="7" maxlength="${LIMITS.message}" placeholder="${attribute(w.placeholder)}" required></textarea></label>
 <label class="trap" aria-hidden="true">Company<input name="company" type="text" tabindex="-1" autocomplete="off"></label>
 <div class="wide"><button type="submit" disabled>${w.send}</button><p class="told" role="status" data-sending="${attribute(w.sending)}" data-sent="${attribute(w.sent)}" data-failed="${attribute(linked(w.failed, mail))}"></p></div>

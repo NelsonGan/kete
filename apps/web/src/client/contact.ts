@@ -6,15 +6,20 @@ if (form && button && told) {
   const tell = (what: 'sending' | 'sent' | 'failed') => {
     told.innerHTML = told.dataset[what] ?? ''
   }
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[name]')
+  /** Nothing can be typed on the way, or it would be cleared without being sent. */
+  const hold = (on: boolean) => {
+    button.disabled = on
+    for (const field of fields) field.readOnly = on
+  }
   button.disabled = false
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (button.disabled) return
     // Spaces alone pass for an answer until they are taken off.
-    for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[name]'))
-      field.value = field.value.trim()
+    for (const field of fields) field.value = field.value.trim()
     if (!form.reportValidity()) return
-    button.disabled = true
+    hold(true)
     tell('sending')
     try {
       const reply = await fetch('/contact', {
@@ -29,6 +34,6 @@ if (form && button && told) {
       // What was typed stays, to send again.
       tell('failed')
     }
-    button.disabled = false
+    hold(false)
   })
 }

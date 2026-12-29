@@ -146,6 +146,15 @@ test('the contact form is emailed once, and says when it was not', async () => {
   assert.equal(await status(post('{')), 400)
   assert.equal(await status(post('null')), 400)
   assert.equal(await status(post(typed, 'text/plain')), 415)
+  assert.equal(await status(post(typed, 'application/jsonp')), 415)
+  // Streamed, so no header says how long it is.
+  const long = new Request('https://kete.my/contact', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json; charset=utf-8' },
+    body: new Blob([JSON.stringify({ ...typed, more: 'a'.repeat(48_000) })]).stream(),
+    duplex: 'half',
+  } as RequestInit)
+  assert.equal(await status(long), 413)
   it.CONTACT_LIMITER.limit = async () => ({ success: false })
   assert.equal(await status(post(typed)), 429)
   it.CONTACT_LIMITER.limit = async () => ({ success: true })

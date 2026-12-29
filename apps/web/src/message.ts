@@ -13,6 +13,31 @@ const text = (value: unknown, limit: number): string | null => {
   return trimmed && trimmed.length <= limit ? trimmed : null
 }
 
+/** More than the longest message there can be, in the characters that take the most room. */
+const LONGEST = 40_000
+
+/** The body as text, or null once there is too much of it, whatever its header says. */
+export async function readBody(request: Request): Promise<string | null> {
+  const decoder = new TextDecoder()
+  let read = 0
+  let body = ''
+  const reader = request.body?.getReader()
+  while (reader) {
+    const { done, value } = await reader.read()
+    if (done) break
+    read += value.byteLength
+    if (read > LONGEST) {
+      await reader.cancel()
+      return null
+    }
+    body += decoder.decode(value, { stream: true })
+  }
+  return body + decoder.decode()
+}
+
+export const isJson = (request: Request): boolean =>
+  request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() === 'application/json'
+
 /** Null when anything is missing, too long or not an address that can be answered. */
 export function readMessage(body: unknown): Message | null {
   const from = (body ?? {}) as Record<string, unknown>

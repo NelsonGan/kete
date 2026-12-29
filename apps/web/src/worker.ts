@@ -1,5 +1,5 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
-import { readMessage, supportEmail } from './message.ts'
+import { isJson, readBody, readMessage, supportEmail } from './message.ts'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
@@ -102,21 +102,19 @@ async function prices(request: Request, env: Env): Promise<Response> {
   return Response.json(rates, { headers: { 'cache-control': 'public, max-age=900' } })
 }
 
-/** More than the longest message there can be, in the characters that take the most room. */
-const LONGEST = 40_000
-
 /** Emails a message to us and keeps no copy. */
 async function contact(request: Request, env: Env): Promise<Response> {
   const answer = (status: number) =>
     new Response(null, { status, headers: { 'cache-control': 'no-store' } })
   // Another site cannot send JSON here without asking first, and nothing says yes to it.
-  if (!request.headers.get('content-type')?.startsWith('application/json')) return answer(415)
+  if (!isJson(request)) return answer(415)
   const key = request.headers.get('cf-connecting-ip') ?? 'unknown'
   if (!(await env.CONTACT_LIMITER.limit({ key })).success) return answer(429)
-  if (Number(request.headers.get('content-length') ?? 0) > LONGEST) return answer(413)
+  const raw = await readBody(request)
+  if (raw === null) return answer(413)
   let body: Record<string, unknown> | null = null
   try {
-    body = await request.json()
+    body = JSON.parse(raw)
   } catch {
     return answer(400)
   }

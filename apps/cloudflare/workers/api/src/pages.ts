@@ -95,7 +95,7 @@ export const privacyPage = () =>
 <h2>Who else sees it</h2>
 <p>People you invite to your garage see everything in it. Our providers handle data for us: Cloudflare (servers and storage), RevenueCat (subscriptions), and PostHog (how the app is used, and crashes, with no plates, places or amounts). We do not sell data and there are no advertising trackers.</p>
 <h2>Keeping and deleting</h2>
-<p>Your data stays until you delete it. Deleting your account in Settings erases your garage, files and sign-in straight away and cannot be undone. Under the Personal Data Protection Act 2010 you may also ask to see or correct what we hold.</p>
+<p>Your data stays until you delete it. Emails you sent us stay in our inbox until you ask us to delete them. Deleting your account in Settings erases your garage, files and sign-in straight away and cannot be undone. Under the Personal Data Protection Act 2010 you may also ask to see or correct what we hold.</p>
 <h2>Questions</h2><p>Write to <a href="${SUPPORT}">support@kete.my</a>.</p></div>
 <div class="card" id="ms" lang="ms">
 <h2>Apa yang Kete simpan</h2>
@@ -107,7 +107,7 @@ export const privacyPage = () =>
 <h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca.</p>
 <h2>Gambar yang diimbas</h2><p>Gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Gambar yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
 <h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan ranap, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan.</p>
-<h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. Memadam akaun di Tetapan akan memadam garaj, fail dan log masuk serta-merta. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p>
+<h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. E-mel yang anda hantar kekal dalam peti masuk kami sehingga anda meminta kami memadamnya. Memadam akaun di Tetapan akan memadam garaj, fail dan log masuk serta-merta. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p>
 <h2>Soalan</h2><p>Tulis kepada <a href="${SUPPORT}">support@kete.my</a>.</p></div>
 <div class="card" id="zh" lang="zh-Hans">
 <h2>Kete 保存什么</h2>
@@ -119,7 +119,7 @@ export const privacyPage = () =>
 <h2>您的位置</h2><p>只在应用打开时使用，而且要您允许。查找油站、充电站和天气时，手机只发送所在的约 5 公里方格，不是确切位置。如果您在某个油站保存打油记录，那个油站也会一起保存。</p>
 <h2>您扫描的照片</h2><p>油泵、里程表或收据的照片会发送到我们的服务器，由 Cloudflare 的 AI 模型，或经 OpenRouter 由 Anthropic 的模型读取。除非您把照片附在记录里，否则我们不会保存。您移除或删除的照片会在六个星期内清除。</p>
 <h2>还有谁能看到</h2><p>您邀请进车库的人能看到里面的一切。替我们处理资料的公司有 Cloudflare（服务器和储存）、RevenueCat（订阅）和 PostHog（应用的使用情况和故障，不含车牌、地点或金额）。我们不出售资料，也没有广告追踪。</p>
-<h2>保存和删除</h2><p>资料会一直保存，直到您删除。在设置里删除账号，会立即清除您的车库、文件和登录，无法恢复。根据 2010 年个人资料保护法令，您也可以要求查看或更正我们保存的资料。</p>
+<h2>保存和删除</h2><p>资料会一直保存，直到您删除。您发给我们的电邮会留在我们的邮箱里，直到您要求我们删除。在设置里删除账号，会立即清除您的车库、文件和登录，无法恢复。根据 2010 年个人资料保护法令，您也可以要求查看或更正我们保存的资料。</p>
 <h2>有疑问</h2><p>请写信到 <a href="${SUPPORT}">support@kete.my</a>。</p></div>`,
   )
 
