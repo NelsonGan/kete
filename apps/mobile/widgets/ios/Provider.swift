@@ -24,8 +24,11 @@ struct Entry: TimelineEntry {
       entries: moments.map { Entry(page: .at($0, snapshot, kind, chosen)) }, policy: .never)
   }
 
-  static func now(_ kind: Kind, _ chosen: String?) -> Entry {
-    Entry(page: .at(Date(), .load(), kind, chosen))
+  /// The gallery shows a Pro widget as it would be. Only one on the home screen is covered.
+  static func now(_ kind: Kind, _ chosen: String?, inGallery: Bool) -> Entry {
+    var snapshot = Snapshot.load()
+    if inGallery { snapshot?.locked = [] }
+    return Entry(page: .at(Date(), snapshot, kind, chosen))
   }
 }
 
@@ -36,7 +39,7 @@ struct FollowingProvider: TimelineProvider {
   func placeholder(in context: Context) -> Entry { Entry(page: Page(date: Date())) }
 
   func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-    completion(.now(kind, nil))
+    completion(.now(kind, nil, inGallery: context.isPreview))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
@@ -51,7 +54,7 @@ struct ChoosingProvider: AppIntentTimelineProvider {
   func placeholder(in context: Context) -> Entry { Entry(page: Page(date: Date())) }
 
   func snapshot(for intent: ChooseVehicleIntent, in context: Context) async -> Entry {
-    .now(kind, intent.vehicle?.id)
+    .now(kind, intent.vehicle?.id, inGallery: context.isPreview)
   }
 
   func timeline(for intent: ChooseVehicleIntent, in context: Context) async -> Timeline<Entry> {

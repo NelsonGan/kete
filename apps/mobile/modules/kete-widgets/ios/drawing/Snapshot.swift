@@ -16,7 +16,7 @@ struct Snapshot: Decodable {
   let icons: [String: String]?
   let looks: [String: Look]?
   /// The widgets this driver has not paid for.
-  let locked: [String]?
+  var locked: [String]?
   let parked: Parked?
   let notParked: Lines?
 
