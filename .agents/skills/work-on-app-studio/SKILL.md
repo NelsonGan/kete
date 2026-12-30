@@ -1,6 +1,6 @@
 ---
 name: work-on-app-studio
-description: Work in the Kete App Studio, apps/app-studio, the Next.js tool that makes the App Store and Google Play listing images (iPhone, iPhone Duo, iPad and Android screenshots, the App Store header and search creatives, the Play feature graphic and icon) and holds the listing text in English, Malay and Chinese, and uploads both through the asc and gplay CLIs. Use when changing store screenshots, their headlines, store descriptions, keywords or creatives, or when exporting, uploading or checking what a store listing says.
+description: Work in the Kete App Studio, apps/app-studio, the Next.js tool that makes the App Store and Google Play listing images (iPhone, iPhone Duo, iPad and Android screenshots, the App Store header, the Play feature graphic and icon) and holds the listing text in English, Malay and Chinese, and uploads both through the asc and gplay CLIs. Use when changing store screenshots, their headlines, store descriptions, keywords or creatives, or when exporting, uploading or checking what a store listing says.
 ---
 
 # The App Studio

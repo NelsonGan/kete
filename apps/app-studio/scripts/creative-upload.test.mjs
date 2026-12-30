@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { createCreativeUploader, validateCreativeImage } from '../src/data/creativeUpload.mjs';
 
 const header = fs.readFileSync(new URL('../test-fixtures/header.jpg', import.meta.url)).toString('base64');
-const search = fs.readFileSync(new URL('../test-fixtures/search.jpg', import.meta.url)).toString('base64');
+const wrongSize = fs.readFileSync(new URL('../test-fixtures/wrong-size.jpg', import.meta.url)).toString('base64');
 const options = { placement: 'header', locale: 'ms', data: header, targetVersionId: 'version-1' };
 const placement = (id, imageId, type = 'PRODUCT_PAGE_HEADER_ASSET', kind = 'image') => ({
   id, type: 'appAssetLibraryPlacements',
@@ -25,7 +25,6 @@ function fixture(t, config = {}) {
   let versionReads = 0;
   const uploader = createCreativeUploader({
     appId: () => 'test-app', stagingRoot: root,
-    validateCreativeVideo: async (_, data) => { assert.equal(data, 'encoded-video'); return { bytes: Buffer.from('MP4 bytes'), width: 1920, height: 1280, fps: 30, duration: 7.2 }; },
     iosReady: async () => ({ ok: true }),
     iosVersion: async () => ({ id: ++versionReads === config.changeVersionAt ? 'version-2' : 'version-1', versionString: '1.0.13' }),
     iosLocalizationId: async (_, locale) => {
@@ -39,12 +38,7 @@ function fixture(t, config = {}) {
       if (args[0] === 'asset-library' && args[1] === 'view') return success({ data: { id: 'library-1', type: 'appAssetLibraries' } });
       if (args[0] === 'asset-library' && args[2] === 'upload') {
         const bytes = fs.readFileSync(flag('--file'));
-        const isSearch = args[1] === 'videos';
-        if (isSearch) {
-          assert.equal(path.extname(flag('--file')), '.mp4');
-          assert.equal(bytes.toString(), 'MP4 bytes');
-        } else {
-          const original = Buffer.from(options.data, 'base64');
+        const original = Buffer.from(options.data, 'base64');
           assert.equal(path.extname(flag('--file')), '.png');
           const metadata = await sharp(bytes).metadata();
           assert.equal(metadata.format, 'png');
@@ -52,10 +46,9 @@ function fixture(t, config = {}) {
           assert.equal(metadata.width, 3840);
           assert.equal(metadata.height, 1646);
           assert.ok((await sharp(bytes).raw().toBuffer()).equals(await sharp(original).raw().toBuffer()));
-        }
         await config.beforeUpload?.();
-        if (config.uploadFailure) return failure('processing failed', { [isSearch ? 'videoId' : 'imageId']: isSearch ? 'new-video' : 'new-image', uploaded: true, ready: false });
-        return success({ [isSearch ? 'videoId' : 'imageId']: isSearch ? 'new-video' : 'new-image', uploaded: true, ready: true, width: isSearch ? 1920 : 3840, height: config.wrongHeight ? 99 : isSearch ? 1280 : 1646 });
+        if (config.uploadFailure) return failure('processing failed', { imageId: 'new-image', uploaded: true, ready: false });
+        return success({ imageId: 'new-image', uploaded: true, ready: true, width: 3840, height: config.wrongHeight ? 99 : 1646 });
       }
       if (args[2] === 'list') return success({ data: fields.get(flag('--localization-id')) ?? [] });
       if (args[2] === 'delete') {
@@ -85,12 +78,12 @@ test('invalid locale, placement, JPEG, and dimensions fail before any store comm
   const f = fixture(t);
   for (const bad of [
     { locale: '../en' }, { locale: 'fil' }, { placement: '__proto__' },
-    { data: 'invalid base64' }, { data: search },
+    { data: 'invalid base64' }, { data: wrongSize }, { placement: 'search' },
   ]) {
     await assert.rejects(f.uploader.upload({ ...options, ...bad }));
   }
   assert.equal(f.calls.length, 0);
-  assert.equal(validateCreativeImage('search', 'en', search).length, Buffer.from(search, 'base64').length);
+  assert.equal(validateCreativeImage('header', 'en', header).length, Buffer.from(header, 'base64').length);
 });
 
 test('destination checks are read-only and a changed version prevents upload', async t => {
@@ -113,19 +106,6 @@ test('English uploads one opaque PNG with identical pixels to its store locale',
   for (const values of f.fields.values()) assert.equal(values[0].relationships.image.data.id, 'new-image');
 });
 
-test('Search Results is assigned separately and leaves the existing Header intact', async t => {
-  const old = placement('header-placement', 'header-image');
-  const f = fixture(t, { fields: [['loc-ms', [old]]] });
-  const result = await f.uploader.upload({ ...options, placement: 'search', data: 'encoded-video', mediaType: 'video' });
-  assert.deepEqual(result.uploaded, ['ms']);
-  assert.deepEqual(result.errors, []);
-  assert.deepEqual(f.fields.get('loc-ms')[0], old);
-  assert.equal(result.videoId, 'new-video');
-  assert.equal(f.fields.get('loc-ms')[1].relationships.video.data.id, 'new-video');
-  assert.equal(f.fields.get('loc-ms')[1].attributes.placementType, 'APP_STORE_SEARCH_RESULTS_ASSET');
-  assert.equal(f.writes().filter(args => args.includes('delete')).length, 0);
-});
-
 test('an occupied field requires explicit replacement before any upload', async t => {
   const old = placement('old-placement', 'old-image');
   const f = fixture(t, { fields: [['loc-ms', [old]]] });
@@ -138,15 +118,6 @@ test('a failed localization lookup stops before uploading any artwork', async t 
   const f = fixture(t, { lookupFailure: true });
   await assert.rejects(f.uploader.upload(options), /could not inspect localization/);
   assert.equal(f.writes().length, 0);
-});
-
-test('a failed video replacement restores the previous video assignment', async t => {
-  const old = placement('old-placement', 'old-video', 'APP_STORE_SEARCH_RESULTS_ASSET', 'video');
-  const f = fixture(t, { rejectNew: true, fields: [['loc-ms', [old]]] });
-  const result = await f.uploader.upload({ ...options, placement: 'search', mediaType: 'video', data: 'encoded-video', replace: true });
-  assert.deepEqual(result.uploaded, []);
-  assert.match(result.errors[0], /previous asset was restored/);
-  assert.equal(f.fields.get('loc-ms')[0].relationships.video.data.id, 'old-video');
 });
 
 test('failed processing preserves the image receipt and never removes an existing field', async t => {
@@ -207,20 +178,3 @@ test('concurrent requests for the same fields do not duplicate uploads', async t
   assert.equal(f.writes().filter(args => args.includes('upload')).length, 1);
 });
 
-
-test('Search can replace an old image with a video and reconcile a lost response', async t => {
-  const old = placement('old-placement', 'old-image', 'APP_STORE_SEARCH_RESULTS_ASSET');
-  const f = fixture(t, { lostCreateResponse: true, fields: [['loc-ms', [old]]] });
-  const result = await f.uploader.upload({ ...options, placement: 'search', mediaType: 'video', data: 'encoded-video', replace: true });
-  assert.deepEqual(result.errors, []);
-  assert.equal(f.fields.get('loc-ms')[0].relationships.video.data.id, 'new-video');
-  assert.equal(f.writes().filter(args => args.includes('create')).length, 1);
-});
-
-test('English Search uploads a single video to its store locale', async t => {
-  const f = fixture(t);
-  const result = await f.uploader.upload({ ...options, locale: 'en', placement: 'search', mediaType: 'video', data: 'encoded-video' });
-  assert.deepEqual(result.uploaded, ['en-GB']);
-  assert.equal(f.writes().filter(args => args.includes('upload')).length, 1);
-  for (const fields of f.fields.values()) assert.equal(fields[0].relationships.video.data.id, 'new-video');
-});

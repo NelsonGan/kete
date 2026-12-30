@@ -1,4 +1,5 @@
 import {
+  costWord,
   type Entry,
   formatLitres,
   formatRm,
@@ -30,7 +31,7 @@ export function useRecap() {
       const all = vehicles.map(({ vehicle, summary }) => {
         const mine = entries.filter((e) => e.vehicle_id === vehicle.id)
         const of = (m: string) => monthSummary(vehicle, mine, summary.readings, m, Date.now())
-        return { now: of(month), earlier: of(before) }
+        return { vehicle, now: of(month), earlier: of(before) }
       })
       const top = all.reduce((a, b) => (b.now.costs.totalSen > a.now.costs.totalSen ? b : a))
       const { now, earlier } = top
@@ -48,7 +49,11 @@ export function useRecap() {
               }),
         )
         if (changed && Math.sign(changed.bySen) === Math.sign(gap)) {
-          lines.push(t('recap.because', { group: t(`groups.${changed.group}`).toLowerCase() }))
+          lines.push(
+            t('recap.because', {
+              group: t(`groups.${costWord(changed.group, top.vehicle)}`).toLowerCase(),
+            }),
+          )
         }
       }
       if (quotaMl !== null) lines.push(t('recap.quota', { litres: formatLitres(quotaMl) }))

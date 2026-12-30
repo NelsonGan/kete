@@ -397,6 +397,7 @@ export const more = {
     empty: '{{month}}没有花费',
     count: {
       fuel_other: '{{count}} 次',
+      charge_other: '{{count}} 次',
       toll_other: '{{count}} 次',
       care_other: '{{count}} 项',
       wash_other: '{{count}} 次',

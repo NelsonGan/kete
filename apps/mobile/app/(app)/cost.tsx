@@ -1,5 +1,6 @@
 import {
   costsBetween,
+  costWord,
   distanceBetween,
   formatAmount,
   formatKm,
@@ -145,7 +146,7 @@ function Cost({ vehicle }: { vehicle: Vehicle }) {
                 style={{ width: 4, height: 18, backgroundColor: color[groupRole[g.group]] }}
               />
               <Text tone="ink2" style={{ flex: 1 }} numberOfLines={1}>
-                {t(`groups.${ev && g.group === 'fuel' ? 'charge' : g.group}`)}
+                {t(`groups.${costWord(g.group, vehicle)}`)}
               </Text>
               <Text variant="label">{formatAmount(g.sen)}</Text>
             </View>

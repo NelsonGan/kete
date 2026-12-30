@@ -91,7 +91,7 @@ export function CreativeUploadModal({ placement, activeLocale, localeOptions, se
           failures++;
           for (const error of result.errors) addLog(`[${locale}] ${error}`, true);
           if (!result.errors.length) addLog(`[${locale}] Not every App Store field was assigned.`, true);
-          if (result.videoId || result.imageId) addLog(`[${locale}] The uploaded asset is kept in Asset Library (${result.videoId ?? result.imageId}).`);
+          if (result.imageId) addLog(`[${locale}] The uploaded asset is kept in Asset Library (${result.imageId}).`);
         } else {
           completed.current.add(locale);
         }
@@ -153,7 +153,7 @@ export function CreativeUploadModal({ placement, activeLocale, localeOptions, se
         <div className="flex justify-between items-start gap-4 px-7 py-6 border-b border-white/[0.06]">
           <div>
             <h2 id="creative-upload-title" className="text-[18px] font-semibold tracking-tight">Upload to App Store</h2>
-            <p className="text-[13px] text-white/40 mt-1.5">{spec.label} · {placement === 'search' ? '1920 × 1280 MP4 · 7.2 seconds · 30 fps' : `${spec.width} × ${spec.height} JPEG`}</p>
+            <p className="text-[13px] text-white/40 mt-1.5">{spec.label} · {`${spec.width} × ${spec.height} JPEG`}</p>
           </div>
           <button type="button" aria-label="Close upload window" disabled={running} onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/[0.06] text-white/50 hover:text-white disabled:opacity-30 cursor-pointer">×</button>
@@ -162,7 +162,7 @@ export function CreativeUploadModal({ placement, activeLocale, localeOptions, se
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/30 mb-2">Destination</p>
             <p className="text-[13px] text-white/70">{!target ? 'Checking App Store Connect…'
-              : target.ok ? `iOS ${target.version} · ${placement === 'header' ? 'Header' : 'Search Results'}` : target.error}</p>
+              : target.ok ? `iOS ${target.version} · Header` : target.error}</p>
             {target && !target.ok && <button type="button" onClick={() => setCheckAttempt(value => value + 1)}
               className="mt-2 text-xs text-[#FFCB05] underline cursor-pointer">Check again</button>}
           </div>
@@ -177,15 +177,15 @@ export function CreativeUploadModal({ placement, activeLocale, localeOptions, se
               </button>)}
             </div>
             <p className="text-xs text-white/40 mt-2">{supported
-              ? `${selected.length} ${placement === 'search' ? 'video' : 'image'}${selected.length === 1 ? '' : 's'} · ${storeLocaleCount} App Store localization${storeLocaleCount === 1 ? '' : 's'}`
-              : 'Filipino has no App Store localization. Choose all languages or select another language in the Studio.'}</p>
+              ? `${selected.length} image${selected.length === 1 ? '' : 's'} · ${storeLocaleCount} App Store localization${storeLocaleCount === 1 ? '' : 's'}`
+              : 'This language has no App Store localization.'}</p>
           </div>
           <label className="flex items-center gap-2 text-[13px] text-white/60 cursor-pointer">
             <input type="checkbox" checked={replace} disabled={running} onChange={event => setReplace(event.target.checked)} className="accent-[#FFCB05]" />
             Replace existing asset
           </label>
           <p className="rounded-xl border border-white/[0.07] p-4 text-xs leading-relaxed text-white/40">
-            {placement === 'search' ? 'The camera scan uploads as a looping MP4, with the selected language’s headline.' : 'The full Header image uploads without preview guides.'} It fills this field on your editable version.
+            The full Header image uploads without preview guides. It fills this field on your editable version.
             {' '}Review and release stay in App Store Connect.
           </p>
           {log.length > 0 && <div role="log" aria-label="Upload progress" aria-live="polite"
@@ -200,7 +200,7 @@ export function CreativeUploadModal({ placement, activeLocale, localeOptions, se
             className="w-full h-11 rounded-xl bg-white/[0.06] text-white/65 cursor-pointer">Cancel after current uploads</button>
             : <button type="button" onClick={handleUpload} disabled={!target?.ok || !target?.versionId || !supported || done}
               className="w-full h-11 rounded-xl bg-[#FFCB05] hover:bg-[#FFD633] text-[#15181D] text-[14px] font-semibold cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
-              {done ? 'Upload complete' : completed.current.size ? 'Upload remaining languages' : `Upload ${placement === 'header' ? 'Header' : 'Search Results'}`}
+              {done ? 'Upload complete' : completed.current.size ? 'Upload remaining languages' : `Upload Header`}
             </button>}
           {target?.url && <a href={target.url} target="_blank" rel="noreferrer"
             className="block text-center text-xs text-white/45 hover:text-white underline underline-offset-4">Open App Store Connect</a>}

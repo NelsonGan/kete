@@ -1,6 +1,7 @@
 import {
   budiPrice,
   type CostGroup,
+  costWord,
   coverState,
   dateOf,
   daysBetween,
@@ -27,7 +28,7 @@ import { groupRole, useTheme } from '@/theme'
 import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Text, Ticks, Tile } from '@/ui'
 
 /** What the month came to, and what it was made of. */
-export function MonthCard({ summary }: { summary: VehicleSummary }) {
+export function MonthCard({ vehicle, summary }: { vehicle: Vehicle; summary: VehicleSummary }) {
   const { t } = useTranslation()
   const { color } = useTheme()
   const router = useRouter()
@@ -61,14 +62,22 @@ export function MonthCard({ summary }: { summary: VehicleSummary }) {
       </View>
       <View className="flex-row flex-wrap justify-between gap-y-2">
         {groups.map((g) => (
-          <Legend key={g.group} group={g.group} sen={g.sen} />
+          <Legend key={g.group} group={g.group} word={costWord(g.group, vehicle)} sen={g.sen} />
         ))}
       </View>
     </Card>
   )
 }
 
-function Legend({ group, sen }: { group: CostGroup; sen: number }) {
+function Legend({
+  group,
+  word,
+  sen,
+}: {
+  group: CostGroup
+  word: ReturnType<typeof costWord>
+  sen: number
+}) {
   const { t } = useTranslation()
   const { color } = useTheme()
   return (
@@ -78,7 +87,7 @@ function Legend({ group, sen }: { group: CostGroup; sen: number }) {
         style={{ width: 4, height: 17, backgroundColor: color[groupRole[group]] }}
       />
       <Text variant="support" tone="ink2" numberOfLines={1} style={{ flex: 1 }}>
-        {t(group === 'toll' ? 'groups.tollShort' : `groups.${group}`)}
+        {t(word === 'toll' ? 'groups.tollShort' : `groups.${word}`)}
       </Text>
       <Text variant="small">{formatAmount(sen)}</Text>
     </View>

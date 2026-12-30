@@ -12,10 +12,9 @@ export interface CreativeUploadReceipt {
   version: string;
   libraryId: string;
   url: string;
-  placement: 'header' | 'search';
+  placement: 'header';
   locale: string;
   imageId?: string;
-  videoId?: string;
   uploaded: string[];
   errors: string[];
 }
@@ -25,12 +24,12 @@ export class CreativeUploadError extends Error {
   receipt: Partial<CreativeUploadReceipt>;
 }
 
-export declare const CREATIVE_UPLOAD_SPECS: Record<'header' | 'search', {
+export declare const CREATIVE_UPLOAD_SPECS: Record<'header', {
   width: number; height: number; type: string; label: string;
 }>;
 export declare function validateCreativeImage(placement: string, locale: string, data: string): Buffer;
 export declare function creativeUploadStatus(): Promise<CreativeUploadTarget>;
 export declare function uploadIOSCreative(args: {
-  placement: 'header' | 'search'; locale: string; data: string; mediaType?: 'image' | 'video';
+  placement: 'header'; locale: string; data: string;
   targetVersionId: string; replace?: boolean; log?: (line: string) => void;
 }): Promise<CreativeUploadReceipt>;

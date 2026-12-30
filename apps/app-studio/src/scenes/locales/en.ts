@@ -20,7 +20,6 @@ const en: LocaleModule = {
       other: { t: 'Tolls, parking and washes', b: 'All in the cost of the month' },
     },
   },
-  search: { headline: 'Snap the pump,\nlog the fill', camera: 'PUMP, ODOMETER OR RECEIPT', scanning: 'Reading the pump' },
   feature: { title: 'Petrol, service\nand roadtax' },
   landing: { title: 'A logbook for your car or motorcycle', subtitle: 'Petrol, EV charging, service, roadtax and insurance. Made for Malaysia.' },
 };

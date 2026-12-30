@@ -33,8 +33,8 @@ export type DeviceType = 'phone' | 'duo' | 'ipad' | 'android' | 'feature' | 'lan
 /** Creative assets export separately and never enter the screenshot uploader. */
 export type ExportDevice = DeviceType | AppStorePlacement;
 export const isAppStoreCreative = (device: string): device is AppStorePlacement =>
-  device === 'header' || device === 'search';
-export const extensionFor = (device: ExportDevice) => device === 'search' ? 'mp4' : device === 'header' ? 'jpg' : 'png';
+  device === 'header';
+export const extensionFor = (device: ExportDevice) => device === 'header' ? 'jpg' : 'png';
 
 export function dimsFor(device: ExportDevice) {
   if (isAppStoreCreative(device)) {
@@ -67,67 +67,10 @@ export async function captureScene(element: HTMLElement, device: ExportDevice): 
     cacheBust: true,
     style: { transform: 'none' },
   };
-  // Freeze the camera at a consistent, readable scan frame while rasterizing.
-  const previousCapture = element.getAttribute('data-capture-still');
-  element.setAttribute('data-capture-still', 'true');
-  try {
-    // JPEG has no alpha channel; Apple disallows alpha even in an opaque PNG.
-    return await (isAppStoreCreative(device)
-      ? toJpeg(element, { ...options, quality: 0.96, backgroundColor: element.style.backgroundColor || '#FFCB05' })
-      : toPng(element, options));
-  } finally {
-    if (previousCapture === null) element.removeAttribute('data-capture-still');
-    else element.setAttribute('data-capture-still', previousCapture);
-  }
-}
-
-/** One encoder for Search downloads and App Store uploads. */
-export async function captureCreativeMedia(element: HTMLElement, placement: AppStorePlacement): Promise<string> {
-  if (placement === 'header') return captureScene(element, placement);
-  const viewport = element.querySelector<HTMLElement>('[data-camera-viewport]');
-  const beam = element.querySelector<HTMLElement>('[data-camera-scanline]');
-  const locale = element.querySelector<HTMLElement>('[data-search-locale]')?.dataset.searchLocale;
-  if (!viewport || !beam || !locale) throw new Error('The camera is not ready.');
-  // Wait for layout fitting after a locale change before measuring the export geometry.
-  await document.fonts.ready;
-  await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  const canvas = element.getBoundingClientRect();
-  const camera = viewport.getBoundingClientRect();
-  const scanline = beam.getBoundingClientRect();
-  const ratio = APP_STORE_ASSETS.search.width / canvas.width;
-  const geometry = {
-    x: (camera.left - canvas.left) * ratio, y: (camera.top - canvas.top) * ratio,
-    width: camera.width * ratio, height: camera.height * ratio,
-    beamX: (scanline.left - canvas.left) * ratio,
-    beamWidth: scanline.width * ratio, beamHeight: scanline.height * ratio,
-  };
-  const previous = element.getAttribute('data-capture-video');
-  element.setAttribute('data-capture-video', 'true');
-  let frame: string;
-  try { frame = await captureScene(element, 'search'); }
-  finally {
-    if (previous === null) element.removeAttribute('data-capture-video');
-    else element.setAttribute('data-capture-video', previous);
-  }
-  const response = await fetch('/api/creatives/search-video', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ locale, data: frame.split(',')[1], geometry }),
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error ?? 'Could not render the Search video.');
-  }
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Could not read the Search video.'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function captureExport(element: HTMLElement, device: ExportDevice) {
-  return isAppStoreCreative(device) ? captureCreativeMedia(element, device) : captureScene(element, device);
+  // JPEG has no alpha channel; Apple disallows alpha even in an opaque PNG.
+  return isAppStoreCreative(device)
+    ? toJpeg(element, { ...options, quality: 0.96, backgroundColor: element.style.backgroundColor || '#FFCB05' })
+    : toPng(element, options);
 }
 
 export async function exportSingleScreenshot(
@@ -135,7 +78,7 @@ export async function exportSingleScreenshot(
   filename: string,
   device: ExportDevice = 'phone',
 ): Promise<void> {
-  const dataUrl = await captureExport(element, device);
+  const dataUrl = await captureScene(element, device);
   const link = document.createElement('a');
   link.download = `${filename}.${extensionFor(device)}`;
   link.href = dataUrl;
@@ -157,7 +100,7 @@ export async function exportAllScreenshots(
   const folder = zip.folder(folderName)!;
 
   for (const [name, element] of elements) {
-    const dataUrl = await captureExport(element, device);
+    const dataUrl = await captureScene(element, device);
     folder.file(`${name}.${extensionFor(device)}`, dataUrl.split(',')[1], { base64: true });
   }
 
@@ -186,7 +129,7 @@ export async function exportAllLocalesScreenshots(
     if (!elements.size) throw new Error(`There are no screenshots for ${locale}.`);
     const folder = zip.folder(`${root}/${locale}`)!;
     for (const [name, element] of elements) {
-      const dataUrl = await captureExport(element, device);
+      const dataUrl = await captureScene(element, device);
       folder.file(`${name}.${extensionFor(device)}`, dataUrl.split(',')[1], { base64: true });
     }
   }

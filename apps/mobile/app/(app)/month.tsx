@@ -1,4 +1,5 @@
 import {
+  costWord,
   dateOf,
   formatAmount,
   formatRmShort,
@@ -166,10 +167,8 @@ function Month({ vehicle }: { vehicle: Vehicle }) {
                         }
                       />
                     }
-                    title={t(
-                      `groups.${g.group === 'fuel' && vehicle.power === 'ev' ? 'charge' : g.group}`,
-                    )}
-                    detail={t(`month.count.${g.group}`, { count: g.count })}
+                    title={t(`groups.${costWord(g.group, vehicle)}`)}
+                    detail={t(`month.count.${costWord(g.group, vehicle)}`, { count: g.count })}
                     end={<Text variant="fact">{formatAmount(g.sen)}</Text>}
                   />
                 ))}

@@ -1,6 +1,6 @@
 import type { AppStorePlacement } from '../data/appStoreAssets';
 import type { CreativeUploadTarget, CreativeUploadReceipt } from '../data/creativeUpload.mjs';
-import { captureCreativeMedia } from './export';
+import { captureScene } from './export';
 
 export async function checkCreativeUpload(signal: AbortSignal): Promise<CreativeUploadTarget> {
   const response = await fetch('/api/upload/ios/creatives', { signal });
@@ -9,7 +9,7 @@ export async function checkCreativeUpload(signal: AbortSignal): Promise<Creative
 }
 
 export async function captureCreativeUpload(element: HTMLElement, placement: AppStorePlacement): Promise<string> {
-  return (await captureCreativeMedia(element, placement)).split(',')[1];
+  return (await captureScene(element, placement)).split(',')[1];
 }
 
 export async function uploadCreativeAsset(
@@ -18,12 +18,11 @@ export async function uploadCreativeAsset(
 ): Promise<CreativeUploadReceipt> {
   const response = await fetch('/api/upload/ios/creatives', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ placement, locale, data, mediaType: placement === 'search' ? 'video' : 'image', targetVersionId, replace }),
+    body: JSON.stringify({ placement, locale, data, targetVersionId, replace }),
   });
   const result = await response.json().catch(() => ({ error: 'The upload server returned an unreadable response.' }));
   if (!response.ok) {
-    const id = result.videoId ?? result.imageId;
-    const detail = id ? ` Asset Library asset: ${id}.` : '';
+    const detail = result.imageId ? ` Asset Library asset: ${result.imageId}.` : '';
     throw new Error(`${result.error ?? 'Creative upload failed.'}${detail}`);
   }
   if (!Array.isArray(result.uploaded) || !Array.isArray(result.errors)) {

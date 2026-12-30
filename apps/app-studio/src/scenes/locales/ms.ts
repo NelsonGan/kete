@@ -19,7 +19,6 @@ const ms: LocaleModule = {
       other: { t: 'Tol, parkir dan cucian', b: 'Semua dalam kos bulanan' },
     },
   },
-  search: { headline: 'Ambil gambar pam,\nrekod minyak', camera: 'PAM, ODOMETER ATAU RESIT', scanning: 'Membaca pam' },
   feature: { title: 'Minyak, servis\ndan roadtax' },
   landing: { title: 'Buku log kereta dan motor anda', subtitle: 'Minyak, cas EV, servis, roadtax dan insurans. Dibuat untuk Malaysia.' },
 };

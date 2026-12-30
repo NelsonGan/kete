@@ -8,7 +8,7 @@ export async function GET() {
   return NextResponse.json(await creativeUploadStatus());
 }
 
-/** Upload one Header image or animated Search MP4 and assign its Header or Search Results field. */
+/** Upload one Header image and assign it to the Header field. */
 export async function POST(req: NextRequest) {
   let body;
   try { body = await req.json(); }
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await uploadIOSCreative({
       placement: body?.placement, locale: body?.locale, data: body?.data,
-      mediaType: body?.mediaType, targetVersionId: body?.targetVersionId, replace: body?.replace ?? false,
+      targetVersionId: body?.targetVersionId, replace: body?.replace ?? false,
     });
     return NextResponse.json({ ok: result.errors.length === 0, ...result });
   } catch (error) {
