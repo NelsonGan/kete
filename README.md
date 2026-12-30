@@ -315,9 +315,9 @@ deploys it, so a change to it alone sends drivers nothing. Paths below are insid
 
 | View | Size | Goes to |
 | --- | --- | --- |
-| iPhone 6.9" | 1290 × 2796, 8 images | App Store |
-| iPhone Duo | 2853 × 2007, 7 images | App Store |
-| iPad 13" | 2064 × 2752, 7 images | App Store, and Play's two tablet galleries |
+| iPhone 6.9" | 1290 × 2796, 9 images | App Store |
+| iPhone Duo | 2853 × 2007, 8 images | App Store |
+| iPad 13" | 2064 × 2752, 8 images | App Store, and Play's two tablet galleries |
 | Android | 1080 × 1920, 8 images | Play |
 | Header | 3840 × 1646 | App Store |
 | Feature graphic, icon | 1024 × 500, 512 × 512 | Play |
