@@ -644,12 +644,13 @@ export function OdometerSheet({
       title={t('log.odoTitle')}
       inPlace={inPlace}
       footer={
-        // With nothing typed, the grey number is what is kept.
+        // With nothing typed, the grey number is what is kept. It is left to be worked out, since
+        // another date changes it.
         <Button
           title={t('done')}
           disabled={tooFar || (km === null && readingOnly)}
           onPress={() =>
-            finish(km === null ? { km: expected, source: 'guess' } : { km, source: 'typed' })
+            finish(km === null ? { km: null, source: 'guess' } : { km, source: 'typed' })
           }
         />
       }
