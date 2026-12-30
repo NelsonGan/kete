@@ -1,6 +1,7 @@
 {
   "size": [4435,1770,1340],
   "tyre": 328,
+  "flare": {"out":43,"lip":95,"square":0,"bumper":21},
   "wrap": [1.6,0.8],
   "nose": 0.66,
   "tail": 0.66,
