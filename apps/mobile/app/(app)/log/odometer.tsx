@@ -38,6 +38,7 @@ function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
   return (
     <OdometerSheet
       inPlace
+      readingOnly
       open={open}
       onClose={leave}
       value={form.odo}

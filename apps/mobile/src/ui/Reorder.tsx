@@ -14,6 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme'
 import { Icon } from './Icon'
+import { Press } from './Press'
 
 const HEIGHT = 72
 const SETTLE = { duration: 180 }
@@ -23,9 +24,11 @@ interface Item {
   /** Said by a screen reader, which moves the row with actions instead of a drag. */
   label: string
   body: ReactNode
+  selected?: boolean
+  onPress: () => void
 }
 
-/** Rows put in another order by the handle at their end. Every row is one height. */
+/** Rows to choose from, put in another order by the handle at their end. All are one height. */
 export function Reorder({
   items,
   onOrder,
@@ -86,7 +89,7 @@ export function Reorder({
 }
 
 function Line({
-  item: { id, label, body },
+  item: { id, label, body, selected, onPress },
   at,
   order,
   held,
@@ -150,13 +153,6 @@ function Line({
   }))
   return (
     <Animated.View
-      accessible
-      accessibilityLabel={label}
-      accessibilityActions={[
-        { name: 'up', label: t('garage.moveUp') },
-        { name: 'down', label: t('garage.moveDown') },
-      ]}
-      onAccessibilityAction={({ nativeEvent }) => onMove(nativeEvent.actionName === 'up' ? -1 : 1)}
       style={[
         {
           position: 'absolute',
@@ -170,9 +166,27 @@ function Line({
         place,
       ]}
     >
-      <View className="min-w-0 flex-1 flex-row items-center gap-3">{body}</View>
+      <Press
+        onPress={onPress}
+        accessibilityLabel={label}
+        accessibilityState={{ selected }}
+        accessibilityActions={[
+          { name: 'up', label: t('vehicle.moveUp') },
+          { name: 'down', label: t('vehicle.moveDown') },
+        ]}
+        onAccessibilityAction={({ nativeEvent }) =>
+          onMove(nativeEvent.actionName === 'up' ? -1 : 1)
+        }
+        className="h-full min-w-0 flex-1 flex-row items-center gap-3"
+      >
+        {body}
+      </Press>
       <GestureDetector gesture={drag}>
-        <View className="h-full w-14 items-center justify-center">
+        <View
+          className="-mr-2 h-full w-12 items-center justify-center"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           <Icon name="dots-six-vertical-bold" size={26} tone="ink3" />
         </View>
       </GestureDetector>

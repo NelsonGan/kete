@@ -179,6 +179,8 @@ export const core = {
   },
 
   vehicle: {
+    moveUp: 'Move up',
+    moveDown: 'Move down',
     addTitle: 'Add a vehicle',
     car: 'Car',
     motorcycle: 'Motorcycle',
@@ -343,7 +345,6 @@ export const core = {
     sinceCharge: '{{km}} km since your last charge',
     odoTitle: 'What does the odometer say?',
     odoGuess: 'Estimate: {{km}} km',
-    odoUseGuess: 'Use the estimate',
     odoBack: 'Lower than before',
     odoBackDetail: 'It said {{km}} km last time',
     odoJump: '{{km}} km in {{days}}?',

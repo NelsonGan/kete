@@ -13,7 +13,7 @@ test('only the vehicles that moved are saved', () => {
   expect(arrange(all, ['a', 'b', 'c'])).toEqual([])
 })
 
-test('a motorcycle between two cars stays between them', () => {
+test('one that was not in the list stays where it is', () => {
   const all = [row('car', 0), row('bike', 1), row('van', 2)]
   expect(places(arrange(all, ['van', 'car']))).toEqual([
     ['van', 0],

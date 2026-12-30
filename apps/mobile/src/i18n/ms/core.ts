@@ -177,6 +177,8 @@ export const core: Core = {
   },
 
   vehicle: {
+    moveUp: 'Alih ke atas',
+    moveDown: 'Alih ke bawah',
     addTitle: 'Tambah kenderaan',
     car: 'Kereta',
     motorcycle: 'Motosikal',
@@ -341,7 +343,6 @@ export const core: Core = {
     sinceCharge: '{{km}} km sejak cas terakhir',
     odoTitle: 'Berapa bacaan odometer?',
     odoGuess: 'Anggaran: {{km}} km',
-    odoUseGuess: 'Guna anggaran',
     odoBack: 'Kurang daripada dahulu',
     odoBackDetail: 'Kali terakhir ialah {{km}} km',
     odoJump: '{{km}} km dalam {{days}}?',
