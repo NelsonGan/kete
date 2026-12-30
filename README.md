@@ -107,6 +107,13 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   migration in `d1/app`, a line there, and nothing else. The add vehicle form
   checks the same limits before queuing a vehicle.
 
+Fuel use is measured from one full tank to the next. A driver who does not fill up can
+say how full the tank is instead (`level_after`, a percentage), and `estimatesOf` works
+from that. It needs half a tank burnt first, because a gauge is only read to about an
+eighth. An estimate is kept apart from the measured tanks: it is written `~12.9`, is never
+better, worse or the best, and sets the average only when there is no measured tank.
+Without a tank size there is nothing to ask.
+
 A fuel receipt can give ringgit, litres or both. Typing both keeps both.
 Picking an amount with the ruler, a shortcut or a suggested correction works
 out the litres again.

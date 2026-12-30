@@ -6,6 +6,7 @@ import {
   fillUse,
   formatRm,
   groupOf,
+  levelAfter,
   type MonthString,
   monthOf,
   type Vehicle,
@@ -81,8 +82,13 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   const figures = useMemo(() => new Map(use.figures.map((f) => [f.entryId, f])), [use])
   /** Fills left out of the average, and what looks wrong with each. */
   const suspects = useMemo(
-    () => new Map(summary.tanks.flatMap((x) => (x.suspect ? [[x.entryId, x.suspect]] : []))),
-    [summary.tanks],
+    () =>
+      new Map(
+        [...summary.tanks, ...summary.estimates].flatMap((x) =>
+          x.suspect ? [[x.entryId, x.suspect]] : [],
+        ),
+      ),
+    [summary.tanks, summary.estimates],
   )
   // Saved a minute ago still counts, so the clock is read again when the entries change.
   const spent = useMemo(
@@ -125,6 +131,10 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     (entry: Entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } }),
     [router],
   )
+  const firstLevel = useMemo(
+    () => entries.findLast((e) => e.kind === 'fuel' && levelAfter(e) !== null)?.id,
+    [entries],
+  )
   /** Why a fill has no figure, where the driver can do something about it. */
   const noteFor = (entry: Entry): string | null => {
     // A plug-in hybrid goes by its petrol, so its charges are not missing anything.
@@ -132,8 +142,11 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     if (!counts || figures.has(entry.id)) return null
     const suspect = suspects.get(entry.id)
     if (suspect) return t(suspect === 'missed_fill' ? 'logbook.missing' : 'logbook.checkOdometer')
-    if (entry.kind === 'fuel' && !entry.detail.full) return t('logbook.notFull')
-    return entry.odo_km === null || entry.odo_source === 'guess' ? t('logbook.noOdometer') : null
+    const level = entry.kind === 'fuel' ? levelAfter(entry) : 100
+    if (level === null) return t('logbook.notFull')
+    if (entry.odo_km === null || entry.odo_source === 'guess') return t('logbook.noOdometer')
+    // The first level ever said has nothing behind it, like the first full tank.
+    return level < 100 && entry.id !== firstLevel ? t('logbook.tooShort') : null
   }
   const share = () => {
     if (!pro) {

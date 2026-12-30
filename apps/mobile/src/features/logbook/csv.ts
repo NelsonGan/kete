@@ -1,4 +1,12 @@
-import { clockOf, dateOf, type Entry, tripClaim, type Vehicle } from '@kete/shared'
+import {
+  clockOf,
+  dateOf,
+  type Entry,
+  type FillFigure,
+  figuresOf,
+  tripClaim,
+  type Vehicle,
+} from '@kete/shared'
 
 const cell = (value: string | number | null | undefined): string => {
   let text = String(value ?? '')
@@ -23,6 +31,9 @@ const COLUMNS = [
   'note',
   'workKm',
   'workClaim',
+  'kmPerL',
+  'kmPerKwh',
+  'estimated',
 ] as const
 
 type CsvWord = (typeof COLUMNS)[number] | 'yes'
@@ -34,10 +45,17 @@ export function entriesCsv(
   nameOf: (entry: Entry) => string,
   word: (key: CsvWord) => string,
 ): string {
+  const figures = new Map<string, FillFigure>()
+  for (const [id, vehicle] of vehicles) {
+    const own = entries.filter((e) => e.vehicle_id === id)
+    for (const figure of figuresOf(vehicle, own)) figures.set(figure.entryId, figure)
+  }
   const rows = [...entries]
     .sort((a, b) => a.at - b.at)
     .map((e) => {
       const { hour, minute } = clockOf(e.at)
+      const figure = figures.get(e.id)
+      const far = figure?.value.toFixed(1)
       return [
         dateOf(e.at),
         `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
@@ -53,6 +71,9 @@ export function entriesCsv(
         e.note,
         e.kind === 'work' ? e.detail.km : '',
         e.kind === 'work' ? (tripClaim(e).totalSen / 100).toFixed(2) : '',
+        e.kind === 'fuel' ? far : '',
+        e.kind === 'charge' ? far : '',
+        figure?.estimated ? word('yes') : '',
       ]
         .map(cell)
         .join(',')

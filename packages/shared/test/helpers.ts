@@ -78,7 +78,14 @@ export const fill = (
   date: string,
   km: number | null,
   litres: number,
-  extra: { full?: boolean; missed?: boolean; budi?: number; sen?: number; guess?: boolean } = {},
+  extra: {
+    full?: boolean
+    missed?: boolean
+    level?: number
+    budi?: number
+    sen?: number
+    guess?: boolean
+  } = {},
 ) =>
   entry(
     'fuel',
@@ -91,6 +98,7 @@ export const fill = (
       market_sen: 337,
       full: extra.full ?? true,
       ...(extra.missed ? { missed_before: true } : {}),
+      ...(extra.level === undefined ? {} : { level_after: extra.level }),
     },
     {
       odo_km: km,

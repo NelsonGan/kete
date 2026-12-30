@@ -2,11 +2,11 @@ import {
   againstAverage,
   averageKmPerKwh,
   averageKmPerL,
+  basisOf,
   chargeShares,
   dateOf,
   formatKm,
   formatKwh,
-  goodTanks,
   isFill,
   litresPer100,
   monthlyKmPerKwh,
@@ -69,12 +69,15 @@ function Chart({
   values,
   units,
   empty,
+  about,
 }: {
   title: string
   values: { month: string; value: number }[]
   /** The figure both ways up. The first is better when high, the second when low. */
   units: [{ key: string; title: string }, { key: string; title: string }]
   empty: string
+  /** The figures rest on estimates. */
+  about?: boolean
 }) {
   const { t } = useTranslation()
   const { color } = useTheme()
@@ -111,6 +114,7 @@ function Chart({
         </View>
         <Num
           variant="number"
+          before={about ? '~' : undefined}
           value={last.value.toFixed(1)}
           unit={units.find((u) => u.key === unit)?.title}
         />
@@ -138,20 +142,27 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const { write } = useActions()
-  const { tanks } = useSummary(vehicle)
+  const { tanks, estimates } = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
-  const average = averageKmPerL(tanks)
+  const basis = useMemo(() => basisOf(tanks, estimates), [tanks, estimates])
+  const about = basis.estimated && basis.tanks.length > 0
+  const average = averageKmPerL(basis.tanks)
   const brochure = useMemo(() => claimedFor(vehicle)?.engine.kmPerL ?? null, [vehicle])
   const values = useMemo(
-    () => monthlyUse(tanks).map((m) => ({ month: m.month, value: m.kmPerL })),
-    [tanks],
+    () => monthlyUse(basis.tanks).map((m) => ({ month: m.month, value: m.kmPerL })),
+    [basis],
   )
-  const recent = [...tanks].reverse().slice(0, 14)
+  const recent = [
+    ...tanks.map((tank) => ({ tank, estimated: false })),
+    ...estimates.map((tank) => ({ tank, estimated: true })),
+  ]
+    .sort((a, b) => b.tank.at - a.tank.at)
+    .slice(0, 14)
   return (
     <Screen
       bar={<TopBar title={t('use.fuelTitle')} />}
       footer={
-        goodTanks(tanks).length === 0 ? (
+        basis.tanks.length === 0 ? (
           <Button title={t('log.fillTitle')} onPress={() => router.push('/log/fuel')} />
         ) : undefined
       }
@@ -164,16 +175,17 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
           { key: 'l100', title: 'L/100' },
         ]}
         empty={t('use.needMore')}
+        about={about}
       />
       <ThirstNotice vehicle={vehicle} />
-      {average && brochure ? <Brochure value={average} brochure={brochure} /> : null}
+      {average && brochure ? <Brochure value={average} about={about} brochure={brochure} /> : null}
       {recent.length ? (
         <Section title={t('use.everyTank')}>
           <Card className="py-1">
             <Rows>
-              {recent.map((tank) => {
+              {recent.map(({ tank, estimated }) => {
                 const entry = entries.find((e) => e.id === tank.entryId)
-                const { by, mark } = againstAverage(tank.kmPerL, average)
+                const { by, mark } = againstAverage(tank.kmPerL, estimated ? null : average)
                 return (
                   <Row
                     key={tank.entryId}
@@ -205,7 +217,7 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
                         />
                       ) : (
                         <View className="items-end">
-                          <Text variant="fact">{tank.kmPerL.toFixed(1)}</Text>
+                          <Text variant="fact">{`${estimated ? '~' : ''}${tank.kmPerL.toFixed(1)}`}</Text>
                           {by !== 0 ? (
                             <Text variant="small" tone={MARK_TONE[mark]}>
                               {signed(by)}
@@ -226,7 +238,7 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
 }
 
 /** Where this driver's figure falls against what the maker printed. */
-function Brochure({ value, brochure }: { value: number; brochure: number }) {
+function Brochure({ value, about, brochure }: { value: number; about: boolean; brochure: number }) {
   const { t } = useTranslation()
   const { color } = useTheme()
   const top = Math.max(value, brochure) * 1.08
@@ -240,7 +252,7 @@ function Brochure({ value, brochure }: { value: number; brochure: number }) {
   return (
     <Card className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text variant="small">{`${t('use.you')} ${value.toFixed(1)}`}</Text>
+        <Text variant="small">{`${t('use.you')} ${about ? '~' : ''}${value.toFixed(1)}`}</Text>
         <Text variant="small" tone="ink2">
           {t('use.brochure', { value: brochure.toFixed(1) })}
         </Text>

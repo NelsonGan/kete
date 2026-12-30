@@ -41,6 +41,8 @@ export const more = {
 
   receipt: {
     thisTank: 'This tank',
+    estimated: 'Estimated',
+    estimatedDetail: 'Worked out from how full you said the tank was.',
     over: 'over {{km}} km',
     saved: 'Saved',
     budiLine: '{{grade}} BUDI',
@@ -51,7 +53,8 @@ export const more = {
     senKm: '{{sen}} sen a km',
     subsidy: 'Saved by subsidy',
     quotaLeft: 'BUDI left',
-    needFull: 'Fill the tank and add the odometer twice in a row to see your km/L here.',
+    needFull:
+      'Fill the tank and add the odometer twice in a row, or say how full it is each time, to see your km/L here.',
     needOdo: 'Add the odometer next time to see your km/L here.',
     missing: 'A fill looks missing before this one, so it is left out of your average.',
     charged: 'Charged at {{place}}',
@@ -77,6 +80,7 @@ export const more = {
     year: '{{amount}} in 12 months',
     yearTitle: 'Last 12 months',
     notFull: 'Not filled up',
+    tooShort: 'Too short to tell',
     noOdometer: 'No odometer',
     checkOdometer: 'Check the odometer',
     missing: 'A fill is missing before this',
@@ -98,6 +102,9 @@ export const more = {
     note: 'Note',
     workKm: 'Work km',
     workClaim: 'Work claim RM',
+    kmPerL: 'km/L',
+    kmPerKwh: 'km/kWh',
+    estimated: 'Estimated',
     yes: 'yes',
   },
 
@@ -259,7 +266,8 @@ export const more = {
     best: 'Your best month this year.',
     worst: 'Your highest use this year.',
     usual: 'About your usual.',
-    needMore: 'Two full tanks with the odometer, and your real figure shows here.',
+    needMore:
+      'Two fills with the odometer, to the top or saying how full it is, and your km/L shows here.',
     needMoreEv: 'Two charges with the odometer, and your real figure shows here.',
     everyTank: 'Every tank',
     brochure: 'Brochure {{value}}',

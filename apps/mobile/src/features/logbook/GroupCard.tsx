@@ -38,7 +38,7 @@ export function GroupCard({
 function FuelCard({ vehicle, use, sen }: { vehicle: Vehicle; use: FillUse; sen: number }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const { average, figures, senPerKm, unit } = use
+  const { average, estimated, figures, senPerKm, unit } = use
   const ev = vehicle.power === 'ev'
   const spent = sen > 0 ? t('logbook.year', { amount: formatRm(sen) }) : null
   if (average === null) {
@@ -53,14 +53,20 @@ function FuelCard({ vehicle, use, sen }: { vehicle: Vehicle; use: FillUse; sen: 
     <Card
       className="gap-3"
       onPress={() => router.push({ pathname: '/use', params: { vehicle: vehicle.id } })}
-      label={[`${t('logbook.average')} ${value} ${unit}`, each, spent].filter(Boolean).join(', ')}
+      label={[
+        [t('logbook.average'), estimated && t('about'), value, unit].filter(Boolean).join(' '),
+        each,
+        spent,
+      ]
+        .filter(Boolean)
+        .join(', ')}
     >
       <View>
         <View className="flex-row items-center justify-between">
           <Text tone="ink2">{t('logbook.average')}</Text>
           <Icon name="caret-right-bold" size={18} tone="ink3" />
         </View>
-        <Num variant="number" value={value} unit={unit} />
+        <Num variant="number" before={estimated ? '~' : undefined} value={value} unit={unit} />
       </View>
       {recent.length >= 3 ? (
         <DashLine
