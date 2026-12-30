@@ -402,6 +402,7 @@ export const more: Words<typeof English> = {
     empty: 'Tiada belanja pada {{month}}',
     count: {
       fuel_other: '{{count}} isian',
+      charge_other: '{{count}} kali',
       toll_other: '{{count}} kali',
       care_other: '{{count}} kerja',
       wash_other: '{{count}} cucian',

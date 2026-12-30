@@ -1,11 +1,11 @@
 import { CreativeUploadError } from './creativeError.mjs';
 import { IOS_LOCALE_MAP } from './storeLocales.mjs';
-const SPECS = { header: { width: 3840, height: 1646, label: 'Header' }, search: { width: 3840, height: 2560, label: 'Search Results' } };
+const SPECS = { header: { width: 3840, height: 1646, label: 'Header' } };
 
 /** Check the actual JPEG, including size and three color components, before writes. */
 export function validateCreativeImage(placement, locale, data) {
   const spec = Object.hasOwn(SPECS, placement) ? SPECS[placement] : null;
-  if (!spec) throw new CreativeUploadError('Choose Header or Search Results.', 400);
+  if (!spec) throw new CreativeUploadError('Only the Header can be uploaded here.', 400);
   if (!Object.hasOwn(IOS_LOCALE_MAP, locale)) {
     throw new CreativeUploadError('This language has no App Store Connect localization.', 400);
   }

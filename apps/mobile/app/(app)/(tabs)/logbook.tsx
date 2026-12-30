@@ -1,6 +1,7 @@
 import {
   bestTank,
   type CostGroup,
+  costWord,
   type Entry,
   entryOdometer,
   formatLitres,
@@ -177,7 +178,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
               {GROUPS.filter((g) => used.has(g)).map((g) => (
                 <Chip
                   key={g}
-                  title={t(`groups.${g}`)}
+                  title={t(`groups.${costWord(g, vehicle)}`)}
                   on={group === g}
                   onPress={() => setGroup(g === group ? null : g)}
                 />

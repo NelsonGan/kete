@@ -6,12 +6,6 @@ export const APP_STORE_ASSETS = {
     safe: { x: 1097, y: 493, width: 1646, height: 661 },
     template: 'https://devimages-cdn.apple.com/design/resources/download/app-store/creative_assets-product_page_header_template-static.psd',
   },
-  search: {
-    width: 3840, height: 2560, ratio: '3:2',
-    label: 'Search Results',
-    safe: { x: 836, y: 765, width: 2168, height: 1030 },
-    template: 'https://devimages-cdn.apple.com/design/resources/download/app-store/creative_assets-search_results_template-static.psd',
-  },
 } as const;
 
 export type AppStorePlacement = keyof typeof APP_STORE_ASSETS;

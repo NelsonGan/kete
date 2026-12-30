@@ -36,9 +36,6 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      # The Search creative's test encodes and decodes a real video.
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-        working-directory: .
       - run: pnpm install --frozen-lockfile --filter '@kete/app-studio...'
         working-directory: .
       - run: pnpm test

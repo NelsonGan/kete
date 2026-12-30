@@ -26,13 +26,6 @@ export interface PhoneStrings {
   panel: PanelCopy;
 }
 
-/** App Store Search video: a headline of two lines and what the camera says. */
-export interface SearchCopy {
-  headline: string;
-  camera: string;
-  scanning: string;
-}
-
 export interface FeatureCopy {
   /** Two lines, split with \n. */
   title: string;
@@ -52,7 +45,6 @@ export interface LocaleMeta {
 export interface LocaleModule {
   meta: LocaleMeta;
   phone: PhoneStrings;
-  search: SearchCopy;
   feature: FeatureCopy;
   landing: LandingCopy;
 }

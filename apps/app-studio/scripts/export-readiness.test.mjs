@@ -28,7 +28,7 @@ function captureFixture(fonts, images = [], renderError) {
     require: name => {
       if (name === 'html-to-image') return {
         toJpeg: async (_, options) => {
-          renders.push({ element, captureStill: element.getAttribute('data-capture-still'), background: options.backgroundColor });
+          renders.push({ element, background: options.backgroundColor });
           if (renderError) throw renderError;
           return 'data:image/jpeg;base64,complete';
         },
@@ -71,15 +71,10 @@ test('a connected view waits for image decoding before rendering', async () => {
   decoding.resolve();
   assert.equal(await pending, 'data:image/jpeg;base64,complete');
   assert.equal(f.renders.length, 1);
-  assert.equal(f.renders[0].captureStill, 'true');
   assert.equal(f.renders[0].background, '#123F31');
-  assert.equal(f.element.getAttribute('data-capture-still'), null);
 });
 
-test('a failed capture restores the preview animation state', async () => {
+test('a failed capture is an error, not an empty file', async () => {
   const f = captureFixture(Promise.resolve(), [], new Error('rasterization failed'));
-  f.element.setAttribute('data-capture-still', 'false');
   await assert.rejects(f.capture(), /rasterization failed/);
-  assert.equal(f.renders[0].captureStill, 'true');
-  assert.equal(f.element.getAttribute('data-capture-still'), 'false');
 });

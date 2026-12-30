@@ -313,7 +313,7 @@ deploys it, so a change to it alone sends drivers nothing. Paths below are insid
 | iPhone Duo | 2853 × 2007, 7 images | App Store |
 | iPad 13" | 2064 × 2752, 7 images | App Store, and Play's two tablet galleries |
 | Android | 1080 × 1920, 8 images | Play |
-| Header, Search | 3840 × 1646, and a 1920 × 1280 video | App Store |
+| Header | 3840 × 1646 | App Store |
 | Feature graphic, icon | 1024 × 500, 512 × 512 | Play |
 | Landing card | 1200 × 1200 | Shared links |
 | Descriptions | Text | Both |
@@ -337,8 +337,8 @@ deploys it, so a change to it alone sends drivers nothing. Paths below are insid
   origin or site, and any write that is not JSON. A new route keeps that.
 - **An export needs a visible tab.** Drawing waits on a frame that a hidden tab never gets,
   so it hangs there with no error.
-- Uploading needs `asc` and `gplay` signed in, `ffmpeg` for the Search video, and an
-  `.env.local` copied from `.env.example`. The store identifiers stay in that file.
+- Uploading needs `asc` and `gplay` signed in, and an `.env.local` copied from
+  `.env.example`. The store identifiers stay in that file.
 - An upload changes a live listing or the version under review. Do a `--dry-run` first.
   Nothing in it submits for review: once Kete is out on Play's production track, an upload
   that Play will not hold back stops with an error.

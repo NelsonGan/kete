@@ -409,6 +409,8 @@ export const more = {
     count: {
       fuel_one: '{{count}} fill',
       fuel_other: '{{count}} fills',
+      charge_one: '{{count}} charge',
+      charge_other: '{{count}} charges',
       toll_one: '{{count}} time',
       toll_other: '{{count}} times',
       care_one: '{{count}} job',

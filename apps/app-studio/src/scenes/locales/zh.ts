@@ -19,7 +19,6 @@ const zh: LocaleModule = {
       other: { t: '过路费、停车和洗车', b: '都算进每月费用' },
     },
   },
-  search: { headline: '拍下油泵，\n记录打油', camera: '油泵、里程表或收据', scanning: '正在读取油泵' },
   feature: { title: '打油、保养\n和路税' },
   landing: { title: '汽车和摩托车的记录本', subtitle: '打油、充电、保养、路税和保险。适用于马来西亚。' },
 };

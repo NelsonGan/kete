@@ -258,7 +258,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       {next && tracks.includes('care') ? (
         <CareCard status={next} vehicle={vehicle} onPress={() => router.push('/care')} />
       ) : null}
-      {spent ? <MonthCard summary={summary} /> : null}
+      {spent ? <MonthCard vehicle={vehicle} summary={summary} /> : null}
       <View className="flex-row gap-3">
         {tracks.includes('fuel') ? (
           <LastFillCard vehicle={vehicle} entries={entries} summary={summary} />

@@ -1,9 +1,13 @@
-import type { Entry, EntryKind } from './schema.ts'
+import type { Entry, EntryKind, Vehicle } from './schema.ts'
 import { type DateString, dateOf, daysInMonth, type MonthString, startOfDate } from './time.ts'
 
 /** The five places money goes, plus the rest. Colours and icons hang off these names. */
 const COST_GROUPS = ['fuel', 'toll', 'care', 'cover', 'wash', 'other'] as const
 export type CostGroup = (typeof COST_GROUPS)[number]
+
+/** Charging is counted with fuel, but nobody with an EV buys fuel. */
+export const costWord = (group: CostGroup, vehicle: Pick<Vehicle, 'power'>) =>
+  group === 'fuel' && vehicle.power === 'ev' ? 'charge' : group
 
 const GROUP: Record<EntryKind, CostGroup | null> = {
   fuel: 'fuel',

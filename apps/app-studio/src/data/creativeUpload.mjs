@@ -1,10 +1,9 @@
-/** Header images and animated Search videos use Asset Library placements. */
+/** The App Store header is an Asset Library image placed on the version. */
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { CreativeUploadError } from './creativeError.mjs';
 import { validateCreativeImage } from './creativeImage.mjs';
-import { validateCreativeVideo } from './creativeVideo.mjs';
 export { CreativeUploadError } from './creativeError.mjs';
 import {
   run, runJson, briefError, iosReady, iosVersion, iosLocalizationId,
@@ -13,7 +12,6 @@ import { IOS_LOCALE_MAP } from './storeLocales.mjs';
 
 export const CREATIVE_UPLOAD_SPECS = {
   header: { width: 3840, height: 1646, type: 'PRODUCT_PAGE_HEADER_ASSET', label: 'Header' },
-  search: { width: 3840, height: 2560, type: 'APP_STORE_SEARCH_RESULTS_ASSET', label: 'Search Results' },
 };
 
 export { validateCreativeImage } from './creativeImage.mjs';
@@ -31,7 +29,6 @@ export function createCreativeUploader(services = {}) {
   const version = services.iosVersion ?? iosVersion;
   const localization = services.iosLocalizationId ?? iosLocalizationId;
   const appId = services.appId ?? (() => process.env.ASC_APP_ID);
-  const validateVideo = services.validateCreativeVideo ?? validateCreativeVideo;
   const root = services.stagingRoot ?? path.join(process.cwd(), '.upload-staging', 'ios', 'creatives');
   const locks = services.locks ?? new Set();
 
@@ -40,16 +37,12 @@ export function createCreativeUploader(services = {}) {
     if (!status.ok) throw new CreativeUploadError(status.why, 503);
     for (const args of [
       ['asset-library', 'images', 'upload', '--help'],
-      ['asset-library', 'videos', 'upload', '--help'],
       ['localizations', 'placements', 'create', '--help'],
       ['localizations', 'placements', 'delete', '--help'],
     ]) {
       if (!(await cli('asc', args, { timeout: 10_000 })).ok) {
-        throw new CreativeUploadError('Update the asc uploader to a version supporting Asset Library videos and placements (5.14.1 or later).', 503);
+        throw new CreativeUploadError('Update the asc uploader to a version supporting Asset Library placements (5.14.1 or later).', 503);
       }
-    }
-    for (const bin of ['ffmpeg', 'ffprobe']) {
-      if (!(await cli(bin, ['-version'], { timeout: 10_000 })).ok) throw new CreativeUploadError(`Install FFmpeg to export and upload animated Search videos (${bin} is missing).`, 503);
     }
     const draft = await version({ refresh: true });
     const library = await json('asc', ['asset-library', 'view', '--app', appId(), '--output', 'json'], { timeout: 20_000 });
@@ -96,11 +89,8 @@ export function createCreativeUploader(services = {}) {
     return result.json.id;
   }
 
-  async function upload({ placement, locale, data, mediaType, targetVersionId, replace = false, log = () => {} }) {
-    const kind = placement === 'search' ? 'video' : 'image';
-    if (mediaType && mediaType !== kind) throw new CreativeUploadError(`${placement === 'search' ? 'Search requires a video' : 'Header requires an image'}.`, 400);
-    const media = kind === 'video' ? await validateVideo(locale, data) : { bytes: validateCreativeImage(placement, locale, data) };
-    const bytes = media.bytes;
+  async function upload({ placement, locale, data, targetVersionId, replace = false, log = () => {} }) {
+    const bytes = validateCreativeImage(placement, locale, data);
     if (typeof replace !== 'boolean' || typeof targetVersionId !== 'string' || !targetVersionId) {
       throw new CreativeUploadError('Choose an upload destination before starting.', 400);
     }
@@ -135,26 +125,23 @@ export function createCreativeUploader(services = {}) {
 
       fs.mkdirSync(root, { recursive: true });
       const directory = fs.mkdtempSync(path.join(root, 'upload-'));
-      // Header stays opaque PNG; Search uses the validated animated MP4 bytes.
-      const payload = kind === 'video' ? bytes : await sharp(bytes, { limitInputPixels: 3840 * 2560, failOn: 'warning' })
+      const payload = await sharp(bytes, { limitInputPixels: spec.width * spec.height, failOn: 'warning' })
         .removeAlpha().toColourspace('srgb').png().toBuffer();
-      const filename = `kete-app-store-${placement}-${locale}.${kind === 'video' ? 'mp4' : 'png'}`;
+      const filename = `kete-app-store-${placement}-${locale}.png`;
       const file = path.join(directory, filename);
       fs.writeFileSync(file, payload);
-      log(`Uploading the ${kind} to Asset Library and waiting for processing…`);
+      log('Uploading the image to Asset Library and waiting for processing…');
       const uploaded = await json('asc', [
-        'asset-library', `${kind}s`, 'upload', '--library-id', destination.libraryId,
+        'asset-library', 'images', 'upload', '--library-id', destination.libraryId,
         '--file', file, '--output', 'json',
       ], { timeout: 360_000, env: { ...process.env, ASC_UPLOAD_TIMEOUT: '5m' } });
       const asset = partialJSON(uploaded);
-      const idKey = `${kind}Id`;
-      if (asset?.[idKey]) receipt[idKey] = asset[idKey];
-      if (!uploaded.ok || !asset?.uploaded || !asset.ready || !asset[idKey]
-        || (asset.width !== (kind === 'video' ? media.width : spec.width)
-          || asset.height !== (kind === 'video' ? media.height : spec.height))) {
-        throw new Error(`Asset Library could not finish processing the ${kind}: ${briefError(uploaded)}`);
+      if (asset?.imageId) receipt.imageId = asset.imageId;
+      if (!uploaded.ok || !asset?.uploaded || !asset.ready || !asset.imageId
+        || asset.width !== spec.width || asset.height !== spec.height) {
+        throw new Error(`Asset Library could not finish processing the image: ${briefError(uploaded)}`);
       }
-      log(`${kind} ${asset[idKey]} is ready. Assigning ${spec.label}…`);
+      log(`Image ${asset.imageId} is ready. Assigning ${spec.label}…`);
       if ((await version({ refresh: true })).id !== targetVersionId) {
         throw new Error('The editable version changed during processing. The asset is kept in Asset Library.');
       }
@@ -183,7 +170,7 @@ export function createCreativeUploader(services = {}) {
             }
             removed = true;
           }
-          await assign(item.localizationId, { kind, id: asset[idKey] }, spec);
+          await assign(item.localizationId, { kind: 'image', id: asset.imageId }, spec);
           receipt.uploaded.push(item.ascLocale);
           log(`${item.ascLocale}: ${spec.label} assigned`);
         } catch (error) {
@@ -202,7 +189,7 @@ export function createCreativeUploader(services = {}) {
       }
       return receipt;
     } catch (error) {
-      if (error instanceof CreativeUploadError && !receipt.imageId && !receipt.videoId) throw error;
+      if (error instanceof CreativeUploadError && !receipt.imageId) throw error;
       throw new CreativeUploadError(error.message, 500, receipt);
     } finally {
       keys.forEach(key => locks.delete(key));

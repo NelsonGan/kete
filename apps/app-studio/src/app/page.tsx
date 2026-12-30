@@ -16,7 +16,7 @@ import { exportSingleScreenshot, exportAllScreenshots, exportAllLocalesScreensho
 import { APP_ICON_URL } from '../utils/upload';
 
 type Locale = string;
-type Device = 'phone' | 'duo' | 'ipad' | 'android' | 'header' | 'search' | 'feature' | 'landing' | 'icon' | 'text';
+type Device = 'phone' | 'duo' | 'ipad' | 'android' | 'header' | 'feature' | 'landing' | 'icon' | 'text';
 
 const DEVICE_META: Record<Device, { label: string; dims: string }> = {
   'phone':   { label: 'iPhone 6.9"',    dims: '1290 × 2796' },
@@ -24,7 +24,6 @@ const DEVICE_META: Record<Device, { label: string; dims: string }> = {
   'ipad':    { label: 'iPad 13"',       dims: '2064 × 2752' },
   'android': { label: 'Android phone',  dims: '1080 × 1920' },
   'header':  { label: 'App Store Header', dims: '3840 × 1646' },
-  'search':  { label: 'App Store Search', dims: '1920 × 1280 MP4' },
   'feature': { label: 'Feature Graphic', dims: '1024 × 500' },
   'landing': { label: 'Landing Card',   dims: '1200 × 1200' },
   'icon':    { label: 'App Icon',       dims: '512 × 512'   },
@@ -168,7 +167,7 @@ export default function Page() {
 
   const exportLabel = exporting
     ? 'Exporting…'
-    : device === 'search' ? 'Export MP4' : device === 'header' ? 'Export JPEG'
+    : device === 'header' ? 'Export JPEG'
     : (device === 'feature' || device === 'landing') ? 'Export PNG' : 'Export ZIP';
 
   const deviceMeta = DEVICE_META[device];
@@ -195,7 +194,7 @@ export default function Page() {
         <div className="px-3 pt-5 pb-3 shrink-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/25 px-2 mb-2">View</p>
           <nav className="flex flex-col gap-0.5">
-            {(['phone', 'duo', 'ipad', 'header', 'search', 'android', 'feature', 'icon', 'landing', 'text'] as Device[]).map((d) => (
+            {(['phone', 'duo', 'ipad', 'header', 'android', 'feature', 'icon', 'landing', 'text'] as Device[]).map((d) => (
               <button
                 key={d}
                 onClick={() => switchDevice(d)}
