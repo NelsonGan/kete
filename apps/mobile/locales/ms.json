@@ -1,9 +1,9 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Kete menggunakan kamera untuk membaca pam minyak, odometer atau resit bagi pihak anda.",
-    "NSPhotoLibraryUsageDescription": "Kete membuka gambar yang anda pilih, seperti resit atau cukai jalan.",
-    "NSLocationWhenInUseUsageDescription": "Kete menggunakan lokasi anda semasa dibuka untuk mencari minyak, pengecas dan bengkel berdekatan.",
-    "NSMicrophoneUsageDescription": "Kete mendengar semasa anda menekan mikrofon, supaya anda boleh menyebut isian tanpa menaip.",
+    "NSCameraUsageDescription": "Kete menggunakan kamera untuk membaca pam minyak, odometer atau resit supaya anda tidak perlu menaip.",
+    "NSPhotoLibraryUsageDescription": "Kete membuka foto yang anda pilih, seperti resit atau cukai jalan.",
+    "NSLocationWhenInUseUsageDescription": "Kete menggunakan lokasi anda semasa dibuka untuk mencari stesen minyak, pengecas dan bengkel berdekatan.",
+    "NSMicrophoneUsageDescription": "Kete mendengar semasa anda menekan mikrofon, supaya anda boleh membuat log tanpa menaip.",
     "NSSpeechRecognitionUsageDescription": "Kete menukar apa yang anda sebut menjadi log."
   }
 }

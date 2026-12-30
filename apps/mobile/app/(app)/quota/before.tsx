@@ -19,9 +19,10 @@ import {
   useSummary,
   useVehicles,
 } from '@/data'
+import { onDay } from '@/features/insights/fill'
 import { leaveDraft } from '@/features/log/draft'
 import { VehiclePicker } from '@/features/log/parts'
-import { sayDate } from '@/lib/dates'
+import { sayDateInline } from '@/lib/dates'
 import { INK, useTheme, YELLOW } from '@/theme'
 import { Button, Num, Press, Radio, Screen, Tag, Text, Ticks, TopBar } from '@/ui'
 
@@ -173,7 +174,7 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
           {!nearlyFull && quota && budi !== null
             ? t('before.left', {
                 litres: formatLitres(Math.round(left / 1000) * 1000),
-                day: sayDate(quota.resetsOn),
+                day: sayDateInline(quota.resetsOn),
               })
             : t('before.inTank', { litres: Math.round(inTank / 1000) })}
         </Text>
@@ -215,7 +216,7 @@ function Before({ vehicle, bar }: { vehicle: Vehicle; bar: ReactNode }) {
               t('before.stopAt', { litres: formatLitres(left) }),
               t('before.ask', {
                 amount: formatRmShort(stopSen),
-                day: sayDate(quota?.resetsOn ?? ''),
+                day: quota ? onDay(t, quota.resetsOn) : '',
               }),
               <Tag
                 light="green"

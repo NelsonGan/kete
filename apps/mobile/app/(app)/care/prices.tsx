@@ -23,6 +23,7 @@ import { BillSheet } from '@/features/care/BillSheet'
 import { PlanSheet, usePlanSpan } from '@/features/care/PlanSheet'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
+import { joinList } from '@/lib/phrases'
 import {
   Card,
   Empty,
@@ -111,7 +112,7 @@ function Prices({ vehicle }: { vehicle: Vehicle }) {
       {list?.extra ? (
         <FinePrint
           icon="info-fill"
-          title={t('care.extra', { jobs: list.extra.map((job) => words.job(job)).join(', ') })}
+          title={t('care.extra', { jobs: joinList(list.extra.map((job) => words.job(job))) })}
         />
       ) : null}
       {shown.noTax ? <FinePrint icon="info-fill" title={t('care.noTax')} /> : null}
@@ -159,7 +160,7 @@ function Visits({
     if (visitNote(visit) === 'check') return t('care.checkOnly')
     const known = visit.parts.flatMap((p) => (p.job ? [words.job(p.job)] : []))
     const others = visit.parts.flatMap((p) => (p.name === ALL_PARTS ? [] : [p.name]))
-    return [...new Set(known.length ? known : others)].join(', ')
+    return joinList([...new Set(known.length ? known : others)])
   }
   return (
     <Card className="py-1">

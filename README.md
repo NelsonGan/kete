@@ -179,6 +179,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
   address for anybody without it. Both are in `packages/shared/src/contact.ts`.
 - Copy says what is true and useful. No reassurance and no cheering. English uses
   both `_one` and `_other` for counts. Malay and Chinese use only `_other`.
+- Text the app joins itself goes through `src/lib/phrases.ts`, because Chinese has its own
+  comma, full stop and list mark. A day inside a sentence is `sayDateInline`.
 
 ### Vehicles
 

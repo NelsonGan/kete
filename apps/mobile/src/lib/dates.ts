@@ -128,16 +128,32 @@ export function sayDate(date: DateString, now = today()): string {
   return shortDate(date, now)
 }
 
+/** The same in the middle of a sentence: `tomorrow`, but still `Saturday`. */
+export function sayDateInline(date: DateString, now = today()): string {
+  const said = sayDate(date, now)
+  return Math.abs(daysBetween(now, date)) <= 1 ? said.toLowerCase() : said
+}
+
 /** `9:41 am`, `9:41 pagi` or `早上 9:41`. */
 export function sayClock(at: number): string {
   const { hour, minute } = clockOf(at)
   const twelve = hour % 12 || 12
   const clock = minute ? `${twelve}:${String(minute).padStart(2, '0')}` : String(twelve)
   if (chinese()) {
-    const part = hour < 12 ? '早上' : hour < 13 ? '中午' : hour < 19 ? '下午' : '晚上'
+    const part =
+      hour < 6 ? '凌晨' : hour < 12 ? '早上' : hour < 13 ? '中午' : hour < 19 ? '下午' : '晚上'
     return `${part} ${minute ? clock : `${clock} 点`}`
   }
   if (currentLanguage() === 'en') return `${clock} ${hour < 12 ? 'am' : 'pm'}`
-  const part = hour < 12 ? 'pagi' : hour < 14 ? 'tengah hari' : hour < 19 ? 'petang' : 'malam'
+  const part =
+    hour < 1
+      ? 'tengah malam'
+      : hour < 12
+        ? 'pagi'
+        : hour < 14
+          ? 'tengah hari'
+          : hour < 19
+            ? 'petang'
+            : 'malam'
   return `${clock} ${part}`
 }

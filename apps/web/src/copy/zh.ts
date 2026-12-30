@@ -57,7 +57,7 @@ export const zh: Copy = {
     plug: '充电地点',
     supplies: {
       budi: '用 BUDI',
-      market: '市场价',
+      market: '市价',
       home: '家里',
       ac: '商场、公司',
       dc: '快充站',
@@ -125,7 +125,7 @@ export const zh: Copy = {
     list: [
       ['dash', '首页', 'BUDI95 预计余额和到期事项'],
       ['logbook', '记录', '打油、过路费和洗车，新的在前'],
-      ['care', '保养', '哪些部分该保养了'],
+      ['care', '保养', '哪些保养和零件到期了'],
       ['charge', '充电', '金额、kWh 和电量'],
       ['claims', '公务报销', '一个月的里程和过路费'],
       ['papers', '证件夹', '路税、驾照和保险'],
@@ -134,12 +134,12 @@ export const zh: Copy = {
 
   pump: {
     heading: '油价',
-    from: '每公升 RM，{date}起',
+    from: 'RM/公升，{date}起',
     budi95: 'RON95，用 BUDI',
     ron97: 'RON97',
     diesel: '柴油，用 BUDI',
-    market: '市场价 {price}',
-    noBudi: '市场价',
+    market: '市价 {price}',
+    noBudi: '市价',
     source: '油价来自财政部，取自 <a>data.gov.my</a>。',
   },
 
@@ -162,7 +162,7 @@ export const zh: Copy = {
 
   contact: {
     heading: '报告问题或提功能建议',
-    body: '我们在 Discord 服务器上回答问题，也在那里决定接下来做什么。',
+    body: '我们在 Discord 服务器上回答问题，也在那里讨论新功能。',
     discord: '打开 Discord',
     email: '账号或付款的问题，请用<a>联系表格</a>。',
   },
@@ -170,17 +170,17 @@ export const zh: Copy = {
   write: {
     title: '联系我们',
     pageTitle: '联系 Kete',
-    description: '问题、功能建议、账号、付款或隐私，都可以通过表格、邮件或 Discord 联系 Kete。',
+    description: '问题、功能建议、账号、付款或隐私，都可以通过表格、电邮或 Discord 联系 Kete。',
     lede: '问题、功能建议、账号、付款或隐私。',
     name: '名字',
-    email: '邮箱',
+    email: '电邮',
     message: '内容',
     placeholder: '发生了什么，您原本以为会怎样',
     send: '发送',
     sending: '正在发送',
-    sent: '已发送。我们会用邮件回复您。',
+    sent: '已发送。我们会用电邮回复您。',
     failed: '没有发送成功。请过一会儿再试，或写信到 <a>support@kete.my</a>。',
-    mail: '邮件',
+    mail: '电邮',
     chat: 'Discord',
     chatBody: '报告问题、提功能建议或提问。',
   },

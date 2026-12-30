@@ -25,6 +25,7 @@ import { ThirstNotice } from '@/features/insights/Insights'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { monthLetter, monthName, shortDate } from '@/lib/dates'
+import { joinPhrases, joinSentences } from '@/lib/phrases'
 import { type Role, useTheme } from '@/theme'
 import {
   Button,
@@ -178,8 +179,11 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
                     title={entry?.place_name ?? shortDate(dateOf(tank.at))}
                     detail={
                       tank.suspect
-                        ? `${t('use.missing')}. ${t('use.left')}`
-                        : `${shortDate(dateOf(tank.at))}, ${t('use.overKm', { km: formatKm(tank.km) })}`
+                        ? joinSentences(t('use.missing'), t('use.left'))
+                        : joinPhrases(
+                            shortDate(dateOf(tank.at)),
+                            t('use.overKm', { km: formatKm(tank.km) }),
+                          )
                     }
                     detailTone={tank.suspect ? 'yellow-text' : 'ink2'}
                     onPress={() =>

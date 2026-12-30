@@ -3,7 +3,7 @@ import type { LocaleModule } from './types';
 const zh: LocaleModule = {
   meta: { code: 'zh', flag: '🇨🇳', label: '简体中文' },
   phone: {
-    dash: { h: 'BUDI95\n估计剩余公升' },
+    dash: { h: 'BUDI95\n估计剩余公升数' },
     cover: { h: '路税和保险\n倒数' },
     fuel: { h: '在油站\n记录打油' },
     ev: { h: '电动车\n充电费用' },

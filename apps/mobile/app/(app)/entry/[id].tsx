@@ -31,6 +31,7 @@ import { FORM } from '@/features/log/draft'
 import { ReminderOffer } from '@/features/reminders/Offer'
 import { useWords } from '@/features/words'
 import { longDate, sayClock } from '@/lib/dates'
+import { joinPhrases } from '@/lib/phrases'
 import { shareView, type ViewRef } from '@/lib/share'
 import {
   Barcode,
@@ -103,7 +104,7 @@ function Printed({
   const edit = useEdit(entry)
   const paper = useRef<ViewRef>(null)
   const [brand, ...rest] = (entry.place_name ?? '').split(' ')
-  const date = `${longDate(dateOf(entry.at))}, ${sayClock(entry.at)}`
+  const date = joinPhrases(longDate(dateOf(entry.at)), sayClock(entry.at))
   const receipt = (
     <View ref={paper} collapsable={false}>
       <Paper>

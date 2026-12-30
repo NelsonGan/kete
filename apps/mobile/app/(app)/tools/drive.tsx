@@ -6,6 +6,7 @@ import { usePriceWeek, useReference, useSummary, useVehicles } from '@/data'
 import { VehiclePicker } from '@/features/log/parts'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
+import { joinPhrases } from '@/lib/phrases'
 import { Card, Chip, ChipWrap, Empty, Money, Row, Rows, Ruler, Screen, Text, TopBar } from '@/ui'
 
 export default function DriveRoute() {
@@ -47,7 +48,7 @@ function Drive({ vehicle, onVehicle }: { vehicle: Vehicle; onVehicle: (v: Vehicl
           ? []
           : [{ title: t('prices.withBudi', { grade: t(`grades.${grade}`) }), sen: used * budi }]),
         {
-          title: `${t(`grades.${grade}`)}, ${t('before.market').toLowerCase()}`,
+          title: joinPhrases(t(`grades.${grade}`), t('before.market').toLowerCase()),
           sen: used * marketPrice(week, grade, vehicle.region),
         },
       ]

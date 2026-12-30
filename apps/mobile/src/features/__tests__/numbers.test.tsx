@@ -10,6 +10,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ dismissTo: jest.fn() }) })
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))
+jest.mock('@/lib/phrases', () => ({ joinPhrases: (...parts: string[]) => parts.join(', ') }))
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn() } }))
 let mockWaits = false
 jest.mock('@/lib/purchases', () => ({ canSell: true, useWaiting: () => mockWaits }))

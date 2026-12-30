@@ -2,6 +2,7 @@ import { formatKm, formatRmShort, planEachSen, planYears, type ServicePlan } fro
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useWords } from '@/features/words'
+import { joinList } from '@/lib/phrases'
 import { FinePrint, Sheet, Text } from '@/ui'
 import { useLast } from './useLast'
 
@@ -43,7 +44,7 @@ export function PlanSheet({ plan, onClose }: { plan: ServicePlan | null; onClose
           {shown.jobs ? (
             <FinePrint
               icon="wrench-fill"
-              title={shown.jobs.map((job) => words.job(job)).join(', ')}
+              title={joinList(shown.jobs.map((job) => words.job(job)))}
             />
           ) : null}
           {shown.only ? (

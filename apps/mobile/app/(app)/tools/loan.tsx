@@ -12,6 +12,7 @@ import { View } from 'react-native'
 import { useReference } from '@/data'
 import { PaidCard } from '@/features/log/Paid'
 import { longDate } from '@/lib/dates'
+import { joinPhrases } from '@/lib/phrases'
 import { useTheme } from '@/theme'
 import {
   Card,
@@ -87,7 +88,10 @@ export default function Loan() {
         step={500}
       />
       <PaidCard
-        title={`${t('loan.deposit')}, ${t('loan.depositPercent', { percent: price ? Math.round((down / price) * 100) : 0 })}`}
+        title={joinPhrases(
+          t('loan.deposit'),
+          t('loan.depositPercent', { percent: price ? Math.round((down / price) * 100) : 0 }),
+        )}
         value={down}
         onChange={setDeposit}
         max={Math.max(1_000, Math.round(price / 100))}
