@@ -7,6 +7,7 @@ import { historyHtml } from '@/features/history/html'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { longDate, today } from '@/lib/dates'
+import { joinList } from '@/lib/phrases'
 import { sharePdf } from '@/lib/share'
 import { Button, Dashes, Empty, Logo, Paper, PaperLine, Plate, Screen, Text, TopBar } from '@/ui'
 
@@ -42,7 +43,7 @@ function History({ vehicle }: { vehicle: Vehicle }) {
       services: services.map((e) => ({
         date: longDate(dateOf(e.at)),
         km: distance(e),
-        what: e.detail.items.map((i) => i.name ?? words.job(i.id)).join(', '),
+        what: joinList(e.detail.items.map((i) => i.name ?? words.job(i.id))),
         where: e.place_name ?? (e.detail.by === 'me' ? t('log.me') : null),
       })),
       heads: {

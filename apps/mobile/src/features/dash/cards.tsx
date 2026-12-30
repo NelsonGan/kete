@@ -24,6 +24,7 @@ import { View } from 'react-native'
 import { usePriceWeek } from '@/data'
 import { useWords } from '@/features/words'
 import { longDate, monthName, sayDate, today } from '@/lib/dates'
+import { joinPhrases } from '@/lib/phrases'
 import { groupRole, useTheme } from '@/theme'
 import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Text, Ticks, Tile } from '@/ui'
 
@@ -145,7 +146,7 @@ export function LastFillCard({
         />
         <Text variant="support" tone="ink2" numberOfLines={1}>
           {last
-            ? `${sayDate(dateOf(last.at))}, ${formatRmShort(last.amount_sen)}`
+            ? joinPhrases(sayDate(dateOf(last.at)), formatRmShort(last.amount_sen))
             : t('dash.never')}
         </Text>
       </View>

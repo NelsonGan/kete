@@ -6,7 +6,8 @@ import { View } from 'react-native'
 import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota } from '@/data'
 import { PersonSwitch } from '@/features/PersonSwitch'
 import { useLimits } from '@/features/quota/limits'
-import { monthName, sayClock, sayDate, shortDate, today } from '@/lib/dates'
+import { monthName, sayClock, sayDateInline, shortDate, today } from '@/lib/dates'
+import { joinPhrases } from '@/lib/phrases'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -136,7 +137,10 @@ function Quota({ person }: { person: Person }) {
           detail={
             quota.checkedAt
               ? t('quota.checked', {
-                  when: `${sayDate(dateOf(quota.checkedAt)).toLowerCase()}, ${sayClock(quota.checkedAt)}`,
+                  when: joinPhrases(
+                    sayDateInline(dateOf(quota.checkedAt)),
+                    sayClock(quota.checkedAt),
+                  ),
                 })
               : t('quota.uncheckedDetail')
           }

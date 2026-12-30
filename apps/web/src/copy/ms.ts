@@ -13,7 +13,7 @@ export const ms: Copy = {
   storeBadge: 'Akan datang',
   storeLines: ['Muat turun di', 'Dapatkan di'],
   date: '{day} {month}',
-  months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'],
+  months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'],
   sen: 'sen',
 
   dial: {
@@ -89,7 +89,7 @@ export const ms: Copy = {
     at: 'Pada {rate}',
     atKwh: 'Pada {rate}',
     past: 'Melebihi had BUDI, {units} L',
-    care: 'Tayar, minyak hitam, alat ganti',
+    care: 'Tayar, minyak enjin, alat ganti',
     careEv: 'Tayar dan alat ganti',
     careDetail: 'Purata mengikut jangka hayat',
     tax: 'Cukai jalan',
@@ -154,7 +154,7 @@ export const ms: Copy = {
       ['Boleh baca resit?', 'Boleh, daripada foto resit, pam atau odometer.'],
       [
         'Boleh baharui roadtax?',
-        'Tidak, ia hanya mengingatkan. Pembaharuan dibuat dengan JPJ atau ejen yang sah.',
+        'Tidak, ia hanya mengingatkan. Pembaharuan dibuat melalui JPJ atau ejen yang sah.',
       ],
       [
         'Adakah angka BUDI95 itu rasmi?',
@@ -184,7 +184,7 @@ export const ms: Copy = {
     name: 'Nama',
     email: 'E-mel',
     message: 'Mesej',
-    placeholder: 'Apa yang berlaku, dan apa yang anda jangka',
+    placeholder: 'Apa yang berlaku, dan apa yang anda jangkakan',
     send: 'Hantar mesej',
     sending: 'Sedang dihantar',
     sent: 'Dihantar. Kami akan membalas melalui e-mel.',

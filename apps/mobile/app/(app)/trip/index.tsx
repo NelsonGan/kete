@@ -30,6 +30,7 @@ import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { shortDate, today } from '@/lib/dates'
 import { useLocation } from '@/lib/location'
+import { joinSentences } from '@/lib/phrases'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -243,10 +244,13 @@ function Planner({ vehicle, onVehicle }: { vehicle: Vehicle; onVehicle: (v: Vehi
             onPick={onVehicle}
           />
           <Text variant="caption" tone="ink3" center>
-            {`${t('trip.hours', {
-              hours: Math.floor(cost.hours),
-              minutes: Math.round((cost.hours % 1) * 60),
-            })}. ${vehicle.kind === 'motorcycle' ? t('trip.motoFree') : t('trip.note')}`}
+            {joinSentences(
+              t('trip.hours', {
+                hours: Math.floor(cost.hours),
+                minutes: Math.round((cost.hours % 1) * 60),
+              }),
+              t(vehicle.kind === 'motorcycle' ? 'trip.motoFree' : 'trip.note'),
+            )}
           </Text>
         </>
       ) : null}

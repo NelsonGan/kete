@@ -10,7 +10,7 @@ import {
   type VehicleSummary,
 } from '@kete/shared'
 import type { TFunction } from 'i18next'
-import { sayDate, today } from '@/lib/dates'
+import { sayDateInline, today } from '@/lib/dates'
 import { createJsonStore } from '@/lib/store'
 
 /**
@@ -43,13 +43,16 @@ export function fillContextOf(
   }
 }
 
+/** `tomorrow`, but `on Saturday` and `on 1 Jan`. */
+export const onDay = (t: TFunction, date: string, now = today()): string => {
+  const day = sayDateInline(date, now)
+  return Math.abs(daysBetween(now, date)) <= 1 ? day : t('insights.onDay', { day })
+}
+
 // The evening alert and the card must explain the same saving, even when
 // the market price moves the other way or a different grade makes the news.
 export function fillMessage(t: TFunction, advice: FillAdvice, grade: Grade, now = today()) {
-  const date = advice.reset ?? advice.from
-  const name = sayDate(date, now)
-  const day =
-    Math.abs(daysBetween(now, date)) <= 1 ? name.toLowerCase() : t('insights.onDay', { day: name })
+  const day = onDay(t, advice.reset ?? advice.from, now)
   const names = { grade: t(`grades.${grade}`), sen: advice.bySen }
   const title = advice.reset
     ? t('insights.reset', { day })

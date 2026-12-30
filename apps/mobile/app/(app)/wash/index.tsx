@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useEntries, useWeather, type WeatherDay } from '@/data'
 import { useThisVehicle } from '@/features/useThisVehicle'
-import { sayDate, today, weekdayShort } from '@/lib/dates'
+import { sayDateInline, today, weekdayShort } from '@/lib/dates'
 import { useLocation } from '@/lib/location'
 import { groupTile, type Role, useTheme } from '@/theme'
 import {
@@ -86,7 +86,7 @@ function Wash({ vehicle }: { vehicle: Vehicle }) {
       ? t('wash.rainAll')
       : dry === today()
         ? t('wash.goToday')
-        : t('wash.waitFor', { day: sayDate(dry) })
+        : t('wash.waitFor', { day: sayDateInline(dry) })
   const wet = days.find((d) => d.rain !== 'none')
   const why =
     dry === null
@@ -94,7 +94,7 @@ function Wash({ vehicle }: { vehicle: Vehicle }) {
       : now && now.rain !== 'none'
         ? t('wash.rainToday', { when: t(`wash.${now.when[0] ?? 'afternoon'}`) })
         : wet
-          ? t('wash.rainSoon', { day: sayDate(wet.date) })
+          ? t('wash.rainSoon', { day: sayDateInline(wet.date) })
           : t('wash.dryNext')
   return (
     <Screen

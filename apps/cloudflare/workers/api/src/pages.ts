@@ -109,13 +109,13 @@ export const privacyPage = () =>
 <li><b>Apa yang anda tulis kepada kami:</b> nama, alamat e-mel dan mesej yang anda hantar melalui borang hubungi kami, yang sampai kepada kami sebagai e-mel.</li></ul>
 <h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca. Jika anda menyimpan log isi minyak di sesebuah stesen, stesen itu turut disimpan bersamanya.</p>
 <h2>Foto yang diimbas</h2><p>Apabila anda mengimbas, foto pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Foto yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
-<h2>Suara anda</h2><p>Apabila anda menyebut log tanpa menaip, pengecaman suara telefon anda menukarnya kepada perkataan. Apple atau Google mungkin memproses bunyi itu. Ia tidak sampai kepada kami.</p>
+<h2>Suara anda</h2><p>Apabila anda menyebut log tanpa menaip, pengecaman pertuturan telefon anda menukarnya kepada perkataan. Apple atau Google mungkin memproses bunyi itu. Ia tidak sampai kepada kami.</p>
 <h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan laporan ranap, di bawah nombor akaun dan nombor untuk telefon itu, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan. Semuanya dihantar dengan penyulitan, dan fail anda hanya boleh dibuka oleh orang dalam garaj anda.</p>
 <h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. E-mel yang anda hantar kekal dalam peti masuk kami sehingga anda meminta kami memadamnya. Memadam akaun di Tetapan akan memadam garaj dan log masuk serta-merta. Jika anda <a href="/delete-account#ms">meminta melalui e-mel</a>, kami melakukannya dalam masa 30 hari. Fail dipadam dalam masa dua hari selepas itu. Ia tidak boleh dibatalkan. Apa yang anda rekod dalam garaj orang lain, dan nama anda sebagai pemandu di situ, kekal dengan mereka. Perubahan yang belum dihantar oleh telefon lain kekal pada telefon itu sehingga Kete dibuang daripadanya. PostHog dan RevenueCat menyimpan rekod penggunaan dan pembelian di bawah nombor akaun, tanpa nama atau e-mel anda. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p>
 <h2>Soalan</h2><p>Tulis kepada <a href="${SUPPORT}">support@kete.my</a>.</p></div>
 <div class="card" id="zh" lang="zh-Hans">
 <h2>Kete 保存什么</h2>
-<ul><li><b>您的登录：</b>电邮地址和名字，来自 Apple、Google 或我们电邮给您的验证码。</li>
+<ul><li><b>您的登录资料：</b>电邮地址和名字，来自 Apple、Google 或我们电邮给您的验证码。</li>
 <li><b>您记录的内容：</b>车辆、车牌、打油、充电、保养、过路费、洗车、行程和司机的名字。</li>
 <li><b>您附上的内容：</b>收据的照片，以及路税、驾照等文件的照片或 PDF。</li>
 <li><b>您有没有订阅 Kete Pro。</b>付款由 Apple 或 Google 处理，我们看不到您的卡。</li>
@@ -124,7 +124,7 @@ export const privacyPage = () =>
 <h2>您扫描的照片</h2><p>您扫描油泵、里程表或收据时，照片会发送到我们的服务器，由 Cloudflare 的 AI 模型，或经 OpenRouter 由 Anthropic 的模型读取。除非您把照片附在记录里，否则我们不会保存。您移除或删除的照片会在六个星期内清除。</p>
 <h2>您的声音</h2><p>用说的来记录时，由手机自带的语音识别转成文字，Apple 或 Google 可能会处理这段声音。声音不会传给我们。</p>
 <h2>还有谁能看到</h2><p>您邀请进车库的人能看到里面的一切。替我们处理资料的公司有 Cloudflare（服务器和储存）、RevenueCat（订阅）和 PostHog（应用的使用情况和故障，以账号编号和手机编号记录，不含车牌、地点或金额）。我们不出售资料，也没有广告追踪。所有内容都加密传送，您的文件只有车库里的人能打开。</p>
-<h2>保存和删除</h2><p>资料会一直保存，直到您删除。您发给我们的电邮会留在我们的邮箱里，直到您要求我们删除。在设置里删除账号，会立即清除您的车库和登录。如果<a href="/delete-account#zh">用电邮要求</a>，我们会在 30 天内处理。文件在之后两天内清除，无法恢复。您在别人车库里的记录，以及您在那里的司机名字，会留给他们。其他手机上还没发送的更改会留在那部手机上，直到移除 Kete。PostHog 和 RevenueCat 会以账号编号保留使用和购买记录，不含您的名字或电邮。根据 2010 年个人资料保护法令，您也可以要求查看或更正我们保存的资料。</p>
+<h2>保存和删除</h2><p>资料会一直保存，直到您删除。您发给我们的电邮会留在我们的邮箱里，直到您要求我们删除。在设置里删除账号，会立即清除您的车库和登录资料。如果<a href="/delete-account#zh">用电邮要求</a>，我们会在 30 天内处理。文件在之后两天内清除，无法恢复。您在别人车库里的记录，以及您在那里的司机名字，会留给他们。其他手机上还没发送的更改会留在那部手机上，直到移除 Kete。PostHog 和 RevenueCat 会以账号编号保留使用和购买记录，不含您的名字或电邮。根据 2010 年个人资料保护法令，您也可以要求查看或更正我们保存的资料。</p>
 <h2>有疑问</h2><p>请写信到 <a href="${SUPPORT}">support@kete.my</a>。</p></div>`,
   )
 
@@ -168,8 +168,8 @@ export function deletePage(): Response {
 <h2>在应用里</h2><p>打开<b>设置</b>，选<b>账号</b>，再选<b>删除我的账号</b>，会立即删除。</p>
 <h2>不用应用</h2><p>请用您登录的电邮地址写信给我们。我们会在 30 天内删除账号，完成后通知您。如果您用 Apple 登录时隐藏了电邮，请用任何地址写信，并告诉我们那个隐藏的地址。它在 iPhone 的设置里，点您的名字，再选“通过 Apple 登录”。我们会写信到那个地址，确认是您的。</p>
 <a class="btn" href="${mail('删除我的 Kete 账号')}">电邮 ${SUPPORT_EMAIL}</a>
-<h2>会删除什么</h2><p>您的登录、您的车库和里面的一切：车辆、记录、照片和文件。共用车库的人也会失去这些内容，无法恢复。</p>
-<h2>会保留什么</h2><p>您在别人车库里的记录，以及您在那里的司机名字。其他手机上还没发送的更改，直到移除 Kete。以账号编号保存的使用和购买记录，不含您的名字或电邮。</p>
+<h2>会删除什么</h2><p>您的登录资料、车库和里面的一切：车辆、记录、照片和文件。共用车库的人也会失去这些内容，无法恢复。</p>
+<h2>会保留什么</h2><p>您在别人车库里的记录，以及您在那里的司机名字。其他手机上还没发送的更改，会留到那部手机移除 Kete 为止。以账号编号保存的使用和购买记录，不含您的名字或电邮。</p>
 <h2>如果您付费使用 Kete Pro</h2><p>请先在 App Store 或 Google Play 取消。删除账号不会停止商店扣款。</p></div>`,
   )
 }

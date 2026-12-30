@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { tripName } from '@/features/claims/trips'
 import { en } from '@/i18n/en'
 import { shortDate } from '@/lib/dates'
+import { joinList } from '@/lib/phrases'
 
 type Job = keyof typeof en.jobs
 
@@ -86,7 +87,7 @@ export function useWords() {
           return {
             title: e.detail.service_km
               ? t('care.service', { km: formatKm(e.detail.service_km) })
-              : names.slice(0, 2).join(', ') || t('kinds.care'),
+              : joinList(names.slice(0, 2)) || t('kinds.care'),
             detail: e.place_name ?? (e.detail.by === 'me' ? t('log.me') : null),
           }
         }

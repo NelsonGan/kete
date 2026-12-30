@@ -94,12 +94,7 @@ test('the general price alert still shows both prices without personal advice', 
 
 test.each([
   ['en', 'Your quota resets today', 'Your quota resets tomorrow', 'Your quota resets on 1 Jan'],
-  [
-    'ms',
-    'Kuota bermula semula hari ini',
-    'Kuota bermula semula esok',
-    'Kuota bermula semula pada 1 Jan',
-  ],
+  ['ms', 'Kuota baharu hari ini', 'Kuota baharu esok', 'Kuota baharu pada 1 Jan'],
   ['zh', '配额今天重新计算', '配额明天重新计算', '配额1月1日重新计算'],
 ] as const)(
   'the %s quota notice handles today, tomorrow and a date',

@@ -72,7 +72,7 @@ PETROL, EV DAN MOTOSIKAL
 Simpan lebih daripada satu kenderaan, dan kongsi dengan keluarga. Dalam bahasa Inggeris, Melayu dan Cina.
 
 KETE PRO
-Log sendiri, peringatan dan kalkulator adalah percuma. Kete Pro menambah sehingga 1,000 bacaan foto sebulan, lebih banyak kenderaan, perkongsian, lebih banyak widget skrin utama dan eksport. Pilih langganan bulanan atau tahunan, atau bayar sekali sahaja. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
+Log secara manual, peringatan dan kalkulator adalah percuma. Kete Pro menambah sehingga 1,000 bacaan foto sebulan, lebih banyak kenderaan, perkongsian, lebih banyak widget skrin utama dan eksport. Pilih langganan bulanan atau tahunan, atau bayar sekali sahaja. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
 Terma penggunaan: https://kete.my/terms
 Dasar privasi: https://kete.my/privacy
 
@@ -110,16 +110,16 @@ BUDI95 配额
 可以放多辆车，也可以和家人共用。有中文、英文和马来文。
 
 Kete Pro
-自己记录、提醒和计算器免费。Kete Pro 每月最多可读取 1,000 张照片，也可以添加更多车辆、共用车库、使用更多主屏幕小组件和导出。可以按月或按年订阅，或一次付清。订阅会自动续费，直到您在商店账号里取消，最迟在到期前 24 小时。
+自己记录、提醒和计算器免费。Kete Pro 每月最多可读取 1,000 张照片，也可以添加更多车辆、共用车库、使用更多主屏幕小组件和导出。可以按月或按年订阅，或一次付清。订阅会自动续费。如要取消，请最迟在到期前 24 小时到商店账号里取消。
 使用条款：https://kete.my/terms
 隐私政策：https://kete.my/privacy
 
 不是政府应用
 Kete 是独立应用，不代表陆路交通局 (JPJ)、财政部或任何政府机构，与它们无关，也没有获得它们认可。配额和路税数字是估计。官方来源：
-油价: https://data.gov.my/data-catalogue/fuelprice
-BUDI95: https://www.budimadani.gov.my
-路税: https://www.jpj.gov.my
-天气: https://www.met.gov.my`,
+油价：https://data.gov.my/data-catalogue/fuelprice
+BUDI95：https://www.budimadani.gov.my
+路税：https://www.jpj.gov.my
+天气：https://www.met.gov.my`,
     whatsNew: `- 记录打油和电动车充电
 - 路税和保险到期提醒
 - 查看接下来要保养什么

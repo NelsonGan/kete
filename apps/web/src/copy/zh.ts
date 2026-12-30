@@ -125,7 +125,7 @@ export const zh: Copy = {
     list: [
       ['dash', '首页', 'BUDI95 预计余额和到期事项'],
       ['logbook', '记录', '打油、过路费和洗车，新的在前'],
-      ['care', '保养', '哪些零件该保养了'],
+      ['care', '保养', '哪些保养和零件到期了'],
       ['charge', '充电', '金额、kWh 和电量'],
       ['claims', '公务报销', '一个月的里程和过路费'],
       ['papers', '证件夹', '路税、驾照和保险'],
@@ -134,7 +134,7 @@ export const zh: Copy = {
 
   pump: {
     heading: '油价',
-    from: '每公升 RM，{date}起',
+    from: 'RM/公升，{date}起',
     budi95: 'RON95，用 BUDI',
     ron97: 'RON97',
     diesel: '柴油，用 BUDI',

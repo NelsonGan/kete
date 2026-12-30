@@ -70,7 +70,7 @@ The first one to three can show in App Store search results, so they matter most
 
 | # | Screen | English | Malay | Chinese |
 |---|---|---|---|---|
-| 1 | Dash | BUDI95 litres left, estimated | Anggaran baki liter BUDI95 | BUDI95估计剩余公升 |
+| 1 | Dash | BUDI95 litres left, estimated | Anggaran baki liter BUDI95 | BUDI95估计剩余公升数 |
 | 2 | Road tax and insurance | Roadtax and insurance countdown | Baki hari roadtax dan insurans | 路税和保险倒数 |
 | 3 | Log a fill | Log a fill at the pump | Rekod isi minyak di pam | 在油站记录打油 |
 | 4 | EV home | Charging cost for your EV | Kos cas untuk EV anda | 电动车充电费用 |

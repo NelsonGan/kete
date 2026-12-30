@@ -30,6 +30,7 @@ import { sayDistance } from '@/features/map/distance'
 import { sayClock, sayDate, today } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { openLocationSettings, useLocation } from '@/lib/location'
+import { joinPhrases } from '@/lib/phrases'
 import {
   Brand,
   Button,
@@ -240,7 +241,7 @@ export function WhenRow({ at, onChange }: { at: number; onChange: (at: number) =
     <>
       <Row
         start={<Dot icon="clock-fill" />}
-        title={isNow ? t('now') : `${sayDate(dateOf(at))}, ${sayClock(at)}`}
+        title={isNow ? t('now') : joinPhrases(sayDate(dateOf(at)), sayClock(at))}
         detail={t('log.when')}
         chevron
         onPress={() => setOpen(true)}

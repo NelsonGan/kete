@@ -13,8 +13,8 @@ const WORDS = {
     subject: (code: string) => `${code} ialah kod Kete anda`,
     title: 'Kod log masuk anda',
     text: (code: string, minutes: number) =>
-      `Kod log masuk Kete anda ialah ${code}. Sah sekali sahaja, selama ${minutes} minit.`,
-    lasts: (minutes: number) => `Sah sekali sahaja, selama ${minutes} minit.`,
+      `Kod log masuk Kete anda ialah ${code}. Boleh digunakan sekali sahaja, dalam masa ${minutes} minit.`,
+    lasts: (minutes: number) => `Boleh digunakan sekali sahaja, dalam masa ${minutes} minit.`,
     ignore:
       'Jika anda tidak memintanya, abaikan e-mel ini. Tiada sesiapa boleh log masuk tanpa kod ini.',
   },
