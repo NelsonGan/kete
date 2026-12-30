@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { androidReady, stagingDir, uploadAndroidDescriptions } from '../../_lib';
+import { androidBusy, androidReady, uploadAndroidDescriptions, BUSY } from '../../_lib';
 
 interface DescriptionPayload {
   name?: string;
@@ -12,8 +12,7 @@ interface DescriptionPayload {
 }
 
 /**
- * Writes every locale's listing as the Fastlane-shaped files `gplay metadata
- * push` reads, then pushes them in one edit.
+ * Writes every locale's listing in one edit.
  *
  * Release notes are deliberately not written: on Play they belong to a release
  * inside a track, not to the listing, so setting them means naming a track and
@@ -23,13 +22,14 @@ export async function POST(req: NextRequest) {
   const ready = await androidReady();
   if (!ready.ok) return NextResponse.json({ error: ready.why }, { status: 503 });
 
+  if (androidBusy()) return NextResponse.json({ error: BUSY }, { status: 409 });
+
   const { localizations } = await req.json() as {
     localizations: Record<string, DescriptionPayload>;
   };
 
   try {
     const result = await uploadAndroidDescriptions({
-      root: stagingDir('android', 'metadata'),
       localizations,
       log: (line: string) => console.log(`[Android desc] ${line}`),
     });

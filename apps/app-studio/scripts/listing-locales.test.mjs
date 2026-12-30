@@ -15,17 +15,11 @@ const { APP_DESCRIPTIONS, DESCRIPTION_LOCALE_CODES, IOS_EXTRA_LINES } = await im
   `data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`
 );
 
-test('every screenshot language also uploads listing text', () => {
-  for (const [screenshots, metadata] of [
-    [IOS_LOCALE_MAP, IOS_METADATA_LOCALE_MAP],
-    [ANDROID_LOCALE_MAP, ANDROID_METADATA_LOCALE_MAP],
-  ]) {
-    for (const [locale, storeLocales] of Object.entries(screenshots)) {
-      for (const storeLocale of storeLocales) {
-        assert.ok(metadata[locale]?.includes(storeLocale), `${locale} omits ${storeLocale} listing text`);
-      }
-    }
-  }
+test('each language goes to the store languages it is written in', () => {
+  assert.deepEqual(IOS_LOCALE_MAP, { en: ['en-GB'], ms: ['ms'], zh: ['zh-Hans'] });
+  assert.deepEqual(ANDROID_LOCALE_MAP, { en: ['en-US'], ms: ['ms'], zh: ['zh-CN'] });
+  assert.deepEqual(IOS_METADATA_LOCALE_MAP, IOS_LOCALE_MAP);
+  assert.deepEqual(ANDROID_METADATA_LOCALE_MAP, ANDROID_LOCALE_MAP);
 });
 
 test('every language has a description and a release note that can be sent', () => {

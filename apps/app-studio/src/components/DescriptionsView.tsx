@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { APP_DESCRIPTIONS, DESCRIPTION_LOCALE_CODES, IOS_EXTRA_LINES } from '../data/appDescriptions';
 import { LOCALE_META } from '../scenes/locales';
 import {
@@ -21,6 +21,7 @@ interface StoreMetadata {
    * has none of its own in `PLAY_SHORT_DESCRIPTIONS`.
    */
   subtitle: string;
+  shortDescription: string;
   privacyPolicyUrl: string;
   privacyPolicyText: string;
   keywords: string;
@@ -69,6 +70,7 @@ function buildDefaults(): Record<string, StoreMetadata> {
     return [locale, {
       name: NAMES[locale] ?? NAMES.en,
       subtitle: SUBTITLES[locale] ?? SUBTITLES.en,
+      shortDescription: PLAY_SHORT_DESCRIPTIONS[locale] ?? PLAY_SHORT_DESCRIPTIONS.en,
       privacyPolicyUrl: PRIVACY_POLICY_URL,
       privacyPolicyText: getPrivacyPolicyText(description),
       keywords: KEYWORDS[locale] ?? KEYWORDS.en,
@@ -102,22 +104,25 @@ export function DescriptionsView() {
   const [metadata, setMetadata] = useState<Record<string, StoreMetadata>>(DEFAULTS);
 
   /**
-   * Play needs a track before it can take a release note, so the tracks that
-   * have a release are loaded up front and the first is preselected.
+   * Play needs a track before it can take a release note. Loading them opens an edit, which
+   * would end an upload running elsewhere, so it waits to be asked.
    */
   const [tracks, setTracks] = useState<PlayTrack[]>([]);
   const [track, setTrack] = useState<string>('');
 
-  useEffect(() => {
-    fetch('/api/upload/android/whats-new')
-      .then(r => r.json())
-      .then((body) => {
-        const list: PlayTrack[] = body.tracks ?? [];
-        setTracks(list);
-        setTrack(prev => prev || list[0]?.track || '');
-      })
-      .catch(() => {});
-  }, []);
+  const loadTracks = async () => {
+    try {
+      const res = await fetch('/api/upload/android/whats-new');
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? res.statusText);
+      const list: PlayTrack[] = body.tracks ?? [];
+      setTracks(list);
+      setTrack(list[0]?.track ?? '');
+      if (!list.length) setLog([{ text: 'No Play track has a release to write notes on.', type: 'error' }]);
+    } catch (err) {
+      setLog([{ text: err instanceof Error ? err.message : String(err), type: 'error' }]);
+    }
+  };
 
   const addLog = (text: string, type: LogType = 'info') =>
     setLog(prev => [...prev, { text, type }]);
@@ -206,8 +211,7 @@ export function DescriptionsView() {
         description: platform === 'ios' ? iosDescription(locale) : APP_DESCRIPTIONS[locale].description,
         name: m.name,
         subtitle: m.subtitle,
-        ...(platform === 'android' && PLAY_SHORT_DESCRIPTIONS[locale]
-          ? { shortDescription: PLAY_SHORT_DESCRIPTIONS[locale] } : {}),
+        ...(platform === 'android' ? { shortDescription: m.shortDescription } : {}),
         ...storeLocaleOverrides(platform, locale),
         ...(platform === 'ios' ? {
           privacyPolicyUrl: m.privacyPolicyUrl,
@@ -259,6 +263,12 @@ export function DescriptionsView() {
               What&apos;s New only
             </span>
             {/* On Play a release note belongs to a release, so pick its track. */}
+            {!tracks.length && (
+              <button onClick={loadTracks} disabled={busy}
+                className="h-8 px-3 rounded-lg text-[11px] font-medium cursor-pointer border border-white/[0.08] text-white/60 hover:text-white disabled:opacity-40">
+                Load Play tracks
+              </button>
+            )}
             {tracks.length > 0 && (
               <select
                 value={track}
@@ -282,7 +292,7 @@ export function DescriptionsView() {
                 onClick={() => handleUploadWhatsNew(p)}
                 disabled={busy || (p === 'android' && !track)}
                 title={p === 'android' && !track
-                  ? 'No Play track has a release to write notes on'
+                  ? 'Load the Play tracks first'
                   : undefined}
                 className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[12px] font-semibold
                   transition-all cursor-pointer border border-[#FFCB05]/25
@@ -399,12 +409,22 @@ export function DescriptionsView() {
 
                       <label className="flex flex-col gap-1.5">
                         <span className="flex items-center justify-between">
-                          <span className={labelClass}>Subtitle / short description</span>
+                          <span className={labelClass}>App Store subtitle</span>
                           <span className={`text-[10px] ${m.subtitle.length > 30 ? 'text-red-400' : 'text-white/25'}`}>
                             {m.subtitle.length}/30
                           </span>
                         </span>
                         <input value={m.subtitle} onChange={e => updateField(locale, 'subtitle', e.target.value)} className={inputClass} />
+                      </label>
+
+                      <label className="flex flex-col gap-1.5">
+                        <span className="flex items-center justify-between">
+                          <span className={labelClass}>Play short description</span>
+                          <span className={`text-[10px] ${m.shortDescription.length > 80 ? 'text-red-400' : 'text-white/25'}`}>
+                            {m.shortDescription.length}/80
+                          </span>
+                        </span>
+                        <input value={m.shortDescription} onChange={e => updateField(locale, 'shortDescription', e.target.value)} className={inputClass} />
                       </label>
 
                       <label className="flex flex-col gap-1.5">

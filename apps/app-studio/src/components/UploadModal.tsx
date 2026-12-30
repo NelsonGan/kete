@@ -6,7 +6,7 @@ import type { DeviceType } from '../utils/export';
 import { shouldCommitAndroidEdit } from '../utils/uploadPolicy.mjs';
 import {
   checkServer, captureCurrentView,
-  uploadIOSLocale, startAndroidSession, uploadAndroidLocale, commitAndroidSession,
+  uploadIOSLocale, startAndroidSession, uploadAndroidLocale, commitAndroidSession, discardAndroidSession,
   appIconSize, startAndroidIconSession, uploadAndroidIcon, PLAY_ICON_SIZE, APP_ICON_URL,
 } from '../utils/upload';
 import type { ServerStatus, UploadDevice } from '../utils/upload';
@@ -158,12 +158,14 @@ export function UploadModal({
 
       addLog('Committing Play Store edit…', 'dim');
       await commitAndroidSession(sessionId);
+      sessionId = undefined;
       addLog(`Edit committed — the icon is on all ${successCount} Play listings`, 'success');
       setDone(true);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       addLog(`Error: ${msg}`, 'error');
     } finally {
+      if (sessionId) await discardAndroidSession(sessionId);
       setRunning(false);
     }
   }, [addLog]);
@@ -268,6 +270,9 @@ export function UploadModal({
           continue;
         }
 
+        // Cancelled while it was drawing: an upload replaces the whole gallery, so do not start.
+        if (abortRef.current) { addLog('Cancelled.', 'dim'); break; }
+
         addLog(`[${loc}] Captured ${screenshots.length} screenshots`, 'dim', true);
         startUpload(loc, screenshots);
 
@@ -281,7 +286,8 @@ export function UploadModal({
       if (androidSessionId && shouldCommitAndroidEdit(abortRef.current, failureCount, successCount)) {
         addLog('Committing Play Store edit…', 'dim');
         await commitAndroidSession(androidSessionId);
-        addLog('Edit committed, changes are live in Play Console', 'success', true);
+        androidSessionId = undefined;
+        addLog('Saved in Play Console, not sent for review', 'success', true);
       } else if (androidSessionId) {
         addLog('The edit was not committed. Store listings are unchanged.', 'error');
       }
@@ -296,6 +302,8 @@ export function UploadModal({
       const msg = err instanceof Error ? err.message : String(err);
       addLog(`Error: ${msg}`, 'error');
     } finally {
+      await Promise.allSettled([...activeUploads]);
+      if (androidSessionId) await discardAndroidSession(androidSessionId);
       flushSync(() => setLocale(originalLocale));
       setRunning(false);
     }

@@ -188,6 +188,15 @@ export async function uploadAndroidLocale(
   return requireSuccessfulUpload(await res.json());
 }
 
+/** Throw away a run that failed or was cancelled, so the next one can open its own edit. */
+export async function discardAndroidSession(sessionId: string): Promise<void> {
+  await fetch('/api/upload/android/commit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sessionId, discard: true }),
+  }).catch(() => {});
+}
+
 export async function commitAndroidSession(sessionId: string): Promise<void> {
   const res = await fetch('/api/upload/android/commit', {
     method: 'POST',

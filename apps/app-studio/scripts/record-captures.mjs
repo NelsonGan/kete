@@ -11,6 +11,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { LOCALES, SCREENS, SETS } from './captures.mjs';
 
 const wanted = process.argv.slice(2);
+const unknown = wanted.filter((folder) => !SETS.some((s) => s.folder === folder));
+if (unknown.length) {
+  console.error(`No such set: ${unknown.join(', ')}. Use ${SETS.map((s) => s.folder).join(', ')}.`);
+  process.exit(1);
+}
 const appCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 for (const set of SETS.filter((s) => !wanted.length || wanted.includes(s.folder))) {
   const root = new URL(`../public/assets/${set.folder}/`, import.meta.url);

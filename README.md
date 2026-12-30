@@ -339,7 +339,8 @@ deploys it, so a change to it alone sends drivers nothing. Paths below are insid
 - Uploading needs `asc` and `gplay` signed in, `ffmpeg` for the Search video, and an
   `.env.local` copied from `.env.example`. The store identifiers stay in that file.
 - An upload changes a live listing or the version under review. Do a `--dry-run` first.
-  Nothing in it submits for review.
+  Nothing in it submits for review: once Kete is out on Play's production track, an upload
+  that Play will not hold back stops with an error.
 
 Why each word is in the listing is in [the listing guide](docs/seo-aso-guide.md).
 

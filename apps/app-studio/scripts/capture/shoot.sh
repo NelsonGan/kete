@@ -18,7 +18,7 @@ snap() {
     awk 'match($0, /"[^"]*"/) { last = substr($0, RSTART, RLENGTH) } { sub(/\[same label as parent\]/, last); print }'
 }
 ref() { snap | grep -E "$1" | grep -o '@e[0-9]*' | ${2:-head} -1; }
-go() { q $AD open com.nelsongan.kete "kete://$1"; sleep 2.4; }
+go() { q $AD open com.nelsongan.kete "kete://$1" || { echo "FAILED to open $1"; exit 1; }; sleep 2.4; }
 
 # To the internal disk first: simctl hangs when it writes to an external one.
 TMP=$(mktemp -d); trap 'rm -rf $TMP' EXIT

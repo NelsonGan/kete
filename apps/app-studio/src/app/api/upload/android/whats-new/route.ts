@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { androidReady, androidTracks, uploadAndroidReleaseNotes } from '../../_lib';
+import { androidBusy, androidReady, androidTracks, BUSY, uploadAndroidReleaseNotes } from '../../_lib';
 
 /**
  * Which tracks the release note could go on.
@@ -10,6 +10,7 @@ import { androidReady, androidTracks, uploadAndroidReleaseNotes } from '../../_l
 export async function GET() {
   const ready = await androidReady();
   if (!ready.ok) return NextResponse.json({ error: ready.why }, { status: 503 });
+  if (androidBusy()) return NextResponse.json({ error: BUSY }, { status: 409 });
 
   try {
     return NextResponse.json({ tracks: await androidTracks() });
@@ -23,6 +24,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const ready = await androidReady();
   if (!ready.ok) return NextResponse.json({ error: ready.why }, { status: 503 });
+  if (androidBusy()) return NextResponse.json({ error: BUSY }, { status: 409 });
 
   const { localizations, track } = await req.json() as {
     localizations: Record<string, { whatsNew?: string }>;

@@ -4,13 +4,19 @@ import { androidSessions, androidEditCommit, androidEditDelete } from '../../_li
 /**
  * Commits the edit, which is what makes everything uploaded during the session
  * show up in Play Console as a draft. A failed commit discards the edit rather
- * than leaving it open.
+ * than leaving it open, and so does `discard`, for a run that failed or was cancelled.
  */
 export async function POST(req: NextRequest) {
-  const { sessionId } = await req.json() as { sessionId: string };
+  const { sessionId, discard } = await req.json() as { sessionId: string; discard?: boolean };
 
   const session = androidSessions.get(sessionId);
   if (!session) return NextResponse.json({ error: 'No such edit session.' }, { status: 410 });
+
+  if (discard) {
+    androidSessions.delete(sessionId);
+    await androidEditDelete(session.editId);
+    return NextResponse.json({ ok: true, discarded: true });
+  }
 
   try {
     await androidEditCommit(session.editId);

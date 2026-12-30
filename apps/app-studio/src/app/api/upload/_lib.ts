@@ -46,6 +46,7 @@ export function stagingDir(...parts: string[]): string {
 export interface AndroidSession {
   editId: string;
   device: string;
+  openedAt: number;
 }
 
 declare global { var __androidSessions: Map<string, AndroidSession> | undefined; }
@@ -56,6 +57,14 @@ export const androidSessions: Map<string, AndroidSession> =
 if (!globalThis.__androidSessions) {
   globalThis.__androidSessions = androidSessions;
 }
+
+/**
+ * Play keeps one edit for an app, and opening another kills the first. A session whose tab
+ * was closed stops counting after 20 minutes.
+ */
+export const androidBusy = () =>
+  [...androidSessions.values()].some((s) => Date.now() - s.openedAt < 20 * 60_000);
+export const BUSY = 'Another Play upload is running. Wait for it to finish.';
 
 /**
  * A screenshot upload's JSON body, or null when it is not JSON or arrived cut

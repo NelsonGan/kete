@@ -398,8 +398,42 @@ export async function androidEditCreate() {
 
 export async function androidEditCommit(editId) {
   const pkg = process.env.ANDROID_PACKAGE_NAME;
-  const res = await run('gplay', ['edits', 'commit', '--package', pkg, '--edit', editId]);
+  const commit = ['edits', 'commit', '--package', pkg, '--edit', editId];
+  const held = await run('gplay', [...commit, '--changes-not-sent-for-review']);
+  if (held.ok) return;
+  // Play refuses to hold changes back when it would not have sent them itself, which is so
+  // before the first release. After that a plain commit is a submission, so stop instead.
+  if (!/changesNotSentForReview/i.test(`${held.stderr}${held.stdout}`)) {
+    throw new Error(`gplay edits commit failed: ${briefError(held)}`);
+  }
+  const tracks = await runJson('gplay', ['tracks', 'list', '--package', pkg, '--edit', editId]);
+  if (!commitCannotSubmit(tracks.json?.tracks)) {
+    throw new Error('Play will not hold these changes back, and committing them would send them for review. Turn on managed publishing in Play Console first.');
+  }
+  const res = await run('gplay', commit);
   if (!res.ok) throw new Error(`gplay edits commit failed: ${briefError(res)}`);
+}
+
+/** Whether nothing has gone out on production, so a commit only saves. Unknown is a no. */
+export function commitCannotSubmit(tracks) {
+  if (!Array.isArray(tracks)) return false;
+  const production = tracks.find(t => t.track === 'production');
+  return !(production?.releases ?? []).some(r => r.status !== 'draft');
+}
+
+/** Empty a gallery. A failure stops the run: old images left in would be shown beside the new. */
+async function clearAndroidImages({ pkg, editId, playLocale, imageType }) {
+  const res = await run('gplay', [
+    'images', 'delete-all', '--package', pkg, '--edit', editId,
+    '--locale', playLocale, '--type', imageType, '--confirm',
+  ]);
+  if (!res.ok) throw new Error(`could not clear ${imageType}: ${briefError(res)}`);
+}
+
+/** The notes already on a release, with only the languages being sent replaced. */
+export function mergeReleaseNotes(existing, sent) {
+  const languages = new Set(sent.map(n => n.language));
+  return [...(existing ?? []).filter(n => !languages.has(n.language)), ...sent];
 }
 
 /** Discard an edit. Nothing an uncommitted edit contains ever reached the store. */
@@ -440,11 +474,7 @@ export async function uploadAndroidLocale({ device, locale, dir, editId, log = (
       // rather than appends, and the cap applies per gallery rather than
       // across them.
       for (const imageType of imageTypes) {
-        // A locale with no listing yet has nothing to clear, and says so.
-        await run('gplay', [
-          'images', 'delete-all', '--package', pkg, '--edit', editId,
-          '--locale', playLocale, '--type', imageType, '--confirm',
-        ]);
+        await clearAndroidImages({ pkg, editId, playLocale, imageType });
 
         for (const filename of send) {
           const res = await run('gplay', [
@@ -515,10 +545,7 @@ export async function uploadAndroidIcon({ playLocale, file, editId }) {
   const pkg = process.env.ANDROID_PACKAGE_NAME;
   const [imageType] = ANDROID_IMAGE_TYPES.icon;
 
-  await run('gplay', [
-    'images', 'delete-all', '--package', pkg, '--edit', editId,
-    '--locale', playLocale, '--type', imageType, '--confirm',
-  ]);
+  await clearAndroidImages({ pkg, editId, playLocale, imageType });
 
   const res = await run('gplay', [
     'images', 'upload', '--package', pkg, '--edit', editId,
@@ -595,7 +622,7 @@ export async function uploadAndroidReleaseNotes({ track, localizations, dryRun =
       return { updated: [], byLocale: {}, errors: [`track "${track}" has no release to write notes on`] };
     }
 
-    const patched = releases.map(r => ({ ...r, releaseNotes }));
+    const patched = releases.map(r => ({ ...r, releaseNotes: mergeReleaseNotes(r.releaseNotes, releaseNotes) }));
     log(`${track}: ${releases.length} release(s), ${releaseNotes.length} locales`);
 
     const res = await run('gplay', [
@@ -620,50 +647,43 @@ export async function uploadAndroidReleaseNotes({ track, localizations, dryRun =
 }
 
 /**
- * Write listing text for every locale as the Fastlane-shaped files `gplay`
- * reads, then push them. `gplay metadata push` opens its own edit and commits
- * it, so this does not share the screenshot edit — a listing and its images
- * are independent writes on Play.
+ * Write the listing text of every language in one edit, so all of it lands or none does.
+ * The edit is ours rather than `gplay metadata push`'s, which commits by itself and cannot
+ * hold the changes back from review.
  *
  * @param {Record<string, {name?: string, subtitle?: string, shortDescription?: string, description?: string, storeLocales?: Record<string, object>}>} localizations
  */
-export async function uploadAndroidDescriptions({ root, localizations, dryRun = false, log = () => {} }) {
+export async function uploadAndroidDescriptions({ localizations, dryRun = false, log = () => {} }) {
   const pkg = process.env.ANDROID_PACKAGE_NAME;
-
-  fs.rmSync(root, { recursive: true, force: true });
-  const written = [];
+  const updated = [];
   /** @type {Record<string, string[]>} */
   const byLocale = {};
 
-  for (const [ourLocale, languageCopy] of Object.entries(localizations)) {
-    for (const playLocale of ANDROID_METADATA_LOCALE_MAP[ourLocale] ?? []) {
-      const copy = copyForStoreLocale(languageCopy, playLocale);
-      const shortDescription = copy.shortDescription ?? copy.subtitle;
-      const dir = path.join(root, playLocale);
-      fs.mkdirSync(dir, { recursive: true });
-      if (copy.name)        fs.writeFileSync(path.join(dir, 'title.txt'), copy.name);
-      if (shortDescription) fs.writeFileSync(path.join(dir, 'short_description.txt'), shortDescription);
-      if (copy.description) fs.writeFileSync(path.join(dir, 'full_description.txt'), copy.description);
-      written.push(playLocale);
-      (byLocale[ourLocale] ??= []).push(playLocale);
+  const editId = await androidEditCreate();
+  let committed = false;
+  try {
+    for (const [ourLocale, languageCopy] of Object.entries(localizations)) {
+      for (const playLocale of ANDROID_METADATA_LOCALE_MAP[ourLocale] ?? []) {
+        const copy = copyForStoreLocale(languageCopy, playLocale);
+        const shortDescription = copy.shortDescription ?? copy.subtitle;
+        const res = await run('gplay', [
+          'listings', 'patch', '--package', pkg, '--edit', editId, '--locale', playLocale,
+          ...(copy.name ? ['--title', copy.name] : []),
+          ...(shortDescription ? ['--short-description', shortDescription] : []),
+          ...(copy.description ? ['--full-description', copy.description] : []),
+        ]);
+        if (!res.ok) return { updated: [], byLocale: {}, errors: [`${playLocale}: ${briefError(res)}`] };
+        log(`${playLocale} written`);
+        updated.push(playLocale);
+        (byLocale[ourLocale] ??= []).push(playLocale);
+      }
     }
+    if (updated.length && !dryRun) {
+      await androidEditCommit(editId);
+      committed = true;
+    }
+    return { updated, byLocale, errors: [] };
+  } finally {
+    if (!committed) await androidEditDelete(editId);
   }
-
-  if (!written.length) return { updated: [], byLocale: {}, errors: [] };
-  log(`Pushing ${written.length} listings`);
-
-  // One edit, opened and committed by gplay itself, so either every listing
-  // lands or none does.
-  const res = await run('gplay', [
-    'metadata', 'push', '--package', pkg, '--dir', root,
-    ...(dryRun ? ['--dry-run'] : ['--confirm']),
-  ]);
-  if (!res.ok) return { updated: [], byLocale: {}, errors: [briefError(res)] };
-
-  return { updated: written, byLocale, errors: [] };
 }
-
-export {
-  IOS_LOCALE_MAP, ANDROID_LOCALE_MAP, IOS_DEVICE_TYPE, ANDROID_IMAGE_TYPES,
-  ANDROID_ICON_FILE,
-};

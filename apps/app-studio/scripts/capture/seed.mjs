@@ -25,8 +25,9 @@ const pull = await (await fetch(`${api}/v1/sync`, { headers: { authorization: `B
 if (pull.rows.vehicle.length) { console.log('already has vehicles, nothing done'); process.exit(0) }
 const g = pull.garages[0].id, person = pull.rows.person[0]
 const DAY = 86_400_000, now = Date.now()
-const ago = (d, h = 10) => { const t = new Date(now - d * DAY); t.setUTCHours(h - 8, 20, 0, 0); return Math.min(t.getTime(), now - 60_000) }
 const date = (d) => new Date(now + d * DAY + 8 * 3_600_000).toISOString().slice(0, 10)
+// The hour is Malaysian, and so is the day it is counted from.
+const ago = (d, h = 10) => Math.min(Date.parse(`${date(-d)}T${String(h).padStart(2, '0')}:20:00+08:00`), now - 60_000)
 const ops = []
 const put = (table, row) => { const v = validateRow(table, row); if (!v.ok) throw new Error(`${table}.${v.field}`); ops.push({ op: newId(), table, baseRev: 0, put: v.row }) }
 ops.push({ op: newId(), table: 'person', baseRev: person.rev, put: { ...person, name: 'Aina', budi: true }, fields: ['name', 'budi'] })

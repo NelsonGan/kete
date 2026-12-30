@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
-import { briefError, opaqueCopy } from '../src/data/storeUpload.mjs';
+import { briefError, commitCannotSubmit, mergeReleaseNotes, opaqueCopy } from '../src/data/storeUpload.mjs';
 import { shouldCommitAndroidEdit, requireSuccessfulUpload } from '../src/utils/uploadPolicy.mjs';
 
 test('only a complete successful upload commits the store edit', () => {
@@ -36,4 +36,18 @@ test('a store gets a copy with no alpha channel and the same picture', async (t)
 
 test('a store error is the reason, not the note printed before it', () => {
   assert.equal(briefError({ stderr: 'Note: stored elsewhere\nError: 1 problem:\n  alpha channel', code: 1 }), 'Error: 1 problem: alpha channel');
+});
+
+test('a Play commit that could go to review is never made plainly', () => {
+  const production = (status) => [{ track: 'production', releases: [{ status }] }];
+  assert.equal(commitCannotSubmit(undefined), false);
+  assert.equal(commitCannotSubmit(production('completed')), false);
+  assert.equal(commitCannotSubmit(production('inProgress')), false);
+  assert.equal(commitCannotSubmit(production('draft')), true);
+  assert.equal(commitCannotSubmit([{ track: 'internal', releases: [{ status: 'completed' }] }]), true);
+});
+
+test('sending one release note keeps the others', () => {
+  const kept = { language: 'ms', text: 'lama' };
+  assert.deepEqual(mergeReleaseNotes([kept, { language: 'en-US', text: 'old' }], [{ language: 'en-US', text: 'new' }]), [kept, { language: 'en-US', text: 'new' }]);
 });

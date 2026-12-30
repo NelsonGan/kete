@@ -3,7 +3,7 @@
  * upload-android.mjs
  * Uploads exported screenshots to Google Play via the `gplay` CLI.
  *
- *   node scripts/upload-android.mjs --dir ./kete-screenshots-all [--device android|tablet|feature] [--dry-run]
+ *   node scripts/upload-android.mjs --dir ./kete-android-all [--device android|tablet|feature] [--dry-run]
  *   node scripts/upload-android.mjs --device icon [--file <png>] [--dry-run]
  *
  * `--dir` holds one folder per locale, which is what "Export All Locales"
@@ -25,7 +25,7 @@ import path from 'path';
 import {
   androidReady, androidEditCreate, androidEditCommit, androidEditDelete,
   uploadAndroidLocale, uploadAndroidIcon, androidListingLocales, androidIconPath,
-  ANDROID_LOCALE_MAP,
+  ANDROID_LOCALE_MAP, ANDROID_IMAGE_TYPES,
 } from '../src/data/storeUpload.mjs';
 
 // Next reads .env.local on its own; a plain node script has to be told. The
@@ -36,8 +36,12 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 const args = process.argv.slice(2);
 const getArg = (flag, fallback) => { const i = args.indexOf(flag); return i !== -1 ? args[i + 1] : fallback; };
 
-const screenshotsDir = getArg('--dir', './kete-screenshots-all');
-const device = getArg('--device', 'phone');
+const device = getArg('--device', 'android');
+if (!Object.hasOwn(ANDROID_IMAGE_TYPES, device)) {
+  console.error(`--device is one of ${Object.keys(ANDROID_IMAGE_TYPES).join(', ')}`);
+  process.exit(1);
+}
+const screenshotsDir = getArg('--dir', `./kete-${device === 'tablet' ? 'ipad' : device}-all`);
 /**
  * `gplay images` has no dry run of its own, so this rehearses the real thing:
  * the images really are uploaded, into an edit that is then discarded. An
@@ -84,10 +88,10 @@ try {
   } else {
   for (const ourLocale of Object.keys(ANDROID_LOCALE_MAP)) {
     const dir = path.join(screenshotsDir, ourLocale);
-    if (!fs.existsSync(dir)) { console.log(`⚠  No folder for "${ourLocale}", skipping`); continue; }
+    if (!fs.existsSync(dir)) { failures++; console.log(`   ✗ No folder for "${ourLocale}"`); continue; }
 
     const pngs = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.png'));
-    if (!pngs.length) { console.log(`⚠  Empty folder for "${ourLocale}", skipping`); continue; }
+    if (!pngs.length) { failures++; console.log(`   ✗ Empty folder for "${ourLocale}"`); continue; }
 
     console.log(`📂 ${ourLocale}  (${pngs.length} screenshots)`);
 

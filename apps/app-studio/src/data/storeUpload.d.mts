@@ -152,7 +152,6 @@ export declare function uploadAndroidReleaseNotes(args: {
 }): Promise<AndroidDescriptionResult>;
 
 export declare function uploadAndroidDescriptions(args: {
-  root: string;
   localizations: Record<string, AndroidDescriptionCopy>;
   dryRun?: boolean;
   log?: Logger;

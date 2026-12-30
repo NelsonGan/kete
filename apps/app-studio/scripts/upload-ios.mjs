@@ -31,8 +31,8 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 const args = process.argv.slice(2);
 const getArg = (flag, fallback) => { const i = args.indexOf(flag); return i !== -1 ? args[i + 1] : fallback; };
 
-const screenshotsDir = getArg('--dir', './kete-screenshots-all');
 const device = getArg('--device', 'phone');
+const screenshotsDir = getArg('--dir', `./kete-${device === 'phone' ? 'screenshots' : device}-all`);
 const dryRun = args.includes('--dry-run');
 
 const ready = await iosReady();
@@ -49,10 +49,10 @@ let failures = 0;
 
 for (const ourLocale of Object.keys(IOS_LOCALE_MAP)) {
   const dir = path.join(screenshotsDir, ourLocale);
-  if (!fs.existsSync(dir)) { console.log(`⚠  No folder for "${ourLocale}", skipping`); continue; }
+  if (!fs.existsSync(dir)) { failures++; console.log(`   ✗ No folder for "${ourLocale}"`); continue; }
 
   const pngs = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.png'));
-  if (!pngs.length) { console.log(`⚠  Empty folder for "${ourLocale}", skipping`); continue; }
+  if (!pngs.length) { failures++; console.log(`   ✗ Empty folder for "${ourLocale}"`); continue; }
 
   console.log(`📂 ${ourLocale}  (${pngs.length} screenshots)`);
 
