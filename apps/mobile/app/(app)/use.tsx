@@ -93,7 +93,7 @@ function Chart({
   const known = months.flatMap((m) => (m.value === null ? [] : [m.value]))
   const latest = months.findLast((m) => m.value !== null)?.value ?? 0
   const verdict =
-    known.length < 3
+    about || known.length < 3
       ? null
       : latest >= Math.max(...known)
         ? 'best'

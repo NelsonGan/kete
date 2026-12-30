@@ -45,17 +45,18 @@ export function TankGauge({
     now.current = next
     onChange(next)
   }
-  const at = (x: number) => keep(Math.round((x / width) * PARTS))
+  const at = (x: number) => Math.round((x / width) * PARTS)
   const pan = Gesture.Pan()
     .runOnJS(true)
     .activeOffsetX([-3, 3])
     .failOffsetY([-14, 14])
-    .onUpdate((event) => set(at(event.x)))
+    .onUpdate((event) => set(keep(at(event.x))))
   const tap = Gesture.Tap()
     .runOnJS(true)
     .onEnd((event) => {
-      const next = at(event.x)
-      if (next !== now.current) return set(next)
+      const mark = at(event.x)
+      // Only the lit mark itself. Lower than there can be is not asking to clear it.
+      if (mark !== now.current) return set(keep(mark))
       haptic.tick()
       onChange(null)
     })
