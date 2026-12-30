@@ -75,7 +75,13 @@ export function StudioCard() {
           <Text variant="support" color={ink2}>
             {t('settings.studio.about')}
           </Text>
-          <Text variant="support" color={ink} style={{ textDecorationLine: 'underline' }}>
+          <Text
+            variant="support"
+            color={ink}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ textDecorationLine: 'underline' }}
+          >
             hellotinkers.com
           </Text>
         </View>

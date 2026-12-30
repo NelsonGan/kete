@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import worker, { type Env, languageOf, liveRates } from '../src/worker.ts'
+import { languageOf } from '../../cloudflare/workers/language.ts'
+import worker, { type Env, liveRates } from '../src/worker.ts'
 
 const week = (date: string) => ({
   date,

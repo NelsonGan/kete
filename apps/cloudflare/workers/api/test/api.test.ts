@@ -468,6 +468,8 @@ test('rates and prices are public and cached; pages say what they must', async (
       ['en-GB,ms;q=0.8', 'en'],
       ['ms-MY,en;q=0.8', 'ms'],
       ['zh-Hans-MY', 'zh'],
+      ['ms;q=0.5,en;q=0.9', 'en'],
+      ['id-ID,ms-MY;q=0.9', 'ms'],
     ] as const) {
       const led = documentPage(name, asked)
       assert.equal(led.status, 302)

@@ -1,4 +1,5 @@
 import { SUPPORT_EMAIL } from '@kete/shared'
+import { languageOf } from '../../language.ts'
 import { BRAND, FONT, iconSvg } from './brand.ts'
 import type { Env } from './env.ts'
 import { isInviteCode } from './garages.ts'
@@ -79,12 +80,13 @@ export function joinPage(code: string): Response {
 
 /**
  * The documents are pages of kete.my. Older builds of the app still ask for them here, and
- * are sent to the first language of the phone's.
+ * are sent on in the phone's language, as the website does.
  */
-export function documentPage(name: string, languages: string | null): Response {
-  const language = /^\s*(ms|zh)\b/i.exec(languages ?? '')?.[1]?.toLowerCase() ?? 'en'
-  return new Response(null, {
+export const documentPage = (name: string, languages: string | null) =>
+  new Response(null, {
     status: 302,
-    headers: { location: `https://kete.my/${language}/${name}/`, 'cache-control': 'no-store' },
+    headers: {
+      location: `https://kete.my/${languageOf(languages)}/${name}/`,
+      'cache-control': 'no-store',
+    },
   })
-}
