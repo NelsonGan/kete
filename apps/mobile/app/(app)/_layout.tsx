@@ -11,7 +11,7 @@ import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useFirstPaywall } from '@/features/setup/useFirstPaywall'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
-import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
+import { useWidgets } from '@/features/widgets/useWidgets'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
 import { onJoin, takeJoin } from '@/lib/pending-join'
@@ -53,7 +53,7 @@ function Behind({ userId }: { userId: string }) {
   useKeepCurrent()
   useReminderPlan()
   useSharedIn()
-  useWidgetSnapshot()
+  useWidgets()
   useDailyActive()
   useWaitingPurchase(userId)
   useEffect(() => sweepStaged(), [])

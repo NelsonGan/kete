@@ -18,4 +18,70 @@
     android:layout_height="match_parent"
     android:importantForAccessibility="no"
     android:scaleType="fitCenter" />
+
+  <!--
+    The system's own countdown, since a picture cannot count. `Widgets.kt` puts it in place.
+    In the system's type: a launcher does not load a font for a widget.
+  -->
+  <Chronometer
+    android:id="@+id/kete_widget_clock"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|start"
+    android:fontFamily="sans-serif"
+    android:importantForAccessibility="no"
+    android:includeFontPadding="false"
+    android:textStyle="bold"
+    android:visibility="gone" />
+
+  <!-- Quick log: a tap for each of its four buttons, over the lower 55 parts of the picture. -->
+  <LinearLayout
+    android:id="@+id/kete_widget_buttons"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:visibility="gone"
+    android:weightSum="100">
+
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="45" />
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="55"
+      android:orientation="horizontal"
+      android:paddingHorizontal="10dp">
+
+      <FrameLayout
+        android:id="@+id/kete_widget_button_1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?android:attr/selectableItemBackground" />
+
+      <FrameLayout
+        android:id="@+id/kete_widget_button_2"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?android:attr/selectableItemBackground" />
+
+      <FrameLayout
+        android:id="@+id/kete_widget_button_3"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?android:attr/selectableItemBackground" />
+
+      <FrameLayout
+        android:id="@+id/kete_widget_button_4"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?android:attr/selectableItemBackground" />
+    </LinearLayout>
+  </LinearLayout>
 </FrameLayout>

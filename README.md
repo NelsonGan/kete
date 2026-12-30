@@ -214,21 +214,34 @@ maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces an
 
 ### Widgets
 
-The dial, what is next, and the month so far, on both home screens and on the iOS
-lock screen. A widget cannot work anything out or translate, so the app leaves it a
-finished week ahead (`packages/shared/src/widget.ts`) a few seconds after anything
-changes. The native half is `apps/mobile/modules/kete-widgets` and
-`apps/mobile/widgets`. A new Swift file needs `expo prebuild --clean`.
+Nine for the home screen on both phones, and six of them for the iOS lock screen too.
+`WIDGETS` in `packages/shared/src/widget-prefs.ts` lists them. The dial and what is next
+are free, and the rest come with Pro: a locked one shows the vehicle under a cover.
+
+- A widget cannot work anything out, translate or draw in 3D. So the app leaves it a
+  finished week ahead (`packages/shared/src/widget.ts`), with its colours, icons and
+  choices (`src/features/widgets/document.ts`) and each vehicle as pictures
+  (`pictures.ts`), a few seconds after anything changes, or as the app is left.
+- Settings, Widgets has a page for each one: its colour, its vehicle, what it shows, and
+  for the vehicle the side it is turned to. The choices stay on this phone.
+- **What a page previews is the widget.** The app compiles the same drawings as the home
+  screen, `modules/kete-widgets/ios/drawing` in SwiftUI and `WidgetDrawing.kt` on a canvas,
+  and shows a picture made by them. A change to one is a change to both.
+- `widgets/ios` holds only what the extension needs: the gallery's names and the timelines.
+  A new Swift file needs `expo prebuild --clean`.
+- The pictures in Android's gallery (`res/drawable*/kete_widget_*_preview`) have no words,
+  because a picture cannot be translated.
 
 ### Free and Pro
 
 Logging by hand, reminders and every calculator are free. Pro adds unlimited photo
-logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, and exports.
-The allowances are `FREE` and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
-only explains them. Prices are set in the stores and read from RevenueCat, and
-never written here. Joining a Pro garage shares the allowance (`pro`). Only
-the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
-and confirms a purchase or restore.
+logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, seven of the
+nine widgets, and exports. The allowances are `FREE` and `PRO` in
+`packages/shared/src/reference.ts`. The API enforces them; the app only explains them.
+Widgets are drawn on the phone, so there the app decides. Prices are set in the stores and
+read from RevenueCat, and never written here. Joining a Pro garage shares the allowance
+(`pro`). Only the owner's own entitlement (`personalPro`) raises their garage's vehicle
+limit and confirms a purchase or restore.
 
 A new account is shown Kete Pro once, over its dash, and can close it
 (`src/features/setup/useFirstPaywall.ts`). An account that already has a vehicle or Pro is

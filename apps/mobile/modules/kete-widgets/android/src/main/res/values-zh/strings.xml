@@ -7,6 +7,18 @@
   <string name="kete_widget_next_detail">下一次保养、项目或路税。</string>
   <string name="kete_widget_month">这个月</string>
   <string name="kete_widget_month_detail">这个月到目前的花费。</string>
+  <string name="kete_widget_car">我的车</string>
+  <string name="kete_widget_car_detail">你的车，自己的车色和车牌。</string>
+  <string name="kete_widget_tank">油箱</string>
+  <string name="kete_widget_tank_detail">油或电用掉多少，车色就少多少。</string>
+  <string name="kete_widget_odometer">里程表</string>
+  <string name="kete_widget_odometer_detail">走了多少公里。</string>
+  <string name="kete_widget_prices">油价</string>
+  <string name="kete_widget_prices_detail">本周油价和涨跌。</string>
+  <string name="kete_widget_parked">停车</string>
+  <string name="kete_widget_parked_detail">停在哪里，还剩多少时间。</string>
+  <string name="kete_widget_log">快速记录</string>
+  <string name="kete_widget_log_detail">四个项目，一按就记。</string>
   <string name="kete_widget_vehicle">车辆</string>
-  <string name="kete_widget_following">Kete 目前显示的那辆</string>
+  <string name="kete_widget_following">在 Kete 里选的那辆</string>
 </resources>

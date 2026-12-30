@@ -1,4 +1,4 @@
-import { FREE, formatKm, GARAGE_SEATS, PRO } from '@kete/shared'
+import { FREE, formatKm, GARAGE_SEATS, PRO, WIDGETS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
@@ -167,6 +167,11 @@ export default function Pro() {
       icon: 'users-fill',
       title: t('pro.family'),
       detail: t('pro.familyDetail', { count: GARAGE_SEATS }),
+    },
+    {
+      icon: 'squares-four-fill',
+      title: t('widgets.title'),
+      detail: t('pro.widgetsDetail', { n: WIDGETS.length }),
     },
     { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
   ]

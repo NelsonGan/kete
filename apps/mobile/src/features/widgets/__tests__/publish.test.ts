@@ -1,23 +1,42 @@
-import type { WidgetSnapshot } from '@kete/shared'
-import { argb, widgetDocument } from '../publish'
+import { AppState } from 'react-native'
+import { soon } from '../publish'
 
-test('colours are spelt the one way both platforms read', () => {
-  expect(argb('#FFCB05')).toBe('#FFFFCB05')
-  expect(argb('rgba(21,24,29,0.72)')).toBe('#B815181D')
-  expect(argb('rgba(255,255,255,0.2)')).toBe('#33FFFFFF')
+let leave: (state: string) => void = () => {}
+const remove = jest.fn()
+beforeEach(() => {
+  jest.useFakeTimers()
+  remove.mockClear()
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+    leave = listener as typeof leave
+    return { remove } as never
+  })
+})
+afterEach(() => jest.useRealTimers())
+
+test('waits for things to stop changing', () => {
+  const publish = jest.fn()
+  soon(publish)
+  jest.advanceTimersByTime(2_900)
+  expect(publish).not.toHaveBeenCalled()
+  jest.advanceTimersByTime(200)
+  expect(publish).toHaveBeenCalledTimes(1)
+  expect(remove).toHaveBeenCalled()
 })
 
-test('every colour a widget is sent is one it can read, by day and by night', () => {
-  const vehicle = { id: 'a', name: 'Myvi', plate: 'VJY 4827', face: 'laut', days: [] } as const
-  const snapshot: WidgetSnapshot = {
-    version: 1,
-    current: 'a',
-    nothingDue: '',
-    vehicles: [{ ...vehicle, days: [] }],
-  }
-  const { colors, faces } = JSON.parse(widgetDocument(snapshot))
-  expect(Object.keys(faces)).toEqual(['laut'])
-  for (const set of [colors.light, colors.dark, faces.laut.light, faces.laut.dark]) {
-    for (const color of Object.values(set)) expect(color).toMatch(/^#[0-9A-F]{8}$/)
-  }
+test('leaving the app does not wait, and does not publish twice', () => {
+  const publish = jest.fn()
+  soon(publish)
+  leave('active')
+  expect(publish).not.toHaveBeenCalled()
+  leave('background')
+  jest.advanceTimersByTime(10_000)
+  expect(publish).toHaveBeenCalledTimes(1)
+})
+
+test('something newer stops the one before it', () => {
+  const publish = jest.fn()
+  soon(publish)()
+  jest.advanceTimersByTime(10_000)
+  expect(publish).not.toHaveBeenCalled()
+  expect(remove).toHaveBeenCalled()
 })

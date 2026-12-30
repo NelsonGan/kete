@@ -6,3 +6,15 @@
 "This month" = "这个月";
 "What the month has cost so far." = "这个月到目前的花费。";
 "Vehicle" = "车辆";
+"My vehicle" = "我的车";
+"Your vehicle in its own paint and plate." = "你的车，自己的车色和车牌。";
+"Tank" = "油箱";
+"Its paint runs out as the tank or battery does." = "油或电用掉多少，车色就少多少。";
+"Odometer" = "里程表";
+"How far it has gone." = "走了多少公里。";
+"Pump prices" = "油价";
+"This week’s prices, and what changed." = "本周油价和涨跌。";
+"Parked" = "停车";
+"Where you parked, and the time left." = "停在哪里，还剩多少时间。";
+"Quick log" = "快速记录";
+"Four things to log, one tap each." = "四个项目，一按就记。";

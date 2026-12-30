@@ -14,7 +14,7 @@ const NAMED = (Object.entries(PAINTS) as [Paint, string][]).map(([name, hex]) =>
 }))
 
 /** The shape drawings come in ten paints, so any other colour borrows the nearest. */
-function nearestPaint(hex: string): Paint {
+export function nearestPaint(hex: string): Paint {
   const want = rgb(hex)
   let best = NAMED[0] as (typeof NAMED)[number]
   let least = Number.POSITIVE_INFINITY
@@ -97,8 +97,15 @@ export function VehicleArt({
  * The same vehicle, but it turns when it is dragged. Falls back to the still one
  * for a model that has not been drawn or fetched yet.
  */
-export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }) {
-  const { vehicle, width } = props
+export function SpinArt(props: {
+  vehicle: Drawn
+  width: number
+  dark?: boolean
+  /** Where it starts, and where it was left, in degrees. */
+  turn?: number
+  onTurn?: (degrees: number) => void
+}) {
+  const { vehicle, width, turn, onTurn } = props
   const car = useCar(vehicle.look, vehicle.body)
   const [ready, setReady] = useState(false)
   const show = useCallback(() => setReady(true), [])
@@ -118,6 +125,8 @@ export function SpinArt(props: { vehicle: Drawn; width: number; dark?: boolean }
         paint={vehicle.paint}
         plate={vehicle.plate ? { text: vehicle.plate, ev: vehicle.ev_plate } : null}
         onReady={show}
+        turn={turn}
+        onTurn={onTurn}
         style={{ width, height }}
       />
     </View>

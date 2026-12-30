@@ -37,6 +37,78 @@
         android:resource="@xml/kete_widget_month" />
     </receiver>
 
+    <receiver
+      android:name=".CarWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_car">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_car" />
+    </receiver>
+
+    <receiver
+      android:name=".TankWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_tank">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_tank" />
+    </receiver>
+
+    <receiver
+      android:name=".OdometerWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_odometer">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_odometer" />
+    </receiver>
+
+    <receiver
+      android:name=".PricesWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_prices">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_prices" />
+    </receiver>
+
+    <receiver
+      android:name=".ParkedWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_parked">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_parked" />
+    </receiver>
+
+    <receiver
+      android:name=".LogWidgetProvider"
+      android:exported="true"
+      android:label="@string/kete_widget_log">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/kete_widget_log" />
+    </receiver>
+
     <!-- Sent only by the alarm this app sets. -->
     <receiver
       android:name=".MidnightReceiver"

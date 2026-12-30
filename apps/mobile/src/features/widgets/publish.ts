@@ -1,78 +1,46 @@
-import type { Face, WidgetSnapshot } from '@kete/shared'
 import { getWidgetsModule } from '@modules/kete-widgets'
-import { colors, facePalette, groupTile, type Scheme } from '@/theme/tokens'
+import { AppState } from 'react-native'
+import { reportError } from '@/lib/errors'
 
-/** `#AARRGGBB`, the one spelling both Swift and Kotlin are given to read. */
-export function argb(color: string): string {
-  const parts = color.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/)
-  if (!parts) return `#FF${color.slice(1).toUpperCase()}`
-  const [r, g, b, a] = parts.slice(1).map(Number) as [number, number, number, number]
-  const hex = [Math.round(a * 255), r, g, b].map((n) => n.toString(16).padStart(2, '0'))
-  return `#${hex.join('').toUpperCase()}`
-}
-
-const each = <T extends Record<string, string>>(all: T) =>
-  Object.fromEntries(Object.entries(all).map(([name, color]) => [name, argb(color)])) as T
-
-function cardColors(scheme: Scheme) {
-  const c = colors[scheme]
-  return each({
-    card: c.card,
-    ink: c.ink,
-    ink2: c.ink2,
-    tick: c.tick,
-    off: c['tick-off'],
-    late: c.bad,
-    lateTint: c['bad-tint'],
-    soon: c['yellow-text'],
-    soonTint: c['yellow-tint'],
-    later: c.ink2,
-    laterTint: c.inset,
-    fuel: c.fuel,
-    toll: c.toll,
-    care: c.care,
-    cover: c.cover,
-    wash: c.wash,
-    other: c.other,
-    careTile: groupTile.care.background,
-    careInk: groupTile.care.ink,
-    coverTile: groupTile.cover.background,
-    coverInk: groupTile.cover.ink,
-  })
-}
-
-function faceColors(face: Face, scheme: Scheme) {
-  const { panel, ink, ink2, on, off } = facePalette(face, scheme)
-  return each({ panel, ink, ink2, on, off })
-}
-
-const both = <T>(of: (scheme: Scheme) => T) => ({ light: of('light'), dark: of('dark') })
+const PAUSE = 3_000
 
 /**
- * The snapshot with its colours, day and night, so they are written down once, in
- * `theme/tokens.ts`, and the widgets follow a change to them without a new build.
+ * Once, after a pause, or at once when the app is left: a phone stops its timers then,
+ * and somebody who has just saved where they parked looks at the home screen next.
  */
-export function widgetDocument(snapshot: WidgetSnapshot): string {
-  const faces = [...new Set(snapshot.vehicles.map((v) => v.face))]
-  return JSON.stringify({
-    ...snapshot,
-    colors: both(cardColors),
-    faces: Object.fromEntries(faces.map((face) => [face, both((s) => faceColors(face, s))])),
-  })
+export function soon(publish: () => void): () => void {
+  const stop = () => {
+    clearTimeout(timer)
+    left.remove()
+  }
+  const now = () => {
+    stop()
+    publish()
+  }
+  const timer = setTimeout(now, PAUSE)
+  const left = AppState.addEventListener('change', (state) => state !== 'active' && now())
+  return stop
 }
 
 let written: string | null = null
 
-/** Redraws the widgets, unless they already show exactly this. */
-export function publishWidgets(snapshot: WidgetSnapshot): void {
-  const document = widgetDocument(snapshot)
+/** Redraws the widgets, unless they already show exactly this. `files` are the pictures in it. */
+export function publishWidgets(document: string, files: Record<string, string>): void {
   if (document === written) return
-  getWidgetsModule()?.setSnapshot(document)
   written = document
+  getWidgetsModule()
+    ?.setSnapshot(document, files)
+    .catch((error) => {
+      // Not on the home screen after all, so the next change tries again.
+      if (written === document) written = null
+      reportError(error, { where: 'publish widgets' })
+    })
 }
 
 /** The next person to sign in on this phone must not find somebody else's car. */
 export function clearWidgets(): void {
-  getWidgetsModule()?.clearSnapshot()
   written = null
+  getWidgetsModule()
+    ?.clearSnapshot()
+    .catch((error) => reportError(error, { where: 'clear widgets' }))
 }
