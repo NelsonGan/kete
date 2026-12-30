@@ -62,7 +62,10 @@ function useWidgetWords(): WidgetWords {
       prices: {
         title: t('widgets.names.prices'),
         unit: t('widgets.perLitre'),
-        grade: (grade, budi) => (grade === '95' && budi ? 'BUDI95' : t(`grades.${grade}`)),
+        grade: (grade, budi) => {
+          const name = t(`grades.${grade}`)
+          return !budi ? name : grade === '95' ? 'BUDI95' : t('receipt.budiLine', { grade: name })
+        },
         sen: (sen) => t('widgets.sen', { sen: `${sen > 0 ? '+' : '-'}${Math.abs(sen)}` }),
         until: (date: DateString) =>
           t('widgets.until', { date: `${weekdayShort(date)} ${shortDate(date)}` }),

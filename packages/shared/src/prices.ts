@@ -60,6 +60,21 @@ export function budiPrice(week: PriceWeek, grade: Grade, date = week.date): numb
   return grade === '95' ? week.ron95_budi : week.diesel_budi
 }
 
+/**
+ * What this driver pays for a litre. `marketSen` is the price past their quota, and
+ * null when they pay the market price already: no quota, or a fuel that has none.
+ */
+export function litrePrice(
+  week: PriceWeek,
+  grade: Grade,
+  region: Region | undefined,
+  hasBudi: boolean,
+): { sen: number; marketSen: number | null } {
+  const market = marketPrice(week, grade, region)
+  const budi = hasBudi ? budiPrice(week, grade) : null
+  return budi === null ? { sen: market, marketSen: null } : { sen: budi, marketSen: market }
+}
+
 export interface PumpQuote {
   amount_sen: number
   litres_ml: number
@@ -150,6 +165,41 @@ export function quoteForReceipt(
     budi_ml: share > 0.97 ? litresMl : share < 0.03 ? 0 : Math.round(litresMl * share),
     price_sen: Math.min(10_000, Math.round(paid)),
     market_sen: market,
+  }
+}
+
+interface FillPart {
+  litres_ml: number
+  price_sen: number
+  amount_sen: number
+}
+
+/**
+ * The two prices of a fill that went past the quota, which add up to what was paid.
+ * Null for a fill at one price, or one whose figures do not split.
+ */
+export function fillParts(
+  amountSen: number,
+  detail: Pick<PumpQuote, 'litres_ml' | 'budi_ml' | 'price_sen'> & { market_sen: number | null },
+): { budi: FillPart; market: FillPart } | null {
+  const { litres_ml, budi_ml, price_sen, market_sen } = detail
+  const past = litres_ml - budi_ml
+  // Less than the pump shows is not a part of its own.
+  if (!market_sen || budi_ml < 10 || past < 10) return null
+  const pastSen = marketCost(past, market_sen)
+  const budiSen = amountSen - pastSen
+  // A fill typed from a receipt holds the average price, so the BUDI one is worked back, which
+  // a sen of rounding throws off on a small part. For the rest the saved price is exact.
+  // `quoteForReceipt` never leaves under 3% past the quota, so a smaller part is not one.
+  const average =
+    past >= litres_ml * 0.03 && price_sen === Math.round((amountSen * 1000) / litres_ml)
+  if (average && budi_ml < 500) return null
+  const exact = !average && Math.abs((budi_ml / 1000) * price_sen - budiSen) <= 3
+  const price = exact ? price_sen : Math.round((budiSen * 1000) / budi_ml)
+  if (budiSen <= 0 || pastSen <= 0 || price <= 0 || price >= market_sen) return null
+  return {
+    budi: { litres_ml: budi_ml, price_sen: price, amount_sen: budiSen },
+    market: { litres_ml: past, price_sen: market_sen, amount_sen: pastSen },
   }
 }
 

@@ -8,6 +8,7 @@ import {
   formatSen,
   isCharge,
   isFill,
+  litrePrice,
   remindersOf,
   roadTaxSen,
   type Vehicle,
@@ -15,7 +16,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useEntries, usePriceWeek, useReference, useSummary, useTable } from '@/data'
+import { useEntries, useHasBudi, usePriceWeek, useReference, useSummary, useTable } from '@/data'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { groupRole, useTheme } from '@/theme'
 import { Card, Money, Plate, Row, Rows, Ruler, Screen, Text, Ticks, Tile, TopBar } from '@/ui'
@@ -30,6 +31,8 @@ function Day({ vehicle }: { vehicle: Vehicle }) {
   const { color } = useTheme()
   const { reference } = useReference()
   const week = usePriceWeek()
+  const hasBudi = useHasBudi(vehicle)
+  const grade = vehicle.grade ?? (vehicle.power === 'diesel' ? 'diesel' : '95')
   const summary = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
   const reminders = remindersOf(vehicle, Object.values(useTable('reminder')))
@@ -50,7 +53,7 @@ function Day({ vehicle }: { vehicle: Vehicle }) {
       ? paid.reduce((sum, e) => sum + e.amount_sen, 0) / units
       : ev
         ? reference.home.flatSen
-        : week.ron95_budi
+        : litrePrice(week, grade, vehicle.region, hasBudi).sen
   const perKm = perUnit / (ev ? summary.kmPerKwh.value : summary.kmPerL.value)
   const premium = entries.find(
     (e): e is EntryOf<'cover'> => e.kind === 'cover' && e.detail.type === 'insurance',

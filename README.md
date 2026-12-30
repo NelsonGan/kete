@@ -116,7 +116,12 @@ Without a tank size there is nothing to ask.
 
 A fuel receipt can give ringgit, litres or both. Typing both keeps both.
 Picking an amount with the ruler, a shortcut or a suggested correction works
-out the litres again.
+out the litres again. When only one was given, the fill remembers which one Kete worked
+out (`worked_out`), so changing the MyKad, the grade or the day later works it out again. Figures
+that both came from the pump stay, and so do fills saved without that note.
+
+A fill that goes past the quota is two prices. Its receipt shows each part with its own
+litres and price (`fillParts`), and the two add up to what was paid.
 
 The quota estimate uses only fills and balance checks up to that moment, across the
 driver's vehicles in every garage they are in. Each garage keeps its own row for a
@@ -143,6 +148,9 @@ pin highlights its row and scrolls the list to it. Tapping it again opens the pl
 
 The pump price chart covers three months, a year or everything, and a finger slid along it
 reads any week. The app carries the weeks since September 2024, so it works without a signal.
+The chart follows the market price. Everywhere else a driver with a BUDI quota sees the BUDI
+price and anyone else the market price (`litrePrice`, with `useHasBudi` for
+who is driving). The home screen and the prices screen put the market price beside it.
 
 Switching between flat and reducing loan rates keeps the full rate for the
 calculation. Only the displayed percentage is rounded. The rate ruler starts

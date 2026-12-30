@@ -2,6 +2,7 @@ import {
   dateOf,
   type Entry,
   type EntryOf,
+  fillParts,
   formatAmount,
   formatKm,
   formatKwh,
@@ -15,7 +16,7 @@ import {
 } from '@kete/shared'
 import { Image } from 'expo-image'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { type ReactNode, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, View } from 'react-native'
 import {
@@ -202,6 +203,25 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
   const market = detail.market_sen ? marketCost(detail.litres_ml, detail.market_sen) : null
   const kept = market !== null && detail.budi_ml > 0 ? market - entry.amount_sen : 0
   const grade = t(`grades.${detail.grade}`)
+  const parts = fillParts(entry.amount_sen, detail)
+  // Two prices with one part too small to show: the average, named for what most of it was.
+  const mixed = !parts && detail.budi_ml > 0 && detail.budi_ml < detail.litres_ml
+  const mostlyBudi = detail.budi_ml > 0 && detail.budi_ml * 2 >= detail.litres_ml
+  const lines = parts
+    ? [
+        { title: t('receipt.budiLine', { grade }), ...parts.budi },
+        { title: t('prices.atMarket', { grade }), ...parts.market },
+      ]
+    : [
+        {
+          title: mostlyBudi ? t('receipt.budiLine', { grade }) : grade,
+          litres_ml: detail.litres_ml,
+          price_sen: mixed
+            ? Math.round((entry.amount_sen * 1000) / detail.litres_ml)
+            : detail.price_sen,
+          amount_sen: entry.amount_sen,
+        },
+      ]
   const senKm = good
     ? good.amountSen / good.km
     : detail.litres_ml
@@ -230,14 +250,15 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       over={good ? t('receipt.over', { km: formatKm(good.km) }) : null}
       hint={hint}
     >
-      <PaperLine
-        title={detail.budi_ml > 0 ? t('receipt.budiLine', { grade }) : grade}
-        value={`${formatLitres(detail.litres_ml, 2)} L`}
-      />
-      <PaperLine
-        title={t('receipt.at', { price: formatRm(detail.price_sen) })}
-        value={formatRm(entry.amount_sen)}
-      />
+      {lines.map((line) => (
+        <Fragment key={line.title}>
+          <PaperLine title={line.title} value={`${formatLitres(line.litres_ml, 2)} L`} />
+          <PaperLine
+            title={t('receipt.at', { price: formatRm(line.price_sen) })}
+            value={formatRm(line.amount_sen)}
+          />
+        </Fragment>
+      ))}
       {kept > 0 && market !== null ? (
         <PaperLine title={t('receipt.market')} value={formatRm(market)} struck />
       ) : null}

@@ -187,6 +187,8 @@ interface FuelDetail {
   missed_before?: boolean
   /** Read off the gauge after a fill that was not to the top, in percent. */
   level_after?: number | null
+  /** The figure Kete worked out from the other one. Neither, when both came from the pump. */
+  worked_out?: 'amount' | 'litres' | null
 }
 
 interface ChargeDetail {
@@ -443,6 +445,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       need(typeof d.full === 'boolean', 'full')
       optional('missed_before', (v) => typeof v === 'boolean')
       optional('level_after', (v) => isInt(v, 0, 100))
+      optional('worked_out', (v) => v === 'amount' || v === 'litres')
       break
     case 'charge':
       need(isInt(d.energy_wh, 0, MAX_ENERGY_WH), 'energy_wh')
