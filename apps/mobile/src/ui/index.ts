@@ -13,7 +13,7 @@ export {
   TileGrid,
   Toggle,
 } from './Choice'
-export { DashChart, DayBars, Stairs, StepChart } from './charts'
+export { DashChart, DashLine, DayBars, Stairs, StepChart } from './charts'
 export { DatePicker, MonthSwitch } from './DatePicker'
 export { Dial, type DialLabel, QuarterDial } from './Dial'
 export { Field, PickField, ReadField } from './Field'
@@ -23,7 +23,18 @@ export { Keypad } from './Keypad'
 export { Loader } from './Loader'
 export { Logo } from './Logo'
 export { DISCORD_LOGO, MAP_LOGOS } from './logos'
-export { Avatar, Brand, Grade, gradeLook, hasLogo, Plug, Tag, Tile } from './marks'
+export {
+  Avatar,
+  Brand,
+  GROUP_ICON,
+  Grade,
+  gradeLook,
+  hasLogo,
+  Plug,
+  Tag,
+  Tile,
+  UseTag,
+} from './marks'
 export { Plate, PlateBlank, plateFont, plateInk } from './Plate'
 export { Press } from './Press'
 export { Digits, PumpPanel, PumpRow } from './Pump'
