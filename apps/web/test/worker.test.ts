@@ -62,6 +62,17 @@ test('/contact leads to the form in their language', async () => {
   }
 })
 
+test('each document leads to the visitor’s language, with or without the slash', async () => {
+  const { it, asked } = env(() => new Response())
+  for (const name of ['privacy', 'terms', 'delete-account'])
+    for (const path of [`/${name}`, `/${name}/`]) {
+      const reply = await worker.fetch(get(path, { 'accept-language': 'ms-MY,ms;q=0.9' }), it)
+      assert.equal(reply.status, 302)
+      assert.equal(reply.headers.get('location'), `/ms/${name}/`)
+    }
+  assert.deepEqual(asked, [])
+})
+
 test('www goes to the address without it', async () => {
   const { it } = env(() => new Response())
   const reply = await worker.fetch(new Request('https://www.kete.my/terms'), it)
@@ -97,25 +108,11 @@ test('prices are trimmed and kept a while, and a failure is not kept', async () 
   assert.equal(bad.headers.get('cache-control'), 'no-store')
 })
 
-test('only the documents and the drawings are passed on', async () => {
+test('only the drawings are passed on', async () => {
   const { it, asked } = env(() => new Response('api'))
-  for (const path of [
-    '/privacy',
-    '/terms',
-    '/delete-account',
-    '/cars/index.json',
-    '/v1/account',
-    '/cars/a/b',
-  ])
+  for (const path of ['/cars/index.json', '/v1/account', '/cars/a/b'])
     await worker.fetch(get(path), it)
-  assert.deepEqual(asked, [
-    'api /privacy',
-    'api /terms',
-    'api /delete-account',
-    'api /cars/index.json',
-    'file /v1/account',
-    'file /cars/a/b',
-  ])
+  assert.deepEqual(asked, ['api /cars/index.json', 'file /v1/account', 'file /cars/a/b'])
   const post = new Request('https://kete.my/privacy', { method: 'POST' })
   assert.equal((await worker.fetch(post, it)).status, 405)
 })

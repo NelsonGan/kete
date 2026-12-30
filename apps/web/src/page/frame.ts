@@ -1,6 +1,6 @@
 import { DISCORD_INVITE } from '@kete/shared'
 import type { Copy } from '../copy/en.ts'
-import { LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
+import { COMPANY, LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import type { Assets } from './page.ts'
 import { attribute, titleBanner } from './parts.ts'
 import { STUDIO_LOGO } from './studio.ts'
@@ -64,9 +64,6 @@ export const top = (language: Language, copy: Copy, assets: Assets, path = ''): 
 <nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/${path}" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
 </header>`
 
-/** The LLP Act 2012, s.20(3), wants SSM's number beside the company's name on a website. */
-const COMPANY = 'HelloTinkers PLT 202604003425 (LLP0048678-LGN)'
-
 /**
  * Who makes Kete, and their other apps. RiceCal's and Money2Time's footers end the same
  * way. The apps' icons lie in a stack that a pointer or the keyboard spreads, with their
@@ -85,7 +82,7 @@ const studio = (copy: Copy): string =>
 
 export const foot = (language: Language, copy: Copy, path = ''): string =>
   `<footer class="wrap">
-<nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="/${language}/contact/">${copy.write.title}</a><a href="${DISCORD_INVITE}" rel="noopener">Discord</a>${others(
+<nav aria-label="Kete"><a href="/${language}/privacy/">${copy.foot.privacy}</a><a href="/${language}/terms/">${copy.foot.terms}</a><a href="/${language}/delete-account/">${copy.foot.deleteAccount}</a><a href="/${language}/contact/">${copy.write.title}</a><a href="${DISCORD_INVITE}" rel="noopener">Discord</a>${others(
     language,
   )
     .map(

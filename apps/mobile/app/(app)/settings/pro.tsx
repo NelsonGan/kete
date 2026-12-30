@@ -1,6 +1,5 @@
 import { FREE, formatKm, GARAGE_SEATS, PRO, WIDGETS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
-import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +8,7 @@ import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useOwnGarage, useSession } from '@/data'
 import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
-import { env } from '@/lib/env'
+import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
 import { buy, canSell, manageSubscription, offers, restore, useWaiting } from '@/lib/purchases'
@@ -287,14 +286,8 @@ export default function Pro() {
         {canSell && !pro && !unconfirmed ? (
           <Small title={t('pro.restore')} disabled={busy} onPress={() => void bringBack()} />
         ) : null}
-        <Small
-          title={t('settings.terms')}
-          onPress={() => void Linking.openURL(`${env.apiUrl}/terms`)}
-        />
-        <Small
-          title={t('settings.privacy')}
-          onPress={() => void Linking.openURL(`${env.apiUrl}/privacy`)}
-        />
+        <Small title={t('settings.terms')} onPress={() => openDocument('terms')} />
+        <Small title={t('settings.privacy')} onPress={() => openDocument('privacy')} />
       </View>
     </Screen>
   )

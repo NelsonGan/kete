@@ -318,8 +318,11 @@ picks, and a receipt of what a month costs that ends where only they know the re
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion. A car kept from the last visit that has no
   still of its own loads its drawing at once, except for a visitor who saves data.
-- `/prices.json`, `/cars/*`, `/privacy`, `/terms` and `/delete-account` are passed on from the API Worker
-  over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
+- `/en/privacy/`, `/en/terms/`, `/en/delete-account/` and their sisters are the documents the stores
+  ask for (`src/legal/`), with the same sections in each language. Move `changed` with every edit.
+  `/privacy` and the others lead to the visitor's language, and the API Worker's old addresses lead here.
+- `/prices.json` and `/cars/*` are passed on from the API Worker
+  over a service binding, so the drawings have one copy. Should prices not come, the page shows
   the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
@@ -409,7 +412,7 @@ Worker has no public address, so use `wrangler dev --remote` or a temporary rout
 ### What the stores check
 
 - **A photo is read by somebody else's AI.** The app does not ask first. The privacy policy
-  in `pages.ts` says who reads it, and a new reader has to be named there before it is used.
+  in `apps/web/src/legal` says who reads it, and a new reader has to be named there before it is used.
 - An account can be deleted in Settings, Account and at `kete.my/delete-account`, the
   address Google Play asks for. Mail sent from there has to be answered within the 30 days it promises.
 - A free trial is offered only to somebody the store says will get one.

@@ -156,7 +156,7 @@ export const zh: Copy = {
         'BUDI95 的数字是官方的吗？',
         '不是，是估计的，Kete 也不是政府应用。官方余额在 <a>BUDI Madani 网站</a>。',
       ],
-      ['怎样删除账号？', '在设置里删除，也可以<a>不用应用</a>删除。', '/delete-account#zh'],
+      ['怎样删除账号？', '在设置里删除，也可以<a>不用应用</a>删除。', '/zh/delete-account/'],
     ],
   },
 
@@ -192,6 +192,7 @@ export const zh: Copy = {
   foot: {
     privacy: '隐私政策',
     terms: '使用条款',
+    deleteAccount: '删除账号',
     madeBy: '制作方',
     alsoByUs: '我们的其他应用',
   },

@@ -4,6 +4,7 @@ import { weatherAreas } from '@kete/data'
 import { addDays, cellOf, dateOf, FREE, newId } from '@kete/shared'
 import { cleanup } from '../../jobs/src/cleanup.ts'
 import { FREE_MISSES } from '../src/billing.ts'
+import { documentPage } from '../src/pages.ts'
 import { bearerToken } from '../src/session.ts'
 import { fill, put, REVIEWER, vehicle, world } from './fixture.ts'
 
@@ -456,16 +457,23 @@ test('rates and prices are public and cached; pages say what they must', async (
       csp: page.headers.get('content-security-policy'),
     }
   }
-  for (const path of ['/', '/privacy', '/terms', '/delete-account'])
-    assert.match((await text(path)).html, /not affiliated/)
-  // What the stores look for: deleting without the app, the AI that reads photos, and the licence.
-  const erase = (await text('/delete-account')).html
-  for (const id of ['ms', 'zh']) assert.match(erase, new RegExp(`id="${id}"`))
-  assert.match(erase, /href="mailto:support@kete\.my\?subject=Delete%20my%20Kete%20account"/)
-  assert.match((await text('/privacy')).html, /href="\/delete-account"[\s\S]*OpenRouter/)
+  const home = await text('/')
+  assert.match(home.html, /not affiliated/)
   // The icon at the top of each page is a picture inside the page.
-  assert.match((await text('/privacy')).csp ?? '', /img-src 'self' data:/)
-  assert.match((await text('/terms')).html, /renews[\s\S]*apple\.com\/legal/)
+  assert.match(home.csp ?? '', /img-src 'self' data:/)
+  // Older builds of the app ask for the documents here, and get them in the phone's language.
+  for (const name of ['privacy', 'terms', 'delete-account'])
+    for (const [asked, language] of [
+      [null, 'en'],
+      ['en-GB,ms;q=0.8', 'en'],
+      ['ms-MY,en;q=0.8', 'ms'],
+      ['zh-Hans-MY', 'zh'],
+    ] as const) {
+      const led = documentPage(name, asked)
+      assert.equal(led.status, 302)
+      assert.equal(led.headers.get('location'), `https://kete.my/${language}/${name}/`)
+    }
+  assert.equal((await w.call('GET', '/privacy')).status, 302)
   const join = await text('/join/abcdefghij0123456789')
   assert.match(join.html, /kete:\/\/join\/abcdefghij0123456789/)
   assert.match(join.csp ?? '', /script-src 'nonce-/)

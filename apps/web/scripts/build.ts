@@ -7,11 +7,13 @@ import { build, transform } from 'esbuild'
 import sharp from 'sharp'
 import { iconSvg } from '../../cloudflare/workers/api/src/brand.ts'
 import { copies } from '../src/copy/index.ts'
+import { DOCUMENTS } from '../src/legal/index.ts'
 import { type ListFile, type Picture, pack } from '../src/list.ts'
 import { BORROWED, isBorrowed } from '../src/model.ts'
 import { contactPage } from '../src/page/contact.ts'
 import { FAVICONS } from '../src/page/frame.ts'
 import { hold } from '../src/page/hold.ts'
+import { legalPage } from '../src/page/legal.ts'
 import { type Assets, lost, page } from '../src/page/page.ts'
 import { themeCss } from '../src/page/theme.ts'
 import { everyModel, makes } from '../src/rides.ts'
@@ -105,9 +107,11 @@ for (const language of LANGUAGES) {
   const copy = copies[language]
   put(`${language}/index.html`, page(language, copy, assets))
   put(`${language}/contact/index.html`, contactPage(language, copy, assets, scriptOf('contact')))
+  for (const name of DOCUMENTS)
+    put(`${language}/${name}/index.html`, legalPage(language, copy, assets, name))
 }
 put('404.html', lost(assets))
-// The two documents come from the API Worker and ask for it by this name.
+// The API Worker's own pages ask for it by this name.
 put('icon.svg', iconSvg(100))
 put('apple-touch-icon.png', await icon.clone().resize(180).png().toBuffer())
 for (const size of FAVICONS)
@@ -118,7 +122,7 @@ put('favicon.png', readFileSync(join(root, 'public/favicon-96.png')))
 for (const name of ['ricecal', 'money2time'])
   put(`${name}.webp`, readFileSync(join(root, `public/${name}.webp`)))
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
-const PATHS = ['', 'contact/']
+const PATHS = ['', 'contact/', ...DOCUMENTS.map((name) => `${name}/`)]
 const entries = PATHS.flatMap((path) => {
   const links = [...LANGUAGES.map((l) => [NAMES[l].region, `/${l}/`]), ['x-default', '/']]
     .map(

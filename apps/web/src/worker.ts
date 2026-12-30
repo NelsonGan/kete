@@ -1,11 +1,12 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
 import { networkOf } from '../../cloudflare/workers/network.ts'
+import { DOCUMENTS } from './legal/index.ts'
 import { isJson, readBody, readMessage, supportEmail } from './message.ts'
 import { LANGUAGES, ORIGIN } from './site.ts'
 
 /**
  * kete.my is files. The Worker sends www to the address without it, picks a language at
- * `/`, passes on what the API Worker has: prices, the documents, the drawings, and
+ * `/`, passes on what the API Worker has: prices and the drawings, and
  * emails us what is sent with the contact form.
  */
 interface Fetcher {
@@ -89,6 +90,9 @@ export function liveRates(body: unknown, today: string): LiveRates | null {
   return { week, quota, home, ac, dc }
 }
 
+/** They have no page of their own and lead to the one in the visitor's language. */
+const LED = new Set(['contact', ...DOCUMENTS])
+
 const malaysianDay = (now: number) => new Date(now + 8 * 3_600_000).toISOString().slice(0, 10)
 
 async function prices(request: Request, env: Env): Promise<Response> {
@@ -153,20 +157,19 @@ export default {
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
     if (url.hostname.startsWith('www.'))
       return Response.redirect(`${ORIGIN}${url.pathname}${url.search}`, 301)
-    // Neither has a page of its own: they lead to the visitor's language.
-    const path = { '/': '', '/contact': 'contact/', '/contact/': 'contact/' }[url.pathname]
-    if (path !== undefined)
+    const name = url.pathname.replace(/^\/|\/$/g, '')
+    if (url.pathname === '/' || LED.has(name))
       return new Response(null, {
         status: 302,
         headers: {
-          location: `/${languageOf(request.headers.get('accept-language'))}/${path}`,
+          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}`,
           vary: 'accept-language',
           'cache-control': 'private, no-store',
         },
       })
     if (url.pathname === '/prices.json') return prices(request, env)
-    // The documents and the 3D drawings are the API Worker's, and stay in one place.
-    if (/^\/(?:privacy|terms|delete-account|cars\/[^/]+)$/.test(url.pathname))
+    // The 3D drawings are the API Worker's, and stay in one place.
+    if (/^\/cars\/[^/]+$/.test(url.pathname))
       return env.API.fetch(new Request(url, { method: request.method }))
     const file = await env.ASSETS.fetch(request)
     return file.status === 404 ? missing(url, env) : file

@@ -1346,6 +1346,42 @@ details p {
 .write-head .lede {
   padding-bottom: 44px;
 }
+.legal {
+  padding-top: 44px;
+  padding-bottom: 40px;
+}
+.legal section {
+  max-width: 720px;
+}
+.legal section + section {
+  margin-top: 38px;
+}
+.legal h2 {
+  font-size: 24px;
+}
+.legal :is(p, ul) {
+  margin-top: 10px;
+  color: var(--ink2);
+}
+.legal ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: 6px;
+}
+.legal b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legal a:not(.button) {
+  color: var(--ink);
+}
+.legal .button {
+  margin-top: 8px;
+  background: var(--cta);
+  color: var(--on-cta);
+}
 .write {
   padding-top: 44px;
   padding-bottom: 40px;

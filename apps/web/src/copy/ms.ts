@@ -163,7 +163,7 @@ export const ms: Copy = {
       [
         'Bagaimana hendak memadam akaun saya?',
         'Di Tetapan, atau <a>tanpa aplikasi</a>.',
-        '/delete-account#ms',
+        '/ms/delete-account/',
       ],
     ],
   },
@@ -201,6 +201,7 @@ export const ms: Copy = {
   foot: {
     privacy: 'Privasi',
     terms: 'Terma',
+    deleteAccount: 'Padam akaun',
     madeBy: 'Dibuat oleh',
     alsoByUs: 'Aplikasi kami yang lain',
   },
