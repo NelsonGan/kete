@@ -4,7 +4,7 @@ const ms: LocaleModule = {
   meta: { code: 'ms', flag: '🇲🇾', label: 'Bahasa Melayu' },
   phone: {
     home: { h: 'Pantau penggunaan\nminyak anda' },
-    use: { h: 'Lihat km/L anda\nsetiap bulan' },
+    logbook: { h: 'Lihat km/L anda\nsetiap kali isi' },
     cover: { h: 'Baki hari roadtax\ndan insurans' },
     fuel: { h: 'Rekod isi minyak\ndi pam' },
     ev: { h: 'Kos cas\nuntuk EV anda' },

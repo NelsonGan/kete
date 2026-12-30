@@ -4,7 +4,7 @@ const zh: LocaleModule = {
   meta: { code: 'zh', flag: '🇨🇳', label: '简体中文' },
   phone: {
     home: { h: '记录您的\n油耗' },
-    use: { h: '每个月的\nkm/L' },
+    logbook: { h: '每次打油的\nkm/L' },
     cover: { h: '路税和保险\n倒数' },
     fuel: { h: '在油站\n记录打油' },
     ev: { h: '电动车\n充电费用' },

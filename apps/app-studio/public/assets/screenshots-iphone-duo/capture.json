@@ -3,7 +3,7 @@
   "width": 2853,
   "height": 2007,
   "takenOn": "2026-12-30",
-  "appCommit": "3541d8926dfae0b8c276009febd2511141d18351",
+  "appCommit": "09b805dfd2c974d098b04070f7d17021252e52da",
   "sha256": {
     "en/1-dash": "05df825a26389d035cea056f267955e3728d804f6345b55954c4d1638dafbf27",
     "en/2-cover": "f17c143c9b633e27ee2cca4547623b724f8335b0afdf9c635ee9f54a32c52ed9",
@@ -12,7 +12,7 @@
     "en/5-moto": "b9082e9d0ea47d6f066a754bf15c003c228d6796dd149fbc91bb144f0b348dac",
     "en/6-care": "4fbed5f7377c70dffe2fe4e90bff870b87584a22c74eb37fcb5fb7b025184a11",
     "en/7-month": "3225b8c22c6ce9e3d7b276ca3b6e538080ebdfc71d2f427daf459238a6daeee6",
-    "en/8-use": "81d559acc186f25547bc513b1d5d9148b339d4121f62955b9f24dd56457bbde6",
+    "en/8-logbook": "dde2e4ea0a296545cc77412ef408a990f7df869a80e232292110abb1556fdd44",
     "ms/1-dash": "eff76b30fe8aa0150c74ee7d882ff3340e9629d3149e10b66e215c65856f4a30",
     "ms/2-cover": "df2dbb0850c760e3feb8c69ff7b830caae2dea65c5dd4e6bef6dd707d55122b2",
     "ms/3-fuel": "85e1a1e35227b5fca2a8880cc95b7d1752b5bb2c7a3a6186a50cb167f9d36b75",
@@ -20,7 +20,7 @@
     "ms/5-moto": "14a5b74ff65f5cc6d584e8e2850c1e925f598e0d6fbd7a7bdaa59eeb8151361d",
     "ms/6-care": "57c6072b5590000b0e523d3d5298122f8e434bd0dfea1014c6cbf7da23a59bac",
     "ms/7-month": "7be8633cee11da79b1e8a936035f020c96ff62f52a429fed153918b467730de2",
-    "ms/8-use": "1c4b37f19b2fca04738083fd73fd644bae44bbc10eb25016e329bfc92fb3021c",
+    "ms/8-logbook": "218dc952e8f550eb90cabe2237e916d177cbc4da2d54ffe6dea6408cc908dc2d",
     "zh/1-dash": "119eb00cfbc0887b56b23ba28658d8c201e140b3aa55fb42ae5f3d62ce9fc619",
     "zh/2-cover": "12813d8bb7204d6384873d07981255c880f6a01b0b5dfa5a404bdbb95577c9c1",
     "zh/3-fuel": "ff838455fa6fe0a8943bcfa0d93d041a68a5d3b58b78d8c955b7e8aaa26f8bb5",
@@ -28,6 +28,6 @@
     "zh/5-moto": "54a0c630a1a5c7c63ad909568ee2facb4206a84a86ac47c61277960bab2a6c89",
     "zh/6-care": "5611e2e0bb4ac2b0cc26811ad729221314e788360781f21fb2776766ec6c43df",
     "zh/7-month": "bff251b08cca15a4682dc6a89a2bbf6b58b44f502e9f2a2d45dced4aa764802d",
-    "zh/8-use": "9fc8fc1fb90055d2cd32e07ccccd9e88a92e66e4490f35f8ebd23b5b066f8dbf"
+    "zh/8-logbook": "9d125bfd593d20af394f6dd946f94775b463af942d46741f9fcdea1cf87af150"
   }
 }

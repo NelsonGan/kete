@@ -73,7 +73,7 @@ The first one to three can show in App Store search results, so they matter most
 | 1 | Home | Track your fuel efficiency | Pantau penggunaan minyak anda | 记录您的油耗 |
 | 2 | No phone | What Kete keeps for you | Apa yang Kete simpan | Kete 帮您记录 |
 | 3 | Care | Track service and parts | Pantau servis dan alat ganti | 记录保养和零件 |
-| 4 | Fuel use | See your km/L month by month | Lihat km/L anda setiap bulan | 每个月的 km/L |
+| 4 | Logbook, fuel | See your km/L for every fill | Lihat km/L anda setiap kali isi | 每次打油的 km/L |
 | 5 | Road tax and insurance | Roadtax and insurance countdown | Baki hari roadtax dan insurans | 路税和保险倒数 |
 | 6 | Log a fill | Log a fill at the pump | Rekod isi minyak di pam | 在油站记录打油 |
 | 7 | EV home | Charging cost for your EV | Kos cas untuk EV anda | 电动车充电费用 |

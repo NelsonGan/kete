@@ -16,7 +16,7 @@ export interface PanelCopy {
 }
 
 export interface PhoneStrings {
-  use: SceneCopy;
+  logbook: SceneCopy;
   home: SceneCopy;
   cover: SceneCopy;
   fuel: SceneCopy;

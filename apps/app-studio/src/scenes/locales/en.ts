@@ -5,7 +5,7 @@ const en: LocaleModule = {
   meta: { code: 'en', flag: '🇬🇧', label: 'English' },
   phone: {
     home: { h: 'Track your\nfuel efficiency' },
-    use: { h: 'See your km/L\nmonth by month' },
+    logbook: { h: 'See your km/L\nfor every fill' },
     cover: { h: 'Roadtax and\ninsurance countdown' },
     fuel: { h: 'Log a fill\nat the pump' },
     ev: { h: 'Charging cost\nfor your EV' },
