@@ -58,7 +58,7 @@ export function StudioCard() {
       <Press
         onPress={() => open(STUDIO)}
         accessibilityRole="link"
-        accessibilityLabel={`${t('settings.studio.madeBy')} Hello Tinkers. ${t('settings.studio.about')}`}
+        accessibilityLabel={`${t('settings.studio.madeBy')} Hello Tinkers. ${t('settings.studio.about')}. hellotinkers.com`}
         className="active:scale-100"
         style={{ backgroundColor: day ? panel : color.inset, overflow: 'hidden' }}
       >
@@ -74,6 +74,9 @@ export function StudioCard() {
           />
           <Text variant="support" color={ink2}>
             {t('settings.studio.about')}
+          </Text>
+          <Text variant="support" color={ink} style={{ textDecorationLine: 'underline' }}>
+            hellotinkers.com
           </Text>
         </View>
         {/* A point below the edge, which clips it: rounding left a line of the panel under it. */}
