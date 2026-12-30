@@ -213,6 +213,11 @@ function FuelForm({
     setWorkedOut(null)
     setText(null)
   }
+  /** Another day or grade has another market price, so the meter's amount goes as well. */
+  const remeter = () => {
+    if (metered !== null) setAmount(null)
+    reprice()
+  }
   const pick = (sen: number) => {
     // A shortcut asks for a fresh quote. Only keypad edits keep both figures.
     setAmount(sen)
@@ -244,6 +249,8 @@ function FuelForm({
     setFullEstimate(null)
     // Typing one figure lets go of the other if it was worked out from it.
     if (workedOut !== null && workedOut !== typing) reprice()
+    // Correcting the litres of a meter reading works out what was paid for the new ones.
+    if (metered !== null && typing === 'litres' && text === null) setAmount(null)
     setWorkedOut(null)
     setText(next)
     if (typing === 'amount') setAmount(next === '' ? null : Math.round(Number(next) * 100))
@@ -463,7 +470,7 @@ function FuelForm({
                     accessibilityState={{ selected: on }}
                     accessibilityLabel={t(`grades.${g}`)}
                     onPress={() => {
-                      if (g !== grade) reprice()
+                      if (g !== grade) remeter()
                       setGrade(g)
                     }}
                     className="h-14 flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2"
@@ -558,7 +565,7 @@ function FuelForm({
               <WhenRow
                 at={form.at}
                 onChange={(at) => {
-                  if (dateOf(at) !== dateOf(form.at)) reprice()
+                  if (dateOf(at) !== dateOf(form.at)) remeter()
                   form.setAt(at)
                 }}
               />

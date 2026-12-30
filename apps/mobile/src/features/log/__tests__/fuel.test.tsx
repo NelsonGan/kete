@@ -315,3 +315,22 @@ test('a fill saved at the pump’s market price is put right when opened', async
   expect(shown(chosen)).toEqual(['73.80', '21.90', '3.37'])
   expect(titles(chosen)).toEqual([])
 })
+
+test('correcting the litres, day or grade of a meter reading lets go of the amount it showed', async () => {
+  const fill = { amount_sen: 7380, litres_ml: 21900, budi_ml: 0, price_sen: 337 }
+  const litres = await pump(fill)
+  await litres.type(1, '24.90')
+  await act(async () => (litres.row('PumpRow', 1).onPress as () => void)())
+  expect(shown(litres)).toEqual(['49.55', '24.90', '1.99'])
+  expect(titles(litres)).toEqual([])
+
+  const day = await pump(fill)
+  await act(async () =>
+    (day.row('WhenRow').onChange as (at: number) => void)(Date.UTC(2025, 8, 20)),
+  )
+  expect(shown(day)).toEqual(['44.90', '21.90', '2.05'])
+
+  const grade = await pump(fill)
+  await act(async () => (grade.row('Press', 1).onPress as () => void)())
+  expect(shown(grade)).toEqual(['81.03', '21.90', '3.70'])
+})

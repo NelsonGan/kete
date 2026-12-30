@@ -155,7 +155,8 @@ export function isMeterReading(amountSen: number, litresMl: number, input: Quote
   const market = marketPrice(input.week, input.grade, input.region)
   const budi = budiPrice(input.week, input.grade, input.date)
   if (budi === null || market <= budi || litresMl <= 0) return false
-  return Math.abs((amountSen * 1000) / litresMl - market) < (market - budi) * 0.03
+  // Rounding only: a sen on the amount, and half of the last decimal on the litres.
+  return Math.abs(amountSen - (litresMl / 1000) * market) <= 1 + market * 0.005
 }
 
 /**
@@ -168,8 +169,11 @@ export function quoteForReceipt(
   input: QuoteInput,
   usedCard: boolean,
 ): PumpQuote {
-  if (usedCard && input.budiLeftMl > 0 && isMeterReading(amountSen, litresMl, input))
-    return quoteForLitres(litresMl, input)
+  if (usedCard && input.budiLeftMl > 0 && isMeterReading(amountSen, litresMl, input)) {
+    const quote = quoteForLitres(litresMl, input)
+    // With only drops of quota left, rounding can come to more than the meter showed.
+    if (quote.amount_sen < amountSen) return quote
+  }
   const paid = litresMl ? (amountSen * 1000) / litresMl : 0
   const market = marketPrice(input.week, input.grade, input.region)
   const budi = budiPrice(input.week, input.grade, input.date)

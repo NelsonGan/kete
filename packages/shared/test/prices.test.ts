@@ -82,6 +82,9 @@ test('a pump meter at the market price becomes what a driver with quota left pai
     [read(7_380, 21_900, 200_000, false), 7_380, 0],
     [read(4_358, 21_900, 200_000), 4_358, 21_900],
     [read(7_380, 2_000, 200_000), 7_380, 0],
+    // Drops of quota never make it dearer, and a receipt a little under the meter is no meter.
+    [read(7_379, 21_900, 5), 7_379, 0],
+    [read(7_298, 21_900, 200), 7_298, 0],
   ] as const)
     assert.deepEqual([quote.amount_sen, quote.budi_ml], [sen, budi])
 })
