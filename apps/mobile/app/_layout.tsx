@@ -24,6 +24,8 @@ import { cancelAll } from '@/lib/notify'
 import { watchConnection } from '@/lib/online'
 import '@/features/reminders/prices'
 import { forgetShared } from '@/features/share-in/useSharedIn'
+import { forgetPictures } from '@/features/widgets/pictures'
+import { forgetWidgets } from '@/features/widgets/prefs'
 import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
 import { startPostHog } from '@/lib/posthog'
@@ -55,6 +57,8 @@ export default function RootLayout() {
     forgetAnswers()
     void forgetBuyer()
     clearWidgets()
+    forgetPictures()
+    forgetWidgets()
     void cancelAll()
   }, [])
   return (

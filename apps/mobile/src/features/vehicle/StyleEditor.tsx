@@ -1,5 +1,5 @@
 import { FACES, type Face, PAINTS, type Vehicle } from '@kete/shared'
-import { type ReactNode, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { faceSwatch, useTheme } from '@/theme'
@@ -14,6 +14,8 @@ import {
   Section,
   Sheet,
   SpinArt,
+  Swatch,
+  Swatches,
   Text,
 } from '@/ui'
 import { useCar } from '@/ui/car/library'
@@ -108,47 +110,6 @@ export function StyleEditor({
         onChange={(paint) => onChange({ paint })}
       />
     </View>
-  )
-}
-
-const Swatches = ({ children }: { children: ReactNode }) => (
-  <View className="flex-row flex-wrap gap-x-3 gap-y-3">{children}</View>
-)
-
-function Swatch({
-  color: fill,
-  label,
-  on,
-  onPress,
-  size = 50,
-}: {
-  color: string
-  label: string
-  on: boolean
-  onPress: () => void
-  size?: number
-}) {
-  const { color } = useTheme()
-  return (
-    <Press
-      feel="tick"
-      onPress={onPress}
-      accessibilityLabel={label}
-      accessibilityState={{ selected: on }}
-      className="items-center justify-center rounded-full"
-      style={{ width: size, height: size, borderWidth: on ? 3 : 0, borderColor: color.ink }}
-    >
-      <View
-        className="rounded-full"
-        style={{
-          width: size - (on ? 12 : 2),
-          height: size - (on ? 12 : 2),
-          backgroundColor: fill,
-          borderWidth: 1,
-          borderColor: color.line,
-        }}
-      />
-    </Press>
   )
 }
 

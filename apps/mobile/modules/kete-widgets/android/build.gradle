@@ -18,7 +18,7 @@ android {
 def widgetRes = layout.buildDirectory.dir('generated/widgetRes')
 def copyWidgetFonts = tasks.register('copyWidgetFonts', Copy) {
   from("${projectDir}/../../../assets/fonts") {
-    include 'KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf'
+    include 'KeteText-*.ttf', 'KeteWide-SemiBold.ttf', 'KeteNarrow-*.ttf', 'KetePlate-*.ttf'
     rename { it.toLowerCase().replace('-', '_') }
   }
   into widgetRes.map { it.dir('font') }

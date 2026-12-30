@@ -11,6 +11,21 @@ type Pose = {
   height: number
   shadow: boolean
   baseline?: number
+  /** Framed by what this side of it needs, and not by its length, so the front fills it too. */
+  close?: boolean
+}
+/** How wide and how tall it stands seen from there, in millimetres. */
+export function extent(
+  { length: L, width: W, height: H }: Pick<Geometry, 'length' | 'width' | 'height'>,
+  yaw: number,
+  pitch: number,
+) {
+  const c = Math.abs(Math.cos(yaw)),
+    s = Math.abs(Math.sin(yaw))
+  return {
+    across: c * L + s * W,
+    up: H * Math.cos(pitch) + (c * W + s * L) * Math.abs(Math.sin(pitch)),
+  }
 }
 const TURN = `
 uniform vec4 camera;
@@ -260,7 +275,10 @@ export function create(gl: WebGLRenderingContext, model: Model) {
       u = Math.sin(pitch)
     const depth = (Math.abs(c) * W + Math.abs(s) * L) * Math.abs(u)
     const scale = Math.min(
-      width / Math.max(L, Math.abs(c) * L + Math.abs(s) * W),
+      width /
+        (pose.close
+          ? extent(model, pose.yaw, pitch).across * 1.1
+          : Math.max(L, Math.abs(c) * L + Math.abs(s) * W)),
       baseline / (H * d + depth),
     )
     const rgb = pose.paint.replace(/^#/, '')

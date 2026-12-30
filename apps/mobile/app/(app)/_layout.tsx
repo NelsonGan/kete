@@ -8,7 +8,7 @@ import { useSetupArrival } from '@/data/setup'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
-import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
+import { useWidgets } from '@/features/widgets/useWidgets'
 import { onNoticeTap } from '@/lib/notify'
 import { useOnline } from '@/lib/online'
 import { onJoin, takeJoin } from '@/lib/pending-join'
@@ -47,7 +47,7 @@ function Behind({ userId }: { userId: string }) {
   useSetupArrival(userId)
   useReminderPlan()
   useSharedIn()
-  useWidgetSnapshot()
+  useWidgets()
   useDailyActive()
   useEffect(() => sweepStaged(), [])
   useEffect(() => {

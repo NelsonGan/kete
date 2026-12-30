@@ -3,16 +3,22 @@ import { test } from 'node:test'
 import {
   DAY_MS,
   type Entry,
+  formatKm,
+  lockedWidgets,
   newId,
+  type PriceWeek,
   quotaState,
   type Reminder,
   startOfDate,
   summarise,
   summariseAhead,
   type Vehicle,
+  WIDGET_ACTIONS,
   type WidgetWords,
   widgetMoments,
+  widgetPrefs,
   widgetSnapshot,
+  widgetTurn,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, P, V } from './helpers.ts'
 
@@ -54,15 +60,48 @@ const words: WidgetWords = {
   coverLeft: (days) => (days < 0 ? 'expired' : `${days} days`),
   month: (month) => month,
   senPerKm: (sen) => `${sen} sen`,
+  more: (count) => `${count} more`,
   group: (group, electric) => (electric && group === 'fuel' ? 'charge' : group),
+  odometer: (_, { odo, readings }) =>
+    readings.length ? `${odo.exact ? '' : '~'}${formatKm(odo.km)} km` : null,
+  odometerLabel: (month) => (month ? 'this month' : 'odometer'),
+  monthKm: (km) => `${km} km this month`,
+  litres: (litres) => `${litres} L`,
+  prices: {
+    title: 'prices',
+    unit: 'RM a litre',
+    grade: (grade, budi) => (budi ? `budi ${grade}` : grade),
+    sen: (sen) => `${sen > 0 ? '+' : '-'}${Math.abs(sen)} sen`,
+    until: (date) => `until ${date}`,
+    newer: 'newer',
+  },
+  parked: {
+    title: 'parked',
+    none: 'not parked',
+    save: 'save the spot',
+    since: (at) => `since ${at}`,
+    until: (at) => `until ${at}`,
+    over: 'over',
+  },
+  action: (action, electric) => (electric && action === 'fuel' ? 'charge' : action),
 }
+const week = (date: string, ron97: number): PriceWeek => ({
+  date,
+  ron95: 260,
+  ron95_budi: 199,
+  ron97,
+  diesel: 288,
+  diesel_budi: 215,
+  diesel_east: 215,
+})
+const weeks = [week('2026-12-24', 325), week('2026-12-17', 322)]
 const person = { id: P, quota_ml: null, balance_ml: null, balance_at: null }
 
 function snapshot(
   vehicle: Vehicle,
   entries: Entry[],
   reminders: Reminder[] = [],
-  { quota = true, from = now } = {},
+  { quota = true, from = now, prefs = {} }: { quota?: boolean; from?: number; prefs?: object } = {},
 ) {
   const moments = widgetMoments(from)
   const summaries = summariseAhead({ vehicle, entries, reminders, now: from }, moments)
@@ -71,7 +110,16 @@ function snapshot(
     const state = quotaState(person, entries, [{ from: '2025-09-30', litres: 300 }], moment)
     return { at: moment, summary, quota: quota ? state : null }
   })
-  const made = widgetSnapshot({ current: vehicle.id, vehicles: [{ vehicle, days }] }, words)
+  const made = widgetSnapshot(
+    {
+      current: vehicle.id,
+      vehicles: [{ vehicle, days }],
+      prefs: widgetPrefs(prefs),
+      prices: weeks,
+      parked: null,
+    },
+    words,
+  )
   const pages = made.vehicles[0]?.days ?? []
   const page = (i: number) => {
     const found = pages[i]
@@ -105,6 +153,7 @@ test('the quota counts down, then is whole again on the first', () => {
     fraction: 180.9 / 300,
     line: 'quota 181',
     longLine: 'quota 181, resets in 4',
+    detail: 'resets in 4',
   })
   assert.equal(page(3).dial.longLine, 'quota 181, resets in 1')
   assert.equal(page(4).dial.value, '~300')
@@ -177,5 +226,143 @@ test('an EV shows its battery and what is left in it', () => {
 })
 
 test('no vehicle is an empty snapshot, not a broken one', () => {
-  assert.deepEqual(widgetSnapshot({ current: null, vehicles: [] }, words).vehicles, [])
+  const none = { current: null, vehicles: [], prefs: widgetPrefs(null), prices: [], parked: null }
+  assert.deepEqual(widgetSnapshot(none, words).vehicles, [])
+})
+
+test('the tank says the same thing in kilometres and in litres', () => {
+  const far = snapshot(myvi, december).page(0).tank
+  const deep = snapshot(myvi, december, [], { prefs: { tank: { show: 'amount' } } }).page(0).tank
+  assert.deepEqual([far.unit, deep.unit], ['km', 'L'])
+  assert.equal(far.also, `${deep.value} L`)
+  assert.equal(deep.also, `about ${far.value.slice(1)} km`)
+  assert.equal(far.fraction, deep.fraction)
+  // A quota is not a tank: this is the car's own, whatever its driver has left on it.
+  assert.notEqual(far.fraction, 180.9 / 300)
+  const litres = Number(deep.value.slice(1))
+  assert.equal(litres, Math.round(((myvi.tank_ml ?? 0) / 1000) * deep.fraction))
+})
+
+test('an EV drains by its battery, and charges where another car fills', () => {
+  const ev: Vehicle = { ...myvi, power: 'ev', tank_ml: null, battery_wh: 60_000, grade: null }
+  const { made, page } = snapshot(ev, [], [], { prefs: { tank: { show: 'amount' } } })
+  assert.deepEqual(page(0).tank, {
+    label: 'battery',
+    value: '~100',
+    unit: '%',
+    also: 'about 372 km',
+    fraction: 1,
+    low: false,
+  })
+  assert.deepEqual(made.vehicles[0]?.actions[0], {
+    action: 'fuel',
+    label: 'charge',
+    group: 'fuel',
+    path: 'log/charge',
+  })
+})
+
+test('the odometer has six drums, and none before anybody has said', () => {
+  const { page } = snapshot(myvi, december)
+  const today = page(0).odometer
+  assert.match(today.digits ?? '', /^058\d{3}$/)
+  assert.match(today.line ?? '', /^[\d,]+ km this month$/)
+  assert.equal(page(3).odometer.guess, true)
+  assert.ok(Number(page(3).odometer.digits) > Number(today.digits))
+  const month = snapshot(myvi, december, [], { prefs: { odometer: { show: 'month' } } }).page(0)
+  assert.equal(month.odometer.label, 'this month')
+  assert.equal(Number(month.odometer.digits), Math.floor(Number(month.odometer.digits)))
+  assert.equal(month.odometer.line, today.value)
+})
+
+test('pump prices say what moved, and stop standing by a week that has ended', () => {
+  // Monday 28 December. New prices apply from Thursday the 31st.
+  const { page } = snapshot(myvi, december)
+  const prices = page(0).prices
+  assert.equal(prices?.main, '95')
+  assert.deepEqual(
+    prices?.rows.map((r) => [r.name, r.price, r.change, r.up]),
+    [
+      ['budi 95', '1.99', null, false],
+      ['97', '3.25', '+3 sen', true],
+      ['budi diesel', '2.15', null, false],
+    ],
+  )
+  assert.equal(prices?.note, 'until 2026-12-30')
+  assert.equal(page(2).prices?.note, 'until 2026-12-30')
+  assert.equal(page(3).prices?.note, 'newer')
+  const chosen = snapshot(myvi, december, [], { prefs: { prices: { grade: '97' } } })
+  assert.equal(chosen.page(0).prices?.main, '97')
+})
+
+test('next up can be told to look at only one of the two', () => {
+  const expiring = { ...myvi, insurance_until: '2026-12-31', road_tax_until: '2027-03-08' }
+  const show = (what: string) =>
+    snapshot(expiring, december, [service], { prefs: { next: { show: what } } }).page(0).next?.kind
+  assert.deepEqual([show('first'), show('care'), show('cover')], ['cover', 'care', 'cover'])
+})
+
+test('the car shows the dial, the odometer or nothing beside it', () => {
+  const show = (what: string) =>
+    snapshot(myvi, december, [], { prefs: { car: { show: what } } }).page(0).car
+  assert.deepEqual(show('gauge'), { label: 'quota', value: '~181', unit: 'L' })
+  assert.equal(show('odometer')?.unit, 'km')
+  assert.doesNotMatch(show('odometer')?.value ?? 'km', /km/)
+  assert.equal(show('none'), null)
+})
+
+test('a short receipt still adds up', () => {
+  const more = [
+    ...december,
+    entry('toll', at('2026-12-20'), { from: null, to: null } as never, { amount_sen: 700 }),
+    entry('other', at('2026-12-21'), { type: 'other', label: 'Mat' } as never, { amount_sen: 300 }),
+  ]
+  const { month } = snapshot(myvi, more).page(0)
+  assert.equal(month.groups.length, 4)
+  for (const [i, lines] of [2, 3].entries()) {
+    const rows = month.short[i] ?? []
+    assert.equal(rows.length, lines)
+    const sum = rows.reduce((all, r) => all + Number(r.value), 0)
+    assert.equal(sum.toFixed(2), `${month.rm}.${month.sen}`)
+  }
+  assert.equal(month.short[1]?.[2]?.label, '2 more')
+})
+
+test('the largest size says how far, what is due and the month', () => {
+  const { facts } = snapshot(myvi, december, [service], {
+    prefs: { next: { show: 'cover' } },
+  }).page(0)
+  assert.deepEqual(
+    facts.map((f) => f.label),
+    ['odometer', '60000', '2026-12'],
+  )
+})
+
+test('two widgets are free', () => {
+  assert.deepEqual(lockedWidgets(true), [])
+  const locked = lockedWidgets(false)
+  assert.equal(locked.length, 7)
+  assert.ok(!locked.includes('dial') && !locked.includes('next') && locked.includes('month'))
+})
+
+test('kept choices survive, and anything else goes back to how it came', () => {
+  const plain = widgetPrefs(undefined)
+  assert.deepEqual(widgetPrefs(JSON.parse(JSON.stringify(plain))), plain)
+  const odd = widgetPrefs({
+    dial: { ground: 'plaid', vehicle: 7, show: 'range' },
+    car: { turn: 'left', ground: 'laut' },
+    log: { actions: ['scan', 'fly', 'fuel'] },
+    month: null,
+  })
+  assert.deepEqual(odd.dial, { ground: 'vehicle', vehicle: null, show: 'range' })
+  assert.deepEqual([odd.car.turn, odd.car.ground], [plain.car.turn, 'laut'])
+  assert.deepEqual(odd.log.actions, WIDGET_ACTIONS.slice(0, 4))
+  assert.deepEqual(odd.month, plain.month)
+})
+
+test('a car turned past a full circle is back where it was', () => {
+  assert.deepEqual(
+    [0, 42, 180, 190, 361, -200, 725].map(widgetTurn),
+    [0, 40, -180, -170, 0, 160, 5],
+  )
 })

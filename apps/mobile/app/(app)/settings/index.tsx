@@ -108,6 +108,9 @@ export default function Settings() {
             {row('gauge-fill', t('tracks.title'), t('tracks.detail'), () =>
               router.push('/settings/tracks'),
             )}
+            {row('squares-four-fill', t('widgets.title'), t('widgets.detail'), () =>
+              router.push('/settings/widgets'),
+            )}
             {row('bell-fill', t('settings.reminders'), null, () =>
               router.push('/settings/reminders'),
             )}

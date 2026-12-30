@@ -11,18 +11,27 @@ const {
  * Puts the widget extension into the generated Xcode project, after RiceCal's.
  *
  * `ios/` is build output, so everything Xcode needs is made at prebuild time from
- * `widgets/ios`, the store file in `modules/kete-widgets/ios` that the app compiles
- * too, and the app's own fonts. Android needs none of this: its widgets are
+ * `widgets/ios`, the store and the drawings in `modules/kete-widgets/ios` that the app
+ * compiles too, and the app's own fonts. Android needs none of this: its widgets are
  * ordinary library code inside the module.
  *
  * Files are copied on every prebuild. The target is made once, so a new Swift file
  * needs `expo prebuild --clean`.
  */
 const TARGET = 'KeteWidgets'
-const FONTS = ['KeteText-Regular.ttf', 'KeteText-SemiBold.ttf', 'KeteWide-SemiBold.ttf']
+const FONTS = [
+  'KeteText-Regular.ttf',
+  'KeteText-SemiBold.ttf',
+  'KeteWide-SemiBold.ttf',
+  'KeteNarrow-Medium.ttf',
+  'KeteNarrow-SemiBold.ttf',
+  'KetePlate-Bold.ttf',
+  'KetePlate-Road.ttf',
+  'KetePlate-Electric.ttf',
+]
 const LANGUAGES = ['en', 'ms', 'zh-Hans']
 const PRIVACY = 'PrivacyInfo.xcprivacy'
-const RESOURCES = [...FONTS, 'Icons.xcassets', PRIVACY, ...LANGUAGES.map((l) => `${l}.lproj`)]
+const RESOURCES = [...FONTS, PRIVACY, ...LANGUAGES.map((l) => `${l}.lproj`)]
 const GROUPS_KEY = 'com.apple.security.application-groups'
 
 const appGroupFor = (bundleId) => `group.${bundleId}`
@@ -52,10 +61,12 @@ function withFiles(config, appGroup) {
       const { projectRoot, platformProjectRoot } = cfg.modRequest
       const target = path.join(platformProjectRoot, TARGET)
       fs.cpSync(path.join(projectRoot, 'widgets/ios'), target, { recursive: true })
+      const shared = path.join(projectRoot, 'modules/kete-widgets/ios')
       fs.copyFileSync(
-        path.join(projectRoot, 'modules/kete-widgets/ios/KeteWidgetStore.swift'),
+        path.join(shared, 'KeteWidgetStore.swift'),
         path.join(target, 'KeteWidgetStore.swift'),
       )
+      fs.cpSync(path.join(shared, 'drawing'), target, { recursive: true })
       for (const font of FONTS) {
         fs.copyFileSync(path.join(projectRoot, 'assets/fonts', font), path.join(target, font))
       }

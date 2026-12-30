@@ -8,6 +8,8 @@ export {
   OptionTile,
   Radio,
   Segmented,
+  Swatch,
+  Swatches,
   TileGrid,
   Toggle,
 } from './Choice'

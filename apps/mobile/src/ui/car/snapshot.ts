@@ -2,7 +2,8 @@ import { File, Paths } from 'expo-file-system'
 import { GLView } from 'expo-gl'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { load } from './format'
-import { create, type Model } from './renderer'
+import type { Plate } from './plate'
+import { create, extent, type Model } from './renderer'
 
 // EXGL's file loader is stb_image, which cannot read WebP. Keep only the
 // distribution asset in the bundle. The prepared PNG belongs to the OS cache.
@@ -33,20 +34,42 @@ export async function prepare(meshUri: string, webpUri: string): Promise<Model> 
 
 // Serialise misses across the whole garage, even for different vehicles.
 let queue = Promise.resolve()
-/** assetVersion must identify both the model and its asset revision. */
+/** Where a picture is, or will be. `version` must identify both the model and its revision. */
+export const snapshotFile = (version: string, paint: string, width: number, pose?: Pose) =>
+  new File(
+    Paths.cache,
+    `kcar-v1-${version}-${paint.slice(1)}-${width}${
+      pose ? `-${pose.turn}${pose.plate.ev ? 'e' : ''}-${pose.plate.text.replace(/\W/g, '')}` : ''
+    }.png`,
+  )
+
+/** Turned by so many degrees, from a little above, with its plate on. */
+export interface Pose {
+  turn: number
+  plate: Plate
+}
+/** Side on there is nothing to see of the roof. From the front it gives the car its depth. */
+const PITCH = 0.12
+
 export function snapshot(
   model: Model,
-  assetVersion: string,
+  version: string,
   paint: string,
   width = 384,
+  pose?: Pose,
 ): Promise<string> {
-  const file = new File(Paths.cache, `kcar-v1-${assetVersion}-${paint.slice(1)}-${width}.png`)
+  const file = snapshotFile(version, paint, width, pose)
   const task = queue.then(async () => {
     if (file.exists) return file.uri
     // A headless framebuffer has no MSAA. Render at double resolution for
     // antialiasing when the list image is displayed at its target width.
     width *= 2
-    const height = Math.ceil((width * model.height) / model.length / 0.94)
+    const yaw = ((pose?.turn ?? 0) * Math.PI) / 180
+    const pitch = PITCH * Math.abs(Math.sin(yaw))
+    const { across, up } = extent(model, yaw, pitch)
+    const height = Math.ceil(
+      pose ? (width * up) / (across * 1.1) / 0.94 : (width * model.height) / model.length / 0.94,
+    )
     const gl = await GLView.createContextAsync()
     try {
       const frame = gl.createFramebuffer()
@@ -65,7 +88,8 @@ export function snapshot(
         throw Error('Incomplete car framebuffer')
       const car = create(gl, model)
       try {
-        car.draw({ width, height, paint, shadow: true, yaw: 0, pitch: 0 })
+        if (pose) car.wear(pose.plate)
+        car.draw({ width, height, paint, shadow: true, yaw, pitch, close: Boolean(pose) })
         gl.flushEXP()
         const saved = await GLView.takeSnapshotAsync(gl, {
           framebuffer: frame,

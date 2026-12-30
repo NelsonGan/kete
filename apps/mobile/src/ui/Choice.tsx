@@ -245,3 +245,50 @@ export function TileGrid({ columns = 3, children }: { columns?: number; children
     </View>
   )
 }
+
+/** Colours to choose one of. */
+export const Swatches = ({ children }: { children: ReactNode }) => (
+  <View className="flex-row flex-wrap gap-x-3 gap-y-3">{children}</View>
+)
+
+export function Swatch({
+  color: fill,
+  label,
+  on,
+  onPress,
+  size = 50,
+  icon,
+}: {
+  color: string
+  label: string
+  on: boolean
+  onPress: () => void
+  size?: number
+  /** For a colour that is somebody else's to change. */
+  icon?: { name: IconName; color: string }
+}) {
+  const { color } = useTheme()
+  return (
+    <Press
+      feel="tick"
+      onPress={onPress}
+      accessibilityLabel={label}
+      accessibilityState={{ selected: on }}
+      className="items-center justify-center rounded-full"
+      style={{ width: size, height: size, borderWidth: on ? 3 : 0, borderColor: color.ink }}
+    >
+      <View
+        className="items-center justify-center rounded-full"
+        style={{
+          width: size - (on ? 12 : 2),
+          height: size - (on ? 12 : 2),
+          backgroundColor: fill,
+          borderWidth: 1,
+          borderColor: color.line,
+        }}
+      >
+        {icon ? <Icon name={icon.name} size={size * 0.44} color={icon.color} /> : null}
+      </View>
+    </Press>
+  )
+}

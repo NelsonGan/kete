@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "66bab19455407073188475e53be0bd0c24fa4fd5da7a05fc8481e74a6be7462b",
+    "hash": "31a293012708f3c1c98087f86852c117c1642569f1ef5e361eddecf85b20ced8",
     "sources": [
       {
         "type": "contents",
@@ -835,23 +835,55 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "665aa1c9e79d05449db637cf35509f1a595e2828beb00b3ded96ee7b91ed7c7e"
+        "hash": "dd2822c917c171375df213b2d6914556caf824cbd476674c8130ab982cfe18e1"
       },
       {
         "type": "file",
-        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_care.xml",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_car_preview.webp",
         "reasons": [
           "extra-source"
         ],
-        "hash": "6dbb202c4629d3ffe925d2634a0dd663037792f626317c7f6dd4ae69c1b02487"
+        "hash": "167b133a54da07a191e27f250d82228b47ec410fe10145a1223f95a7441d396c"
       },
       {
         "type": "file",
-        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_cover.xml",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_log_preview.webp",
         "reasons": [
           "extra-source"
         ],
-        "hash": "9d15b52dba1f04690d01f8a4bad840096485bf4526a1827f9a896d1a35cf9b21"
+        "hash": "8cd9c368d4fde2d8eccc9c9bd73ed79c85f2c19a219866a63b346709a13205e7"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_odometer_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d6c072cfe9a17d90a34e89e47307232e4e6d29496025a2c1ec0d3c9192e57469"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_parked_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "866aa0a2827c31f24569ee34e71105906cb566a114ad35857a5c758fd9f650c2"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_prices_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "a18963282ccb08bbabee5fba1d43d6be9588aa790e0a91e552c9561e1ea3f594"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_tank_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "fe556a7292cab6cc9711cffcf42dee94b6eb9214e9658b48fca6ac1cb96e6890"
       },
       {
         "type": "file",
@@ -883,7 +915,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "c9b7bbfeb8c748d14669c33c2c791eadbbff1950922be2b85ed61d08f667f823"
+        "hash": "a6edb18586d96278eebf6d01eda81f288993958606812f85d74a0e69f9d15fee"
       },
       {
         "type": "file",
@@ -891,7 +923,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6b22aed4a26d599e9c6129bc77ee85586367f1c9ec30b28583263431c3dd8e7b"
+        "hash": "81e49e445b5a318978b551f6189a4935c7a203bd795f3789f9a5e88c87407e17"
       },
       {
         "type": "file",
@@ -899,7 +931,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "d081ba8adfe4dfb3cb8af44d0115e2024c1a89d76395daa5959035dc21f1f2a4"
+        "hash": "bbc867ccb167bc76719733c0b783fd0fc7da0cb139988d9e3a105eada9d50dde"
       },
       {
         "type": "file",
@@ -907,7 +939,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "3fe7c63824e38db7c5fa732ab00c8e85d6a0bfad79f853d6c90d395d9dc68e5f"
+        "hash": "e6042e2a18b0b675b0f87d56f848d630e7c8825415950855c79ef19f3b21e1fb"
       },
       {
         "type": "file",
@@ -915,7 +947,15 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "37d664dff89f1976d7480448702bf29a5831709f93895e082c71f3ffb4f2fb1e"
+        "hash": "d4d07702953c17235b1e61decacadd29342e2290e872cd09874fc964353014f4"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_car.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "b7a87c841add56c893a40dfa0283155b82b9c82117bc19cd6acf372b76be06fe"
       },
       {
         "type": "file",
@@ -927,11 +967,19 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_log.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "5654e24d60df87d92b8f45ffb85f30858408de403ff7d54eb768c76d1929d766"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_month.xml",
         "reasons": [
           "extra-source"
         ],
-        "hash": "e8f54072ab5c9eb0e3077b793a26d6a99d6b21938b0d597922869fa5577eb19c"
+        "hash": "ba174283b9160a011e991ddb40a4882dc8bb5d8302cb44e95cd0af75402b3a27"
       },
       {
         "type": "file",
@@ -940,6 +988,38 @@
           "extra-source"
         ],
         "hash": "ed14e77df8e9a1ba71e47defc3a982f549efb99fe50dbcbf584dfa4f172097ef"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_odometer.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "7337f9b13f8d210cc7fca1f70be334b1700a7e7aeb0f4ea258f31a4b1e0c7a67"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_parked.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "503e75f1c6415cdce70f879a217ebf6e581f63eaaea7367bfc3bc2c209b2dc87"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_prices.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "4319b131bccbed179effefbf5242eb8b10f51acdb67dd2323618b3e3586a16c6"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_tank.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "884a2077496f732a964f63b1080a7eb3f6db57acac97435b45fc905c73089043"
       },
       {
         "type": "file",
@@ -955,7 +1035,7 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "972a67836e7a9f9470e37fc00af2343d58e47bdf4db1edefe00e23fc9980d814"
+        "hash": "c332dcb8b93f1c9ec8988a7f39a02f69893b989fa1780affd622fb6fa3b9a882"
       },
       {
         "type": "file",
@@ -963,7 +1043,111 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "88b1100732551e25386fa42f05bb9cf5319d5aac6426de88ada46bee384271a3"
+        "hash": "9ea15c4e6b51c8e01f52c7028f58a321fc213235801d4557ffa47f1237ffe4ef"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/CarView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "de3ce2aa4558fabce7d194d1687eec5188efb87653683a75d33f030876acff2d"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/DialView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "784f0f20bc95285f5331146fda602948a9f147643e4662610b1024d6b570cba1"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/Icon.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "06139c7f80406f9a9aa442bc2bef0d730d67863168bae511d92ecd9e5ece8a00"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/KeteWidgetView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "f0f56d0f02d3661ad5bd205bd7ad6628faf38019a18dba3e3270f014ed0d710d"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/LogView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "34681e24cefeac309530ccc7f58583ae2026dba59f287765bef59c9b767e1a4a"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/MonthView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "8d0fc4c38e99acbdd56ae9a9d0ce83f67e4595fe50a4c391ff7c1412c5037358"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/NextView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "cdce62e00cf90acd6a46e01d8990a2e520273f2c57c7c0563bed9651a0fa5ad2"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/OdometerView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "ef67523d5b65b68761f86fe59601018fa3dbe3ebe565ce15242419e82f4e54a0"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/ParkedView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "1f6f595e8e082fc851fd274a0e8d42ece59a9f6fefd929dc6c1e4c97a3580116"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/Pieces.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "e1bc8404083dee6bf81317c3503b8c7a52c354b1f824ca8499e62721abba42f7"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/PricesView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "e158b88d0c63ff7563032ac69b3a8c246579dc16047ccafca98bf2ac02bcc4d9"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/Snapshot.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "74465b2c7068e1e76318f23f324b552b6c72724bb0bab08d62282b72819313da"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/ios/drawing/TankView.swift",
+        "reasons": [
+          "local-dependency-native"
+        ],
+        "hash": "3ea62050dbe41df108149c217a925d8d79bf27214a95cb5dd153816be5517bec"
       },
       {
         "type": "file",
@@ -979,7 +1163,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "3207156beedc0262aca322d29936976f46f25255fb078b5dd289b59b6682aaf7"
+        "hash": "d0714c0b04b195d5f25d9b9c93ecf17e79fbdb36c8c9e9abc795dc98eade7077"
       },
       {
         "type": "file",
@@ -999,83 +1183,11 @@
       },
       {
         "type": "file",
-        "filePath": "widgets/ios/DialWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "93ee61bb83181193ead1728c277e4ff78cdc0f0c595a28102ec43df1a4e97e00"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "67328f1f20917d61b0904d1eeadd3a9af5ebdfeb20bdd8c6f585f97f7192d873"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/care.imageset/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "a70522e465b62bff1e58434aee122441ecf313dda0a2fd5d49fb6b954aac4e7f"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/care.imageset/care.svg",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "c78611c3157df54dabfa33bbb388452b2aa9dd492c29cc7f8ee73f33e2cc8559"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "915edc59d20b7f2222341474e4bcd773707315441f36a8501baef430a2419401"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/cover.svg",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "f9dd7c64147d4656887d9982482f0955b750ee9e4b903bdb23181ba0921c4db9"
-      },
-      {
-        "type": "file",
         "filePath": "widgets/ios/KeteWidgetBundle.swift",
         "reasons": [
           "extra-source"
         ],
-        "hash": "b024f41e5462a47ea8f8b1786c744358f3092912a19ba8059587b8061c511e2f"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/MonthWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "9e909b49f1ecb2ddb70e7aa0ad98a8f84af33fb24a6724ac1b65deb70f3ecf77"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/NextWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "7328a5dc289646a41774acd83ebbaf9ef8f6265396fddf759294174993b71e8d"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Pieces.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "d0035716d78bcd28fa05304ac8e9b949879d463ed493d0fe3fbd3d7d1262c07a"
+        "hash": "8bd769e6d393145b91ea71cc92b437096869705ce4e536cd615bd466cc8bf900"
       },
       {
         "type": "file",
@@ -1083,15 +1195,15 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "75649e92e330d4b910b06f9cd284d02b466fa06c09bec3718417d55dfedcfec3"
+        "hash": "3af726d1f444f2faca253283e101dcf96a2f699cd8ad9e5a48ad77534f975208"
       },
       {
         "type": "file",
-        "filePath": "widgets/ios/Snapshot.swift",
+        "filePath": "widgets/ios/Widgets.swift",
         "reasons": [
           "extra-source"
         ],
-        "hash": "58cc2b5e6ff22a79cdb91a99ef2da9aac65a7370239bd4c9c51c80b8718d9340"
+        "hash": "94071d6f2c0deea8dea1d70d537af2d440a0e388122f041ab371d710c04701d1"
       },
       {
         "type": "file",
@@ -1099,7 +1211,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e4338f68aa31b6288438b121054a56a4ffc2c92a72c7963dcd432bab0c288e01"
+        "hash": "3e210dbe2a0d36a619d3afc0be4188c847e8dd56383bea72f141dd7d5ed58794"
       },
       {
         "type": "file",
@@ -1107,7 +1219,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
+        "hash": "bb0c9d91c91e1b80ac37d70c02cd6c826e98906832f6953faaf782b831fa33bc"
       },
       {
         "type": "file",
@@ -1115,13 +1227,13 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "8868b69baaf02cb0ac1d796807b4a420b6d31b283b3b547ce36e986d4cda0932"
+        "hash": "2ff85ca6e15800fe0b720f38a06b707a32dda4894c3f23a7b7eeec07230aca9b"
       }
     ]
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "c93539d8113b8e5902af43fe3ba5b5666ce211903ffe672c313ee1806babf97d",
+    "hash": "c5a94d1d4e217587c27410145828ce257eb4aec72c9dd29033ae377d3edecd9c",
     "sources": [
       {
         "type": "contents",
@@ -1912,7 +2024,7 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "92c0bf04d7d04cbd651ed349f3aea6d6e4b19334d02c1bc62dff2718dabef2bf"
+        "hash": "80d49be158fab7ab7f0b2fb9d731fddfb13f07ed3c97fc6bb9ef764ab3c9f431"
       },
       {
         "type": "file",
@@ -1920,7 +2032,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "665aa1c9e79d05449db637cf35509f1a595e2828beb00b3ded96ee7b91ed7c7e"
+        "hash": "dd2822c917c171375df213b2d6914556caf824cbd476674c8130ab982cfe18e1"
       },
       {
         "type": "file",
@@ -1936,7 +2048,7 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "e3be68b8086e5e72c45aa5e5de8a586682691c6b52e7449d40d35b66d02965cd"
+        "hash": "6bc1b3fd5f7e98e807a9a61d49cd48793a817cf207c231aa8fa27c169f21c364"
       },
       {
         "type": "file",
@@ -1944,7 +2056,7 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "0f97ac0eadee667f90972c09b917e40a4732fd494161e0abc2607f3935c4aff5"
+        "hash": "c7a0a38624f8818dc3ed5ef12ae71dc140a496e618bea6ad30cd452d8574faa1"
       },
       {
         "type": "file",
@@ -1952,7 +2064,7 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "37783660b4a3f40c18343c333b768445ba52150d1662899a4be032afdc8f1d00"
+        "hash": "27ef07e2ef5240967d588006d67174dd2dd4ae1379d4d377fd8c91a542890d9e"
       },
       {
         "type": "file",
@@ -1960,23 +2072,55 @@
         "reasons": [
           "local-dependency-native"
         ],
-        "hash": "c0effc4d4f0fb42cc8c5300b45ff6bf41e3d84410cce1ac5933d902aa86658d6"
+        "hash": "671e03c82ff67c0454fbed69a8c4ea8651e94dd590f36712b578beecfb8bafd1"
       },
       {
         "type": "file",
-        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_care.xml",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_car_preview.webp",
         "reasons": [
           "extra-source"
         ],
-        "hash": "6dbb202c4629d3ffe925d2634a0dd663037792f626317c7f6dd4ae69c1b02487"
+        "hash": "167b133a54da07a191e27f250d82228b47ec410fe10145a1223f95a7441d396c"
       },
       {
         "type": "file",
-        "filePath": "modules/kete-widgets/android/src/main/res/drawable/kete_widget_cover.xml",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_log_preview.webp",
         "reasons": [
           "extra-source"
         ],
-        "hash": "9d15b52dba1f04690d01f8a4bad840096485bf4526a1827f9a896d1a35cf9b21"
+        "hash": "8cd9c368d4fde2d8eccc9c9bd73ed79c85f2c19a219866a63b346709a13205e7"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_odometer_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "d6c072cfe9a17d90a34e89e47307232e4e6d29496025a2c1ec0d3c9192e57469"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_parked_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "866aa0a2827c31f24569ee34e71105906cb566a114ad35857a5c758fd9f650c2"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_prices_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "a18963282ccb08bbabee5fba1d43d6be9588aa790e0a91e552c9561e1ea3f594"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/drawable-nodpi/kete_widget_tank_preview.webp",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "fe556a7292cab6cc9711cffcf42dee94b6eb9214e9658b48fca6ac1cb96e6890"
       },
       {
         "type": "file",
@@ -2008,7 +2152,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "c9b7bbfeb8c748d14669c33c2c791eadbbff1950922be2b85ed61d08f667f823"
+        "hash": "a6edb18586d96278eebf6d01eda81f288993958606812f85d74a0e69f9d15fee"
       },
       {
         "type": "file",
@@ -2016,7 +2160,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "6b22aed4a26d599e9c6129bc77ee85586367f1c9ec30b28583263431c3dd8e7b"
+        "hash": "81e49e445b5a318978b551f6189a4935c7a203bd795f3789f9a5e88c87407e17"
       },
       {
         "type": "file",
@@ -2024,7 +2168,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "d081ba8adfe4dfb3cb8af44d0115e2024c1a89d76395daa5959035dc21f1f2a4"
+        "hash": "bbc867ccb167bc76719733c0b783fd0fc7da0cb139988d9e3a105eada9d50dde"
       },
       {
         "type": "file",
@@ -2032,7 +2176,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "3fe7c63824e38db7c5fa732ab00c8e85d6a0bfad79f853d6c90d395d9dc68e5f"
+        "hash": "e6042e2a18b0b675b0f87d56f848d630e7c8825415950855c79ef19f3b21e1fb"
       },
       {
         "type": "file",
@@ -2040,7 +2184,15 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "37d664dff89f1976d7480448702bf29a5831709f93895e082c71f3ffb4f2fb1e"
+        "hash": "d4d07702953c17235b1e61decacadd29342e2290e872cd09874fc964353014f4"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_car.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "b7a87c841add56c893a40dfa0283155b82b9c82117bc19cd6acf372b76be06fe"
       },
       {
         "type": "file",
@@ -2052,11 +2204,19 @@
       },
       {
         "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_log.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "5654e24d60df87d92b8f45ffb85f30858408de403ff7d54eb768c76d1929d766"
+      },
+      {
+        "type": "file",
         "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_month.xml",
         "reasons": [
           "extra-source"
         ],
-        "hash": "e8f54072ab5c9eb0e3077b793a26d6a99d6b21938b0d597922869fa5577eb19c"
+        "hash": "ba174283b9160a011e991ddb40a4882dc8bb5d8302cb44e95cd0af75402b3a27"
       },
       {
         "type": "file",
@@ -2065,6 +2225,38 @@
           "extra-source"
         ],
         "hash": "ed14e77df8e9a1ba71e47defc3a982f549efb99fe50dbcbf584dfa4f172097ef"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_odometer.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "7337f9b13f8d210cc7fca1f70be334b1700a7e7aeb0f4ea258f31a4b1e0c7a67"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_parked.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "503e75f1c6415cdce70f879a217ebf6e581f63eaaea7367bfc3bc2c209b2dc87"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_prices.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "4319b131bccbed179effefbf5242eb8b10f51acdb67dd2323618b3e3586a16c6"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/kete-widgets/android/src/main/res/xml/kete_widget_tank.xml",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "884a2077496f732a964f63b1080a7eb3f6db57acac97435b45fc905c73089043"
       },
       {
         "type": "file",
@@ -2080,7 +2272,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "3207156beedc0262aca322d29936976f46f25255fb078b5dd289b59b6682aaf7"
+        "hash": "d0714c0b04b195d5f25d9b9c93ecf17e79fbdb36c8c9e9abc795dc98eade7077"
       },
       {
         "type": "file",
@@ -2100,83 +2292,11 @@
       },
       {
         "type": "file",
-        "filePath": "widgets/ios/DialWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "93ee61bb83181193ead1728c277e4ff78cdc0f0c595a28102ec43df1a4e97e00"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "67328f1f20917d61b0904d1eeadd3a9af5ebdfeb20bdd8c6f585f97f7192d873"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/care.imageset/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "a70522e465b62bff1e58434aee122441ecf313dda0a2fd5d49fb6b954aac4e7f"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/care.imageset/care.svg",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "c78611c3157df54dabfa33bbb388452b2aa9dd492c29cc7f8ee73f33e2cc8559"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/Contents.json",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "915edc59d20b7f2222341474e4bcd773707315441f36a8501baef430a2419401"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Icons.xcassets/cover.imageset/cover.svg",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "f9dd7c64147d4656887d9982482f0955b750ee9e4b903bdb23181ba0921c4db9"
-      },
-      {
-        "type": "file",
         "filePath": "widgets/ios/KeteWidgetBundle.swift",
         "reasons": [
           "extra-source"
         ],
-        "hash": "b024f41e5462a47ea8f8b1786c744358f3092912a19ba8059587b8061c511e2f"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/MonthWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "9e909b49f1ecb2ddb70e7aa0ad98a8f84af33fb24a6724ac1b65deb70f3ecf77"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/NextWidget.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "7328a5dc289646a41774acd83ebbaf9ef8f6265396fddf759294174993b71e8d"
-      },
-      {
-        "type": "file",
-        "filePath": "widgets/ios/Pieces.swift",
-        "reasons": [
-          "extra-source"
-        ],
-        "hash": "d0035716d78bcd28fa05304ac8e9b949879d463ed493d0fe3fbd3d7d1262c07a"
+        "hash": "8bd769e6d393145b91ea71cc92b437096869705ce4e536cd615bd466cc8bf900"
       },
       {
         "type": "file",
@@ -2184,15 +2304,15 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "75649e92e330d4b910b06f9cd284d02b466fa06c09bec3718417d55dfedcfec3"
+        "hash": "3af726d1f444f2faca253283e101dcf96a2f699cd8ad9e5a48ad77534f975208"
       },
       {
         "type": "file",
-        "filePath": "widgets/ios/Snapshot.swift",
+        "filePath": "widgets/ios/Widgets.swift",
         "reasons": [
           "extra-source"
         ],
-        "hash": "58cc2b5e6ff22a79cdb91a99ef2da9aac65a7370239bd4c9c51c80b8718d9340"
+        "hash": "94071d6f2c0deea8dea1d70d537af2d440a0e388122f041ab371d710c04701d1"
       },
       {
         "type": "file",
@@ -2200,7 +2320,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "e4338f68aa31b6288438b121054a56a4ffc2c92a72c7963dcd432bab0c288e01"
+        "hash": "3e210dbe2a0d36a619d3afc0be4188c847e8dd56383bea72f141dd7d5ed58794"
       },
       {
         "type": "file",
@@ -2208,7 +2328,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "5ca081dcb94ded53d3461389dc15034be27a1d1a58e9e23621a9df8ba90fa3dd"
+        "hash": "bb0c9d91c91e1b80ac37d70c02cd6c826e98906832f6953faaf782b831fa33bc"
       },
       {
         "type": "file",
@@ -2216,7 +2336,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "8868b69baaf02cb0ac1d796807b4a420b6d31b283b3b547ce36e986d4cda0932"
+        "hash": "2ff85ca6e15800fe0b720f38a06b707a32dda4894c3f23a7b7eeec07230aca9b"
       }
     ]
   },
