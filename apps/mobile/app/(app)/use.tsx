@@ -1,4 +1,5 @@
 import {
+  againstAverage,
   averageKmPerKwh,
   averageKmPerL,
   chargeShares,
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { claimedFor, useActions, useEntries, usePriceWeek, useSummary, useVehicles } from '@/data'
 import { ThirstNotice } from '@/features/insights/Insights'
+import { MARK_TONE, signed } from '@/features/logbook/figures'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { monthLetter, monthName, shortDate } from '@/lib/dates'
@@ -135,7 +137,6 @@ function Chart({
 function FuelUse({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const { color } = useTheme()
   const { write } = useActions()
   const { tanks } = useSummary(vehicle)
   const entries = useEntries(vehicle.id)
@@ -172,7 +173,7 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
             <Rows>
               {recent.map((tank) => {
                 const entry = entries.find((e) => e.id === tank.entryId)
-                const by = average ? tank.kmPerL - average : 0
+                const { by, mark } = againstAverage(tank.kmPerL, average)
                 return (
                   <Row
                     key={tank.entryId}
@@ -205,9 +206,9 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
                       ) : (
                         <View className="items-end">
                           <Text variant="fact">{tank.kmPerL.toFixed(1)}</Text>
-                          {Math.abs(by) >= 0.05 ? (
-                            <Text variant="small" color={by > 0 ? color.ok : color.bad}>
-                              {`${by > 0 ? '+' : '−'}${Math.abs(by).toFixed(1)}`}
+                          {by !== 0 ? (
+                            <Text variant="small" tone={MARK_TONE[mark]}>
+                              {signed(by)}
                             </Text>
                           ) : null}
                         </View>

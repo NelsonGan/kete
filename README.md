@@ -165,6 +165,10 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 
 - Screens are built from `src/ui`. The same job looks the same everywhere: one
   thing to log is one form, with the same rows in the same order, and one button.
+- The logbook's filters are pages. Fuel leads with the average, the last twelve fills and
+  each fill's km/L beside its distance from that average (`packages/shared/src/fill-use.ts`).
+  Within 3% of the average is grey, not green or red. A fill without a figure says why. The
+  other filters lead with twelve months of spending.
 - Colours are roles in `src/theme/tokens.ts`, with a day and a night value.
 - The tab bar is Apple's Liquid Glass on iOS 26 and later, and a solid panel elsewhere.
 - A ruler is for amounts. Give a large one a `step`.

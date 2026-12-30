@@ -1,16 +1,15 @@
 import {
-  bestTank,
   type CostGroup,
   costWord,
   type Entry,
   entryOdometer,
-  formatLitres,
+  fillUse,
   formatRm,
   groupOf,
   type MonthString,
   monthOf,
   type Vehicle,
-  yearRange,
+  yearOf,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
@@ -18,8 +17,10 @@ import { useTranslation } from 'react-i18next'
 import { SectionList, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCurrentVehicle, useEntries, usePro, useSummary } from '@/data'
+import { useNow } from '@/data/summary'
 import { entriesCsv } from '@/features/logbook/csv'
 import { EntryRow } from '@/features/logbook/EntryRow'
+import { GroupCard } from '@/features/logbook/GroupCard'
 import { useWords } from '@/features/words'
 import { monthName, today } from '@/lib/dates'
 import { shareText } from '@/lib/share'
@@ -31,6 +32,7 @@ import {
   Column,
   Empty,
   Field,
+  GROUP_ICON,
   Plate,
   RoundButton,
   Screen,
@@ -64,20 +66,29 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   const pro = usePro()
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
-  const [group, setGroup] = useState<CostGroup | null>(null)
+  const now = useNow()
+  const [picked, setPicked] = useState<CostGroup | null>(null)
   const [query, setQuery] = useState<string | null>(null)
 
+  const used = useMemo(() => new Set(entries.map((e) => groupOf(e.kind))), [entries])
+  // With one kind of entry there is nothing to choose, and it gets its own page anyway.
+  const group = picked ?? (used.size === 1 ? ([...used][0] ?? null) : null)
   const year = +today().slice(0, 4)
-  const { best, tanks } = useMemo(() => {
-    const [from] = yearRange(year)
-    const inYear = summary.tanks.filter((x) => x.at >= from)
-    return {
-      // A record means nothing until there is something to have beaten.
-      best:
-        inYear.filter((x) => !x.suspect).length >= 3 ? (bestTank(inYear)?.entryId ?? null) : null,
-      tanks: new Map(summary.tanks.map((x) => [x.entryId, x])),
-    }
-  }, [summary.tanks, year])
+  const use = useMemo(
+    () => fillUse(vehicle, entries, summary, year),
+    [vehicle, entries, summary, year],
+  )
+  const figures = useMemo(() => new Map(use.figures.map((f) => [f.entryId, f])), [use])
+  /** Fills left out of the average, and what looks wrong with each. */
+  const suspects = useMemo(
+    () => new Map(summary.tanks.flatMap((x) => (x.suspect ? [[x.entryId, x.suspect]] : []))),
+    [summary.tanks],
+  )
+  // Saved a minute ago still counts, so the clock is read again when the entries change.
+  const spent = useMemo(
+    () => (group ? yearOf(entries, group, Math.max(now, Date.now())) : null),
+    [entries, group, now],
+  )
 
   const sections = useMemo(() => {
     const typed = query?.trim().toLowerCase() ?? ''
@@ -109,29 +120,20 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     () => entryOdometer(vehicle, summary.readings),
     [vehicle, summary.readings],
   )
-  const used = useMemo(() => new Set(entries.map((e) => groupOf(e.kind))), [entries])
+  const groups = GROUPS.filter((g) => used.has(g) || g === picked)
   const open = useCallback(
     (entry: Entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } }),
     [router],
   )
-  const noteFor = (entry: Entry): { note: string | null; tone: 'ink2' | 'ok' | 'yellow-text' } => {
-    if (entry.kind === 'charge') {
-      const energy = `${(entry.detail.energy_wh / 1000).toFixed(1)} kWh`
-      // Without the name of a place, the row is already called "Home" or "Fast".
-      return {
-        note: entry.place_name ? `${energy}, ${t(`places.${entry.detail.place}`)}` : energy,
-        tone: 'ink2',
-      }
-    }
-    if (entry.kind !== 'fuel') return { note: null, tone: 'ink2' }
-    const tank = tanks.get(entry.id)
-    if (tank?.suspect === 'missed_fill') return { note: t('logbook.missing'), tone: 'yellow-text' }
-    if (entry.id === best) return { note: t('logbook.bestTank'), tone: 'ok' }
-    const litres = `${formatLitres(entry.detail.litres_ml)} L`
-    return {
-      note: tank && !tank.suspect ? `${litres}, ${tank.kmPerL.toFixed(1)} km/L` : litres,
-      tone: 'ink2',
-    }
+  /** Why a fill has no figure, where the driver can do something about it. */
+  const noteFor = (entry: Entry): string | null => {
+    // A plug-in hybrid goes by its petrol, so its charges are not missing anything.
+    const counts = entry.kind === (vehicle.power === 'ev' ? 'charge' : 'fuel')
+    if (!counts || figures.has(entry.id)) return null
+    const suspect = suspects.get(entry.id)
+    if (suspect) return t(suspect === 'missed_fill' ? 'logbook.missing' : 'logbook.checkOdometer')
+    if (entry.kind === 'fuel' && !entry.detail.full) return t('logbook.notFull')
+    return entry.odo_km === null || entry.odo_source === 'guess' ? t('logbook.noOdometer') : null
   }
   const share = () => {
     if (!pro) {
@@ -167,27 +169,8 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
           {t('tabs.logbook')}
         </BigTitle>
       </Column>
-      <Column className="px-gutter pt-3 pb-3">
-        {query === null ? (
-          // Never hidden while one is chosen, or there is no way back to everything.
-          used.size < 2 && group === null ? null : (
-            <ChipScroll>
-              <Chip
-                title={t('logbook.everything')}
-                on={group === null}
-                onPress={() => setGroup(null)}
-              />
-              {GROUPS.filter((g) => used.has(g)).map((g) => (
-                <Chip
-                  key={g}
-                  title={t(`groups.${costWord(g, vehicle)}`)}
-                  on={group === g}
-                  onPress={() => setGroup(g === group ? null : g)}
-                />
-              ))}
-            </ChipScroll>
-          )
-        ) : (
+      <Column className="gap-3 px-gutter pt-3 pb-3">
+        {query === null ? null : (
           <Field
             autoFocus
             label={t('search')}
@@ -198,8 +181,29 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
             returnKeyType="search"
           />
         )}
+        {/* Never hidden while one is chosen, or there is no way back to everything. */}
+        {used.size < 2 && picked === null ? null : (
+          <ChipScroll at={picked === null ? 0 : groups.indexOf(picked) + 1}>
+            <Chip
+              title={t('logbook.everything')}
+              on={picked === null}
+              onPress={() => setPicked(null)}
+            />
+            {groups.map((g) => (
+              <Chip
+                key={g}
+                title={t(`groups.${costWord(g, vehicle)}`)}
+                icon={g === 'fuel' && vehicle.power === 'ev' ? 'lightning-fill' : GROUP_ICON[g]}
+                on={picked === g}
+                onPress={() => setPicked(g === picked ? null : g)}
+              />
+            ))}
+          </ChipScroll>
+        )}
       </Column>
       <SectionList
+        // Another filter is another list, and starts at its own top.
+        key={group ?? 'all'}
         className="flex-1"
         sections={sections}
         keyExtractor={(entry) => entry.id}
@@ -213,6 +217,13 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
         keyboardDismissMode="on-drag"
         stickySectionHeadersEnabled={false}
         initialNumToRender={12}
+        ListHeaderComponent={
+          group && spent && query === null && sections.length ? (
+            <View className="px-[18px] pb-1">
+              <GroupCard group={group} vehicle={vehicle} use={use} year={spent} />
+            </View>
+          ) : undefined
+        }
         renderSectionHeader={({ section }) => (
           <View
             className="flex-row items-end justify-between pt-3 pr-5 pb-1"
@@ -226,19 +237,19 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
             </Text>
           </View>
         )}
-        renderItem={({ item }) => {
-          const { note, tone } = noteFor(item)
-          return (
-            <EntryRow
-              entry={item}
-              km={odometer(item)}
-              guessed={item.odo_km === null || item.odo_source === 'guess'}
-              note={note}
-              noteTone={tone}
-              onPress={open}
-            />
-          )
-        }}
+        renderItem={({ item }) => (
+          <EntryRow
+            entry={item}
+            km={odometer(item)}
+            guessed={item.odo_km === null || item.odo_source === 'guess'}
+            figure={figures.get(item.id) ?? null}
+            unit={use.unit}
+            note={noteFor(item)}
+            warn={suspects.has(item.id)}
+            fills={group === 'fuel'}
+            onPress={open}
+          />
+        )}
         ListEmptyComponent={
           <View>
             <Empty

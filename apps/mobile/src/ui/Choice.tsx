@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Children, type ComponentRef, type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '@/theme'
 import { cn } from './cn'
@@ -50,17 +50,42 @@ export function Chip({
   )
 }
 
-/** Chips in one line that slides under the edge of the screen. */
-export function ChipScroll({ children }: { children: ReactNode }) {
+/** Chips in one line that slides under the edge of the screen. `at` is kept in view. */
+export function ChipScroll({ children, at }: { children: ReactNode; at?: number }) {
+  const line = useRef<ComponentRef<typeof ScrollView>>(null)
+  const starts = useRef<number[]>([])
+  const show = useCallback((x: number | undefined) => {
+    // Leaves some of the chip before it showing, so it is clear there is one.
+    if (x !== undefined) line.current?.scrollTo({ x: Math.max(0, x - 64), animated: true })
+  }, [])
+  useEffect(() => {
+    if (at !== undefined) show(starts.current[at])
+  }, [at, show])
   return (
     <ScrollView
+      ref={line}
       horizontal
       showsHorizontalScrollIndicator={false}
       className="-mx-gutter grow-0"
       contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
       keyboardShouldPersistTaps="handled"
     >
-      {children}
+      {at === undefined
+        ? children
+        : Children.toArray(children).map((child, i) => (
+            <View
+              // biome-ignore lint/suspicious/noArrayIndexKey: the chips are in a fixed order
+              key={i}
+              onLayout={(event) => {
+                const { x } = event.nativeEvent.layout
+                starts.current[i] = x
+                // It was not placed yet, or a chip before it came or went.
+                if (i === at) show(x)
+              }}
+            >
+              {child}
+            </View>
+          ))}
     </ScrollView>
   )
 }

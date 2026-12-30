@@ -1,11 +1,11 @@
-import type { ChargePlace, CostGroup, Grade as GradeName } from '@kete/shared'
+import type { ChargePlace, CostGroup, Grade as GradeName, UseMark } from '@kete/shared'
 import { Image, View } from 'react-native'
 import { fonts, groupTile, INK, useTheme, YELLOW } from '@/theme'
 import { Icon, type IconName } from './Icon'
 import { BRAND_LOGOS } from './logos'
 import { Text } from './Text'
 
-const GROUP_ICON: Record<CostGroup, IconName> = {
+export const GROUP_ICON: Record<CostGroup, IconName> = {
   fuel: 'gas-pump-fill',
   toll: 'road-horizon-fill',
   care: 'wrench-fill',
@@ -214,6 +214,33 @@ export function Tag({
       {icon === null ? null : <Icon name={icon ?? look.icon} size={15} color={color[look.ink]} />}
       <Text
         color={color[look.ink]}
+        maxFontSizeMultiplier={1.15}
+        numberOfLines={1}
+        style={{ fontFamily: fonts.bold, fontSize: 13.5, lineHeight: 17 }}
+      >
+        {title}
+      </Text>
+    </View>
+  )
+}
+
+/** What a fill did to a litre, green or red against the average and grey when it is close. */
+export function UseTag({ mark, title, best }: { mark: UseMark; title: string; best?: boolean }) {
+  const { color } = useTheme()
+  const look = {
+    better: { ink: color.ok, tint: color['ok-tint'], icon: 'caret-up-bold' },
+    worse: { ink: color.bad, tint: color['bad-tint'], icon: 'caret-down-bold' },
+    usual: { ink: color.ink2, tint: color.fill, icon: null },
+  }[mark] as { ink: string; tint: string; icon: IconName | null }
+  const icon = best ? 'star-fill' : look.icon
+  return (
+    <View
+      className="flex-row items-center gap-1 rounded-full px-2"
+      style={{ height: 24, backgroundColor: look.tint }}
+    >
+      {icon ? <Icon name={icon} size={12} color={look.ink} /> : null}
+      <Text
+        color={look.ink}
         maxFontSizeMultiplier={1.15}
         numberOfLines={1}
         style={{ fontFamily: fonts.bold, fontSize: 13.5, lineHeight: 17 }}

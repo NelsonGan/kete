@@ -127,6 +127,60 @@ export function DashChart({
   )
 }
 
+/**
+ * The last few figures in one short line, each a dash over or under the average.
+ * For a glance, beside the average in figures: `DashChart` is the one to read values from.
+ */
+export function DashLine({
+  points,
+  average,
+}: {
+  points: readonly { key: string; value: number; best?: boolean }[]
+  average: number
+}) {
+  const height = 60
+  const { color } = useTheme()
+  const [width, setWidth] = useState(300)
+  if (!points.length) return null
+  // The average is always the middle, so over and under look the same distance away.
+  const reach = Math.max(average * 0.08, ...points.map((p) => Math.abs(p.value - average)))
+  const y = (value: number) => height / 2 - ((value - average) / reach) * (height / 2 - 5)
+  const slot = width / points.length
+  const dash = Math.min(22, slot * 0.72)
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      style={{ height }}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
+      <Svg width={width} height={height}>
+        <Line
+          x1={1}
+          x2={width - 1}
+          y1={height / 2}
+          y2={height / 2}
+          stroke={color.ink4}
+          strokeWidth={2}
+          strokeDasharray="0.1 6"
+          strokeLinecap="round"
+        />
+        {points.map((p, i) => (
+          <Line
+            key={p.key}
+            x1={slot * (i + 0.5) - dash / 2 + 3}
+            x2={slot * (i + 0.5) + dash / 2 - 3}
+            y1={y(p.value)}
+            y2={y(p.value)}
+            stroke={p.best ? color.fuel : color.ink}
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
+        ))}
+      </Svg>
+    </View>
+  )
+}
+
 interface DayBar {
   key: string
   value: number
@@ -134,18 +188,19 @@ interface DayBar {
   spoken: string
 }
 
-/** A tick a day, as tall as what was spent, in the colour of what most of it was. */
+/** A tick a day or a month, as tall as what was spent, in the colour of what most of it was. */
 export function DayBars({
   days,
   labels,
   onPick,
+  height = 150,
 }: {
   days: readonly DayBar[]
   /** Under these positions, counted from 0. */
   labels: readonly { at: number; text: string }[]
   onPick?: (key: string) => void
+  height?: number
 }) {
-  const height = 150
   const { color } = useTheme()
   const [width, setWidth] = useState(300)
   const most = Math.max(1, ...days.map((d) => d.value))
@@ -153,7 +208,19 @@ export function DayBars({
   // A square root keeps a RM2 parking day visible beside a RM300 service.
   const tall = (value: number) => Math.max(6, Math.sqrt(value / most) * (height - 6))
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View
+      // With nothing to press, the bars are read out as one, and not letter by letter.
+      accessible={!onPick}
+      accessibilityLabel={
+        onPick
+          ? undefined
+          : days
+              .filter((d) => d.value > 0)
+              .map((d) => d.spoken)
+              .join('; ')
+      }
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
       <View style={{ height }}>
         <Svg width={width} height={height} style={{ position: 'absolute' }}>
           {days.map((day, i) => {
