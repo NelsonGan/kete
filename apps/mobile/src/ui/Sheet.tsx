@@ -1,6 +1,7 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  BackHandler,
   Modal,
   type ModalProps,
   Pressable,
@@ -25,8 +26,20 @@ import { Text } from './Text'
 const OPEN = { duration: 260, easing: Easing.out(Easing.cubic) }
 const SHUT = { duration: 200, easing: Easing.in(Easing.cubic) }
 
-/** Takes what `Modal` takes, and only draws what is in it. */
-const InPlace = ({ children }: ModalProps) => children
+/** Takes what `Modal` takes, and only draws what is in it. Android's back still closes it. */
+function InPlace({ children, onRequestClose }: ModalProps) {
+  // Called without the event `Modal` would have given it, which nothing here reads.
+  const close = useRef<(() => void) | undefined>(undefined)
+  close.current = onRequestClose as (() => void) | undefined
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      close.current?.()
+      return true
+    })
+    return () => back.remove()
+  }, [])
+  return children
+}
 
 /**
  * A panel that comes up over the screen to choose something, and goes away when

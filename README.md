@@ -221,8 +221,8 @@ changes. The native half is `apps/mobile/modules/kete-widgets` and
 ### Free and Pro
 
 Logging by hand, reminders and every calculator are free. Pro adds unlimited photo
-logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, and exports. The allowances are `FREE`
-and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
+logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, and exports.
+The allowances are `FREE` and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
 only explains them. Prices are set in the stores and read from RevenueCat, and
 never written here. Joining a Pro garage shares the allowance (`pro`). Only
 the owner's own entitlement (`personalPro`) raises their garage's vehicle limit

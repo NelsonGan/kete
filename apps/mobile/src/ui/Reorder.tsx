@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+  cancelAnimation,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -35,11 +36,15 @@ export function Reorder({
   const ids = items.map((item) => item.id)
   const order = useSharedValue(ids)
   const held = useSharedValue<string | null>(null)
-  // What is on the phone wins, whichever way it changed.
   const saved = ids.join()
+  // What is saved wins, except under a finger: `drop` settles that. A row that another phone
+  // took away while it was held never lets go by itself.
   useEffect(() => {
-    order.value = saved.split(',')
-  }, [saved, order])
+    const now = saved ? saved.split(',') : []
+    if (held.value !== null && now.includes(held.value)) return
+    held.value = null
+    order.value = now
+  }, [saved, order, held])
   const move = (id: string, by: 1 | -1) => {
     const to = ids.indexOf(id) + by
     if (to < 0 || to >= ids.length) return
@@ -47,7 +52,11 @@ export function Reorder({
     next.splice(to, 0, id)
     onOrder(next)
   }
-  const drop = (next: string[]) => {
+  /** Null when the drag was taken away, by a call or a second finger, and not let go of. */
+  const drop = (dropped: string[] | null) => {
+    const kept = (dropped ?? ids).filter((id) => ids.includes(id))
+    const next = [...kept, ...ids.filter((id) => !kept.includes(id))]
+    order.value = next
     if (next.join() !== saved) onOrder(next)
   }
   return (
@@ -80,7 +89,7 @@ function Line({
   order: SharedValue<string[]>
   held: SharedValue<string | null>
   onMove: (by: 1 | -1) => void
-  onDrop: (ids: string[]) => void
+  onDrop: (ids: string[] | null) => void
 }) {
   const { t } = useTranslation()
   const { color } = useTheme()
@@ -99,9 +108,11 @@ function Line({
   const drag = Gesture.Pan()
     // Takes hold at once, before the sheet can scroll.
     .minDistance(0)
+    .maxPointers(1)
     .onStart(() => {
       if (held.value !== null) return
       held.value = id
+      cancelAnimation(y)
       from.value = y.value
     })
     .onUpdate((event) => {
@@ -115,11 +126,12 @@ function Line({
       order.value = next
       scheduleOnRN(tick)
     })
-    .onFinalize(() => {
+    .onFinalize((_event, finished) => {
       if (held.value !== id) return
       held.value = null
-      y.value = withTiming(order.value.indexOf(id) * HEIGHT, SETTLE)
-      scheduleOnRN(onDrop, order.value)
+      const slot = order.value.indexOf(id)
+      if (slot >= 0) y.value = withTiming(slot * HEIGHT, SETTLE)
+      scheduleOnRN(onDrop, finished ? order.value : null)
     })
 
   const place = useAnimatedStyle(() => ({

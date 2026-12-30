@@ -46,7 +46,7 @@ function Behind({ userId }: { userId: string }) {
   const router = useRouter()
   const online = useOnline()
   // Before the setup arrives, while an empty garage still says the account is new.
-  useFirstPaywall()
+  useFirstPaywall(userId)
   useSetupArrival(userId)
   useReminderPlan()
   useSharedIn()

@@ -1,6 +1,6 @@
 import type { Entry, Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Draft } from '@/features/log/draft'
 import { OdometerSheet, type OdometerValue } from '@/features/log/parts'
@@ -20,10 +20,14 @@ function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
   const toast = useToast()
   const form = useLogForm({ vehicle, existing: null, draft, poi: null, kinds: ['odometer'] })
   const [open, setOpen] = useState(true)
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(leaving.current), [])
   const leave = () => {
+    // Once: a second tap on the way out would close the screen behind as well.
+    if (leaving.current) return
     setOpen(false)
     // Lets the sheet slide away before the screen behind it is given back.
-    setTimeout(() => router.back(), 210)
+    leaving.current = setTimeout(() => router.back(), 210)
   }
   const save = (value: OdometerValue) => {
     if (value.source === 'guess' || value.km === null) return

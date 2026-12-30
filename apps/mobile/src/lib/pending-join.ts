@@ -6,11 +6,14 @@ import { createMMKV } from 'react-native-mmkv'
  */
 const storage = createMMKV({ id: 'kete-join' })
 const KEY = 'code'
+/** Stays after the code is taken, so that it is still known after a restart. */
+const CAME = 'came'
 
 let listener: (() => void) | null = null
 
 export function rememberJoin(code: string): void {
   storage.set(KEY, code)
+  storage.set(CAME, true)
   listener?.()
 }
 /** For somebody signed in with the app already open, who gets no fresh start to find it at. */
@@ -20,6 +23,8 @@ export function onJoin(listen: () => void): () => void {
     if (listener === listen) listener = null
   }
 }
+/** Whether an invite was ever opened on this phone. */
+export const cameByInvite = (): boolean => storage.contains(CAME) || storage.contains(KEY)
 export const joinWaiting = (): boolean => storage.contains(KEY)
 export function takeJoin(): string | null {
   const code = storage.getString(KEY) ?? null

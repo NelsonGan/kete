@@ -1,28 +1,42 @@
 import { useRouter } from 'expo-router'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { useOwnGarage, useSyncStatus } from '@/data'
+import { useLayoutEffect, useRef } from 'react'
+import { useGarages, useSyncStatus } from '@/data'
 import { useTablesNow } from '@/data/garage'
-import { joinWaiting } from '@/lib/pending-join'
+import { reportError } from '@/lib/errors'
+import { cameByInvite } from '@/lib/pending-join'
+import { createJsonStore } from '@/lib/store'
+
+/** The accounts this phone has already decided about, so signing in again does not ask again. */
+const decided = createJsonStore<boolean>('kete-first-paywall', (v) => v === true)
 
 /**
  * Kete Pro, once, over the dash of an account that has just been made. Closing it
  * leaves them on the dash.
  *
- * New means the first answer from the server has no vehicle in it, not even a sold one.
- * Somebody who came by an invite is joining a garage, and is shown that instead.
+ * New means the first answer from the server has no vehicle in it, not even a sold one,
+ * and no garage but their own. Somebody who came by an invite is joining one, and is
+ * shown that instead.
  */
-export function useFirstPaywall(): void {
+export function useFirstPaywall(userId: string): void {
   const router = useRouter()
   const { ready } = useSyncStatus()
-  const own = useOwnGarage()
+  const garages = useGarages()
   const tables = useTablesNow()
-  const [invited] = useState(joinWaiting)
   // An account this phone already knows was ready from the start.
   const settled = useRef(ready)
   useLayoutEffect(() => {
-    if (settled.current || !ready || !own) return
+    if (settled.current || !ready || !garages.length) return
     settled.current = true
-    if (invited || own.pro || Object.keys(tables().vehicle).length > 0) return
+    if (decided.get(userId)) return
+    try {
+      decided.set(userId, true)
+    } catch (error) {
+      // No room on the phone to remember it. Better never than every time.
+      reportError(error, { where: 'first paywall' })
+      return
+    }
+    const known = garages.length > 1 || garages.some((g) => g.pro)
+    if (known || cameByInvite() || Object.keys(tables().vehicle).length > 0) return
     router.push('/settings/pro')
-  }, [ready, own, invited, tables, router])
+  }, [ready, garages, tables, router, userId])
 }
