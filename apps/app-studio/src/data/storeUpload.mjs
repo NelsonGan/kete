@@ -1,0 +1,697 @@
+/**
+ * Uploading, in terms of the two CLIs rather than the two REST APIs.
+ *
+ * `asc` and `gplay` already hold the credentials — an App Store Connect key in
+ * the macOS keychain, a Play service account under `~/.gplay` — so nothing in
+ * this repo touches a `.p8` or a service-account JSON any more. What is left
+ * here is the part that is ours: which of our locales maps to which of the
+ * stores', and the order the commands go in.
+ *
+ * Shared by the Next API routes and by `scripts/upload-*.mjs`, so the button
+ * and the command line cannot drift.
+ */
+
+import { execFile } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import sharp from 'sharp';
+import {
+  IOS_LOCALE_MAP, ANDROID_LOCALE_MAP,
+  IOS_METADATA_LOCALE_MAP, ANDROID_METADATA_LOCALE_MAP,
+  IOS_DEVICE_TYPE, ANDROID_IMAGE_TYPES,
+  ANDROID_MAX_SCREENSHOTS, ANDROID_MAX_IMAGES, IOS_MAX_SCREENSHOTS,
+  ANDROID_ICON_FILE,
+} from './storeLocales.mjs';
+
+const MAX_BUFFER = 32 * 1024 * 1024;
+
+/**
+ * Run a CLI and resolve with its output. Never rejects on a non-zero exit —
+ * callers decide what a failure means, and a whole run should not be lost
+ * because one locale is missing from a store.
+ *
+ * @returns {Promise<{ok: boolean, code: number, stdout: string, stderr: string}>}
+ */
+export function run(bin, args, opts = {}) {
+  return new Promise((resolve) => {
+    execFile(bin, args, { maxBuffer: MAX_BUFFER, ...opts }, (err, stdout, stderr) => {
+      resolve({
+        ok: !err,
+        code: err?.code ?? (err ? 1 : 0),
+        stdout: String(stdout ?? ''),
+        stderr: String(stderr || (err?.killed && opts.timeout ? `Command timed out after ${opts.timeout / 1000} seconds.` : err?.message) || ''),
+      });
+    });
+  });
+}
+
+/** Run and parse stdout as JSON, which is what both CLIs emit by default. */
+export async function runJson(bin, args, opts) {
+  const res = await run(bin, args, opts);
+  if (!res.ok) return { ...res, json: null };
+  try {
+    return { ...res, json: JSON.parse(res.stdout) };
+  } catch {
+    return { ...res, json: null };
+  }
+}
+
+/** The first line of a CLI failure, which is the part worth showing. */
+export function briefError(res) {
+  const text = (res.stderr || res.stdout || '').trim();
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  // `asc` may print a note first, and puts the reason under the line that counts the problems.
+  const at = lines.findIndex(l => /^error/i.test(l));
+  if (at >= 0) return lines.slice(at, at + 2).join(' ');
+  return lines.find(l => !/^note:/i.test(l)) ?? lines[0] ?? `exited ${res.code}`;
+}
+
+// ── Availability ─────────────────────────────────────────────────────────────
+
+export async function iosReady() {
+  if (!process.env.ASC_APP_ID) return { ok: false, why: 'ASC_APP_ID is not set' };
+  const res = await runJson('asc', ['auth', 'status']);
+  if (!res.ok) return { ok: false, why: 'the asc CLI is not installed or not on PATH' };
+  const creds = res.json?.credentials ?? [];
+  if (!creds.length) return { ok: false, why: 'asc has no stored credential — run `asc auth login`' };
+  const name = (creds.find(c => c.isDefault) ?? creds[0]).name;
+  return { ok: true, detail: `asc profile "${name}"` };
+}
+
+export async function androidReady() {
+  if (!process.env.ANDROID_PACKAGE_NAME) return { ok: false, why: 'ANDROID_PACKAGE_NAME is not set' };
+  const res = await runJson('gplay', ['auth', 'status']);
+  if (!res.ok) return { ok: false, why: 'the gplay CLI is not installed or not on PATH' };
+
+  const profiles = res.json?.profiles ?? [];
+  if (!profiles.length) return { ok: false, why: 'gplay has no profile — run `gplay setup`' };
+
+  // One machine can hold several Play accounts, so an app that is not on the
+  // default one names its profile in GPLAY_PROFILE and gplay picks it up from
+  // the environment. Report the profile that will actually be used, not the
+  // default, or the status line quietly names the wrong account.
+  const wanted = process.env.GPLAY_PROFILE;
+  if (wanted && !profiles.some(p => p.name === wanted)) {
+    return {
+      ok: false,
+      why: `gplay has no profile "${wanted}" — run \`gplay auth login --service-account <path> --profile ${wanted} --set-default=false\``,
+    };
+  }
+
+  return { ok: true, detail: `gplay profile "${wanted ?? res.json?.profile ?? profiles[0].name}"` };
+}
+
+// ── Staging ──────────────────────────────────────────────────────────────────
+
+/**
+ * Write one locale's captured PNGs to `<root>/<locale>/`, replacing whatever
+ * was there. Both CLIs take a directory, so the browser's base64 has to land
+ * on disk before either of them can see it.
+ *
+ * @param {Array<{filename: string, data: string}>} screenshots base64, no data: prefix
+ * @returns {string} the directory written
+ */
+export function stageLocale(root, locale, screenshots) {
+  // The locale and the filenames arrive in a request body and end up in a
+  // path that is deleted recursively and then written to. Unchecked, a
+  // locale of `../../..` deletes and overwrites anything this user can, so
+  // both are held to the shapes the studio actually sends.
+  if (!STAGED_LOCALE.test(String(locale))) throw new Error(`Refusing to stage locale ${JSON.stringify(locale)}`);
+  if (!Array.isArray(screenshots)) throw new Error('screenshots must be an array');
+  for (const shot of screenshots) {
+    if (!STAGED_FILENAME.test(String(shot?.filename))) {
+      throw new Error(`Refusing to stage file ${JSON.stringify(shot?.filename)}`);
+    }
+  }
+  const dir = path.join(root, locale);
+  if (path.dirname(path.resolve(dir)) !== path.resolve(root)) throw new Error('Staging path escapes its root');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const shot of screenshots) {
+    fs.writeFileSync(path.join(dir, shot.filename), Buffer.from(shot.data, 'base64'));
+  }
+  return dir;
+}
+
+/** A store or studio locale: `en`, `zh-Hant`, `en-US`, `es-419`, `sr-Latn-RS`. */
+const STAGED_LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}$/;
+/** A bare PNG name, such as `01-today.png`: no directory part. */
+const STAGED_FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}\.png$/i;
+
+/**
+ * A copy of a folder's PNGs with no alpha channel. A browser always writes one, and the
+ * App Store refuses it even when every pixel is opaque. The caller deletes the copy.
+ */
+export async function opaqueCopy(dir) {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'kete-opaque-'));
+  for (const name of sortedPngs(dir)) {
+    await sharp(path.join(dir, name)).flatten({ background: '#FFFFFF' }).png().toFile(path.join(copy, name));
+  }
+  return copy;
+}
+
+/** PNGs in a directory, in the order both stores will show them. */
+export function sortedPngs(dir) {
+  return fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith('.png')).sort();
+}
+
+/**
+ * The copy one store locale gets: its language's copy with that store
+ * locale's entry from `copy.storeLocales` laid over it. One language feeds
+ * several store locales, and a few of them need their own keywords, subtitle
+ * or title (`listingCopy.mjs` says which and why).
+ *
+ * @template {Record<string, unknown>} T
+ * @param {T & { storeLocales?: Record<string, Partial<T>> }} copy
+ * @param {string} storeLocale
+ * @returns {T}
+ */
+export function copyForStoreLocale(copy, storeLocale) {
+  const { storeLocales, ...shared } = copy;
+  return { ...shared, ...(storeLocales?.[storeLocale] ?? {}) };
+}
+
+// ── iOS ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve the App Store version this upload targets, and cache it: every
+ * locale in a run wants the same answer and it costs a round trip.
+ */
+let iosVersionCache = null;
+
+export async function iosVersion({ refresh = false } = {}) {
+  if (iosVersionCache && !refresh) return iosVersionCache;
+
+  const appId = process.env.ASC_APP_ID;
+  const res = await runJson('asc', ['versions', 'list', '--app', appId], { timeout: 30_000 });
+  if (!res.json) throw new Error(`asc versions list failed: ${briefError(res)}`);
+
+  const editable = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
+  const versions = (res.json.data ?? []).filter(v => v.attributes?.platform === 'IOS');
+  const version = versions.find(v => {
+    const a = v.attributes ?? {};
+    return editable.includes(a.appStoreState ?? a.appVersionState);
+  });
+
+  if (!version) {
+    throw new Error('No editable iOS version. Create one in App Store Connect first.');
+  }
+
+  iosVersionCache = {
+    id: version.id,
+    versionString: version.attributes.versionString,
+    /**
+     * A first release has no "What's New": there is no previous version for it
+     * to be new against, so App Store Connect refuses the field with "Attribute
+     * 'whatsNew' cannot be edited at this time". An app with exactly one
+     * version has never shipped, and ASC does not let a second version exist
+     * until the first has, so the count is the whole test.
+     */
+    isFirstRelease: versions.length <= 1,
+  };
+  return iosVersionCache;
+}
+
+/**
+ * The version-localization id for an ASC locale, creating the localization if
+ * the version does not have it yet. `asc screenshots upload` and
+ * `asc localizations update` both key off this rather than the locale code.
+ *
+ * `create: false` makes it read-only, which is what a dry run needs: creating
+ * a localization is itself a write, and a rehearsal that quietly added four
+ * empty locales to the version would be lying about doing nothing.
+ */
+export async function iosLocalizationId(versionId, ascLocale, { create = true } = {}) {
+  const list = await runJson('asc', [
+    'localizations', 'list', '--version', versionId, '--locale', ascLocale,
+  ]);
+  if (!list.ok || !Array.isArray(list.json?.data)) {
+    throw new Error(`could not inspect localization ${ascLocale}: ${briefError(list)}`);
+  }
+  const found = list.json?.data?.find(l => l.attributes?.locale === ascLocale);
+  if (found) return { id: found.id, created: false };
+
+  if (!create) return { id: null, created: false, wouldCreate: true };
+
+  const created = await runJson('asc', [
+    'localizations', 'create', '--version', versionId, '--locale', ascLocale,
+  ]);
+  const id = created.json?.data?.id;
+  if (!id) throw new Error(`could not create localization ${ascLocale}: ${briefError(created)}`);
+  return { id, created: true };
+}
+
+/**
+ * Upload one locale's screenshots to every App Store locale it maps to.
+ * `--replace` clears the set first, so a re-run replaces rather than appends.
+ *
+ * @param {(line: string) => void} log
+ */
+export async function uploadIOSLocale({ device, locale, dir, dryRun = false, log = () => {} }) {
+  const deviceType = IOS_DEVICE_TYPE[device];
+  if (!deviceType) throw new Error(`no App Store device type for "${device}"`);
+
+  const ascLocales = IOS_LOCALE_MAP[locale];
+  if (!ascLocales?.length) return { skipped: true, reason: 'no App Store locale' };
+
+  const opaque = await opaqueCopy(dir);
+  try {
+    // Checked before anything is created or replaced, and on a dry run for a new language too.
+    const check = await run('asc', ['screenshots', 'validate', '--path', opaque, '--device-type', deviceType]);
+    if (!check.ok) return { uploaded: [], errors: [`${locale}: ${briefError(check)}`] };
+    return await sendIOSScreenshots({ deviceType, ascLocales, dir: opaque, dryRun, log });
+  } finally {
+    fs.rmSync(opaque, { recursive: true, force: true });
+  }
+}
+
+async function sendIOSScreenshots({ deviceType, ascLocales, dir, dryRun, log }) {
+  const version = await iosVersion();
+  const uploaded = [];
+  const errors = [];
+
+  for (const ascLocale of ascLocales) {
+    try {
+      const { id, created, wouldCreate } = await iosLocalizationId(version.id, ascLocale, { create: !dryRun });
+      if (created) log(`  created localization ${ascLocale}`);
+      if (wouldCreate) {
+        log(`  would create localization ${ascLocale}, and upload into it`);
+        uploaded.push(ascLocale);
+        continue;
+      }
+
+      const res = await run('asc', [
+        'screenshots', 'upload',
+        '--version-localization', id,
+        '--path', dir,
+        '--device-type', deviceType,
+        '--replace',
+        '--confirm',
+        '--max-screenshots', String(IOS_MAX_SCREENSHOTS),
+        ...(dryRun ? ['--dry-run'] : []),
+      ]);
+      if (!res.ok) throw new Error(briefError(res));
+      uploaded.push(ascLocale);
+    } catch (err) {
+      errors.push(`${ascLocale}: ${err.message}`);
+    }
+  }
+
+  return { uploaded, errors, version: version.versionString };
+}
+
+/**
+ * Write one locale's listing text to App Store Connect.
+ *
+ * Three calls rather than one, and the split matters: a single PATCH carrying
+ * every field fails whole. "What's New" is the field most likely to be refused
+ * — it does not exist on a first release — and bundling it meant one rejected
+ * attribute took the description and the keywords down with it.
+ */
+export async function uploadIOSDescription({ locale, copy: languageCopy, dryRun = false, log = () => {} }) {
+  const ascLocales = IOS_METADATA_LOCALE_MAP[locale];
+  if (!ascLocales?.length) return { skipped: true };
+
+  const version = await iosVersion();
+  const updated = [];
+  const errors = [];
+  const notes = [];
+
+  for (const ascLocale of ascLocales) {
+    const copy = copyForStoreLocale(languageCopy, ascLocale);
+    try {
+      const { wouldCreate } = await iosLocalizationId(version.id, ascLocale, { create: !dryRun });
+      if (dryRun) {
+        log(`  would write ${ascLocale}${wouldCreate ? ' (creating it first)' : ''}`);
+        updated.push(ascLocale);
+        continue;
+      }
+
+      let wrote = false;
+
+      // 1. Version fields that are editable whenever the version is.
+      const versionArgs = ['localizations', 'update', '--version', version.id, '--locale', ascLocale];
+      if (copy.description)  versionArgs.push('--description', copy.description);
+      if (copy.keywords)     versionArgs.push('--keywords', copy.keywords);
+      if (copy.promotionalText) versionArgs.push('--promotional-text', copy.promotionalText);
+      if (copy.supportUrl)   versionArgs.push('--support-url', copy.supportUrl);
+      if (copy.marketingUrl) versionArgs.push('--marketing-url', copy.marketingUrl);
+
+      if (versionArgs.length > 6) {
+        const res = await run('asc', versionArgs);
+        if (!res.ok) throw new Error(briefError(res));
+        wrote = true;
+      }
+
+      // 2. What's New, alone, and only when the version can carry one.
+      if (copy.whatsNew) {
+        if (version.isFirstRelease) {
+          notes.push(`version ${version.versionString} is a first release, so it has no What's New field`);
+        } else {
+          const res = await run('asc', [
+            'localizations', 'update', '--version', version.id,
+            '--locale', ascLocale, '--whats-new', copy.whatsNew,
+          ]);
+          if (res.ok) wrote = true;
+          else notes.push(`${ascLocale} What's New: ${briefError(res)}`);
+        }
+      }
+
+      // 3. App-info fields: the name and subtitle, which outlive the version.
+      const infoArgs = ['localizations', 'update', '--type', 'app-info', '--locale', ascLocale];
+      if (copy.name)              infoArgs.push('--name', copy.name);
+      if (copy.subtitle)          infoArgs.push('--subtitle', copy.subtitle);
+      if (copy.privacyPolicyUrl)  infoArgs.push('--privacy-policy-url', copy.privacyPolicyUrl);
+      if (copy.privacyChoicesUrl) infoArgs.push('--privacy-choices-url', copy.privacyChoicesUrl);
+      if (copy.privacyPolicyText) infoArgs.push('--privacy-policy-text', copy.privacyPolicyText);
+
+      // 6 is the base call with no fields on it. Sending that asks asc to
+      // update nothing, and it rightly refuses.
+      if (infoArgs.length > 6) {
+        const res = await run('asc', infoArgs);
+        // An app-info localization can legitimately not exist for a locale the
+        // app is not sold in. That is not a reason to fail the whole locale.
+        if (res.ok) wrote = true;
+        else notes.push(`app-info ${ascLocale}: ${briefError(res)}`);
+      }
+
+      if (wrote) updated.push(ascLocale);
+    } catch (err) {
+      errors.push(`${ascLocale}: ${err.message}`);
+    }
+  }
+
+  return { updated, errors, notes, version: version.versionString, isFirstRelease: version.isFirstRelease };
+}
+
+// ── Android ──────────────────────────────────────────────────────────────────
+
+/** Open a Play edit. Everything in one run goes into it, and it commits once. */
+export async function androidEditCreate() {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const res = await runJson('gplay', ['edits', 'create', '--package', pkg]);
+  const id = res.json?.id;
+  if (!id) throw new Error(`gplay edits create failed: ${briefError(res)}`);
+  return id;
+}
+
+export async function androidEditCommit(editId) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const commit = ['edits', 'commit', '--package', pkg, '--edit', editId];
+  const held = await run('gplay', [...commit, '--changes-not-sent-for-review']);
+  if (held.ok) return;
+  // Play refuses to hold changes back when it would not have sent them itself, which is so
+  // before the first release. After that a plain commit is a submission, so stop instead.
+  if (!refusedToHold(`${held.stderr}${held.stdout}`)) {
+    throw new Error(`gplay edits commit failed: ${briefError(held)}`);
+  }
+  const tracks = await runJson('gplay', ['tracks', 'list', '--package', pkg, '--edit', editId]);
+  if (!commitCannotSubmit(tracks.json?.tracks)) {
+    throw new Error('Play will not hold these changes back, and committing them would send them for review. Turn on managed publishing in Play Console first.');
+  }
+  const res = await run('gplay', commit);
+  if (!res.ok) throw new Error(`gplay edits commit failed: ${briefError(res)}`);
+}
+
+/** Play's own refusal. A timeout can name the parameter too, in the address it was calling. */
+export const refusedToHold = (text) => /changesNotSentForReview\W+must not be set/i.test(text);
+
+/** Whether nothing has gone out on production, so a commit only saves. Unknown is a no. */
+export function commitCannotSubmit(tracks) {
+  if (!Array.isArray(tracks)) return false;
+  const production = tracks.find(t => t.track === 'production');
+  return !(production?.releases ?? []).some(r => r.status !== 'draft');
+}
+
+/** Empty a gallery. A failure stops the run: old images left in would be shown beside the new. */
+async function clearAndroidImages({ pkg, editId, playLocale, imageType }) {
+  const res = await run('gplay', [
+    'images', 'delete-all', '--package', pkg, '--edit', editId,
+    '--locale', playLocale, '--type', imageType, '--confirm',
+  ]);
+  if (!res.ok) throw new Error(`could not clear ${imageType}: ${briefError(res)}`);
+}
+
+/** The notes already on a release, with only the languages being sent replaced. */
+export function mergeReleaseNotes(existing, sent) {
+  const languages = new Set(sent.map(n => n.language));
+  return [...(existing ?? []).filter(n => !languages.has(n.language)), ...sent];
+}
+
+/** Discard an edit. Nothing an uncommitted edit contains ever reached the store. */
+export async function androidEditDelete(editId) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  await run('gplay', ['edits', 'delete', '--package', pkg, '--edit', editId, '--confirm']);
+}
+
+/**
+ * Upload one locale's images into an open edit, clearing the existing set
+ * first so a re-run replaces rather than appends.
+ *
+ * There is no dry run here because `gplay images` has none. The edit is the
+ * safety net instead: nothing an uncommitted edit contains reaches the store,
+ * so a caller that wants a rehearsal opens an edit, uploads, and deletes it.
+ */
+export async function uploadAndroidLocale({ device, locale, dir, editId, log = () => {} }) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const imageTypes = ANDROID_IMAGE_TYPES[device];
+  if (!imageTypes?.length) throw new Error(`no Play image type for "${device}"`);
+
+  const playLocales = ANDROID_LOCALE_MAP[locale];
+  if (!playLocales?.length) return { skipped: true, reason: 'no Play locale' };
+
+  const cap = ANDROID_MAX_IMAGES[device] ?? ANDROID_MAX_SCREENSHOTS;
+  const found = sortedPngs(dir);
+  const send = found.slice(0, cap);
+  const dropped = found.slice(cap);
+  if (dropped.length) log(`  over Play's limit of ${cap} per gallery, skipping: ${dropped.join(', ')}`);
+
+  const uploaded = [];
+  const errors = [];
+  const opaque = await opaqueCopy(dir);
+
+  for (const playLocale of playLocales) {
+    try {
+      // Each gallery is cleared and rewritten on its own, so a re-run replaces
+      // rather than appends, and the cap applies per gallery rather than
+      // across them.
+      for (const imageType of imageTypes) {
+        await clearAndroidImages({ pkg, editId, playLocale, imageType });
+
+        for (const filename of send) {
+          const res = await run('gplay', [
+            'images', 'upload', '--package', pkg, '--edit', editId,
+            '--locale', playLocale, '--type', imageType,
+            '--file', path.join(opaque, filename),
+          ]);
+          if (!res.ok) throw new Error(`${imageType} ${filename}: ${briefError(res)}`);
+        }
+      }
+      uploaded.push(playLocale);
+    } catch (err) {
+      errors.push(`${playLocale}: ${err.message}`);
+    }
+  }
+
+  fs.rmSync(opaque, { recursive: true, force: true });
+  return { uploaded, errors, count: send.length, galleries: imageTypes, dropped };
+}
+
+// ── Android: the listing icon ────────────────────────────────────────────────
+
+/**
+ * Every locale Play holds a listing for, read from inside an open edit.
+ *
+ * A wider set than ANDROID_LOCALE_MAP, and deliberately read from Play rather
+ * than from the map: a locale opened once in Play Console is a listing this
+ * tool has never written to, and for the icon that gap is the whole problem.
+ * A listing the icon skips keeps whatever artwork it was last given, forever.
+ *
+ * Reads through the caller's edit, and the `--edit` is the load-bearing part:
+ * Play keeps a single edit per app, so a read that opens one of its own
+ * invalidates the caller's, and every later call against it fails with "This
+ * Edit has been deleted". `gplay listings locales` would answer this too, and
+ * takes an `--edit` for the same reason — what must not happen is either of
+ * them being called without one.
+ *
+ * An app with no listings at all is not an error here, just an empty answer;
+ * the caller decides that there is nothing to write to.
+ */
+export async function androidListingLocales(editId) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const res = await runJson('gplay', ['listings', 'list', '--package', pkg, '--edit', editId]);
+  if (!res.json) throw new Error(`gplay listings list failed: ${briefError(res)}`);
+  return (res.json.listings ?? []).map(l => l.language).filter(Boolean);
+}
+
+/** The repo's Play icon, as an absolute path. */
+export function androidIconPath(root = process.cwd()) {
+  return path.join(root, ANDROID_ICON_FILE);
+}
+
+/**
+ * Put the app icon on one Play listing, inside an open edit.
+ *
+ * Play's icon is a listing asset, not something read out of the bundle: the
+ * launcher icon in the AAB never becomes the store icon, and each locale keeps
+ * its own. Change the artwork in Play Console and only the default listing
+ * moves; every other locale still serves whatever it was given last. So this
+ * is written per locale, over every locale Play knows about.
+ *
+ * `delete-all` first, because `icon` is a single slot and clearing it is the
+ * only way to be sure what is left is what was just sent.
+ *
+ * @param {{ playLocale: string, file: string, editId: string }} args
+ */
+export async function uploadAndroidIcon({ playLocale, file, editId }) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const [imageType] = ANDROID_IMAGE_TYPES.icon;
+
+  await clearAndroidImages({ pkg, editId, playLocale, imageType });
+
+  const res = await run('gplay', [
+    'images', 'upload', '--package', pkg, '--edit', editId,
+    '--locale', playLocale, '--type', imageType, '--file', file,
+  ]);
+  if (!res.ok) throw new Error(briefError(res));
+
+  return { locale: playLocale };
+}
+
+/**
+ * Play's release notes, which is where "What's New" lives on this side.
+ *
+ * Not on the listing: a release note belongs to a RELEASE inside a TRACK, so
+ * unlike the App Store there is no single place to put it. This lists the
+ * tracks that actually have a release, which is what the caller has to choose
+ * between.
+ */
+export async function androidTracks() {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const editId = await androidEditCreate();
+  try {
+    const res = await runJson('gplay', ['tracks', 'list', '--package', pkg, '--edit', editId]);
+    const tracks = res.json?.tracks ?? [];
+    return tracks
+      .filter(t => (t.releases ?? []).length)
+      .map(t => ({
+        track: t.track,
+        releases: t.releases.map(r => ({
+          name: r.name,
+          status: r.status,
+          versionCodes: r.versionCodes ?? [],
+        })),
+      }));
+  } finally {
+    await androidEditDelete(editId);
+  }
+}
+
+/** Play truncates a release note past this, so it is cut here where it shows. */
+export const ANDROID_RELEASE_NOTE_MAX = 500;
+
+/**
+ * Set the release note on every release in one track, in every locale.
+ *
+ * `tracks patch` rather than `update`: the release carries its version codes
+ * and rollout state, and a PUT built only from release notes would drop them.
+ *
+ * @param {Record<string, {whatsNew?: string}>} localizations
+ */
+export async function uploadAndroidReleaseNotes({ track, localizations, dryRun = false, log = () => {} }) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+
+  const releaseNotes = [];
+  const byLocale = {};
+  for (const [ourLocale, copy] of Object.entries(localizations)) {
+    if (!copy.whatsNew) continue;
+    for (const playLocale of ANDROID_METADATA_LOCALE_MAP[ourLocale] ?? []) {
+      releaseNotes.push({
+        language: playLocale,
+        text: copy.whatsNew.slice(0, ANDROID_RELEASE_NOTE_MAX),
+      });
+      (byLocale[ourLocale] ??= []).push(playLocale);
+    }
+  }
+  if (!releaseNotes.length) return { updated: [], byLocale: {}, errors: ['nothing to write'] };
+
+  const editId = await androidEditCreate();
+  let committed = false;
+  try {
+    const got = await runJson('gplay', ['tracks', 'get', '--package', pkg, '--edit', editId, '--track', track]);
+    const releases = got.json?.releases ?? [];
+    if (!releases.length) {
+      return { updated: [], byLocale: {}, errors: [`track "${track}" has no release to write notes on`] };
+    }
+
+    const patched = releases.map(r => ({ ...r, releaseNotes: mergeReleaseNotes(r.releaseNotes, releaseNotes) }));
+    log(`${track}: ${releases.length} release(s), ${releaseNotes.length} locales`);
+
+    const res = await run('gplay', [
+      'tracks', 'patch', '--package', pkg, '--edit', editId,
+      '--track', track, '--releases', JSON.stringify(patched),
+    ]);
+    if (!res.ok) return { updated: [], byLocale: {}, errors: [briefError(res)] };
+
+    if (dryRun) {
+      log('dry run, edit discarded');
+      return { updated: releaseNotes.map(n => n.language), byLocale, errors: [] };
+    }
+
+    await androidEditCommit(editId);
+    committed = true;
+    return { updated: releaseNotes.map(n => n.language), byLocale, errors: [] };
+  } finally {
+    // Anything that did not commit — a dry run, a failed patch, a throw — is
+    // discarded here, and an uncommitted edit never reached the store.
+    if (!committed) await androidEditDelete(editId);
+  }
+}
+
+/**
+ * Write the listing text of every language in one edit, so all of it lands or none does.
+ * The edit is ours rather than `gplay metadata push`'s, which commits by itself and cannot
+ * hold the changes back from review.
+ *
+ * @param {Record<string, {name?: string, subtitle?: string, shortDescription?: string, description?: string, storeLocales?: Record<string, object>}>} localizations
+ */
+export async function uploadAndroidDescriptions({ localizations, dryRun = false, log = () => {} }) {
+  const pkg = process.env.ANDROID_PACKAGE_NAME;
+  const updated = [];
+  /** @type {Record<string, string[]>} */
+  const byLocale = {};
+
+  const editId = await androidEditCreate();
+  let committed = false;
+  try {
+    for (const [ourLocale, languageCopy] of Object.entries(localizations)) {
+      for (const playLocale of ANDROID_METADATA_LOCALE_MAP[ourLocale] ?? []) {
+        const copy = copyForStoreLocale(languageCopy, playLocale);
+        const shortDescription = copy.shortDescription ?? copy.subtitle;
+        const res = await run('gplay', [
+          'listings', 'patch', '--package', pkg, '--edit', editId, '--locale', playLocale,
+          ...(copy.name ? ['--title', copy.name] : []),
+          ...(shortDescription ? ['--short-description', shortDescription] : []),
+          ...(copy.description ? ['--full-description', copy.description] : []),
+        ]);
+        if (!res.ok) return { updated: [], byLocale: {}, errors: [`${playLocale}: ${briefError(res)}`] };
+        log(`${playLocale} written`);
+        updated.push(playLocale);
+        (byLocale[ourLocale] ??= []).push(playLocale);
+      }
+    }
+    if (updated.length && !dryRun) {
+      await androidEditCommit(editId);
+      committed = true;
+    }
+    return { updated, byLocale, errors: [] };
+  } finally {
+    if (!committed) await androidEditDelete(editId);
+  }
+}
+
+export {
+  IOS_LOCALE_MAP, ANDROID_LOCALE_MAP, IOS_DEVICE_TYPE, ANDROID_IMAGE_TYPES,
+  ANDROID_ICON_FILE,
+};

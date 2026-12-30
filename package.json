@@ -17,6 +17,7 @@
     "fingerprint:check": "node apps/mobile/scripts/check-fingerprint.mjs",
     "start": "pnpm --filter @kete/mobile exec expo start --dev-client",
     "api:dev": "pnpm --filter @kete/api-worker dev",
+    "studio:dev": "pnpm --filter @kete/app-studio dev",
     "data:build": "node packages/data/scripts/build.mjs",
     "sim:build": "apps/mobile/scripts/sim-build.sh",
     "sim:run": "apps/mobile/scripts/sim-run.sh"
