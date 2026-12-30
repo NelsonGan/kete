@@ -73,8 +73,15 @@ const roundTo = (value: number, step: number) => Math.round(value / step) * step
 /** A new car's first check is at 1,000 km, and some are brought in late for it. */
 const FIRST_CHECK_KM = 2_000
 
-/** A service by its round number. Every 7,500 km, the one at 37,500 is not a 38,000 km service. */
-const serviceName = (km: number, every: number) => roundTo(km, every % 1_000 ? 500 : 1_000)
+/** A service by its round number. The one at 37,500 is not a 38,000 km service. */
+const serviceName = (km: number) => roundTo(km, 500)
+
+/**
+ * Which visit on the maker's list a service was, for its price. One before the first full
+ * service is a check of its own, such as the one at 1,000 km. 0 when it is too early to say.
+ */
+export const visitKm = (km: number, every: number): number =>
+  roundTo(km, every) || roundTo(km, 1_000)
 
 /**
  * What to call a service that was done: where the odometer was, as it says on the bill
@@ -88,7 +95,7 @@ export function servicedKm({
 }: Pick<Care, 'odo_km' | 'odo_source' | 'detail'>): number | null {
   if (!detail.service_km) return null
   if (odo_km === null || odo_source === 'guess') return detail.service_km
-  return serviceName(odo_km, detail.service_km) || detail.service_km
+  return serviceName(odo_km) || detail.service_km
 }
 
 function lastDone(
@@ -182,7 +189,7 @@ export function careStatus(
       // the car at 10,000. Their price lists go by round numbers throughout.
       if (last.km <= FIRST_CHECK_KM && last.km < every / 2) dueKm = every
       milestoneKm = Math.max(every, roundTo(last.km, every) + every)
-      serviceKm = serviceName(dueKm, every)
+      serviceKm = serviceName(dueKm)
     }
   }
   const dueOn = reminder.every_months ? addMonths(last.on, reminder.every_months) : null

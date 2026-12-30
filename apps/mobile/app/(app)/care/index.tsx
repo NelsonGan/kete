@@ -20,6 +20,7 @@ import { Parts } from '@/features/care/Parts'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
 import { shortDate } from '@/lib/dates'
+import { joinSentences } from '@/lib/phrases'
 import {
   Button,
   Card,
@@ -78,15 +79,14 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
           {price ? (
             <Text variant="caption" tone="ink2" style={{ paddingHorizontal: 6, marginTop: -4 }}>
               {price.list
-                ? [
+                ? joinSentences(
                     // The list goes by round numbers, which may not be where this one is due.
-                    price.visitKm !== first.serviceKm &&
-                      t('care.service', { km: formatKm(price.visitKm) }),
+                    ...(price.visitKm === first.serviceKm
+                      ? []
+                      : [t('care.service', { km: formatKm(price.visitKm) })]),
                     `${t('care.listPrice')} ${formatRmShort(price.from)}`,
-                    price.noTax && t('care.noTax'),
-                  ]
-                    .filter(Boolean)
-                    .join('. ')
+                    ...(price.noTax ? [t('care.noTax')] : []),
+                  )
                 : `${t('care.usually')} ${formatRmShort(price.from)} – ${formatRmShort(price.to)}`}
             </Text>
           ) : null}

@@ -12,6 +12,7 @@ import {
   remindersOf,
   SERVICE,
   type Vehicle,
+  visitKm,
 } from '@kete/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -203,7 +204,7 @@ function CareForm({
       milestone !== undefined && entry.odo_km === existing?.odo_km
         ? milestone
         : every
-          ? Math.round((entry.odo_km ?? form.expected) / every) * every
+          ? visitKm(entry.odo_km ?? form.expected, every)
           : 0
     if (km > 0) entry.detail = { ...entry.detail, service_km: km }
     return entry
