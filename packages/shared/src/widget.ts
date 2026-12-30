@@ -1,7 +1,7 @@
 import type { CareStatus } from './care.ts'
 import { type CostGroup, progressTicks, shareTicks } from './costs.ts'
 import { formatAmount, formatKm, formatLitres, formatSen, ringgit } from './format.ts'
-import { budiPrice, marketPrice, nextPriceDate, type PriceWeek, pricesOn } from './prices.ts'
+import { litrePrice, nextPriceDate, type PriceWeek, pricesOn } from './prices.ts'
 import type { QuotaState } from './quota.ts'
 import { coverState } from './road-tax.ts'
 import { type Face, GRADES, type Grade, type Vehicle } from './schema.ts'
@@ -263,7 +263,7 @@ export function widgetSnapshot(
           car: carOn(vehicle, summary, dial, prefs.car.show, words),
           tank: tankOf(vehicle, tank, summary, prefs.tank.show, words),
           odometer: odometerOn(vehicle, summary, prefs.odometer.show, words),
-          prices: pricesFor(vehicle, prices, today, prefs.prices.grade, words),
+          prices: pricesFor(vehicle, prices, today, prefs.prices.grade, quota !== null, words),
           facts: [
             { label: total.label, value: total.value },
             due ? { label: due.title, value: due.left } : { label: '', value: words.nothingDue },
@@ -393,6 +393,7 @@ function pricesFor(
   weeks: readonly PriceWeek[],
   today: DateString,
   chosen: WidgetPrefs['prices']['grade'],
+  hasBudi: boolean,
   words: WidgetWords,
 ): WidgetPrices | null {
   const week = pricesOn(weeks, today)
@@ -401,8 +402,7 @@ function pricesFor(
     weeks.filter((w) => w.date < week.date),
     week.date,
   )
-  const priceIn = (w: PriceWeek, grade: Grade) =>
-    budiPrice(w, grade) ?? marketPrice(w, grade, vehicle.region)
+  const priceIn = (w: PriceWeek, grade: Grade) => litrePrice(w, grade, vehicle.region, hasBudi)
   const ends = nextPriceDate(startOfDate(week.date))
   const { title, unit } = words.prices
   return {
@@ -410,11 +410,11 @@ function pricesFor(
     unit,
     main: chosen === 'own' ? (vehicle.grade ?? '95') : chosen,
     rows: GRADES.map((grade) => {
-      const sen = priceIn(week, grade)
-      const budi = budiPrice(week, grade) !== null
+      const { sen, marketSen } = priceIn(week, grade)
+      const budi = marketSen !== null
+      const was = before && priceIn(before, grade)
       // A price that only now has a quota did not fall, it is another price.
-      const same = before && (budiPrice(before, grade) !== null) === budi
-      const moved = same ? sen - priceIn(before, grade) : 0
+      const moved = was && (was.marketSen !== null) === budi ? sen - was.sen : 0
       return {
         grade,
         name: words.prices.grade(grade, budi),

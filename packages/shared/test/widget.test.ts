@@ -295,6 +295,9 @@ test('pump prices say what moved, and stop standing by a week that has ended', (
   assert.equal(page(3).prices?.note, 'newer')
   const chosen = snapshot(myvi, december, [], { prefs: { prices: { grade: '97' } } })
   assert.equal(chosen.page(0).prices?.main, '97')
+  // A driver with no quota pays the market price, so that is the one shown.
+  const own = snapshot(myvi, december, [], { quota: false }).page(0).prices?.rows[0]
+  assert.deepEqual([own?.name, own?.price], ['95', '2.60'])
 })
 
 test('next up can be told to look at only one of the two', () => {

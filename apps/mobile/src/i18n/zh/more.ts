@@ -240,6 +240,7 @@ export const more = {
     title: '油价',
     until: 'RM/公升，至{{date}}',
     withBudi: '{{grade}} (BUDI)',
+    atMarket: '{{grade}} 市价',
     market: '市价 {{price}}',
     same: '这星期没有变',
     up: '这星期涨 {{sen}} 仙',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { budiPrice, priceNews, quoteForAmount, quoteForLitres } from '../src/index.ts'
+import { budiPrice, litrePrice, priceNews, quoteForAmount, quoteForLitres } from '../src/index.ts'
 import { DEC } from './helpers.ts'
 
 test('next week’s news is the first price that moves, or nothing', () => {
@@ -24,4 +24,11 @@ test('Sabah diesel at RM2.15 before July never takes litres from the national qu
   assert.equal(budiPrice(week, 'diesel'), null)
   assert.equal(budiPrice({ ...DEC, date: '2026-07-01' }, 'diesel'), 210)
   assert.equal(budiPrice({ ...DEC, date: '2025-09-29' }, '95'), null)
+})
+
+test('a driver with a quota sees the BUDI price beside the market’s, and one without only the market’s', () => {
+  const week = { ...DEC, date: '2026-12-24' }
+  assert.deepEqual(litrePrice(week, '95', 'peninsular', true), { sen: 199, marketSen: 337 })
+  assert.deepEqual(litrePrice(week, '95', 'peninsular', false), { sen: 337, marketSen: null })
+  assert.deepEqual(litrePrice(week, '97', 'peninsular', true), { sen: week.ron97, marketSen: null })
 })

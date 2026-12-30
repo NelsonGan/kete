@@ -1,15 +1,15 @@
 import {
   addDays,
-  budiPrice,
   formatRm,
   type Grade as GradeName,
+  litrePrice,
   marketPrice,
   type PriceWeek,
 } from '@kete/shared'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useCurrentVehicle, usePriceWeek, useReference } from '@/data'
+import { useCurrentVehicle, useDriver, usePriceWeek, useReference } from '@/data'
 import { FillAdviceNotice } from '@/features/insights/Insights'
 import { setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
@@ -41,6 +41,9 @@ export default function Prices() {
   const { prices } = useReference()
   const week = usePriceWeek()
   const [vehicle] = useCurrentVehicle()
+  const driver = useDriver(vehicle)
+  // With no vehicle there is no driver to ask, and most people have a quota.
+  const hasBudi = vehicle ? (driver?.budi ?? false) : true
   const { prices: telling } = useChoices()
   const [grade, setGrade] = useState<GradeName>('97')
   const [span, setSpan] = useState<Span>('quarter')
@@ -56,7 +59,11 @@ export default function Prices() {
   const last = recent.at(-1)
   const moved = first && last ? of(last, grade) - of(first, grade) : 0
   const names = {
-    grade: t(`grades.${grade}`),
+    // The chart follows the market, which is not the price in the row above it.
+    grade:
+      litrePrice(week, grade, vehicle?.region, hasBudi).marketSen === null
+        ? t(`grades.${grade}`)
+        : t('prices.atMarket', { grade: t(`grades.${grade}`) }),
     month: first ? monthName(first.date.slice(0, 7)) : '',
   }
 
@@ -95,7 +102,13 @@ export default function Prices() {
       <Card className="py-1">
         <Rows>
           {GRADES.map((g) => {
-            const kept = budiPrice(week, g)
+            const { sen, marketSen } = litrePrice(week, g, vehicle?.region, hasBudi)
+            const title =
+              marketSen === null
+                ? t(`grades.${g}`)
+                : t('prices.withBudi', { grade: t(`grades.${g}`) })
+            const detail =
+              marketSen === null ? change(g) : t('prices.market', { price: formatRm(marketSen) })
             const on = g === grade
             return (
               <Press
@@ -103,23 +116,17 @@ export default function Prices() {
                 feel="tick"
                 onPress={() => setGrade(g)}
                 accessibilityState={{ selected: on }}
-                accessibilityLabel={`${t(`grades.${g}`)}, ${formatRm(kept ?? of(week, g))}`}
+                accessibilityLabel={`${title}, ${formatRm(sen)}, ${detail}`}
                 className="min-h-[74px] flex-row items-center gap-3.5 py-2"
               >
                 <Grade grade={g} size={46} />
                 <View className="flex-1">
-                  <Text variant="label">
-                    {kept === null
-                      ? t(`grades.${g}`)
-                      : t('prices.withBudi', { grade: t(`grades.${g}`) })}
-                  </Text>
+                  <Text variant="label">{title}</Text>
                   <Text variant="support" tone="ink2">
-                    {kept === null
-                      ? change(g)
-                      : t('prices.market', { price: formatRm(of(week, g)) })}
+                    {detail}
                   </Text>
                 </View>
-                <Text variant="title">{((kept ?? of(week, g)) / 100).toFixed(2)}</Text>
+                <Text variant="title">{(sen / 100).toFixed(2)}</Text>
               </Press>
             )
           })}

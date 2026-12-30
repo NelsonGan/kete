@@ -246,6 +246,7 @@ export const more: Words<typeof English> = {
     title: 'Harga minyak',
     until: 'RM seliter, hingga {{date}}',
     withBudi: '{{grade}} dengan BUDI',
+    atMarket: '{{grade}} pada harga pasaran',
     market: 'Pasaran {{price}}',
     same: 'Tiada perubahan minggu ini',
     up: 'Naik {{sen}} sen minggu ini',

@@ -1,5 +1,4 @@
 import {
-  budiPrice,
   type CostGroup,
   costWord,
   coverState,
@@ -8,11 +7,12 @@ import {
   type Entry,
   formatAmount,
   formatKm,
+  formatRm,
   formatRmShort,
   formatSen,
   isCharge,
   isFill,
-  marketPrice,
+  litrePrice,
   nextPriceDate,
   shareTicks,
   type Tank,
@@ -22,12 +22,12 @@ import {
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { usePriceWeek } from '@/data'
+import { useDriver, usePriceWeek } from '@/data'
 import { useWords } from '@/features/words'
 import { longDate, monthName, sayDate, today } from '@/lib/dates'
 import { joinPhrases } from '@/lib/phrases'
 import { groupRole, useTheme } from '@/theme'
-import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Text, Ticks, Tile } from '@/ui'
+import { Brand, Card, Grade, Icon, Money, Num, Press, Row, Rows, Text, Ticks, Tile } from '@/ui'
 
 /** What the month came to, and what it was made of. */
 export function MonthCard({ vehicle, summary }: { vehicle: Vehicle; summary: VehicleSummary }) {
@@ -199,30 +199,52 @@ export function OdometerCard({ vehicle, summary }: { vehicle: Vehicle; summary: 
   )
 }
 
+/** What this driver pays for the fuels the vehicle takes. The rest are a tap away. */
 export function PriceCard({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const week = usePriceWeek()
-  const prices = (['95', '97', 'diesel'] as const).map(
-    (grade) => [grade, budiPrice(week, grade) ?? marketPrice(week, grade, vehicle.region)] as const,
-  )
+  const hasBudi = useDriver(vehicle)?.budi ?? false
+  const grades = vehicle.power === 'diesel' ? (['diesel'] as const) : (['95', '97'] as const)
+  const prices = grades.map((grade) => {
+    const { sen, marketSen } = litrePrice(week, grade, vehicle.region, hasBudi)
+    const name = t(`grades.${grade}`)
+    return {
+      grade,
+      price: (sen / 100).toFixed(2),
+      title: marketSen === null ? name : t('prices.withBudi', { grade: name }),
+      detail: marketSen === null ? null : t('prices.market', { price: formatRm(marketSen) }),
+      spoken: formatRm(sen),
+    }
+  })
   const next = nextPriceDate(Date.now())
   return (
-    <Card onPress={() => router.push('/prices')} label={t('dash.price')} className="gap-3.5">
+    <Card
+      onPress={() => router.push('/prices')}
+      label={[
+        t('dash.price'),
+        ...prices.flatMap((p) => [p.title, p.spoken, p.detail].filter((said) => said !== null)),
+      ].join(', ')}
+      className="gap-1 pb-1.5"
+    >
       <View className="flex-row items-center justify-between">
         <Text variant="label">{t('dash.price')}</Text>
         <Text variant="support" tone="ink2">
           {daysBetween(today(), next) <= 7 ? t('dash.priceNew') : longDate(next)}
         </Text>
       </View>
-      <View className="flex-row justify-between">
-        {prices.map(([grade, sen]) => (
-          <View key={grade} className="flex-row items-center gap-2">
-            <Grade grade={grade} size={32} />
-            <Text variant="heading">{(sen / 100).toFixed(2)}</Text>
-          </View>
+      <Rows>
+        {prices.map(({ grade, price, title, detail }) => (
+          <Row
+            key={grade}
+            start={<Grade grade={grade} size={40} />}
+            title={title}
+            detail={detail}
+            detailTone="ink2"
+            end={<Text variant="title">{price}</Text>}
+          />
         ))}
-      </View>
+      </Rows>
     </Card>
   )
 }

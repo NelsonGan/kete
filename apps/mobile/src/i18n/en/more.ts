@@ -247,6 +247,7 @@ export const more = {
     title: 'Pump price',
     until: 'RM a litre, until {{date}}',
     withBudi: '{{grade}} with BUDI',
+    atMarket: '{{grade}} at market price',
     market: 'Market {{price}}',
     same: 'No change this week',
     up: 'Up {{sen}} sen this week',
