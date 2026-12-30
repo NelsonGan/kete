@@ -98,6 +98,9 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   used to work out fuel use. When a driver skips the starting reading, Care
   estimates it from the first reliable reading as soon as one is logged.
   A snoozed job keeps its due date and comes back when the snooze ends.
+- **A service counts from where the last one was done.** One at 22,000 km with a 10,000 km
+  interval is due at 32,000 km. The maker's price beside it is for the nearest visit on
+  their list.
 - **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
   the database are tested against that one description. A new column is a
   migration in `d1/app`, a line there, and nothing else. The add vehicle form

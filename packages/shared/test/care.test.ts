@@ -41,10 +41,11 @@ const july = entry(
   { odo_km: 50_118, odo_source: 'typed', amount_sen: 24_086 },
 )
 
-test('the 50,000 km service done at 50,118 is followed by the 60,000 km one', () => {
+test('a service done at 50,118 km is due 10,000 km later, and called the 60,000 km one', () => {
   const status = careStatus(reminder({}), myvi, [july], context())
-  assert.equal(status.milestoneKm, 60_000)
-  assert.equal(status.kmLeft, 1_370)
+  assert.equal(status.serviceKm, 60_000)
+  assert.equal(status.dueKm, 60_118)
+  assert.equal(status.kmLeft, 1_488)
   assert.equal(status.dueOn, '2027-01-14')
   assert.equal(status.daysLeft, 17)
   assert.equal(status.urgency, 'soon')
@@ -65,14 +66,20 @@ test('a service logged as one thing also counts as the oil change a motorcycle w
 
 test('whichever comes first decides', () => {
   const byDistance = careStatus(reminder({}), myvi, [july], context({ dailyKm: 200 }))
-  assert.equal(byDistance.daysLeft, 7)
-  assert.equal(byDistance.expectedOn, '2027-01-04')
+  assert.equal(byDistance.daysLeft, 8)
+  assert.equal(byDistance.expectedOn, '2027-01-05')
 })
 
-test('a service early or late still moves to the next round number', () => {
-  const late = { ...july, odo_km: 53_000 }
-  const status = careStatus(reminder({}), myvi, [late], context({ kmNow: 53_100 }))
-  assert.equal(status.milestoneKm, 60_000)
+test('a service early or late counts its full distance from where it was done', () => {
+  for (const [done, due, visit] of [
+    [22_000, 32_000, 30_000],
+    [28_500, 38_500, 40_000],
+    [4_000, 14_000, 10_000],
+  ] as const) {
+    const service = { ...july, odo_km: done }
+    const status = careStatus(reminder({}), myvi, [service], context({ kmNow: done + 100 }))
+    assert.deepEqual([status.dueKm, status.kmLeft, status.milestoneKm], [due, 9_900, visit])
+  }
 })
 
 test('never told when it was last done: counted from when the vehicle was added', () => {

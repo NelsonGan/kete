@@ -43,8 +43,8 @@ export function useWords() {
     const span = (days: number) =>
       days >= 75 ? t('months', { count: Math.round(days / 30.4) }) : t('days', { count: days })
     const care = (s: CareStatus) =>
-      s.reminder.item === SERVICE && s.milestoneKm
-        ? t('care.service', { km: formatKm(s.milestoneKm) })
+      s.reminder.item === SERVICE && s.serviceKm
+        ? t('care.service', { km: formatKm(s.serviceKm) })
         : job(s.reminder.item, s.reminder.title)
     /** The shortest true thing about when: `1,370 km`, `17 days`, `Due now`. */
     const careLeft = (s: CareStatus) => {

@@ -257,8 +257,6 @@ export const core: Core = {
     battery: 'Bateri',
     tank: 'Dalam tangki',
     alerts: 'Yang perlu dibuat',
-    economy: '{{name}} anda mencapai <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',
-    economyGuess: '{{name}} anda dijangka mencapai <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',
     range: 'Cukup untuk <i>road-horizon-fill</i> <b>{{km}} km</b>.',
     monthCost: 'Kos {{month}} ialah <b>{{sen}} sen sekilometer</b>.',
     firstFill:

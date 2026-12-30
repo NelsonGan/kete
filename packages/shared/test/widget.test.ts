@@ -54,7 +54,7 @@ const words: WidgetWords = {
   gauge: (kind, value) => ({ label: kind, line: `${kind} ${value}` }),
   resetsIn: (days) => `resets in ${days}`,
   aboutKm: (km) => `about ${km} km`,
-  care: (s) => `${s.milestoneKm ?? s.reminder.item}`,
+  care: (s) => `${s.serviceKm ?? s.reminder.item}`,
   careLeft: (s) => (s.daysLeft <= 0 ? 'now' : `${s.kmLeft ?? s.daysLeft}`),
   cover: (what) => what,
   coverLeft: (days) => (days < 0 ? 'expired' : `${days} days`),

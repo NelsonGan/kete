@@ -53,8 +53,10 @@ export interface CareStatus {
   /** 0 just done, 1 due now. Can pass 1. */
   progress: number
   urgency: Urgency
-  /** The scheduled service coming up, such as 60000. Only for `service`. */
+  /** The visit on the maker's schedule, such as 60000, for its price. Only for a car's `service`. */
   milestoneKm: number | null
+  /** What to call it: where it falls due, to the nearest thousand. Null when `milestoneKm` is. */
+  serviceKm: number | null
 }
 
 export interface CareContext {
@@ -150,14 +152,14 @@ export function careStatus(
   const every = reminder.every_km
   let dueKm: number | null = null
   let milestoneKm: number | null = null
+  let serviceKm: number | null = null
   if (every && last.km !== null) {
     dueKm = last.km + every
     if (reminder.item === SERVICE && vehicle.kind === 'car' && every >= 1_000) {
-      // Workshops name a service by its round number, and the 50,000 km one done
-      // at 50,118 is still followed by the 60,000 km one, not one at 60,118.
+      // Oil lasts a distance from when it was changed, so a service at 22,000 is due
+      // again at 32,000, not 30,000. The maker's price list still goes by round numbers.
       milestoneKm = Math.max(every, roundTo(last.km, every) + every)
-      if (milestoneKm - last.km > every * 0.5) dueKm = milestoneKm
-      else milestoneKm = roundTo(dueKm, every)
+      serviceKm = roundTo(dueKm, 1_000)
     }
   }
   const dueOn = reminder.every_months ? addMonths(last.on, reminder.every_months) : null
@@ -204,6 +206,7 @@ export function careStatus(
     progress,
     urgency,
     milestoneKm,
+    serviceKm,
   }
 }
 
