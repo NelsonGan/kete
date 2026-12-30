@@ -13,7 +13,9 @@
 
 import { execFile } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import sharp from 'sharp';
 import {
   IOS_LOCALE_MAP, ANDROID_LOCALE_MAP,
   IOS_METADATA_LOCALE_MAP, ANDROID_METADATA_LOCALE_MAP,
@@ -58,7 +60,11 @@ export async function runJson(bin, args, opts) {
 /** The first line of a CLI failure, which is the part worth showing. */
 export function briefError(res) {
   const text = (res.stderr || res.stdout || '').trim();
-  return text.split('\n').find(l => l.trim()) ?? `exited ${res.code}`;
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  // `asc` may print a note first, and puts the reason under the line that counts the problems.
+  const at = lines.findIndex(l => /^error/i.test(l));
+  if (at >= 0) return lines.slice(at, at + 2).join(' ');
+  return lines.find(l => !/^note:/i.test(l)) ?? lines[0] ?? `exited ${res.code}`;
 }
 
 // ── Availability ─────────────────────────────────────────────────────────────
@@ -132,6 +138,18 @@ export function stageLocale(root, locale, screenshots) {
 const STAGED_LOCALE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}$/;
 /** A bare PNG name, such as `01-today.png`: no directory part. */
 const STAGED_FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}\.png$/i;
+
+/**
+ * A copy of a folder's PNGs with no alpha channel. A browser always writes one, and the
+ * App Store refuses it even when every pixel is opaque. The caller deletes the copy.
+ */
+export async function opaqueCopy(dir) {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'kete-opaque-'));
+  for (const name of sortedPngs(dir)) {
+    await sharp(path.join(dir, name)).flatten({ background: '#FFFFFF' }).png().toFile(path.join(copy, name));
+  }
+  return copy;
+}
 
 /** PNGs in a directory, in the order both stores will show them. */
 export function sortedPngs(dir) {
@@ -237,6 +255,18 @@ export async function uploadIOSLocale({ device, locale, dir, dryRun = false, log
   const ascLocales = IOS_LOCALE_MAP[locale];
   if (!ascLocales?.length) return { skipped: true, reason: 'no App Store locale' };
 
+  const opaque = await opaqueCopy(dir);
+  try {
+    // Checked before anything is created or replaced, and on a dry run for a new language too.
+    const check = await run('asc', ['screenshots', 'validate', '--path', opaque, '--device-type', deviceType]);
+    if (!check.ok) return { uploaded: [], errors: [`${locale}: ${briefError(check)}`] };
+    return await sendIOSScreenshots({ deviceType, ascLocales, dir: opaque, dryRun, log });
+  } finally {
+    fs.rmSync(opaque, { recursive: true, force: true });
+  }
+}
+
+async function sendIOSScreenshots({ deviceType, ascLocales, dir, dryRun, log }) {
   const version = await iosVersion();
   const uploaded = [];
   const errors = [];
@@ -402,6 +432,7 @@ export async function uploadAndroidLocale({ device, locale, dir, editId, log = (
 
   const uploaded = [];
   const errors = [];
+  const opaque = await opaqueCopy(dir);
 
   for (const playLocale of playLocales) {
     try {
@@ -419,7 +450,7 @@ export async function uploadAndroidLocale({ device, locale, dir, editId, log = (
           const res = await run('gplay', [
             'images', 'upload', '--package', pkg, '--edit', editId,
             '--locale', playLocale, '--type', imageType,
-            '--file', path.join(dir, filename),
+            '--file', path.join(opaque, filename),
           ]);
           if (!res.ok) throw new Error(`${imageType} ${filename}: ${briefError(res)}`);
         }
@@ -430,6 +461,7 @@ export async function uploadAndroidLocale({ device, locale, dir, editId, log = (
     }
   }
 
+  fs.rmSync(opaque, { recursive: true, force: true });
   return { uploaded, errors, count: send.length, galleries: imageTypes, dropped };
 }
 
