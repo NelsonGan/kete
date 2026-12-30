@@ -6,7 +6,7 @@ import type { Draft } from '@/features/log/draft'
 import { OdometerSheet, type OdometerValue } from '@/features/log/parts'
 import { useLogForm, useLogTarget } from '@/features/log/useLogForm'
 import { NoVehicle } from '@/features/NoVehicle'
-import { useToast } from '@/ui'
+import { useStatusBar, useToast } from '@/ui'
 
 /** Just the reading, over whatever screen was showing. */
 export default function OdometerRoute() {
@@ -18,6 +18,8 @@ function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
   const { t } = useTranslation()
   const router = useRouter()
   const toast = useToast()
+  // Its sheet dims whatever was showing, right up to the clock.
+  useStatusBar(true)
   const form = useLogForm({ vehicle, existing: null, draft, poi: null, kinds: ['odometer'] })
   const [open, setOpen] = useState(true)
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)

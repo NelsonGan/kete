@@ -173,10 +173,12 @@ test('an invite: Pro to make one, seen before signing in, joined once, and revoc
   )
 
   assert.deepEqual((await w.call('GET', `/v1/invites/${code}`)).body, {
+    garage_id: aina.garage,
     owner_name: 'aina',
     vehicles: 1,
     full: false,
   })
+  await faiz.mutate(put('person', { ...faiz.person, budi: false, quota_ml: 600_000 }))
   const joined = await w.call('POST', `/v1/invites/${code}/accept`, { token: faiz.token })
   assert.deepEqual(joined.body, { garage_id: aina.garage })
   await w.call('POST', `/v1/invites/${code}/accept`, { token: faiz.token })
@@ -189,6 +191,11 @@ test('an invite: Pro to make one, seen before signing in, joined once, and revoc
     shared.rows.person.filter((p: { garage_id: string }) => p.garage_id === aina.garage).length,
     2,
   )
+  const his = shared.rows.person.find(
+    (p: { garage_id: string; user_id: string }) =>
+      p.garage_id === aina.garage && p.user_id === faiz.userId,
+  )
+  assert.deepEqual([his.budi, his.quota_ml], [false, 600_000], 'the quota he set up comes along')
   // Faiz logs on her car.
   const car = shared.rows.vehicle[0]
   assert.equal((await faiz.mutate(put('entry', fill(car))))[0].ok, true)
@@ -403,6 +410,13 @@ test('places are found by square, wider when there are few, and by name', async 
   assert.deepEqual((await w.call('GET', '/v1/places/fuel/9000:9000')).body.places, [])
   assert.equal((await w.call('GET', '/map/%E0%A4%A')).status, 404)
   assert.equal((await w.call('GET', '/v1/places?q=gua')).body.places[0].id, 'far')
+  const found = async (q: string) =>
+    (await w.call('GET', `/v1/places?q=${encodeURIComponent(q)}`)).body.places.length
+  assert.equal(await found('petronas bangsar'), 7, 'a name and a town')
+  assert.equal(await found('bangsar  PETRONAS 3'), 1, 'in any order')
+  assert.equal(await found('petronas gua'), 0, 'every word has to be there')
+  assert.equal(await found('petronas %'), 0, 'a wildcard is only a letter')
+  assert.equal(await found('petronas '.repeat(20)), 7, 'however much is typed')
   assert.equal((await w.call('GET', '/v1/places?q=%25')).body.places.length, 0)
   assert.equal((await w.call('GET', "/v1/places?q=pet'ronas")).status, 200)
 })

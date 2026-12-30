@@ -173,6 +173,10 @@ test('what people say at a pump', () => {
     [said('charged 23.3 kwh for rm37.28').kind, said('charged 23.3 kwh for rm37.28').energy_wh],
     ['charge', 23_300],
   )
+  assert.deepEqual(said('service RM280').items, ['service'])
+  assert.deepEqual(said('servis kereta rm280').items, ['service'])
+  assert.deepEqual(said('aircond service rm120').items, ['aircon'])
+  assert.deepEqual(said('workshop rm50').items, [])
   assert.equal(said('odometer 58630 km').kind, 'odometer')
   assert.equal(said('parking 3 ringgit').kind, 'parking')
   assert.equal(parseSpoken('good morning'), null)
@@ -195,6 +199,8 @@ test('Chinese is understood without a space to find a word by', () => {
   )
   const care = parseSpoken('换黑油和轮胎 350令吉')
   assert.deepEqual([care?.kind, care?.items], ['care', ['engine_oil', 'tyres']])
+  assert.deepEqual(parseSpoken('保养280块')?.items, ['service'])
+  assert.deepEqual(parseSpoken('修车280块')?.items, [])
   assert.equal(parseSpoken('昨天在Petronas打油60块')?.merchant, 'Petronas')
   assert.equal(parseSpoken('你好'), null)
 })

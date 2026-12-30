@@ -777,6 +777,8 @@ export const more = {
     goneDetail: 'Ask for a new one.',
     full: 'That garage is full',
     joined: 'Joined',
+    already: 'You are already in this garage',
+    open: 'Open the garage',
   },
 
   pro: {

@@ -18,11 +18,11 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }))
 jest.mock('expo-router', () => ({
+  Stack: { Screen: () => null },
   useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: jest.fn(), back: jest.fn() }),
   useNavigation: () => mockNavigation,
 }))
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 jest.mock('expo-image', () => ({ Image: () => null }))
 jest.mock('expo-image-picker', () => ({}))
 jest.mock('expo-camera', () => ({
@@ -37,7 +37,10 @@ const mockWarn = jest.fn()
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: () => mockWarn(), done: jest.fn() } }))
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }))
 jest.mock('@/lib/dates', () => ({}))
-jest.mock('@/theme', () => ({ YELLOW: '#FFCB05' }))
+jest.mock('@/theme', () => ({
+  YELLOW: '#FFCB05',
+  useTheme: () => ({ scheme: 'light' }),
+}))
 jest.mock('@/data/api', () => ({
   authHeader: () => (mockToken ? { authorization: 'Bearer t' } : {}),
 }))

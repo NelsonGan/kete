@@ -757,6 +757,8 @@ export const more: Words<typeof English> = {
     goneDetail: 'Minta yang baharu.',
     full: 'Garaj itu sudah penuh',
     joined: 'Sudah menyertai',
+    already: 'Anda sudah ada dalam garaj ini',
+    open: 'Buka garaj',
   },
 
   pro: {

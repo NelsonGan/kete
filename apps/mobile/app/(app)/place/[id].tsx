@@ -1,7 +1,6 @@
 import { distanceKm, type EntryKind, formatRmShort, type Poi, yearRange } from '@kete/shared'
 import * as Linking from 'expo-linking'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, useWindowDimensions, View } from 'react-native'
@@ -31,6 +30,7 @@ import {
   Ticks,
   TopBar,
   useLeave,
+  useStatusBar,
 } from '@/ui'
 
 const HERE: Record<
@@ -77,6 +77,7 @@ function Station({ place }: { place: Poi }) {
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
   const { color, scheme } = useTheme()
+  useStatusBar(scheme === 'dark')
   const { position } = useLocation()
   const entries = Object.values(useTable('entry'))
   const here = HERE[place.kind]
@@ -117,7 +118,6 @@ function Station({ place }: { place: Poi }) {
   }
   return (
     <View className="flex-1 bg-canvas">
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View style={{ height: map }}>
         <PlaceMap
           still

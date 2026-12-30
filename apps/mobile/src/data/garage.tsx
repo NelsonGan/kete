@@ -1,5 +1,6 @@
 import {
   type Entry,
+  eachDriver,
   type GarageSummary,
   type MutationResult,
   newId,
@@ -8,6 +9,7 @@ import {
   type SyncResponse,
   type TableName,
   type Vehicle,
+  withOwnBudi,
 } from '@kete/shared'
 import { onlineManager } from '@tanstack/react-query'
 import {
@@ -321,15 +323,17 @@ export function useVehicles(options: { archived?: boolean } = {}): Vehicle[] {
 export const useVehicle = (id: string | null | undefined): Vehicle | null =>
   useTable('vehicle')[id ?? ''] ?? null
 
+/**
+ * The drivers of one garage. Without one, everybody in any of them, each once: somebody
+ * who joined a family has a row there and another in their own garage.
+ */
 export function usePeople(garageId?: string | null): Person[] {
   const table = useTable('person')
-  return useMemo(
-    () =>
-      Object.values(table)
-        .filter((p) => !garageId || p.garage_id === garageId)
-        .sort(bySort),
-    [table, garageId],
-  )
+  const own = useOwnGarage()?.id ?? null
+  return useMemo(() => {
+    const people = withOwnBudi(Object.values(table).sort(bySort), own)
+    return garageId ? people.filter((p) => p.garage_id === garageId) : eachDriver(people, own)
+  }, [table, garageId, own])
 }
 
 // One grouping for the whole app, kept as long as the entries have not changed.

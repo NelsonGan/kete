@@ -8,6 +8,7 @@ import {
   newId,
   type Person,
   type Reminder,
+  sameDriver,
   settleExpiry,
   type Vehicle,
 } from '@kete/shared'
@@ -122,7 +123,29 @@ export function useActions() {
     [write, tables, toast, t],
   )
 
-  return { write, addVehicle, saveVehicle, saveEntry, removeEntry }
+  /**
+   * What is true of a driver wherever they drive goes on their row in every garage. A new
+   * name only goes where they had the old one: a family may call them something else.
+   */
+  const saveDriver = useCallback(
+    (driver: Person, change: Partial<Pick<Person, 'name' | 'budi' | 'quota_ml'>>) => {
+      const keys = Object.keys(change) as (keyof typeof change)[]
+      const rows = Object.values(tables().person).filter((p) => sameDriver(p, driver))
+      write(
+        ...rows
+          .map((p) => ({
+            ...p,
+            ...change,
+            name: p.name === driver.name ? (change.name ?? p.name) : p.name,
+          }))
+          .filter((next, i) => keys.some((key) => next[key] !== rows[i]?.[key]))
+          .map((put) => ({ table: 'person' as const, put })),
+      )
+    },
+    [write, tables],
+  )
+
+  return { write, saveDriver, addVehicle, saveVehicle, saveEntry, removeEntry }
 }
 
 /** A blank entry for now, with nothing in it but whose it is. */

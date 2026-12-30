@@ -59,23 +59,33 @@ export async function nearby(env: Env, kind: string, cell: string): Promise<Resp
   return json({ places: rows.map(toPoi), reach }, 200, CACHE)
 }
 
-/** By name, street or town, for somebody planning ahead or without location. */
+/** More words than anybody needs to name a place, and each one is another comparison. */
+const MOST_WORDS = 6
+
+/**
+ * By name, brand, street or town, for somebody planning ahead or without location.
+ * Each word can be in any of them: in "petronas ipoh" one is a brand and one a town.
+ */
 export async function searchPlaces(
   env: Env,
   query: string,
   kind: string | null,
 ): Promise<Response> {
-  const text = query.trim().slice(0, 60)
+  const text = query.trim().slice(0, 60).toLowerCase()
   if (text.length < 2) return json({ places: [] })
-  const like = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+  const words = text.split(/\s+/).slice(0, MOST_WORDS)
+  // Not LIKE: D1 refuses a pattern over 50 bytes, which is 16 Chinese characters.
+  const every = words.map((_, i) => `instr(words, ?${i + 3}) > 0`).join(' AND ')
   const only = kind && (POI_KINDS as readonly string[]).includes(kind) ? kind : null
   const { results } = await env.COMMON.prepare(
-    `SELECT ${COLUMNS} FROM place
-     WHERE (name LIKE ?1 ESCAPE '\\' OR street LIKE ?1 ESCAPE '\\' OR city LIKE ?1 ESCAPE '\\')
-       AND (?2 IS NULL OR kind = ?2)
-     ORDER BY name LIKE ?3 ESCAPE '\\' DESC, name LIMIT 40`,
+    `SELECT ${COLUMNS} FROM (
+       SELECT *, lower(name || ' ' || COALESCE(brand, '') || ' ' || COALESCE(street, '')
+         || ' ' || COALESCE(city, '')) AS words
+       FROM place WHERE ?1 IS NULL OR kind = ?1
+     )
+     WHERE ${every} ORDER BY instr(lower(name), ?2) = 1 DESC, name LIMIT 40`,
   )
-    .bind(like, only, `${like.slice(1)}`)
+    .bind(only, text, ...words)
     .all<PlaceRow>()
   return json({ places: results.map(toPoi) }, 200, CACHE)
 }

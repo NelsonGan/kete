@@ -173,10 +173,14 @@ async function findInvite(env: Env, code: string): Promise<InviteRow> {
   return row
 }
 
-/** What an invite says before anybody signs in: who it is from, and nothing more. */
+/**
+ * What an invite says before anybody signs in: who it is from, and which garage, so
+ * the app can tell somebody they are already in it.
+ */
 export async function previewInvite(env: Env, code: string) {
   const row = await findInvite(env, code)
   return {
+    garage_id: row.garage_id,
     owner_name: displayName({ id: row.owner_id, email: row.owner_email, name: row.owner_name }),
     vehicles: row.vehicles,
     full: row.members >= GARAGE_SEATS,
@@ -203,8 +207,14 @@ export async function acceptInvite(
     ).bind(row.garage_id, user.id, now, GARAGE_SEATS),
     env.DB.prepare('UPDATE garage SET rev = rev + 1 WHERE id = ?1').bind(row.garage_id),
     env.DB.prepare(
-      `INSERT INTO person (id, garage_id, user_id, name, budi, sort, rev, updated_at)
-       SELECT ?1, ?2, ?3, ?4, 1, 100, (SELECT rev FROM garage WHERE id = ?2), ?5
+      // The quota they set up in their own garage is the one they bring.
+      `INSERT INTO person (id, garage_id, user_id, name, budi, quota_ml, sort, rev, updated_at)
+       SELECT ?1, ?2, ?3, ?4, COALESCE(own.budi, 1), own.quota_ml, 100,
+              (SELECT rev FROM garage WHERE id = ?2), ?5
+       FROM (SELECT 1) LEFT JOIN (
+         SELECT p.budi, p.quota_ml FROM person p JOIN garage g ON g.id = p.garage_id
+         WHERE p.user_id = ?3 AND g.owner_id = ?3 LIMIT 1
+       ) own
        WHERE EXISTS (SELECT 1 FROM garage_member WHERE garage_id = ?2 AND user_id = ?3)
          AND NOT EXISTS (SELECT 1 FROM person WHERE garage_id = ?2 AND user_id = ?3)`,
     ).bind(newId(), row.garage_id, user.id, displayName(user), now),

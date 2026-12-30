@@ -5,8 +5,10 @@ import {
   quotaState,
   summariseAhead,
   type WidgetWords,
+  wholeDriver,
   widgetMoments,
   widgetSnapshot,
+  withOwnBudi,
 } from '@kete/shared'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +16,7 @@ import {
   useAccount,
   useCurrentVehicle,
   useGarages,
+  useOwnGarage,
   useReference,
   useSyncStatus,
   useTable,
@@ -98,6 +101,7 @@ export function useWidgetDocument() {
   const entries = useTable('entry')
   const reminders = useTable('reminder')
   const people = useTable('person')
+  const own = useOwnGarage()?.id ?? null
   const { reference, prices } = useReference()
   const since = useNow()
   const prefs = useWidgetPrefs()
@@ -110,7 +114,7 @@ export function useWidgetDocument() {
       const now = Math.max(since, Date.now())
       const every = Object.values(entries)
       const all = Object.values(reminders)
-      const drivers = Object.values(people).sort((a, b) => a.sort - b.sort)
+      const drivers = withOwnBudi(Object.values(people), own).sort((a, b) => a.sort - b.sort)
       const moments = widgetMoments(now)
       // A quota only looks at its own month, and none of these is before this one.
       const [monthStart] = monthRange(monthOf(now))
@@ -120,7 +124,9 @@ export function useWidgetDocument() {
           .filter((p) => p.budi)
           .map((p) => [
             p.id,
-            moments.map((at) => quotaState(p, recent, reference.budi95.quota, at)),
+            moments.map((at) =>
+              quotaState(wholeDriver(p, drivers, at), recent, reference.budi95.quota, at),
+            ),
           ]),
       )
       const snapshot = widgetSnapshot(
@@ -184,6 +190,7 @@ export function useWidgetDocument() {
       prefs,
       spot,
       drawn,
+      own,
     ],
   )
 }

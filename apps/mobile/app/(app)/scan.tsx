@@ -3,11 +3,10 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
+import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { authHeader } from '@/data/api'
@@ -17,7 +16,7 @@ import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
-import { YELLOW } from '@/theme'
+import { useTheme, YELLOW } from '@/theme'
 import {
   Button,
   ButtonRow,
@@ -34,6 +33,7 @@ import {
   RoundButton,
   Tag,
   Text,
+  useStatusBar,
 } from '@/ui'
 
 type Problem = 'unclear' | 'limit' | 'offline' | 'failed'
@@ -53,6 +53,16 @@ export default function Scan() {
   const [photo, setPhoto] = useState<string | null>(null)
   const [read, setRead] = useState<ScanResult | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
+  // The question is on an ordinary page, and everything after it on black.
+  const asking = permission !== null && !permission.granted && !photo
+  const { scheme } = useTheme()
+  const dark = asking ? scheme === 'dark' : true
+  useStatusBar(dark)
+  // iOS asks a full-screen modal itself, and not the app. On Android it would outlive it.
+  const statusBar =
+    Platform.OS === 'ios' ? (
+      <Stack.Screen options={{ statusBarStyle: dark ? 'light' : 'dark' }} />
+    ) : null
   // Its own types leave out the events every screen in a stack has.
   const navigation = useNavigation<{
     addListener: (event: 'beforeRemove', listener: () => void) => () => void
@@ -134,12 +144,13 @@ export default function Scan() {
   }
   const byHand = () => router.replace(current?.power === 'ev' ? '/log/charge' : '/log/fuel')
 
-  if (permission && !permission.granted && !photo) {
+  if (asking) {
     return (
       <View
         className="flex-1 bg-canvas"
         style={{ paddingTop: insets.top + 4, paddingBottom: Math.max(16, insets.bottom + 4) }}
       >
+        {statusBar}
         <Column className="flex-1 px-gutter">
           <View className="items-start">
             <RoundButton icon="x-bold" label={t('close')} onPress={close} />
@@ -163,7 +174,7 @@ export default function Scan() {
     account && !account.pro ? Math.max(0, account.scans.limit - account.scans.used) : null
   return (
     <FacePanel face="malam" className="flex-1">
-      <StatusBar style="light" />
+      {statusBar}
       {photo ? (
         <Image
           source={{ uri: photo }}

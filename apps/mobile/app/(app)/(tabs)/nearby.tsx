@@ -7,7 +7,6 @@ import {
 } from '@kete/shared'
 import type { CameraRef } from '@maplibre/maplibre-react-native'
 import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, TextInput, useWindowDimensions, View } from 'react-native'
@@ -38,6 +37,7 @@ import {
   Row,
   Tag,
   Text,
+  useStatusBar,
 } from '@/ui'
 
 const KINDS: Record<PoiKind, IconName> = {
@@ -68,6 +68,7 @@ export default function Nearby() {
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
   const { color, scheme } = useTheme()
+  useStatusBar(scheme === 'dark')
   const online = useOnline()
   const [vehicle] = useCurrentVehicle()
   const ev = vehicle?.power === 'ev'
@@ -180,7 +181,6 @@ export default function Nearby() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View
         style={{
           position: 'absolute',

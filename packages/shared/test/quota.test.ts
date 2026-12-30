@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  eachDriver,
   litresByDay,
   marketCost,
+  newId,
+  type Person,
   quotaLitres,
   quotaState,
   quoteForAmount,
   quoteForLitres,
+  wholeDriver,
+  withOwnBudi,
 } from '../src/index.ts'
 import { at, DEC, fill, P } from './helpers.ts'
 
@@ -133,4 +138,56 @@ test('a backdated fill sees only earlier fills and balance checks, down to the m
   const before = quotaState(driver, december, steps, at('2026-12-09', 9, 40))
   assert.deepEqual([before.leftMl, before.checkedAt, before.fills.length], [269_850, null, 1])
   assert.equal(quotaState(driver, december, steps, at('2026-12-09', 9, 42)).leftMl, 242_210)
+})
+
+test('a driver in two garages is one driver with one quota', () => {
+  const row = (garage_id: string, over: Partial<Person> = {}): Person => ({
+    id: newId(),
+    garage_id,
+    user_id: 'sister',
+    name: 'Sister',
+    budi: true,
+    quota_ml: null,
+    balance_ml: null,
+    balance_at: null,
+    sort: 0,
+    ...over,
+  })
+  const shared = row('shared')
+  const own = row('own')
+  const brother = row('shared', { user_id: 'brother' })
+  // Nobody without the app is taken for somebody else without it.
+  const mum = row('shared', { user_id: null })
+  const dad = row('shared', { user_id: null })
+  const people = [shared, brother, mum, dad, own]
+  assert.deepEqual(eachDriver(people, 'own'), [own, brother, mum, dad])
+  assert.deepEqual(eachDriver(people, null), [shared, brother, mum, dad])
+
+  const without = { ...own, budi: false }
+  assert.deepEqual(
+    withOwnBudi([shared, brother, mum, without], 'own').map((p) => p.budi),
+    [false, true, true, false],
+    'their own garage says whether they have a quota',
+  )
+
+  const fills = [
+    { ...fill('2026-12-02', 57_300, 30), person_id: own.id },
+    { ...fill('2026-12-09', 57_630, 20), person_id: shared.id },
+    { ...fill('2026-12-10', 57_700, 40), person_id: brother.id },
+  ]
+  const left = (person: Person, all = people, now = at('2026-12-28')) =>
+    quotaState(wholeDriver(person, all, now), fills, steps, now).leftMl
+  assert.equal(left(own), 250_000)
+  assert.equal(left(shared), 250_000)
+  assert.equal(left(brother), 260_000)
+
+  const checked = { ...shared, balance_ml: 100_000, balance_at: at('2026-12-20') }
+  assert.equal(left(own, [checked, own]), 100_000, 'a balance typed in on either row')
+  const eHailing = { ...own, quota_ml: 600_000 }
+  assert.equal(left(shared, [shared, eHailing]), 550_000, 'and a bigger limit')
+  const smaller = { ...shared, quota_ml: 300_000 }
+  assert.equal(left(smaller, [smaller, eHailing]), left(eHailing, [smaller, eHailing]))
+  const early = { ...own, balance_ml: 200_000, balance_at: at('2026-12-05') }
+  const both = [checked, early]
+  assert.equal(left(early, both, at('2026-12-10')), 180_000, 'a later check is not known yet')
 })

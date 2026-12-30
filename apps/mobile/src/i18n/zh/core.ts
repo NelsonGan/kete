@@ -185,6 +185,7 @@ export const core = {
     plate: '车牌',
     platePlaceholder: 'VJY 4827',
     plateMissing: '请输入车牌号码',
+    plateTwice: '{{plate}} 已在您的车库里',
     which: '是哪一款？',
     pick: '选择车款',
     notListed: '找不到我的车',

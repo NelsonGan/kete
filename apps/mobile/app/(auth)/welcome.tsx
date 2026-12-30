@@ -1,6 +1,5 @@
 import { PAINTS } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -18,6 +17,7 @@ import {
   Segmented,
   Text,
   TitleBanner,
+  useStatusBar,
   VehicleArt,
 } from '@/ui'
 
@@ -31,6 +31,7 @@ export default function Welcome() {
   const window = useWindowDimensions()
   const { ended, kept } = useSession()
   const { scheme } = useTheme()
+  useStatusBar(scheme === 'dark')
   const language = useLanguage()
   const begun = useVehicles().length > 0
   const back = ended || kept !== null
@@ -43,7 +44,6 @@ export default function Welcome() {
   const roomy = window.height > 700
   return (
     <FacePanel face="kuning" className="flex-1" style={{ overflow: 'hidden' }}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <View
         className="flex-1"
         style={{ paddingTop: insets.top + 26, paddingBottom: Math.max(18, insets.bottom + 4) }}

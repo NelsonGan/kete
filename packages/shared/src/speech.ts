@@ -1,3 +1,4 @@
+import { SERVICE } from './care.ts'
 import type { SpokenEntry } from './scan.ts'
 import type { EntryKind } from './schema.ts'
 
@@ -88,7 +89,8 @@ const CHINESE: [RegExp, string][] = [
   [/冷气/g, 'aircond'],
   [/火花塞/g, 'spark plugs'],
   [/链条/g, 'chain'],
-  [/保养|维修|修车|车厂/g, 'service'],
+  [/保养/g, 'service'],
+  [/维修|修车|车厂/g, 'workshop'],
   [/路税/g, 'road tax'],
   [/保险/g, 'insurance'],
   [/柴油/g, 'diesel'],
@@ -175,6 +177,10 @@ export function parseSpoken(input: string): SpokenEntry | null {
   if (energy !== null) kind = 'charge'
   else if (litres !== null || (grade && kind !== 'care')) kind = 'fuel'
   const items = kind === 'care' ? ITEMS.filter(([, p]) => p.test(text)).map(([id]) => id) : []
+  // "Aircond service" is the air-con. With no part named, it is the service itself.
+  if (kind === 'care' && items.length === 0 && /\b(service|servis)\b/.test(text)) {
+    items.push(SERVICE)
+  }
 
   // A bare number is the money, if it is the only one left.
   const bare = amount === null ? [...text.matchAll(/(?<![\w.])(\d+(?:\.\d{1,2})?)(?![\w%])/g)] : []

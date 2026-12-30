@@ -1,16 +1,19 @@
 import {
   dateOf,
   daysBetween,
+  eachDriver,
   formatKm,
   formatLitres,
   monthOf,
   planReminders,
   quotaState,
   summarise,
+  wholeDriver,
+  withOwnBudi,
 } from '@kete/shared'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useReference, useTable, useVehicles } from '@/data'
+import { useOwnGarage, useReference, useTable, useVehicles } from '@/data'
 import { claimed, useNow } from '@/data/summary'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
@@ -32,6 +35,7 @@ export function useReminderPlan(): void {
   const entries = useTable('entry')
   const reminders = useTable('reminder')
   const people = useTable('person')
+  const own = useOwnGarage()?.id ?? null
   const { reference } = useReference()
   const choices = useChoices()
   const since = useNow()
@@ -60,10 +64,16 @@ export function useReminderPlan(): void {
           odo: summary.odo.km,
         }
       })
-      const quotas = Object.values(people)
+      const everybody = withOwnBudi(Object.values(people), own)
+      const quotas = eachDriver(everybody, own)
         .filter((p) => p.budi)
         .map((person) => {
-          const state = quotaState(person, every, reference.budi95.quota, now)
+          const state = quotaState(
+            wholeDriver(person, everybody, now),
+            every,
+            reference.budi95.quota,
+            now,
+          )
           return {
             personId: person.id,
             quotaMl: state.quotaMl,
@@ -74,8 +84,12 @@ export function useReminderPlan(): void {
       saveFillContexts(
         byVehicle.flatMap(({ vehicle, summary }) => {
           const driver =
-            people[vehicle.person_id ?? ''] ?? Object.values(people).find((p) => p.budi) ?? null
-          const quota = driver?.budi ? quotaState(driver, every, reference.budi95.quota, now) : null
+            everybody.find((p) => p.id === vehicle.person_id) ??
+            everybody.find((p) => p.budi) ??
+            null
+          const quota = driver?.budi
+            ? quotaState(wholeDriver(driver, everybody, now), every, reference.budi95.quota, now)
+            : null
           return fillContextOf(vehicle, summary, quota) ?? []
         }),
       )
@@ -158,5 +172,5 @@ export function useReminderPlan(): void {
       void replacePlan(messages)
     }, 4_000)
     return () => clearTimeout(timer)
-  }, [vehicles, entries, reminders, people, reference, choices, since, t, words, recap])
+  }, [vehicles, entries, reminders, people, reference, choices, since, t, words, recap, own])
 }

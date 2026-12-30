@@ -747,6 +747,8 @@ export const more = {
     goneDetail: '请对方再发一个。',
     full: '那个车库满了',
     joined: '已加入',
+    already: '您已经在这个车库里',
+    open: '打开车库',
   },
 
   pro: {

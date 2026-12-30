@@ -1,9 +1,17 @@
-import { dateOf, formatLitres, litresByDay, type Person, QUOTA_TOLERANCE_ML } from '@kete/shared'
+import {
+  dateOf,
+  formatLitres,
+  litresByDay,
+  type Person,
+  QUOTA_TOLERANCE_ML,
+  sameDriver,
+  wholeDriver,
+} from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota } from '@/data'
+import { useActions, useCurrentVehicle, useDriver, usePeople, useQuota, useTable } from '@/data'
 import { PersonSwitch } from '@/features/PersonSwitch'
 import { useLimits } from '@/features/quota/limits'
 import { monthName, sayClock, sayDateInline, shortDate, today } from '@/lib/dates'
@@ -34,7 +42,8 @@ export default function QuotaRoute() {
   const driver = useDriver(vehicle)
   const people = usePeople().filter((p) => p.budi)
   const [picked, setPicked] = useState<string | null>(null)
-  const person = people.find((p) => p.id === (picked ?? driver?.id)) ?? people[0]
+  const person =
+    people.find((p) => (picked ? p.id === picked : driver && sameDriver(p, driver))) ?? people[0]
   if (!person) {
     return (
       <Screen bar={<TopBar title={t('quota.title')} />}>
@@ -62,9 +71,11 @@ function Quota({ person }: { person: Person }) {
   const { t } = useTranslation()
   const router = useRouter()
   const { color } = useTheme()
-  const { write } = useActions()
+  const { saveDriver } = useActions()
   const quota = useQuota(person)
   const limits = useLimits()
+  const people = Object.values(useTable('person'))
+  const limit = wholeDriver(person, people, Date.now()).quota_ml
   const marks = useMemo(() => {
     const days = new Map<string, DayMark>()
     const most = 45_000
@@ -167,8 +178,8 @@ function Quota({ person }: { person: Person }) {
             <Chip
               key={title}
               title={title}
-              on={person.quota_ml === ml}
-              onPress={() => write({ table: 'person', put: { ...person, quota_ml: ml } })}
+              on={limit === ml}
+              onPress={() => saveDriver(person, { quota_ml: ml })}
             />
           ))}
         </ChipWrap>

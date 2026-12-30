@@ -187,6 +187,7 @@ export const core = {
     plate: 'Number plate',
     platePlaceholder: 'VJY 4827',
     plateMissing: 'Type your number plate',
+    plateTwice: '{{plate}} is already in your garage',
     which: 'Which one is it?',
     pick: 'Pick the model',
     notListed: 'Mine is not listed',

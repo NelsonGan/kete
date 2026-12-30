@@ -29,13 +29,16 @@ export const EntryRow = memo(function EntryRow({
   const { color } = useTheme()
   const words = useWords()
   const { title, detail } = words.entry(entry)
+  // A toll with no name is already called "Toll", so it is not said twice.
+  const under = note ?? detail ?? t(`kinds.${entry.kind}`)
+  const second = under === title ? null : under
   const ticks = [-36, -27, -18, -9, 0, 9, 18, 27, 36]
   return (
     <Press
       onPress={() => onPress(entry)}
       accessibilityLabel={[
         title,
-        note ?? detail,
+        second,
         formatAmount(entry.amount_sen),
         listDate(dateOf(entry.at)),
       ]
@@ -88,14 +91,16 @@ export const EntryRow = memo(function EntryRow({
         <Text variant="label" numberOfLines={1}>
           {title}
         </Text>
-        <View className="flex-row items-center gap-1">
-          {noteTone === 'yellow-text' ? (
-            <Icon name="warning-fill" size={15} tone="yellow-text" />
-          ) : null}
-          <Text variant="support" tone={noteTone} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {note ?? detail ?? t(`kinds.${entry.kind}`)}
-          </Text>
-        </View>
+        {second ? (
+          <View className="flex-row items-center gap-1">
+            {noteTone === 'yellow-text' ? (
+              <Icon name="warning-fill" size={15} tone="yellow-text" />
+            ) : null}
+            <Text variant="support" tone={noteTone} numberOfLines={1} style={{ flexShrink: 1 }}>
+              {second}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <RowAmount
         amount={groupOf(entry.kind) === null ? '' : formatAmount(entry.amount_sen)}
