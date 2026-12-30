@@ -15,6 +15,9 @@ import { reportError } from '@/lib/errors'
 import type { Plate } from './plate'
 import { create, type Model } from './renderer'
 
+/** Long enough without moving to say it has stopped. */
+const REST = 200
+
 type Props = {
   model: Model
   paint: string
@@ -23,11 +26,14 @@ type Props = {
   style?: StyleProp<ViewStyle>
   /** The first frame is on screen, so whatever stood in for it can go. */
   onReady?: () => void
+  /** Where it starts, and where it comes to rest, in degrees. */
+  turn?: number
+  onTurn?: (degrees: number) => void
 }
-export function CarView({ model, paint, plate, style, onReady }: Props) {
+export function CarView({ model, paint, plate, style, onReady, turn: from = 0, onTurn }: Props) {
   const [gl, setGL] = useState<ExpoWebGLRenderingContext>()
   const renderer = useRef<ReturnType<typeof create> | null>(null)
-  const yaw = useSharedValue(0)
+  const yaw = useSharedValue((from * Math.PI) / 180)
   const start = useSharedValue(0)
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
@@ -83,11 +89,16 @@ export function CarView({ model, paint, plate, style, onReady }: Props) {
     return () => cancelAnimationFrame(frame)
   }, [gl, render, yaw, onReady])
   // Only the newest angle is drawn. The ones passed on the way are skipped.
-  const latest = useRef({ angle: 0, asked: false, render })
+  const latest = useRef({ angle: 0, asked: false, render, onTurn })
   latest.current.render = render
+  latest.current.onTurn = onTurn
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(rest.current), [])
   const turn = useCallback((angle: number) => {
     const now = latest.current
     now.angle = angle
+    clearTimeout(rest.current)
+    if (now.onTurn) rest.current = setTimeout(() => now.onTurn?.((now.angle * 180) / Math.PI), REST)
     if (now.asked) return
     now.asked = true
     requestAnimationFrame(() => {

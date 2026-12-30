@@ -8,7 +8,7 @@ import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
 import { createJsonStore } from '@/lib/store'
 import type { Model } from './renderer'
-import { prepare, snapshot } from './snapshot'
+import { type Pose, prepare, snapshot, snapshotFile } from './snapshot'
 
 /**
  * Every model's 3D drawing lives on our server and comes to the phone when
@@ -16,9 +16,9 @@ import { prepare, snapshot } from './snapshot'
  * signal. Until it arrives, and for a model not drawn yet, the plain drawing of
  * its shape stands in.
  */
-type Index = Record<string, string>
+export type Index = Record<string, string>
 
-const useIndex = () =>
+export const useIndex = () =>
   useQuery({
     queryKey: ['cars'],
     queryFn: () => api<Index>('/cars/index.json'),
@@ -112,6 +112,22 @@ export function useCar(
   }, [look, version, model])
   // The same object until it changes, or everything that hangs on it runs again.
   return useMemo(() => (model && version ? { model, version } : null), [model, version])
+}
+
+/** A picture of a vehicle from any side, or null for a model that is not drawn yet. */
+export async function drawVehicle(
+  index: Index,
+  { look: wanted, body, paint }: { look?: string | null; body: Body; paint: string },
+  width: number,
+  pose?: Pose,
+): Promise<string | null> {
+  const look = drawnLook(wanted ?? '', index, body)
+  const version = look && index[look]
+  if (!look || !version) return null
+  const name = `${look}.${version}`
+  const file = snapshotFile(name, paint, width, pose)
+  if (file.exists) return file.uri
+  return snapshot(await loadCar(look, version), name, paint, width, pose)
 }
 
 interface Picture {

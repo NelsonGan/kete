@@ -7,6 +7,18 @@
   <string name="kete_widget_next_detail">The next service, job or road tax.</string>
   <string name="kete_widget_month">This month</string>
   <string name="kete_widget_month_detail">What the month has cost so far.</string>
+  <string name="kete_widget_car">My vehicle</string>
+  <string name="kete_widget_car_detail">Your vehicle in its own paint and plate.</string>
+  <string name="kete_widget_tank">Tank</string>
+  <string name="kete_widget_tank_detail">Its paint runs out as the tank or battery does.</string>
+  <string name="kete_widget_odometer">Odometer</string>
+  <string name="kete_widget_odometer_detail">How far it has gone.</string>
+  <string name="kete_widget_prices">Pump prices</string>
+  <string name="kete_widget_prices_detail">This week’s prices, and what changed.</string>
+  <string name="kete_widget_parked">Parked</string>
+  <string name="kete_widget_parked_detail">Where you parked, and the time left.</string>
+  <string name="kete_widget_log">Quick log</string>
+  <string name="kete_widget_log_detail">Four things to log, one tap each.</string>
   <string name="kete_widget_vehicle">Vehicle</string>
-  <string name="kete_widget_following">The one showing in Kete</string>
+  <string name="kete_widget_following">The one chosen in Kete</string>
 </resources>

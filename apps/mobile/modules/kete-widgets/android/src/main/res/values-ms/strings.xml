@@ -7,6 +7,18 @@
   <string name="kete_widget_next_detail">Servis, kerja atau cukai jalan yang seterusnya.</string>
   <string name="kete_widget_month">Bulan ini</string>
   <string name="kete_widget_month_detail">Belanja bulan ini setakat ini.</string>
+  <string name="kete_widget_car">Kenderaan saya</string>
+  <string name="kete_widget_car_detail">Kenderaan anda dengan warna dan nombor platnya sendiri.</string>
+  <string name="kete_widget_tank">Tangki</string>
+  <string name="kete_widget_tank_detail">Warnanya berkurang bersama tangki atau bateri.</string>
+  <string name="kete_widget_odometer">Odometer</string>
+  <string name="kete_widget_odometer_detail">Sejauh mana ia telah pergi.</string>
+  <string name="kete_widget_prices">Harga minyak</string>
+  <string name="kete_widget_prices_detail">Harga minggu ini, dan apa yang berubah.</string>
+  <string name="kete_widget_parked">Parkir</string>
+  <string name="kete_widget_parked_detail">Tempat anda parkir, dan baki masa.</string>
+  <string name="kete_widget_log">Catat pantas</string>
+  <string name="kete_widget_log_detail">Empat perkara untuk dicatat, satu ketik setiap satu.</string>
   <string name="kete_widget_vehicle">Kenderaan</string>
-  <string name="kete_widget_following">Yang dipaparkan dalam Kete</string>
+  <string name="kete_widget_following">Yang dipilih dalam Kete</string>
 </resources>
