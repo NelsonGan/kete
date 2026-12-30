@@ -70,6 +70,27 @@ export interface CareContext {
 
 const roundTo = (value: number, step: number) => Math.round(value / step) * step
 
+/** A new car's first check is at 1,000 km, and some are brought in late for it. */
+const FIRST_CHECK_KM = 2_000
+
+/** A service by its round number. Every 7,500 km, the one at 37,500 is not a 38,000 km service. */
+const serviceName = (km: number, every: number) => roundTo(km, every % 1_000 ? 500 : 1_000)
+
+/**
+ * What to call a service that was done: where the odometer was, as it says on the bill
+ * and as its reminder was named. `service_km` is the visit on the maker's list, which
+ * stands in when nobody read the odometer. Null for work that was not a service.
+ */
+export function servicedKm({
+  odo_km,
+  odo_source,
+  detail,
+}: Pick<Care, 'odo_km' | 'odo_source' | 'detail'>): number | null {
+  if (!detail.service_km) return null
+  if (odo_km === null || odo_source === 'guess') return detail.service_km
+  return serviceName(odo_km, detail.service_km) || detail.service_km
+}
+
 function lastDone(
   reminder: Reminder,
   vehicle: VehicleOdo,
@@ -157,10 +178,11 @@ export function careStatus(
     dueKm = last.km + every
     if (reminder.item === SERVICE && vehicle.kind === 'car' && every >= 1_000) {
       // Oil lasts a distance from when it was changed, so a service at 22,000 is due
-      // again at 32,000, not 30,000. The maker's price list still goes by round numbers.
+      // again at 32,000, not 30,000. The check at 1,000 is extra: the makers still want
+      // the car at 10,000. Their price lists go by round numbers throughout.
+      if (last.km <= FIRST_CHECK_KM && last.km < every / 2) dueKm = every
       milestoneKm = Math.max(every, roundTo(last.km, every) + every)
-      // Every 7,500 km, the one due at 37,500 is not a 38,000 km service.
-      serviceKm = roundTo(dueKm, every % 1_000 ? 500 : 1_000)
+      serviceKm = serviceName(dueKm, every)
     }
   }
   const dueOn = reminder.every_months ? addMonths(last.on, reminder.every_months) : null

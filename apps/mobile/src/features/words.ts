@@ -5,6 +5,7 @@ import {
   formatLitres,
   odometerRead,
   SERVICE,
+  servicedKm,
   type Vehicle,
   type VehicleSummary,
 } from '@kete/shared'
@@ -84,9 +85,10 @@ export function useWords() {
           return { title: e.place_name ?? t(`places.${e.detail.place}`), detail: null }
         case 'care': {
           const names = e.detail.items.map((i) => job(i.id, i.name))
+          const serviced = servicedKm(e)
           return {
-            title: e.detail.service_km
-              ? t('care.service', { km: formatKm(e.detail.service_km) })
+            title: serviced
+              ? t('care.service', { km: formatKm(serviced) })
               : joinList(names.slice(0, 2)) || t('kinds.care'),
             detail: e.place_name ?? (e.detail.by === 'me' ? t('log.me') : null),
           }

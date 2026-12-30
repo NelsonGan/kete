@@ -10,6 +10,7 @@ import {
   type Reminder,
   rememberedAs,
   remindersOf,
+  servicedKm,
 } from '../src/index.ts'
 import { at, entry, fill, G, myvi, V } from './helpers.ts'
 
@@ -93,6 +94,35 @@ test('a service is named by where it falls due, to a round number', () => {
     const status = careStatus(reminder({ every_km: every }), myvi, [service], context())
     assert.equal(status.serviceKm, name)
   }
+})
+
+test('the check at 1,000 km does not move the first full service', () => {
+  for (const [every, done, due] of [
+    [10_000, 1_000, 10_000],
+    [10_000, 1_240, 10_000],
+    [5_000, 1_000, 5_000],
+    [10_000, 5_000, 15_000],
+  ] as const) {
+    const check = { ...july, odo_km: done }
+    const status = careStatus(reminder({ every_km: every }), myvi, [check], context())
+    assert.equal(status.dueKm, due)
+  }
+})
+
+test('a service done keeps the name its reminder had', () => {
+  const done = (odo_km: number | null, service_km?: number, guess = false) =>
+    servicedKm({
+      odo_km,
+      odo_source: odo_km === null ? null : guess ? 'guess' : 'typed',
+      detail: { items: [{ id: 'service' }], by: 'workshop', service_km },
+    })
+  assert.equal(done(22_000, 20_000), 22_000)
+  assert.equal(done(50_118, 50_000), 50_000)
+  assert.equal(done(37_500, 37_500), 37_500)
+  // Nobody read the odometer, so only the visit is known.
+  assert.equal(done(22_000, 20_000, true), 20_000)
+  assert.equal(done(null, 20_000), 20_000)
+  assert.equal(done(22_000), null)
 })
 
 test('never told when it was last done: counted from when the vehicle was added', () => {

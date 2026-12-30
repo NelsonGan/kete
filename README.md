@@ -99,7 +99,8 @@ Anything else talks to the live one, unless `EXPO_PUBLIC_API_URL` says otherwise
   estimates it from the first reliable reading as soon as one is logged.
   A snoozed job keeps its due date and comes back when the snooze ends.
 - **A service counts from where the last one was done.** One at 22,000 km with a 10,000 km
-  interval is due at 32,000 km. The maker's price beside it is for the nearest visit on
+  interval is due at 32,000 km, and is called by that number once logged. Only the check
+  at 1,000 km is extra, as on the makers' schedules: 10,000 km still follows it. The maker's price beside it is for the nearest visit on
   their list.
 - **A row's shape lives in `packages/shared/src/schema.ts`.** The app, the API and
   the database are tested against that one description. A new column is a
