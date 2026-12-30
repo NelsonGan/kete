@@ -4,11 +4,11 @@
   <string name="kete_widget_dial">表盘</string>
   <string name="kete_widget_dial_detail">最先用完的：BUDI95、电池或续航。</string>
   <string name="kete_widget_next">下一项</string>
-  <string name="kete_widget_next_detail">下一次保养、项目或路税。</string>
+  <string name="kete_widget_next_detail">接下来的保养、零件或路税。</string>
   <string name="kete_widget_month">这个月</string>
   <string name="kete_widget_month_detail">这个月到目前的花费。</string>
   <string name="kete_widget_car">我的车</string>
-  <string name="kete_widget_car_detail">你的车，自己的车色和车牌。</string>
+  <string name="kete_widget_car_detail">您的车，用它的颜色和车牌显示。</string>
   <string name="kete_widget_tank">油箱</string>
   <string name="kete_widget_tank_detail">油或电用掉多少，车色就少多少。</string>
   <string name="kete_widget_odometer">里程表</string>
@@ -18,7 +18,7 @@
   <string name="kete_widget_parked">停车</string>
   <string name="kete_widget_parked_detail">停在哪里，还剩多少时间。</string>
   <string name="kete_widget_log">快速记录</string>
-  <string name="kete_widget_log_detail">四个项目，一按就记。</string>
+  <string name="kete_widget_log_detail">四个项目，点一下就能记录。</string>
   <string name="kete_widget_vehicle">车辆</string>
   <string name="kete_widget_following">在 Kete 里选的那辆</string>
 </resources>

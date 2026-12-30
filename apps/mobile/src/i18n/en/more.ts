@@ -668,7 +668,7 @@ export const more = {
     support: 'Help and about',
     pro: 'Kete Pro',
     proOn: 'Active',
-    proOff: 'More scans, more vehicles, family',
+    proOff: 'More scans, more vehicles, family sharing',
     drivers: 'Drivers and BUDI95',
     driversDetail: 'Who has a BUDI95 quota',
     family: 'Share with family',

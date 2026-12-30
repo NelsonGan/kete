@@ -54,9 +54,9 @@ export const iconFile = () =>
 export const homePage = (_env: Env) =>
   page(
     'Kete: roadtax, petrol and EV',
-    `<h1>Know what your ride really costs.</h1>
+    `<h1>See what your vehicle costs to run.</h1>
 <p>Petrol or electric, car or motorcycle. Fuel, charging, service, washes, tolls and roadtax in one place, made for Malaysia.</p>
-<div class="card face"><h2>Coming to the App Store and Google Play</h2><p>Tahu kos sebenar kereta dan motor anda. Minyak, cas EV, servis, cuci, tol dan roadtax di satu tempat.</p></div>`,
+<div class="card face"><h2>Coming to the App Store and Google Play</h2><p>Lihat kos sebenar kereta dan motor anda. Minyak, cas EV, servis, cuci, tol dan roadtax di satu tempat.</p></div>`,
   )
 
 /** Hands an invite to the app. A phone without it stays here and is told what to do. */
@@ -81,7 +81,7 @@ export function joinPage(code: string): Response {
 export const privacyPage = () =>
   page(
     'Kete: privacy policy',
-    `<h1>Privacy policy</h1><p>Last changed 29 December 2026. <a href="#ms">Bahasa Malaysia</a>, <a href="#zh">中文</a></p>
+    `<h1>Privacy policy</h1><p>Last changed 30 December 2026. <a href="#ms">Bahasa Malaysia</a>, <a href="#zh">中文</a></p>
 <div class="card">
 <h2>What Kete keeps</h2>
 <ul><li><b>Your sign-in:</b> your email address and name, from Apple, Google or the code we email you.</li>
@@ -103,14 +103,14 @@ export const privacyPage = () =>
 <div class="card" id="ms" lang="ms">
 <h2>Apa yang Kete simpan</h2>
 <ul><li><b>Log masuk anda:</b> alamat e-mel dan nama, daripada Apple, Google atau kod yang kami e-mel.</li>
-<li><b>Apa yang anda rekod:</b> kenderaan, nombor plat, isian minyak, cas, servis, tol, cuci, perjalanan dan nama pemandu.</li>
-<li><b>Apa yang anda lampirkan:</b> gambar resit, dan gambar atau PDF dokumen seperti cukai jalan atau lesen.</li>
+<li><b>Apa yang anda rekod:</b> kenderaan, nombor plat, isi minyak, cas, servis, tol, cuci, perjalanan dan nama pemandu.</li>
+<li><b>Apa yang anda lampirkan:</b> foto resit, dan foto atau PDF dokumen seperti cukai jalan atau lesen.</li>
 <li><b>Sama ada anda melanggan Kete Pro.</b> Bayaran dibuat kepada Apple atau Google. Kami tidak melihat kad anda.</li>
 <li><b>Apa yang anda tulis kepada kami:</b> nama, alamat e-mel dan mesej yang anda hantar melalui borang hubungi kami, yang sampai kepada kami sebagai e-mel.</li></ul>
-<h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca.</p>
-<h2>Gambar yang diimbas</h2><p>Apabila anda mengimbas, gambar pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Gambar yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
-<h2>Suara anda</h2><p>Apabila anda menyebut isian tanpa menaip, pengecaman suara telefon anda menukarnya kepada perkataan. Apple atau Google mungkin memproses bunyi itu. Ia tidak sampai kepada kami.</p>
-<h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan ranap, di bawah nombor akaun dan nombor untuk telefon itu, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan. Semuanya dihantar dengan penyulitan, dan fail anda hanya boleh dibuka oleh orang dalam garaj anda.</p>
+<h2>Lokasi anda</h2><p>Digunakan hanya semasa aplikasi dibuka dan jika anda benarkan. Telefon anda menghantar petak kira-kira 5 km, bukan lokasi tepat, untuk mencari stesen, pengecas dan cuaca. Jika anda menyimpan log isi minyak di sesebuah stesen, stesen itu turut disimpan bersamanya.</p>
+<h2>Foto yang diimbas</h2><p>Apabila anda mengimbas, foto pam, odometer atau resit dihantar ke pelayan kami dan dibaca oleh model AI Cloudflare, atau Anthropic melalui OpenRouter. Kami tidak menyimpannya melainkan anda melampirkannya. Foto yang anda buang atau padam akan dihapuskan dalam masa enam minggu.</p>
+<h2>Suara anda</h2><p>Apabila anda menyebut log tanpa menaip, pengecaman suara telefon anda menukarnya kepada perkataan. Apple atau Google mungkin memproses bunyi itu. Ia tidak sampai kepada kami.</p>
+<h2>Siapa lagi yang melihatnya</h2><p>Orang yang anda jemput ke garaj anda melihat semua isinya. Pembekal kami ialah Cloudflare (pelayan dan simpanan), RevenueCat (langganan) dan PostHog (cara aplikasi digunakan dan laporan ranap, di bawah nombor akaun dan nombor untuk telefon itu, tanpa nombor plat, tempat atau jumlah). Kami tidak menjual data dan tiada penjejak iklan. Semuanya dihantar dengan penyulitan, dan fail anda hanya boleh dibuka oleh orang dalam garaj anda.</p>
 <h2>Simpan dan padam</h2><p>Data anda kekal sehingga anda memadamnya. E-mel yang anda hantar kekal dalam peti masuk kami sehingga anda meminta kami memadamnya. Memadam akaun di Tetapan akan memadam garaj dan log masuk serta-merta. Jika anda <a href="/delete-account#ms">meminta melalui e-mel</a>, kami melakukannya dalam masa 30 hari. Fail dipadam dalam masa dua hari selepas itu. Ia tidak boleh dibatalkan. Apa yang anda rekod dalam garaj orang lain, dan nama anda sebagai pemandu di situ, kekal dengan mereka. Perubahan yang belum dihantar oleh telefon lain kekal pada telefon itu sehingga Kete dibuang daripadanya. PostHog dan RevenueCat menyimpan rekod penggunaan dan pembelian di bawah nombor akaun, tanpa nama atau e-mel anda. Di bawah Akta Perlindungan Data Peribadi 2010, anda boleh meminta untuk melihat atau membetulkan data anda.</p>
 <h2>Soalan</h2><p>Tulis kepada <a href="${SUPPORT}">support@kete.my</a>.</p></div>
 <div class="card" id="zh" lang="zh-Hans">

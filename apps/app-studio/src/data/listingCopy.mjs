@@ -33,7 +33,7 @@ export const KEYWORDS = {
 /** App Store promotional text, at most 170 characters. It does not affect ranking. */
 export const PROMOTIONAL_TEXT = {
   en: 'Log petrol, charging, service, washes and tolls, see the cost per kilometre, and get a reminder before your roadtax runs out. In English, Malay and Chinese.',
-  ms: 'Rekod minyak, cas EV, servis, cuci dan tol, lihat kos sekilometer, dan dapat peringatan sebelum roadtax tamat.',
+  ms: 'Rekod minyak, cas EV, servis, cuci dan tol, lihat kos sekilometer, dan terima peringatan sebelum roadtax tamat.',
   zh: '记录打油、充电、保养、洗车和过路费，查看每公里费用，路税到期前会提醒您。有中文、英文和马来文。',
 };
 

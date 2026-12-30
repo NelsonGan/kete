@@ -170,7 +170,7 @@ export const en = {
 
   contact: {
     heading: 'Report a bug or suggest a feature',
-    body: 'We answer questions on our Discord server and decide there what to build next.',
+    body: 'We answer questions on our Discord server and plan new features there.',
     discord: 'Open Discord',
     email: 'For your account or a payment, use the <a>contact form</a>.',
   },
