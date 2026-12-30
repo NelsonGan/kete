@@ -68,7 +68,7 @@ struct MonthView: View {
       ticks(month.total).frame(height: 32).padding(.top, 14)
       Spacer(minLength: 10)
       VStack(spacing: 0) {
-        ForEach(Array(month.groups.prefix(5).enumerated()), id: \.offset) { i, group in
+        ForEach(Array(month.groups.enumerated()), id: \.offset) { i, group in
           HStack(spacing: 10) {
             Tile(
               icon: page.snapshot?.icons?[

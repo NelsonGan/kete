@@ -53,6 +53,8 @@ export interface Pose {
 }
 /** Side on there is nothing to see of the roof. From the front it gives the car its depth. */
 const PITCH = 0.12
+/** Pixels in a posed picture. */
+const MOST = 500_000
 
 export function snapshot(
   model: Model,
@@ -71,9 +73,17 @@ export function snapshot(
     const yaw = ((pose?.turn ?? 0) * Math.PI) / 180
     const pitch = PITCH * Math.abs(Math.sin(yaw))
     const { across, up } = extent(model, yaw, pitch)
-    const height = Math.ceil(
-      pose ? (width * up) / (across * 1.1) / 0.94 : (width * model.height) / model.length / 0.94,
-    )
+    let height = pose
+      ? (width * up) / (across * 1.1) / 0.94
+      : (width * model.height) / model.length / 0.94
+    if (pose) {
+      // From the front a motorcycle is far taller than it is wide, and a widget may only
+      // hold so much picture.
+      const fit = Math.min(1, Math.sqrt(MOST / (width * height)))
+      width = Math.round(width * fit)
+      height *= fit
+    }
+    height = Math.ceil(height)
     const gl = await GLView.createContextAsync()
     try {
       const frame = gl.createFramebuffer()

@@ -215,7 +215,7 @@ are free, and the rest come with Pro: a locked one shows the vehicle under a cov
 - A widget cannot work anything out, translate or draw in 3D. So the app leaves it a
   finished week ahead (`packages/shared/src/widget.ts`), with its colours, icons and
   choices (`src/features/widgets/document.ts`) and each vehicle as pictures
-  (`pictures.ts`), a few seconds after anything changes.
+  (`pictures.ts`), a few seconds after anything changes, or as the app is left.
 - Settings, Widgets has a page for each one: its colour, its vehicle, what it shows, and
   for the vehicle the side it is turned to. The choices stay on this phone.
 - **What a page previews is the widget.** The app compiles the same drawings as the home

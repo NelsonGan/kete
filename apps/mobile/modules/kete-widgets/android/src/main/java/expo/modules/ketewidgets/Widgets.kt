@@ -79,9 +79,14 @@ object Widgets {
     views.setImageViewBitmap(R.id.kete_widget_night, drawing.bitmap(night = true))
     views.setContentDescription(R.id.kete_widget, drawing.spoken())
     views.setOnClickPendingIntent(R.id.kete_widget, open(context, path(kind, page)))
-    if (live && page != null) clock(views, page, drawing.clock)
-    if (kind == Kind.LOG && page != null && !page.locked) {
-      views.setViewVisibility(R.id.kete_widget_buttons, View.VISIBLE)
+    // Said each time: a launcher keeps what it was told last, so a countdown would outlive
+    // the parking, and the buttons would outlive Pro.
+    val clock = drawing.clock
+    val buttons = kind == Kind.LOG && page != null && !page.locked
+    views.setViewVisibility(R.id.kete_widget_clock, if (clock != null) View.VISIBLE else View.GONE)
+    views.setViewVisibility(R.id.kete_widget_buttons, if (buttons) View.VISIBLE else View.GONE)
+    if (live && page != null && clock != null) clock(views, page, clock)
+    if (buttons && page != null) {
       val actions = page.vehicle.optJSONArray("actions")?.objects() ?: emptyList()
       for ((button, action) in BUTTONS.zip(actions)) {
         val to = "${action.getString("path")}?vehicle=${page.vehicleId}"
@@ -94,12 +99,10 @@ object Widgets {
 
   /** The one thing on a widget that moves by itself: the system counts it down. */
   @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
-  private fun clock(views: RemoteViews, page: Page, at: ClockPlace?) {
-    if (at == null) return
+  private fun clock(views: RemoteViews, page: Page, at: ClockPlace) {
     val left = at.until - System.currentTimeMillis()
     val clock = R.id.kete_widget_clock
     val dp = TypedValue.COMPLEX_UNIT_DIP
-    views.setViewVisibility(clock, View.VISIBLE)
     views.setChronometerCountDown(clock, true)
     views.setChronometer(clock, SystemClock.elapsedRealtime() + left, null, true)
     views.setTextViewTextSize(clock, dp, at.size)

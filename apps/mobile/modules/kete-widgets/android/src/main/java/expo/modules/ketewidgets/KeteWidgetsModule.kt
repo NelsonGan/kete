@@ -33,14 +33,15 @@ class KeteWidgetsModule : Module() {
     AsyncFunction("setSnapshot") { json: String, files: Map<String, String> ->
       context?.let {
         WidgetStore.keep(it, at(files))
-        publish(it, json)
+        WidgetStore.write(it, json)
+        Widgets.drawAll(it)
       }
     }
 
     AsyncFunction("clearSnapshot") {
       context?.let {
-        publish(it, null)
-        WidgetStore.keep(it, emptyMap())
+        WidgetStore.clear(it)
+        Widgets.drawAll(it)
         // They have a plate on them too.
         previews(it).deleteRecursively()
       }
@@ -80,9 +81,4 @@ class KeteWidgetsModule : Module() {
 
   private fun at(files: Map<String, String>): Map<String, File> =
     files.mapValues { File(checkNotNull(Uri.parse(it.value).path)) }
-
-  private fun publish(context: Context, json: String?) {
-    WidgetStore.write(context, json)
-    Widgets.drawAll(context)
-  }
 }

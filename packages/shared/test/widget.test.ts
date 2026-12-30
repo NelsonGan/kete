@@ -311,6 +311,10 @@ test('the car shows the dial, the odometer or nothing beside it', () => {
   assert.equal(show('odometer')?.unit, 'km')
   assert.doesNotMatch(show('odometer')?.value ?? 'km', /km/)
   assert.equal(show('none'), null)
+  // Told to look at the tank, the dial is the tank on both.
+  const both = snapshot(myvi, december, [], { prefs: { dial: { show: 'range' } } }).page(0)
+  assert.equal(both.car?.value, both.dial.value)
+  assert.equal(both.car?.unit, 'km')
 })
 
 test('a short receipt still adds up', () => {

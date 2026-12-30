@@ -251,15 +251,16 @@ export function widgetSnapshot(
         const first = gaugeOf(vehicle, summary, quota)
         // Without a quota to go by, the gauge is what is in the tank or the battery.
         const tank = gaugeOf(vehicle, summary, null)
+        const dial = prefs.dial.show === 'range' ? tank : first
         const total = odometerOn(vehicle, summary, 'total', words)
         const due = nextUp(vehicle, summary.care[0] ?? null, today, 'first', words)
         const month = monthOn(vehicle, summary, today, words)
         return {
           from: startOfDate(today),
-          dial: dialOf(vehicle, prefs.dial.show === 'range' ? tank : first, words),
+          dial: dialOf(vehicle, dial, words),
           next: nextUp(vehicle, summary.care[0] ?? null, today, prefs.next.show, words),
           month,
-          car: carOn(vehicle, summary, first, prefs.car.show, words),
+          car: carOn(vehicle, summary, dial, prefs.car.show, words),
           tank: tankOf(vehicle, tank, summary, prefs.tank.show, words),
           odometer: odometerOn(vehicle, summary, prefs.odometer.show, words),
           prices: pricesFor(vehicle, prices, today, prefs.prices.grade, words),

@@ -19,8 +19,9 @@ export default function Widgets() {
   // Under a widget's own page nothing here can be seen, so nothing is drawn until it is.
   const fresh = useMemo(() => (focused ? make(true) : null), [make, focused])
   const last = useRef(fresh)
-  if (fresh) last.current = fresh
-  const made = fresh ?? last.current
+  // Coming back with nothing changed must not draw all of them again.
+  if (fresh && fresh.document !== last.current?.document) last.current = fresh
+  const made = last.current
   const column = Math.min(window.width, MAX_WIDTH) - 40
   return (
     <Screen bar={<TopBar title={t('widgets.title')} />}>

@@ -110,8 +110,14 @@ object WidgetStore {
 
   private fun pictures(context: Context) = File(context.filesDir, "widget-vehicles")
 
-  fun write(context: Context, json: String?) {
+  fun write(context: Context, json: String) {
     prefs(context).edit().putString("snapshot", json).apply()
+  }
+
+  /** Everything, with the vehicle each widget was set to: the next account has its own. */
+  fun clear(context: Context) {
+    prefs(context).edit().clear().apply()
+    pictures(context).deleteRecursively()
   }
 
   /** Copies in the pictures that are not there yet, and drops the ones no vehicle wears now. */
@@ -156,6 +162,8 @@ object WidgetStore {
       ?: return null
     val days = vehicle.getJSONArray("days").objects()
     val day = days.lastOrNull { it.getLong("from") <= now } ?: days.first()
+    // What an app from before Pro widgets left cannot say who may see one.
+    if (!document.has("locked") && kind != Kind.DIAL && kind != Kind.NEXT) return null
     // Past the last page the figures are too old to stand by.
     if (now >= day.getLong("from") + DAY_MS) return null
     Page(kind, now, vehicle, day, document, file)

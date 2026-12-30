@@ -26,7 +26,7 @@ import { monthName, sayClock, shortDate, weekdayShort } from '@/lib/dates'
 import { type VehiclePictures, widgetDocument } from './document'
 import { pictureFile, useDrawnVehicles, useWidgetPictures } from './pictures'
 import { useWidgetPrefs } from './prefs'
-import { publishWidgets } from './publish'
+import { publishWidgets, soon } from './publish'
 
 function useWidgetWords(): WidgetWords {
   const { t } = useTranslation()
@@ -190,7 +190,7 @@ export function useWidgetDocument() {
 
 /**
  * Leaves the widgets a fresh week ahead whenever something changes, a few seconds
- * after it stops changing. Mounted once, for the whole app.
+ * after it stops changing, or as the app is left. Mounted once, for the whole app.
  */
 export function useWidgets(): void {
   const vehicles = useVehicles()
@@ -210,10 +210,9 @@ export function useWidgets(): void {
   useEffect(() => {
     // Before the first sync an empty garage only means it has not arrived yet.
     if (!ready && empty) return
-    const timer = setTimeout(() => {
+    return soon(() => {
       const { document, files } = make(pro)
       publishWidgets(document, files)
-    }, 3_000)
-    return () => clearTimeout(timer)
+    })
   }, [make, pro, ready, empty])
 }

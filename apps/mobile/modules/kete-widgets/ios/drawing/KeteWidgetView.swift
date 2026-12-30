@@ -10,7 +10,10 @@ struct KeteWidgetView: View {
   @Environment(\.widgetRenderingMode) private var mode
 
   var body: some View {
-    if let snapshot = page.snapshot, let vehicle = page.vehicle, let day = page.day {
+    // What an app from before Pro widgets left cannot say who may see one.
+    if let snapshot = page.snapshot, let vehicle = page.vehicle, let day = page.day,
+      snapshot.locked != nil || kind == .dial || kind == .next
+    {
       let skin = Skin(page, kind, scheme, mode)
       if snapshot.locked?.contains(kind.rawValue) ?? false {
         Locked(page: page, size: size, skin: skin)

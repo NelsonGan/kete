@@ -1,5 +1,26 @@
 import { getWidgetsModule } from '@modules/kete-widgets'
+import { AppState } from 'react-native'
 import { reportError } from '@/lib/errors'
+
+const PAUSE = 3_000
+
+/**
+ * Once, after a pause, or at once when the app is left: a phone stops its timers then,
+ * and somebody who has just saved where they parked looks at the home screen next.
+ */
+export function soon(publish: () => void): () => void {
+  const stop = () => {
+    clearTimeout(timer)
+    left.remove()
+  }
+  const now = () => {
+    stop()
+    publish()
+  }
+  const timer = setTimeout(now, PAUSE)
+  const left = AppState.addEventListener('change', (state) => state !== 'active' && now())
+  return stop
+}
 
 let written: string | null = null
 

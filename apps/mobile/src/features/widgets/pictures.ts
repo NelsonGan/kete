@@ -50,7 +50,9 @@ async function still(module: number, name: string, width: number): Promise<strin
   const image = await ImageManipulator.manipulate(localUri).resize({ width }).renderAsync()
   try {
     const saved = await image.saveAsync({ format: SaveFormat.PNG })
-    new File(saved.uri).move(file)
+    // Another run may have finished first.
+    if (file.exists) new File(saved.uri).delete()
+    else new File(saved.uri).move(file)
     return file.uri
   } finally {
     image.release()
@@ -80,7 +82,10 @@ async function redraw(vehicle: Vehicle, turn: number, index: Index): Promise<Vie
     top: paint,
   }
   const made: Views = {}
-  for (const view of ['side', 'turned', 'top'] as const) {
+  // A motorcycle has no drawing from above. Its bay shows it from the side.
+  const views: View[] =
+    vehicle.kind === 'motorcycle' ? ['side', 'turned'] : ['side', 'turned', 'top']
+  for (const view of views) {
     const kept = store.get(KEY)[vehicle.id]?.[view]
     if (kept?.of === wanted[view] && pictureFile(view, kept.name).exists) continue
     try {

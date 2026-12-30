@@ -29,6 +29,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Where the system's own countdown goes, in dp from the start and the bottom. */
 class ClockPlace(val until: Long, val x: Float, val fromBottom: Float, val size: Float)
@@ -54,12 +55,20 @@ class WidgetDrawing(
   /** On a home screen that runs the countdown itself, so its place is left empty. */
   private val live: Boolean,
 ) {
-  private val dp = max(2f, context.resources.displayMetrics.density)
+  /**
+   * As sharp as the screen, until day and night together would be more picture than
+   * Android lets a widget hold: one and a half screens.
+   */
+  private val dp = context.resources.displayMetrics.let {
+    min(it.density, sqrt(0.6f * it.widthPixels * it.heightPixels / (across * down)))
+  }
   private val pad = 16f
   private val right = across - pad
   private val bottom = down - pad
   private val beside = across > down * 1.45f
-  private val large = !beside && across > 230f
+  private val large = !beside && across > 230f && down > 250f
+  /** Pressed flat, it keeps the figure and lets go of what is around it. */
+  private val flat = down < 140f
 
   private val wide = font(R.font.ketewide_semibold)
   private val bold = font(R.font.ketetext_semibold)
@@ -70,12 +79,16 @@ class WidgetDrawing(
 
   private fun font(id: Int): Typeface = context.resources.getFont(id)
 
+  private val bays get() =
+    if (beside) min(across * 0.51f, 220f) else min(across * 0.37f, 86f)
   private val until: Long? = page?.takeIf { kind == Kind.PARKED && !it.locked }?.parked
     ?.takeIf { !it.isNull("until") }?.getLong("until")
   private val over = until != null && until <= page!!.at
   /** Null unless there is a time to count down to. */
   val clock: ClockPlace? =
-    until?.takeIf { !over && live }?.let { ClockPlace(it, pad, pad + 17f, 18f) }
+    // Seven figures and colons are about four times as wide as they are tall.
+    until?.takeIf { !over && live }
+      ?.let { ClockPlace(it, pad, pad + 17f, min(18f, (across - bays - 8f - pad) / 4f)) }
 
   fun spoken(): String {
     val day = page?.day ?: return context.getString(R.string.kete_widget_open)
@@ -274,7 +287,7 @@ class WidgetDrawing(
     val fraction = dial.getDouble("fraction").toFloat()
     if (!beside) return halfDial(RectF(pad, base + 9f, right, bottom), fraction, skin.on, skin.off)
     dial.text("detail")?.let { line(it, pad, base + 19f, column, paint(text, 13.5f, skin.ink2)) }
-    plate(pad, bottom - 23f, 23f, column - pad)
+    if (!flat) plate(pad, bottom - 23f, 23f, column - pad)
     dash(RectF(column + 10f, pad - 2f, right, down - 14f), fraction, skin, car, 1.62f)
   }
 
@@ -369,13 +382,16 @@ class WidgetDrawing(
     val icon = page.icon(what)
     val left = next.getString("left")
     val words = paint(bold, 13.5f, if (skin.colorful) skin.card[tone] else skin.ink)
-    shrink(words, left, (right - pad - 38f - 26f) * if (beside) 0.45f else 1f)
-    val pill = right - words.measureText(left) - 20f
+    // Pressed flat there is no room for the icon, and how long is left takes its place.
+    val bare = flat && !beside
+    shrink(words, left, if (bare) right - pad - 20f else (right - pad - 64f) * if (beside) 0.45f else 1f)
+    val long = words.measureText(left) + 20f
+    val pill = if (bare) pad else right - long
     val size = if (beside) 34f else 38f
-    val top = pad + (size - 28f) / 2
-    tile(icon, what, skin, pad, pad, size)
+    val top = if (bare) pad else pad + (size - 28f) / 2
+    if (!bare) tile(icon, what, skin, pad, pad, size)
     drawRoundRect(
-      pill, top, right, top + 28f, 14f, 14f,
+      pill, top, pill + long, top + 28f, 14f, 14f,
       fill(if (skin.colorful) skin.card["${tone}Tint"] else skin.quiet))
     drawText(left, pill + 10f, top + 19f, words)
     val title = next.getString("title")
@@ -402,6 +418,10 @@ class WidgetDrawing(
 
     row(RectF(pad, bottom - 15f, right, bottom), total, skin.off) {
       if (it < lit) skin.on else null
+    }
+    if (bare) {
+      line(title, pad, bottom - 24f, right, paint(bold, 16f, skin.ink))
+      return
     }
     // A little smaller on one line reads better than "60,000" and "km service" on two.
     val ink = paint(bold, 16f, skin.ink, tracking = -0.02f)
@@ -437,7 +457,7 @@ class WidgetDrawing(
       month.getString("title"), pad, pad + 13f, start - 8f,
       if (small) paint(bold, 14f, skin.ink2) else paint(bold, 16f, skin.ink))
 
-    val size = if (large) 44f else if (small) min(36f, across * 0.18f) else 36f
+    val size = if (large) 44f else min(36f, min(down * 0.22f, across * 0.18f))
     val base = pad + 15f + size
     amount(month, base, size, skin)
 
@@ -470,10 +490,10 @@ class WidgetDrawing(
     }
 
     if (small) line(perKm, pad, bottom - 2f, right, support)
-    val floor = if (small) bottom - 22f else bottom - 16f - 9f
+    val floor = if (small) bottom - 22f else if (flat) bottom else bottom - 16f - 9f
     val tall = min(30f, floor - base - 10f)
     row(RectF(pad, floor - tall, right, floor), total, skin.off) { runs.getOrNull(it) }
-    if (small) return
+    if (small || flat) return
     val legend = paint(text, 13f, skin.ink)
     val gaps = groups.size * 8.5f + (groups.size - 1).coerceAtLeast(0) * 12f
     shrink(legend, groups.joinToString("") { it.getString("label") }, right - pad - gaps)
@@ -618,7 +638,7 @@ class WidgetDrawing(
         line(car.getString("label"), pad, pad + 31f, column, paint(text, 13.5f, skin.ink2))
         figure(car.getString("value"), car.getString("unit"), pad, pad + 66f, column, 34f, skin)
       }
-      plate(pad, bottom - 23f, 23f, column - pad)
+      if (!flat) plate(pad, bottom - 23f, 23f, column - pad)
       return
     }
     // On the floor of the widget, and a little off its edge when it is larger than it.
@@ -644,7 +664,7 @@ class WidgetDrawing(
     figure(tank.getString("value"), tank.getString("unit"), pad, base, column, size, skin, ink)
     if (beside) {
       line(tank.getString("also"), pad, base + 18f, column, paint(text, 13.5f, skin.ink2))
-      plate(pad, bottom - 23f, 23f, column - pad)
+      if (!flat) plate(pad, bottom - 23f, 23f, column - pad)
     }
     val left = if (beside) column + 16f else pad
     val fraction = tank.getDouble("fraction").toFloat()
@@ -676,24 +696,26 @@ class WidgetDrawing(
     val under = if (beside) 0f else 22f
     val digits = odometer.text("digits") ?: "------"
     // As tall as they may be while each still stands up.
-    val tall = min(if (beside) 58f else 46f, (right - pad) / digits.length * 1.55f)
+    val tall = min(min(if (beside) 58f else 46f, down * 0.34f), (right - pad) / digits.length * 1.55f)
     val floor = bottom - under
     val top = floor - tall
     val car = page!!.picture("side")
+    val room = top + 5f - if (beside) pad else pad + 16f
+    val wide = car?.let {
+      min(if (beside) 170f else (right - pad) * 0.86f, room * it.width / it.height)
+    } ?: 0f
+    val x = if (beside) right - 6f - wide else (across - wide) / 2
+    val end = if (beside) x - 8f else right
     line(
-      odometer.getString("label"), pad, pad + 12f, if (beside) across * 0.5f else right,
+      odometer.getString("label"), pad, pad + 12f, end,
       if (beside) paint(bold, 16f, skin.ink) else paint(bold, 13f, skin.ink2))
     odometer.text("line")?.let {
-      if (beside) line(it, pad, pad + 31f, across * 0.5f, paint(text, 13.5f, skin.ink2))
+      if (beside) line(it, pad, pad + 31f, end, paint(text, 13.5f, skin.ink2))
       else line(it, pad, bottom - 1f, right, paint(text, 12.5f, skin.ink2))
     }
     val guess = odometer.getBoolean("guess") && odometer.text("digits") != null
     drums(digits, guess, RectF(pad, top, right, floor))
-    if (car == null) return
-    val room = top + 5f - if (beside) pad else pad + 16f
-    val wide = min(if (beside) 170f else (right - pad) * 0.86f, room * car.width / car.height)
-    val x = if (beside) right - 6f - wide else (across - wide) / 2
-    picture(car, x, top + 4f, wide)
+    if (car != null) picture(car, x, top + 4f, wide)
   }
 
   private fun Canvas.drums(digits: String, guess: Boolean, box: RectF) {
@@ -741,21 +763,26 @@ class WidgetDrawing(
       val main = rows.find { it.getString("grade") == prices.getString("main") } ?: rows[0]
       nozzle(main.getString("grade"), pad, pad, 30f)
       line(main.getString("name"), pad + 37f, pad + 20f, right, paint(bold, 14f, skin.ink))
-      val tall = min(60f, min((down - 122f), (right - pad) * 0.4f))
-      val top = pad + 30f + (bottom - 34f - pad - 30f - tall) / 2
+      val foot = if (flat) 18f else 34f
+      val room = down - 2 * pad - 30f - foot
+      val tall = min(60f, min(room - 8f, (right - pad) * 0.4f)).coerceAtLeast(14f)
+      val top = pad + 30f + (room - tall) / 2
       display(main.getString("price"), pad, top, tall, skin)
-      if (main.isNull("change"))
+      if (flat) Unit
+      else if (main.isNull("change"))
         line(prices.getString("unit"), pad, bottom - 18f, right, paint(text, 13f, skin.ink2))
       else moved(main, pad, bottom - 18f, right, skin)
       line(note, pad, bottom - 1f, right, paint(text, 12.5f, skin.ink2))
       return
     }
     val small = paint(text, 13f, skin.ink2)
-    val start = right - small.measureText(note)
-    drawText(note, start, pad + 13f, small)
-    line(prices.getString("title"), pad, pad + 13f, start - 8f, paint(bold, 16f, skin.ink))
+    if (!flat) {
+      val start = right - small.measureText(note)
+      drawText(note, start, pad + 13f, small)
+      line(prices.getString("title"), pad, pad + 13f, start - 8f, paint(bold, 16f, skin.ink))
+    }
     val column = (right - pad + 14f) / rows.size
-    val tall = min(min(48f, down - 122f), (column - 14f) * 0.38f).coerceAtLeast(24f)
+    val tall = min(min(48f, down - 122f), (column - 14f) * 0.38f).coerceAtLeast(20f)
     val top = bottom - 24f - tall
     rows.forEachIndexed { i, row ->
       val x = pad + i * column
@@ -836,7 +863,6 @@ class WidgetDrawing(
   private fun Canvas.parked(skin: Skin) {
     val spot = page!!.parked
     val none = page.document.optJSONObject("notParked")
-    val bays = if (beside) min(across * 0.51f, 220f) else min(across * 0.37f, 86f)
     val left = across - bays
     bays(left, if (beside) 3 else 1, spot != null)
     val end = left - 8f

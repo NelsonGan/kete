@@ -24,7 +24,7 @@ struct CarView: View {
 
   private var small: some View {
     ZStack(alignment: .topLeading) {
-      parked(1.08, 12)
+      parked(Picture(vehicle, "turned"), 1.08, 12)
       VStack(alignment: .leading, spacing: 1) {
         Line(day.car == nil ? vehicle.name : day.car!.label, Face.bold(13), skin.ink2)
         if let car = day.car {
@@ -38,10 +38,11 @@ struct CarView: View {
   private var medium: some View {
     GeometryReader { box in
       // Whatever its width leaves, which from the front is more.
-      let aspect = Picture(vehicle, "turned")?.aspect ?? 2
+      let picture = Picture(vehicle, "turned")
+      let aspect = picture?.aspect ?? 2
       let room = box.size.width - min(box.size.width * 0.64, box.size.height * 0.78 * aspect) - 20
       ZStack(alignment: .topLeading) {
-        parked(0.64, 12, 4)
+        parked(picture, 0.64, 12, 4)
         about.frame(width: max(116, room), alignment: .leading).padding(16)
       }
     }
@@ -110,9 +111,11 @@ struct CarView: View {
   }
 
   /// On the floor of the widget, and a little off its edge when it is larger than it.
-  private func parked(_ share: CGFloat, _ floor: CGFloat, _ edge: CGFloat = 0) -> some View {
+  private func parked(
+    _ picture: Picture?, _ share: CGFloat, _ floor: CGFloat, _ edge: CGFloat = 0
+  ) -> some View {
     GeometryReader { box in
-      if let picture = Picture(vehicle, "turned") {
+      if let picture {
         // From the front it is as tall as it is wide, and keeps under the words.
         let tall = box.size.height * (size == .small ? 0.49 : 0.78)
         let width = min(box.size.width * share, tall * picture.aspect)

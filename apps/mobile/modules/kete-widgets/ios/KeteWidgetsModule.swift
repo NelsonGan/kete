@@ -20,11 +20,7 @@ public class KeteWidgetsModule: Module {
     AsyncFunction("setSnapshot") { (json: String, files: [String: URL]) in
       try KeteWidgetStore.keep(files)
       KeteWidgetStore.write(json)
-      WidgetCenter.shared.reloadAllTimelines()
-      if #available(iOS 17.0, *) {
-        // The names in the widget's own list of vehicles.
-        WidgetCenter.shared.invalidateConfigurationRecommendations()
-      }
+      reload()
     }
 
     AsyncFunction("clearSnapshot") {
@@ -32,7 +28,7 @@ public class KeteWidgetsModule: Module {
       try KeteWidgetStore.keep([:])
       // They have a plate on them too.
       try? FileManager.default.removeItem(at: previews)
-      WidgetCenter.shared.reloadAllTimelines()
+      reload()
     }
 
     // Drawn by the widget's own code, from a document that need not be on the home screen.
@@ -43,6 +39,14 @@ public class KeteWidgetsModule: Module {
     // The home screen is the only place iOS lets one be added from.
     Function("canPin") { false }
     AsyncFunction("pin") { (_: String) in false }
+  }
+}
+
+private func reload() {
+  WidgetCenter.shared.reloadAllTimelines()
+  if #available(iOS 17.0, *) {
+    // The names in the widget's own list of vehicles.
+    WidgetCenter.shared.invalidateConfigurationRecommendations()
   }
 }
 
