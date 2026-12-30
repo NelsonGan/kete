@@ -7,7 +7,7 @@ description: Recapture the app screens the Kete App Studio frames (iPhone, iPhon
 
 Eight screens a language in `apps/app-studio/public/assets/screenshots-<set>/<lang>/`
 (the Duo's set is `screenshots-iphone-duo`):
-`1-dash`, `2-cover`, `3-fuel`, `4-ev`, `5-moto`, `6-care`, `7-month`, `8-use`. The sizes are in
+`1-dash`, `2-cover`, `3-fuel`, `4-ev`, `5-moto`, `6-care`, `7-month`, `8-logbook`. The sizes are in
 `apps/app-studio/scripts/captures.mjs`.
 
 | Set | Device to lease | Notes |

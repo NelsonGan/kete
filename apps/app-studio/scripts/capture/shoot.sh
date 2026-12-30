@@ -8,7 +8,7 @@ KIND=$1; AD=$2; LANG_ID=$3; ID=${4:-}; ONLY=${ONLY:-rest}
 OUT=${0:a:h}/../../public/assets/screenshots-${KIND/duo/iphone-duo}/$LANG_ID
 mkdir -p $OUT
 [[ $KIND == duo ]] && UDID=$(simlock-udid $ID)
-case $LANG_ID in en) LABEL=English YOURS='Your vehicles';; ms) LABEL=Melayu YOURS='Kenderaan anda';; zh) LABEL=中文 YOURS='您的车辆';; *) exit 2;; esac
+case $LANG_ID in en) LABEL=English YOURS='Your vehicles' FUEL=Fuel;; ms) LABEL=Melayu YOURS='Kenderaan anda' FUEL=Minyak;; zh) LABEL=中文 YOURS='您的车辆' FUEL=打油;; *) exit 2;; esac
 
 # A call that hangs is stopped and tried once more, so one never holds the whole run.
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
@@ -63,7 +63,9 @@ go cover; shot 2-cover
 go log/fuel; shot 3-fuel
 go care; shot 6-care
 go month; shot 7-month
-go use; shot 8-use
+go logbook
+if [[ $KIND == android ]]; then q $AD press "$(ref "button\\] \"$FUEL\"")"; else q $AD press "label=\"$FUEL\""; fi
+sleep 1.2; shot 8-logbook
 go ''; swap 'EVK 88'; shot 4-ev
 swap 'KTE 150'; shot 5-moto
 swap 'KET 1234'

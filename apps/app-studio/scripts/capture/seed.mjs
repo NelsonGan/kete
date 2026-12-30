@@ -35,7 +35,7 @@ const car = (o) => { const id = newId(); put('vehicle', { id, garage_id: g, ev_p
 const entry = (vehicle_id, kind, at, odo_km, amount_sen, detail, place = null, brand = null) =>
   put('entry', { id: newId(), garage_id: g, vehicle_id, kind, at, odo_km, odo_source: odo_km ? 'typed' : null, amount_sen, place_name: place, place_brand: brand, person_id: person.id, media: [], detail })
 const fuel = (v, d, km, l, place, brand) => entry(v, 'fuel', ago(d, 8), km, Math.round(l * P95), { litres_ml: Math.round(l * 1000), grade: '95', budi_ml: Math.round(l * 1000), price_sen: P95, market_sen: M95, full: true }, place, brand)
-// A year of full tanks, because the fuel use screen draws twelve months. The use gets a
+// A year of full tanks, because the store shows the logbook's last twelve fills and a year of spending. The use gets a
 // little better, so the last month is the best one.
 const AIM = [12.5, 12.9, 12.3, 12.7, 13.1, 12.8, 12.6, 13.2, 13, 13.4, 13.5, 13.9]
 const fills = Array.from({ length: 39 }, (_, i) => 6 + Math.round((38 - i) * 9.4))

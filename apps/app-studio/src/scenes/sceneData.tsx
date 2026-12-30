@@ -44,7 +44,7 @@ export function getScenes(locale: string, gallery: Gallery = 'phone'): SceneConf
       ? [{ id: 'panel', headline: '', screenshot: '', ...onYellow, panel: <BrandPanel t={t.panel} /> }]
       : []),
     { id: 'care', headline: t.care.h, screenshot: `${p}/6-care.png`, ...onYellow },
-    { id: 'use', headline: t.use.h, screenshot: `${p}/8-use.png`, background: C.wash, ...onDark },
+    { id: 'logbook', headline: t.logbook.h, screenshot: `${p}/8-logbook.png`, background: C.wash, ...onDark },
     { id: 'cover', headline: t.cover.h, screenshot: `${p}/2-cover.png`, background: C.cover, ...onDark },
     { id: 'fuel', headline: t.fuel.h, screenshot: `${p}/3-fuel.png`, background: C.care, ...onDark },
     { id: 'ev', headline: t.ev.h, screenshot: `${p}/4-ev.png`, background: '#0F4FC0', ...onDark },
