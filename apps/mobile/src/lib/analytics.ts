@@ -31,7 +31,10 @@ interface Events {
   Shared: { what: 'picture' | 'pdf' | 'spreadsheet' | 'invite' }
   'Pro Viewed': { pro: boolean }
   'Purchase Started': { plan: string }
-  'Purchase Finished': { plan: string; outcome: 'done' | 'cancelled' | 'unconfirmed' | 'failed' }
+  'Purchase Finished': {
+    plan: string
+    outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed'
+  }
 }
 
 interface Sink {

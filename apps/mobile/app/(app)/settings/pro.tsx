@@ -6,13 +6,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
-import { useAccount, useOwnGarage, useSession, useSync } from '@/data'
-import { api } from '@/data/api'
+import { useAccount, useOwnGarage, useSession } from '@/data'
+import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
-import { buy, canSell, manageSubscription, offers, restore } from '@/lib/purchases'
+import { buy, canSell, manageSubscription, offers, restore, useWaiting } from '@/lib/purchases'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -39,13 +39,23 @@ export default function Pro() {
   const router = useRouter()
   const toast = useToast()
   const { user } = useSession()
-  const sync = useSync()
-  const { data: account, refetch } = useAccount()
+  const confirm = useConfirmPurchase()
+  const { data: account } = useAccount()
   const [chosen, setChosen] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   /** The store took the money and the server has not said yes yet. */
   const [unconfirmed, setUnconfirmed] = useState(false)
   const id = user?.id ?? ''
+  /** The store is waiting for cash, or for a parent. */
+  const waits = useWaiting(id)
+  // Closed while the store or the server was answering: there is nothing to go back from.
+  const here = useRef(true)
+  useEffect(() => {
+    here.current = true
+    return () => {
+      here.current = false
+    }
+  }, [])
   const plans = useQuery({
     queryKey: ['offers', id],
     queryFn: () => offers(id),
@@ -72,13 +82,8 @@ export default function Pro() {
     list.find((p) => p.packageType === 'ANNUAL') ??
     list[0]
 
-  /** The server asks RevenueCat itself. Until it agrees, nothing is unlocked. */
   const settle = async (): Promise<boolean> => {
-    await api('/v1/account/purchased', { method: 'POST', json: {} }).catch((error) =>
-      reportError(error, { where: 'confirm purchase' }),
-    )
-    const [answer] = await Promise.all([refetch(), sync()])
-    const on = answer.data?.personalPro ?? Boolean(answer.data?.subscription)
+    const on = await confirm()
     setUnconfirmed(!on)
     if (!on) haptic.warn()
     return on
@@ -86,9 +91,10 @@ export default function Pro() {
   const celebrate = () => {
     haptic.done()
     toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
-    router.back()
+    if (here.current) router.back()
   }
   const askAgain = async () => {
+    if (busy) return
     setBusy(true)
     if (await settle()) celebrate()
     setBusy(false)
@@ -97,13 +103,13 @@ export default function Pro() {
     if (!pick || busy) return
     setBusy(true)
     const plan = pick.packageType
-    const ended = (outcome: 'done' | 'cancelled' | 'unconfirmed' | 'failed') =>
+    const ended = (outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed') =>
       track('Purchase Finished', { plan, outcome })
     track('Purchase Started', { plan })
     try {
       const bought = await buy(id, pick)
-      if (bought === null) {
-        ended('cancelled')
+      if (bought !== 'bought') {
+        ended(bought)
         return
       }
       const on = await settle()
@@ -112,12 +118,17 @@ export default function Pro() {
     } catch (error) {
       ended('failed')
       reportError(error, { where: 'purchase' })
-      toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
+      toast({
+        title: t('pro.failed'),
+        icon: 'warning-circle-fill',
+        action: { title: t('pro.restoreShort'), onPress: () => void bringBack() },
+      })
     } finally {
       setBusy(false)
     }
   }
   const bringBack = async () => {
+    if (busy) return
     setBusy(true)
     try {
       const found = await restore(id)
@@ -125,7 +136,7 @@ export default function Pro() {
       else if (await settle()) toast({ title: t('pro.restored') })
     } catch (error) {
       reportError(error, { where: 'restore' })
-      toast({ title: t('pro.failed'), icon: 'warning-circle-fill' })
+      toast({ title: t('pro.notRestored'), icon: 'warning-circle-fill' })
     } finally {
       setBusy(false)
     }
@@ -211,6 +222,9 @@ export default function Pro() {
           detail={t('pro.unconfirmedDetail')}
         />
       ) : null}
+      {waits && !pro && !unconfirmed ? (
+        <Notice icon="info-fill" title={t('pro.pending')} detail={t('pro.pendingDetail')} />
+      ) : null}
       <Card className="py-1.5">
         <Rows>
           {features.map((f) => (
@@ -258,7 +272,7 @@ export default function Pro() {
       )}
       <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
         {canSell && !pro && !unconfirmed ? (
-          <Small title={t('pro.restore')} onPress={() => void bringBack()} />
+          <Small title={t('pro.restore')} disabled={busy} onPress={() => void bringBack()} />
         ) : null}
         <Small
           title={t('settings.terms')}
@@ -273,8 +287,16 @@ export default function Pro() {
   )
 }
 
-const Small = ({ title, onPress }: { title: string; onPress: () => void }) => (
-  <Press onPress={onPress} hitSlop={10}>
+const Small = ({
+  title,
+  onPress,
+  disabled,
+}: {
+  title: string
+  onPress: () => void
+  disabled?: boolean
+}) => (
+  <Press onPress={onPress} disabled={disabled} hitSlop={10}>
     <Text variant="small" tone="ink2">
       {title}
     </Text>

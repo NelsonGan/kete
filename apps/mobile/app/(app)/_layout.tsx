@@ -6,6 +6,7 @@ import { useKeepCurrent } from '@/data/current'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
 import { useSetupArrival } from '@/data/setup'
+import { useWaitingPurchase } from '@/features/purchase'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useFirstPaywall } from '@/features/setup/useFirstPaywall'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
@@ -54,6 +55,7 @@ function Behind({ userId }: { userId: string }) {
   useSharedIn()
   useWidgetSnapshot()
   useDailyActive()
+  useWaitingPurchase(userId)
   useEffect(() => sweepStaged(), [])
   useEffect(() => {
     if (online) void sendUploads()

@@ -233,6 +233,13 @@ A new account is shown Kete Pro once, over its dash, and can close it
 (`src/features/setup/useFirstPaywall.ts`). An account that already has a vehicle or Pro is
 not, and neither is somebody who came by an invite.
 
+A payment can be made later: cash at a shop for Google Play, a parent's approval for
+Apple. The Pro screen says so, and the phone remembers it for 14 days: RevenueCat hears of
+such a purchase from its SDK, so the app loads it at launch until the store answers.
+Renewals and refunds reach RevenueCat from the stores themselves:
+App Store Server Notifications in App Store Connect, real-time developer notifications in
+Play Console.
+
 A photo no model answered about is not counted. One that was answered but could not
 be read is free 20 times a month, and counts after that.
 
@@ -355,6 +362,7 @@ each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
 | GitHub, repository | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `OTA_D1_READ_TOKEN`, `EXPO_TOKEN`, `ASC_APP_ID` |
 | GitHub, `ota` environment | `HOT_UPDATER_CLOUDFLARE_API_TOKEN`, `HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID`, `HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `HOT_UPDATER_BUNDLE_SIGNING_KEY`, `STORE_BUILD_HANDOFF_KEY` |
 | EAS, `production` | `EXPO_PUBLIC_HOT_UPDATER_API_KEY`, `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` |
+| EAS, `production`, optional | `POSTHOG_CLI_API_KEY` (sensitive, since a local build cannot read a secret one: a personal key with error tracking write and organisation read) and `POSTHOG_CLI_PROJECT_ID`, for readable crash reports |
 
 The GitHub environment `ota-soak` holds no secrets. Its wait timer is the hour an
 update spends on beta.
@@ -444,7 +452,8 @@ Run by hand, it only shows what it would delete.
 
 Errors go through `reportError` in `src/lib/errors.ts` to PostHog, with crashes. The
 same one is sent once in five minutes. Builds and updates upload their source maps
-once `POSTHOG_CLI_API_KEY` is set.
+once `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID` are set in EAS.
+Set both, or neither.
 
 ## Analytics
 
