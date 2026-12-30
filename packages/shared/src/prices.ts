@@ -190,7 +190,9 @@ export function fillParts(
   const budiSen = amountSen - pastSen
   // A fill typed from a receipt holds the average price, so the BUDI one is worked back, which
   // a sen of rounding throws off on a small part. For the rest the saved price is exact.
-  const average = price_sen === Math.round((amountSen * 1000) / litres_ml)
+  // `quoteForReceipt` never leaves under 3% past the quota, so a smaller part is not one.
+  const average =
+    past >= litres_ml * 0.03 && price_sen === Math.round((amountSen * 1000) / litres_ml)
   if (average && budi_ml < 500) return null
   const exact = !average && Math.abs((budi_ml / 1000) * price_sen - budiSen) <= 3
   const price = exact ? price_sen : Math.round((budiSen * 1000) / budi_ml)

@@ -58,6 +58,14 @@ test('a fill past the quota splits into two prices that add up to what was paid'
   // Pump rounding on a few drops of quota does not turn RM1.99 into another price.
   const drops = quoteForAmount(5_000, { ...input, budiLeftMl: 300 })
   assert.equal(fillParts(5_000, drops)?.budi.price_sen, 199)
+  // Nor do a few drops past it, when the average rounds to RM1.99 as well.
+  for (const [sen, left] of [
+    [500, 2_504],
+    [141, 700],
+  ] as const) {
+    const tail = quoteForAmount(sen, { ...input, budiLeftMl: left })
+    assert.equal(fillParts(sen, tail)?.budi.price_sen, 199)
+  }
 })
 
 test('a fill at one price has no parts', () => {
