@@ -789,7 +789,11 @@ export const more: Words<typeof English> = {
     unconfirmed: 'Sudah dibayar, belum disahkan',
     unconfirmedDetail:
       'Kedai aplikasi sudah terima bayaran. Kete Pro aktif sebaik sahaja disahkan.',
-    failed: 'Kedai aplikasi tidak menjawab. Anda tidak dicaj.',
+    failed: 'Pembelian tidak selesai. Adakah anda dicaj?',
+    restoreShort: 'Pulihkan',
+    notRestored: 'Tidak dapat dipulihkan. Cuba lagi.',
+    pending: 'Menunggu kedai aplikasi',
+    pendingDetail: 'Kete Pro aktif sebaik sahaja bayaran dibuat atau diluluskan.',
   },
 
   insights: {

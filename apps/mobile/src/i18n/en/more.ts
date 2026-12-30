@@ -809,7 +809,11 @@ export const more = {
     done: 'Kete Pro is on',
     unconfirmed: 'Paid, not confirmed yet',
     unconfirmedDetail: 'The store took the payment. Kete Pro turns on once it is confirmed.',
-    failed: 'The store did not answer. You were not charged.',
+    failed: 'The purchase did not finish. Were you charged?',
+    restoreShort: 'Restore',
+    notRestored: 'Could not restore. Try again.',
+    pending: 'Waiting for the store',
+    pendingDetail: 'Kete Pro turns on once the payment is made or approved.',
   },
 
   insights: {
