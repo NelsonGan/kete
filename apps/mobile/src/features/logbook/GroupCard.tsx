@@ -50,7 +50,8 @@ function FuelCard({ vehicle, use, sen }: { vehicle: Vehicle; use: FillUse; sen: 
   const cost = (sign: string) =>
     senPerKm === null ? null : t('receipt.senKm', { sen: `${sign}${formatSen(senPerKm)}` })
   const each = cost(estimated ? '~' : '')
-  const recent = figures.slice(-RECENT)
+  // The line is drawn against the average, so it shows only what that is made of.
+  const recent = figures.filter((f) => f.estimated === estimated).slice(-RECENT)
   return (
     <Card
       className="gap-3"

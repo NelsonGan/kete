@@ -230,7 +230,12 @@ function Fill({ entry, figure, unit, note, warn, title }: EntryRowProps & { titl
           {figure.by !== 0 ? <UseTag mark={figure.mark} title={signed(figure.by)} /> : null}
         </View>
       ) : note && !warn ? (
-        <Text variant="caption" tone="ink3">
+        <Text
+          variant="caption"
+          tone="ink3"
+          numberOfLines={2}
+          style={{ maxWidth: 112, textAlign: 'right' }}
+        >
           {note}
         </Text>
       ) : null}

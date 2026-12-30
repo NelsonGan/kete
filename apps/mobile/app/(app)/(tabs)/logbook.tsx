@@ -96,8 +96,8 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     [entries, group, now],
   )
 
+  const typed = query?.trim().toLowerCase() ?? ''
   const sections = useMemo(() => {
-    const typed = query?.trim().toLowerCase() ?? ''
     const shown = entries.filter((e) => {
       if (group && groupOf(e.kind) !== group) return false
       if (!typed) return true
@@ -120,7 +120,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
       data,
       sen: data.reduce((sum, e) => sum + e.amount_sen, 0),
     }))
-  }, [entries, group, query, words])
+  }, [entries, group, typed, words])
 
   const odometer = useMemo(
     () => entryOdometer(vehicle, summary.readings),
@@ -132,17 +132,37 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     [router],
   )
   const short = useMemo(() => new Set(summary.short), [summary.short])
-  /** Why a fill has no figure, where the driver can do something about it. */
-  const noteFor = (entry: Entry): string | null => {
-    // A plug-in hybrid goes by its petrol, so its charges are not missing anything.
-    const counts = entry.kind === (vehicle.power === 'ev' ? 'charge' : 'fuel')
-    if (!counts || figures.has(entry.id)) return null
-    const suspect = suspects.get(entry.id)
-    if (suspect) return t(suspect === 'missed_fill' ? 'logbook.missing' : 'logbook.checkOdometer')
-    if (entry.kind === 'fuel' && levelAfter(entry) === null) return t('logbook.notFull')
-    if (entry.odo_km === null || entry.odo_source === 'guess') return t('logbook.noOdometer')
-    return short.has(entry.id) ? t('logbook.tooShort') : null
-  }
+  // Kept between renders, or each one would work out every row on screen again.
+  const row = useCallback(
+    ({ item }: { item: Entry }) => {
+      /** Why a fill has no figure, where the driver can do something about it. */
+      const noteFor = (entry: Entry): string | null => {
+        // A plug-in hybrid goes by its petrol, so its charges are not missing anything.
+        const counts = entry.kind === (vehicle.power === 'ev' ? 'charge' : 'fuel')
+        if (!counts || figures.has(entry.id)) return null
+        const suspect = suspects.get(entry.id)
+        if (suspect)
+          return t(suspect === 'missed_fill' ? 'logbook.missing' : 'logbook.checkOdometer')
+        if (entry.kind === 'fuel' && levelAfter(entry) === null) return t('logbook.notFull')
+        if (entry.odo_km === null || entry.odo_source === 'guess') return t('logbook.noOdometer')
+        return short.has(entry.id) ? t('logbook.tooShort') : null
+      }
+      return (
+        <EntryRow
+          entry={item}
+          km={odometer(item)}
+          guessed={item.odo_km === null || item.odo_source === 'guess'}
+          figure={figures.get(item.id) ?? null}
+          unit={use.unit}
+          note={noteFor(item)}
+          warn={suspects.has(item.id)}
+          fills={group === 'fuel'}
+          onPress={open}
+        />
+      )
+    },
+    [vehicle.power, figures, suspects, short, odometer, use.unit, group, open, t],
+  )
   const share = () => {
     if (!pro) {
       router.push('/settings/pro')
@@ -245,19 +265,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
             </Text>
           </View>
         )}
-        renderItem={({ item }) => (
-          <EntryRow
-            entry={item}
-            km={odometer(item)}
-            guessed={item.odo_km === null || item.odo_source === 'guess'}
-            figure={figures.get(item.id) ?? null}
-            unit={use.unit}
-            note={noteFor(item)}
-            warn={suspects.has(item.id)}
-            fills={group === 'fuel'}
-            onPress={open}
-          />
-        )}
+        renderItem={row}
         ListEmptyComponent={
           <View>
             <Empty

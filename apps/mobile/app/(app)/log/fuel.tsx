@@ -122,7 +122,9 @@ function FuelForm({
   )
   // Never filled in for the driver: our own guess comes from the km/L this would work out.
   const [level, setLevel] = useState<number | null>(
-    existing?.detail.level_after ? Math.round(existing.detail.level_after / 12.5) : null,
+    existing?.detail.level_after == null
+      ? null
+      : Math.min(7, Math.max(1, Math.round(existing.detail.level_after / 12.5))),
   )
   const [missed, setMissed] = useState(existing?.detail.missed_before ?? false)
   // Only store figures from the receipt or a deliberate choice. The opening
@@ -231,7 +233,8 @@ function FuelForm({
   const after = quota && subsidised ? Math.max(0, quota.leftMl - quote.budi_ml) : null
 
   // What was just pumped is in there, whatever the gauge seemed to say.
-  const least = Math.min(7, Math.ceil((quote.litres_ml / (vehicle.tank_ml ?? 40_000)) * 8))
+  const share = quote.litres_ml / (vehicle.tank_ml ?? 40_000)
+  const least = Math.min(7, Math.max(1, Math.ceil(share * 8)))
   const gauge = full || !vehicle.tank_ml || level === null ? null : Math.max(least, level)
 
   const made = () =>

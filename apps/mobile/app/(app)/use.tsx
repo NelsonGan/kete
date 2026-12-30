@@ -198,7 +198,14 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
                     title={entry?.place_name ?? shortDate(dateOf(tank.at))}
                     detail={
                       tank.suspect
-                        ? joinSentences(t('use.missing'), t('use.left'))
+                        ? joinSentences(
+                            t(
+                              tank.suspect === 'missed_fill'
+                                ? 'use.missing'
+                                : 'logbook.checkOdometer',
+                            ),
+                            t('use.left'),
+                          )
                         : joinPhrases(
                             shortDate(dateOf(tank.at)),
                             t('use.overKm', { km: formatKm(tank.km) }),
@@ -209,7 +216,7 @@ function FuelUse({ vehicle }: { vehicle: Vehicle }) {
                       router.push({ pathname: '/entry/[id]', params: { id: tank.entryId } })
                     }
                     end={
-                      tank.suspect && entry?.kind === 'fuel' ? (
+                      tank.suspect === 'missed_fill' && entry?.kind === 'fuel' ? (
                         <Button
                           size="sm"
                           look="quiet"

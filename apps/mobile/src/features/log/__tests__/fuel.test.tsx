@@ -190,3 +190,10 @@ test('a tank of unknown size is not asked about', async () => {
   const { root } = await pump({ ...receipt, full: false }, 'car', null)
   expect(root.container.queryAll((n) => n.type === 'TankGauge')).toHaveLength(0)
 })
+
+test('a level from elsewhere stays on the gauge, which has no empty or full', async () => {
+  const small = { amount_sen: 200, litres_ml: 1000, full: false }
+  expect((await pump({ ...small, level_after: 0 })).row('TankGauge').value).toBe(1)
+  expect((await pump({ ...small, level_after: 100 })).row('TankGauge').value).toBe(7)
+  expect((await pump({ ...small, litres_ml: 0 })).row('TankGauge').least).toBe(1)
+})
