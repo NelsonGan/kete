@@ -66,4 +66,11 @@ test('a fill at one price has no parts', () => {
   assert.equal(fillParts(10_110, at(0)), null)
   assert.equal(fillParts(1_000, at(10_000)), null)
   assert.equal(fillParts(8_730, { ...at(10_000), market_sen: null }), null)
+  // A part too small for the pump to show, on either side.
+  for (const left of [3, 29_996, 29_999])
+    assert.equal(fillParts(at(left).amount_sen, at(left)), null)
+  // Too little quota on a typed receipt to tell its price from rounding.
+  const tiny = quoteForReceipt(166, 500, { week: DEC, grade: '95', budiLeftMl: 0 }, true)
+  assert.ok(tiny.budi_ml > 0)
+  assert.equal(fillParts(166, tiny), null)
 })

@@ -117,7 +117,7 @@ Without a tank size there is nothing to ask.
 A fuel receipt can give ringgit, litres or both. Typing both keeps both.
 Picking an amount with the ruler, a shortcut or a suggested correction works
 out the litres again. When only one was given, the fill remembers which one Kete worked
-out (`worked_out`), so changing the MyKad or the grade later works it out again. Figures
+out (`worked_out`), so changing the MyKad, the grade or the day later works it out again. Figures
 that both came from the pump stay, and so do fills saved without that note.
 
 A fill that goes past the quota is two prices. Its receipt shows each part with its own

@@ -10,7 +10,10 @@ jest.mock('@/data', () => ({
   useTable: () => ({}),
   useReference: () => ({
     reference: { budi95: { quota: [] } },
-    prices: [{ date: '2026-12-01', ron95: 337, ron95_budi: 199, ron97: 370 }],
+    prices: [
+      { date: '2026-12-01', ron95: 337, ron95_budi: 199, ron97: 370 },
+      { date: '2025-09-18', ron95: 205, ron95_budi: 205, ron97: 320 },
+    ],
   }),
 }))
 jest.mock('@/features/NoVehicle', () => ({}))
@@ -37,8 +40,10 @@ jest.mock('../useLogForm', () => ({
       balance_ml: null,
     }
     const [person, setPerson] = jest.requireActual('react').useState(driver)
+    const [at, setAt] = jest.requireActual('react').useState(Date.UTC(2026, 11, 2))
     return {
-      at: Date.UTC(2026, 11, 2),
+      at,
+      setAt,
       people: [driver],
       person,
       setPerson,
@@ -66,6 +71,8 @@ async function pump(
     full?: boolean
     level_after?: number
     worked_out?: 'amount' | 'litres'
+    budi_ml?: number
+    price_sen?: number
   },
   kind = 'car',
   tank_ml: number | null = 36000,
@@ -75,6 +82,9 @@ async function pump(
     existing: existing && {
       id: 'fill',
       kind: 'fuel',
+      vehicle_id: 'v',
+      person_id: 'driver',
+      at: Date.UTC(2026, 11, 2),
       amount_sen: existing.amount_sen,
       detail: {
         grade: '95',
@@ -82,6 +92,9 @@ async function pump(
         full: existing.full,
         level_after: existing.level_after,
         worked_out: existing.worked_out,
+        budi_ml: existing.budi_ml ?? existing.litres_ml,
+        price_sen: existing.price_sen ?? 199,
+        market_sen: 337,
       },
     },
     draft: {},
@@ -241,7 +254,7 @@ test('choosing the MyKad again puts a saved fill back on the BUDI price', async 
 test('opening a saved fill, or choosing the same MyKad, leaves its figures alone', async () => {
   const form = await pump({ amount_sen: 5000, litres_ml: 25000, worked_out: 'litres' })
   await choose(form, form.row('PersonRow').value)
-  expect(shown(form)).toEqual(['50.00', '25.00', '2.00'])
+  expect(shown(form)).toEqual(['50.00', '25.00', '1.99'])
   expect(saved()).toMatchObject({ worked_out: 'litres' })
 })
 
@@ -253,4 +266,25 @@ test('typing over a saved figure works out the other, unless both are typed', as
   await form.type(1, '28')
   expect(form.row('PumpRow', 0).value).toBe('60.00')
   expect(saved()).not.toHaveProperty('worked_out')
+})
+
+test.each([
+  { amount_sen: 5000, litres_ml: 14960, budi_ml: 300 },
+  { amount_sen: 5000, litres_ml: 24990, budi_ml: 24800 },
+])('saving a fill again keeps its $budi_ml ml of quota', async (fill) => {
+  const { row } = await pump({ ...fill, price_sen: 199, worked_out: 'litres' })
+  const toggle = row('Row').end as ReactElement<{ onChange: (on: boolean) => void }>
+  await act(async () => toggle.props.onChange(false))
+  expect(saved()).toMatchObject({ budi_ml: fill.budi_ml, price_sen: 199, full: false })
+})
+
+test('moving a saved fill to another day takes that day’s price, and the same day keeps it', async () => {
+  const form = await pump({ ...receipt, worked_out: 'litres' })
+  const move = (at: number) =>
+    act(async () => (form.row('WhenRow').onChange as (at: number) => void)(at))
+  await move(Date.UTC(2026, 11, 2, 3))
+  expect(shown(form)).toEqual(['50.00', '25.13', '1.99'])
+  await move(Date.UTC(2025, 8, 20))
+  expect(shown(form)).toEqual(['50.00', '24.39', '2.05'])
+  expect(saved()).toMatchObject({ budi_ml: 0, worked_out: 'litres' })
 })

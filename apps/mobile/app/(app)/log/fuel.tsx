@@ -152,7 +152,29 @@ function FuelForm({
   const subsidised = week ? budiPrice(week, grade, dateOf(form.at)) !== null : false
   const left = quota && subsidised ? quota.leftMl : 0
 
+  // Adding a photo or the odometer must not work a saved fill's quota litres out again.
+  const kept =
+    existing !== null &&
+    amount === existing.amount_sen &&
+    litres === existing.detail.litres_ml &&
+    grade === existing.detail.grade &&
+    vehicle.id === existing.vehicle_id &&
+    (form.person?.id ?? null) === existing.person_id &&
+    dateOf(form.at) === dateOf(existing.at)
+      ? existing
+      : null
+
   const quote: PumpQuote = useMemo(() => {
+    if (kept) {
+      const { litres_ml, budi_ml, price_sen, market_sen } = kept.detail
+      return {
+        amount_sen: kept.amount_sen,
+        litres_ml,
+        budi_ml,
+        price_sen,
+        market_sen: market_sen ?? 0,
+      }
+    }
     if (!week)
       return {
         amount_sen: amount ?? 0,
@@ -168,6 +190,7 @@ function FuelForm({
       return quoteForLitres(litres ?? fullEstimate ?? 0, input)
     return quoteForAmount(amount ?? suggested, input)
   }, [
+    kept,
     week,
     grade,
     vehicle.region,
@@ -518,7 +541,13 @@ function FuelForm({
                   </View>
                 )}
               </View>
-              <WhenRow at={form.at} onChange={form.setAt} />
+              <WhenRow
+                at={form.at}
+                onChange={(at) => {
+                  if (dateOf(at) !== dateOf(form.at)) reprice()
+                  form.setAt(at)
+                }}
+              />
               {subsidised ? (
                 <PersonRow
                   people={form.people}

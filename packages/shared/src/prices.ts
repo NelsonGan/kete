@@ -183,15 +183,18 @@ export function fillParts(
   detail: Pick<PumpQuote, 'litres_ml' | 'budi_ml' | 'price_sen'> & { market_sen: number | null },
 ): { budi: FillPart; market: FillPart } | null {
   const { litres_ml, budi_ml, price_sen, market_sen } = detail
-  if (!market_sen || budi_ml <= 0 || budi_ml >= litres_ml) return null
   const past = litres_ml - budi_ml
+  // Less than the pump shows is not a part of its own.
+  if (!market_sen || budi_ml < 10 || past < 10) return null
   const pastSen = marketCost(past, market_sen)
   const budiSen = amountSen - pastSen
-  // A fill typed from a receipt holds the average price, so the BUDI one is worked back. For
-  // the rest the saved price is exact, and a sen or two of pump rounding must not change it.
-  const exact = Math.abs((budi_ml / 1000) * price_sen - budiSen) <= 3
+  // A fill typed from a receipt holds the average price, so the BUDI one is worked back, which
+  // a sen of rounding throws off on a small part. For the rest the saved price is exact.
+  const average = price_sen === Math.round((amountSen * 1000) / litres_ml)
+  if (average && budi_ml < 500) return null
+  const exact = !average && Math.abs((budi_ml / 1000) * price_sen - budiSen) <= 3
   const price = exact ? price_sen : Math.round((budiSen * 1000) / budi_ml)
-  if (budiSen <= 0 || price >= market_sen) return null
+  if (budiSen <= 0 || pastSen <= 0 || price <= 0 || price >= market_sen) return null
   return {
     budi: { litres_ml: budi_ml, price_sen: price, amount_sen: budiSen },
     market: { litres_ml: past, price_sen: market_sen, amount_sen: pastSen },
