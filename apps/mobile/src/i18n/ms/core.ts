@@ -412,7 +412,7 @@ export const core: Core = {
     coolant: 'Bahan penyejuk',
     transmission: 'Minyak transmisi',
     tyres: 'Tayar',
-    tyre_rotation: 'Tukar silang tayar',
+    tyre_rotation: 'Silang tayar',
     alignment: 'Penjajaran roda',
     brake_pads: 'Brek',
     brake_pads_front: 'Pad brek depan',
