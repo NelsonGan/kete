@@ -26,7 +26,16 @@ export function useWaitingPurchase(userId: string): void {
   const latest = useRef(confirm)
   latest.current = confirm
   useEffect(() => {
-    if (waits) return whenPaid(userId, () => void latest.current())
+    if (!waits) return
+    let busy = false
+    // RevenueCat can say it more than once. Once is enough, unless the server did not agree.
+    return whenPaid(userId, () => {
+      if (busy) return
+      busy = true
+      void latest.current().then((on) => {
+        busy = on
+      })
+    })
   }, [waits, userId])
 
   // The garage syncs whenever the app comes to the front, and the account does not.

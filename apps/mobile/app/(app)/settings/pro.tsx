@@ -121,7 +121,7 @@ export default function Pro() {
       toast({
         title: t('pro.failed'),
         icon: 'warning-circle-fill',
-        action: { title: t('pro.restoreShort'), onPress: () => void bringBack() },
+        action: { title: t('pro.restoreShort'), onPress: () => latest.current?.() },
       })
     } finally {
       setBusy(false)
@@ -141,6 +141,14 @@ export default function Pro() {
       setBusy(false)
     }
   }
+  // The message outlives this render, and the screen. Only what is on it now is asked for.
+  const latest = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    latest.current = () => void bringBack()
+    return () => {
+      latest.current = null
+    }
+  })
   const features: { icon: IconName; title: string; detail: string }[] = [
     {
       icon: 'scan-fill',

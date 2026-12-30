@@ -18,6 +18,8 @@ export const canSell = key !== null
 type Sdk = typeof import('react-native-purchases').default
 let ready: Promise<Sdk> | null = null
 let signedInAs: string | null = null
+/** The last account signing out of RevenueCat, which the next one waits for. */
+let leaving: Promise<void> = Promise.resolve()
 
 function sdk(userId: string): Promise<Sdk> {
   if (!key) return Promise.reject(new Error('purchases_unavailable'))
@@ -31,6 +33,7 @@ function sdk(userId: string): Promise<Sdk> {
     ready = null
   })
   return ready.then(async (Purchases) => {
+    await leaving
     if (signedInAs !== userId) {
       await Purchases.logIn(userId)
       signedInAs = userId
@@ -165,9 +168,12 @@ export async function buy(
   const Purchases = await sdk(userId)
   try {
     await Purchases.purchasePackage(item)
+    // Signed out while the store's sheet was up. What was bought is theirs when they are back.
+    if (signedInAs !== userId) return 'cancelled'
     stopWaiting()
     return 'bought'
   } catch (error) {
+    if (signedInAs !== userId) return 'cancelled'
     const ended = endedWithout(error)
     if (ended === 'pending') waiting.set(WAITING, { userId, at: Date.now() })
     if (ended) return ended
@@ -181,10 +187,15 @@ export const restore = async (userId: string): Promise<boolean> =>
 export async function forgetBuyer(): Promise<void> {
   stopWaiting()
   if (!ready) return
-  try {
-    await (await ready).logOut()
-    signedInAs = null
-  } catch (error) {
-    reportError(error, { where: 'purchases log out' })
-  }
+  signedInAs = null
+  leaving = ready
+    .then((Purchases) => Purchases.logOut())
+    .then(
+      () => undefined,
+      (error) => reportError(error, { where: 'purchases log out' }),
+    )
+    .then(() => {
+      signedInAs = null
+    })
+  await leaving
 }
