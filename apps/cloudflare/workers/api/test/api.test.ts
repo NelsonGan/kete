@@ -178,6 +178,7 @@ test('an invite: Pro to make one, seen before signing in, joined once, and revoc
     vehicles: 1,
     full: false,
   })
+  await faiz.mutate(put('person', { ...faiz.person, budi: false, quota_ml: 600_000 }))
   const joined = await w.call('POST', `/v1/invites/${code}/accept`, { token: faiz.token })
   assert.deepEqual(joined.body, { garage_id: aina.garage })
   await w.call('POST', `/v1/invites/${code}/accept`, { token: faiz.token })
@@ -190,6 +191,11 @@ test('an invite: Pro to make one, seen before signing in, joined once, and revoc
     shared.rows.person.filter((p: { garage_id: string }) => p.garage_id === aina.garage).length,
     2,
   )
+  const his = shared.rows.person.find(
+    (p: { garage_id: string; user_id: string }) =>
+      p.garage_id === aina.garage && p.user_id === faiz.userId,
+  )
+  assert.deepEqual([his.budi, his.quota_ml], [false, 600_000], 'the quota he set up comes along')
   // Faiz logs on her car.
   const car = shared.rows.vehicle[0]
   assert.equal((await faiz.mutate(put('entry', fill(car))))[0].ok, true)

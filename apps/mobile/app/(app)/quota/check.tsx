@@ -52,11 +52,12 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
   const { write } = useActions()
   const { reference } = useReference()
   const entries = Object.values(useTable('entry'))
-  const driver = wholeDriver(person, Object.values(useTable('person')))
+  const people = Object.values(useTable('person'))
   const [text, setText] = useState('')
   const [checked, setChecked] = useState<number | null>(null)
 
   const now = Date.now()
+  const driver = wholeDriver(person, people, now)
   const at = (balance: number | null) =>
     quotaState(
       { ...driver, balance_ml: balance, balance_at: balance === null ? null : now },

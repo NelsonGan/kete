@@ -122,7 +122,7 @@ export function useWidgetDocument() {
           .map((p) => [
             p.id,
             moments.map((at) =>
-              quotaState(wholeDriver(p, drivers), recent, reference.budi95.quota, at),
+              quotaState(wholeDriver(p, drivers, at), recent, reference.budi95.quota, at),
             ),
           ]),
       )

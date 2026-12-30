@@ -38,7 +38,10 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   const { color, scheme } = useTheme()
   useStatusBar(scheme === 'dark')
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
-  const toEnd = () => scroll.current?.scrollToEnd({ animated: false })
+  // Only while typing: opened on a short phone, it starts from the top.
+  const toEnd = () => {
+    if (TextInput.State.currentlyFocusedInput()) scroll.current?.scrollToEnd({ animated: false })
+  }
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   const markDone = useMarkDone()
@@ -93,107 +96,114 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
           style={{ flexGrow: 0, flexShrink: 1, marginTop: insets.top }}
           contentContainerStyle={{ paddingBottom: Math.max(14, insets.bottom - 6) }}
         >
-          <Column className="gap-3 px-4">
-            <Text
-              variant="title"
-              accessibilityRole="header"
-              style={{ paddingHorizontal: 4, paddingBottom: 4 }}
-            >
-              {t('quick.title')}
-            </Text>
-            <View className="flex-row gap-3">
-              {ev ? (
-                <Choice
-                  group="fuel"
-                  icon="lightning-fill"
-                  title={t('quick.charge')}
-                  detail={detail}
-                  onPress={() => go('/log/charge')}
-                />
-              ) : (
-                <Choice
-                  group="fuel"
-                  title={t('quick.fill')}
-                  detail={detail}
-                  onPress={() => go('/log/fuel')}
-                />
-              )}
-              {chain ? (
-                <Choice
-                  group="other"
-                  icon="link-bold"
-                  title={t('quick.chain')}
-                  detail={t('quick.chainDetail')}
-                  onPress={() => {
-                    router.back()
-                    markDone(vehicle, 'chain_lube')
-                  }}
-                />
-              ) : (
-                <Choice
-                  group="toll"
-                  title={t('quick.toll')}
-                  detail={t('quick.tollDetail')}
-                  onPress={() => go('/log/toll')}
-                />
-              )}
-            </View>
-            <View className="flex-row gap-3">
-              <Choice
-                group="care"
-                title={t('quick.care')}
-                detail={t('quick.careDetail')}
-                onPress={() => go('/log/care')}
-              />
-              <Choice
-                group={null}
-                icon="gauge-fill"
-                title={t('log.odometerTitle')}
-                detail={words.odometer(vehicle, summary) ?? t('dash.never')}
-                onPress={() => go('/log/odometer')}
-              />
-            </View>
-            <ChipWrap>
-              {vehicle.power === 'phev' ? (
-                <Chip
-                  title={t('quick.charge')}
-                  icon="lightning-fill"
-                  onPress={() => go('/log/charge')}
-                />
-              ) : null}
-              {chain ? (
-                <Chip
-                  title={t('groups.toll')}
-                  icon="road-horizon-fill"
-                  onPress={() => go('/log/toll')}
-                />
-              ) : null}
-              <Chip title={t('quick.wash')} icon="drop-fill" onPress={() => go('/log/wash')} />
-              <Chip
-                title={t('park.here')}
-                icon="map-pin-fill"
-                onPress={() => router.replace('/park')}
-              />
-              <Chip
-                title={t('kinds.cover')}
-                icon="shield-check-fill"
-                onPress={() => go('/log/cover')}
-              />
-              <Chip title={t('kinds.work')} icon="briefcase-fill" onPress={() => go('/log/work')} />
-              <Chip title={t('groups.other')} icon="tag-fill" onPress={() => go('/log/other')} />
-            </ChipWrap>
-            <SayIt onScan={() => go('/scan')} vehicle={vehicle} />
-            <View className="flex-row justify-end pt-1">
-              <Press
-                onPress={() => router.back()}
-                accessibilityLabel={t('close')}
-                className="h-[66px] w-[66px] items-center justify-center rounded-full"
-                style={{ backgroundColor: color.cta }}
+          {/* The gaps between the choices close it too, like the rest of the page behind. */}
+          <Pressable accessible={false} onPress={() => router.back()}>
+            <Column className="gap-3 px-4">
+              <Text
+                variant="title"
+                accessibilityRole="header"
+                style={{ paddingHorizontal: 4, paddingBottom: 4 }}
               >
-                <Icon name="x-bold" size={26} color={color['on-cta']} />
-              </Press>
-            </View>
-          </Column>
+                {t('quick.title')}
+              </Text>
+              <View className="flex-row gap-3">
+                {ev ? (
+                  <Choice
+                    group="fuel"
+                    icon="lightning-fill"
+                    title={t('quick.charge')}
+                    detail={detail}
+                    onPress={() => go('/log/charge')}
+                  />
+                ) : (
+                  <Choice
+                    group="fuel"
+                    title={t('quick.fill')}
+                    detail={detail}
+                    onPress={() => go('/log/fuel')}
+                  />
+                )}
+                {chain ? (
+                  <Choice
+                    group="other"
+                    icon="link-bold"
+                    title={t('quick.chain')}
+                    detail={t('quick.chainDetail')}
+                    onPress={() => {
+                      router.back()
+                      markDone(vehicle, 'chain_lube')
+                    }}
+                  />
+                ) : (
+                  <Choice
+                    group="toll"
+                    title={t('quick.toll')}
+                    detail={t('quick.tollDetail')}
+                    onPress={() => go('/log/toll')}
+                  />
+                )}
+              </View>
+              <View className="flex-row gap-3">
+                <Choice
+                  group="care"
+                  title={t('quick.care')}
+                  detail={t('quick.careDetail')}
+                  onPress={() => go('/log/care')}
+                />
+                <Choice
+                  group={null}
+                  icon="gauge-fill"
+                  title={t('log.odometerTitle')}
+                  detail={words.odometer(vehicle, summary) ?? t('dash.never')}
+                  onPress={() => go('/log/odometer')}
+                />
+              </View>
+              <ChipWrap>
+                {vehicle.power === 'phev' ? (
+                  <Chip
+                    title={t('quick.charge')}
+                    icon="lightning-fill"
+                    onPress={() => go('/log/charge')}
+                  />
+                ) : null}
+                {chain ? (
+                  <Chip
+                    title={t('groups.toll')}
+                    icon="road-horizon-fill"
+                    onPress={() => go('/log/toll')}
+                  />
+                ) : null}
+                <Chip title={t('quick.wash')} icon="drop-fill" onPress={() => go('/log/wash')} />
+                <Chip
+                  title={t('park.here')}
+                  icon="map-pin-fill"
+                  onPress={() => router.replace('/park')}
+                />
+                <Chip
+                  title={t('kinds.cover')}
+                  icon="shield-check-fill"
+                  onPress={() => go('/log/cover')}
+                />
+                <Chip
+                  title={t('kinds.work')}
+                  icon="briefcase-fill"
+                  onPress={() => go('/log/work')}
+                />
+                <Chip title={t('groups.other')} icon="tag-fill" onPress={() => go('/log/other')} />
+              </ChipWrap>
+              <SayIt onScan={() => go('/scan')} vehicle={vehicle} />
+              <View className="flex-row justify-end pt-1">
+                <Press
+                  onPress={() => router.back()}
+                  accessibilityLabel={t('close')}
+                  className="h-[66px] w-[66px] items-center justify-center rounded-full"
+                  style={{ backgroundColor: color.cta }}
+                >
+                  <Icon name="x-bold" size={26} color={color['on-cta']} />
+                </Press>
+              </View>
+            </Column>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

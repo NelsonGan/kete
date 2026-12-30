@@ -68,7 +68,7 @@ export function useReminderPlan(): void {
         .filter((p) => p.budi)
         .map((person) => {
           const state = quotaState(
-            wholeDriver(person, everybody),
+            wholeDriver(person, everybody, now),
             every,
             reference.budi95.quota,
             now,
@@ -84,7 +84,7 @@ export function useReminderPlan(): void {
         byVehicle.flatMap(({ vehicle, summary }) => {
           const driver = people[vehicle.person_id ?? ''] ?? everybody.find((p) => p.budi) ?? null
           const quota = driver?.budi
-            ? quotaState(wholeDriver(driver, everybody), every, reference.budi95.quota, now)
+            ? quotaState(wholeDriver(driver, everybody, now), every, reference.budi95.quota, now)
             : null
           return fillContextOf(vehicle, summary, quota) ?? []
         }),

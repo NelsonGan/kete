@@ -124,7 +124,7 @@ export function useQuota(person: Person | null): QuotaState | null {
     () =>
       person?.budi
         ? quotaState(
-            wholeDriver(person, Object.values(people)),
+            wholeDriver(person, Object.values(people), Math.max(now, Date.now())),
             Object.values(entries),
             reference.budi95.quota,
             Math.max(now, Date.now()),

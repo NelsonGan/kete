@@ -80,23 +80,26 @@ export function eachDriver(people: readonly Person[], garageId: string | null): 
 
 /**
  * A driver with all of their rows, because the quota belongs to the MyKad: what was
- * pumped into a car in one garage is gone from the other. The last balance typed in
- * counts, whichever row it is on.
+ * pumped into a car in one garage is gone from the other. It comes out the same from
+ * whichever row it starts. The last balance typed in by `now` counts, and a limit
+ * somebody chose counts over the ordinary one.
  */
 export function wholeDriver(
   person: Person,
   people: readonly Person[],
+  now: number,
 ): Person & { rows: string[] } {
-  const others = people.filter((p) => p.id !== person.id && sameDriver(p, person))
-  const checked = [person, ...others].reduce((last, p) =>
-    (p.balance_at ?? 0) > (last.balance_at ?? 0) ? p : last,
-  )
+  const all = [person, ...people.filter((p) => p.id !== person.id && sameDriver(p, person))]
+  const limits = all.flatMap((p) => p.quota_ml ?? [])
+  const checked = all
+    .filter((p) => p.balance_at !== null && p.balance_at <= now)
+    .sort((a, b) => (b.balance_at ?? 0) - (a.balance_at ?? 0))[0]
   return {
     ...person,
-    quota_ml: person.quota_ml ?? others.find((p) => p.quota_ml !== null)?.quota_ml ?? null,
-    balance_ml: checked.balance_ml,
-    balance_at: checked.balance_at,
-    rows: [person.id, ...others.map((p) => p.id)],
+    quota_ml: limits.length ? Math.max(...limits) : null,
+    balance_ml: checked?.balance_ml ?? null,
+    balance_at: checked?.balance_at ?? null,
+    rows: all.map((p) => p.id),
   }
 }
 

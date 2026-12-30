@@ -167,8 +167,8 @@ test('a driver in two garages is one driver with one quota', () => {
     { ...fill('2026-12-09', 57_630, 20), person_id: shared.id },
     { ...fill('2026-12-10', 57_700, 40), person_id: brother.id },
   ]
-  const left = (person: Person, all = people) =>
-    quotaState(wholeDriver(person, all), fills, steps, at('2026-12-28')).leftMl
+  const left = (person: Person, all = people, now = at('2026-12-28')) =>
+    quotaState(wholeDriver(person, all, now), fills, steps, now).leftMl
   assert.equal(left(own), 250_000)
   assert.equal(left(shared), 250_000)
   assert.equal(left(brother), 260_000)
@@ -177,4 +177,9 @@ test('a driver in two garages is one driver with one quota', () => {
   assert.equal(left(own, [checked, own]), 100_000, 'a balance typed in on either row')
   const eHailing = { ...own, quota_ml: 600_000 }
   assert.equal(left(shared, [shared, eHailing]), 550_000, 'and a bigger limit')
+  const smaller = { ...shared, quota_ml: 300_000 }
+  assert.equal(left(smaller, [smaller, eHailing]), left(eHailing, [smaller, eHailing]))
+  const early = { ...own, balance_ml: 200_000, balance_at: at('2026-12-05') }
+  const both = [checked, early]
+  assert.equal(left(early, both, at('2026-12-10')), 180_000, 'a later check is not known yet')
 })

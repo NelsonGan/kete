@@ -137,7 +137,7 @@ function FuelForm({
   const quota = useMemo(() => {
     if (!form.person?.budi) return null
     const others = Object.values(everyEntry).filter((e) => e.id !== existing?.id)
-    const driver = wholeDriver(form.person, Object.values(everybody))
+    const driver = wholeDriver(form.person, Object.values(everybody), form.at)
     return quotaState(driver, others, reference.budi95.quota, form.at)
   }, [form.person, everybody, everyEntry, existing?.id, reference, form.at])
   const subsidised = week ? budiPrice(week, grade, dateOf(form.at)) !== null : false
