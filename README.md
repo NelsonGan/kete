@@ -10,8 +10,8 @@ charging, real km/L, service, road tax and insurance, washes, tolls, work
 claims, and what it all costs.
 
 This repository holds the app (`apps/mobile`), its Cloudflare Workers
-(`apps/cloudflare`), the website (`apps/web`), and what they share (`packages`). The code, its types and
-its tests are the reference for how it works. This file keeps what they cannot
+(`apps/cloudflare`), the website (`apps/web`), the tool that makes the store listings
+(`apps/app-studio`), and what they share (`packages`). The code, its types and its tests are the reference for how it works. This file keeps what they cannot
 hold.
 
 Kete is independent. It is not affiliated with JPJ, the Ministry of Finance or
@@ -36,6 +36,7 @@ pnpm check          # types, tests, Biome, repo rules, native fingerprint
 | `pnpm sim:build ios\|android [device]` | A development build, only after a native change |
 | `pnpm sim:run <device> <agent-device>` | Metro, the local API and this checkout's JavaScript on a leased simulator |
 | `pnpm --filter @kete/web dev` | The website, with a local API Worker behind it |
+| `pnpm studio:dev` | The App Studio, on port 3001 |
 | `pnpm data:build` | Rebuilds the bundled rates, highways and services from `packages/data/research` |
 | `pnpm --filter @kete/mobile icons` | Rebuilds the icon set after adding a name to `scripts/gen-icons.mjs` |
 
@@ -285,6 +286,49 @@ picks, and a receipt of what a month costs that ends where only they know the re
   JPJ issues no number that begins with a nought, so it is never somebody's.
 - No cookies, no analytics, and nothing loaded from another address. A configuration
   rule on the zone keeps Cloudflare from adding its own analytics script.
+
+## The App Studio
+
+`apps/app-studio` is a Next.js tool that makes the store listings from source and uploads
+them: `pnpm studio:dev`, then <http://localhost:3001>. It runs on a Mac only and nothing
+deploys it, so a change to it alone sends drivers nothing. Paths below are inside it.
+
+| View | Size | Goes to |
+| --- | --- | --- |
+| iPhone 6.9" | 1290 × 2796, 8 images | App Store |
+| iPhone Duo | 2853 × 2007, 7 images | App Store |
+| iPad 13" | 2064 × 2752, 7 images | App Store, and Play's two tablet galleries |
+| Android | 1080 × 1920, 8 images | Play |
+| Header, Search | 3840 × 1646, and a 1920 × 1280 video | App Store |
+| Feature graphic, icon | 1024 × 500, 512 × 512 | Play |
+| Landing card | 1200 × 1200 | Shared links |
+| Descriptions | Text | Both |
+
+| To change | Edit |
+| --- | --- |
+| Headlines and panel copy | `src/scenes/locales/` |
+| Order and layout | `src/scenes/sceneData.tsx`, `duoSceneData.tsx` |
+| Names, subtitles, keywords, short descriptions | `src/data/listingCopy.mjs` |
+| Descriptions and release notes | `src/data/appDescriptions.ts` |
+| Store languages | `src/data/storeLocales.mjs` |
+| App captures | `public/assets/screenshots-*/`, with `capture.json` beside them |
+
+- **The frames show the real app**, with made-up plates and amounts, and use its colours and
+  type. A test fails when the palette and the app's differ.
+- **Every capture is recorded** with its checksum and the commit it shows.
+  `check:screenshots` fails on a missing, wrong-sized, repeated or unrecorded one. The skill
+  `update-app-studio-screenshots` takes them again.
+- **It answers this Mac only.** The upload routes write files and change the live listings,
+  so the server listens on `127.0.0.1` and `src/middleware.ts` refuses any other host,
+  origin or site, and any write that is not JSON. A new route keeps that.
+- **An export needs a visible tab.** Drawing waits on a frame that a hidden tab never gets,
+  so it hangs there with no error.
+- Uploading needs `asc` and `gplay` signed in, `ffmpeg` for the Search video, and an
+  `.env.local` copied from `.env.local.example`. The store identifiers stay in that file.
+- An upload changes a live listing or the version under review. Do a `--dry-run` first.
+  Nothing in it submits for review.
+
+Why each word is in the listing is in [the listing guide](docs/seo-aso-guide.md).
 
 ## Services
 

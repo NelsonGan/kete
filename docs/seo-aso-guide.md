@@ -1,11 +1,11 @@
 # Kete: SEO and ASO guide
 
-Researched 28 December 2026 for Malaysia. Before each submission, remove anything the app doesn't do.
+Researched 28 December 2026 for Malaysia, and the store listings again on 30 December. Before each submission, remove anything the app doesn't do.
 
 ## The plan in short
 
 1. **Lead with "roadtax", one word.**
-2. **Fill in both English (UK) and Malay on the App Store.** Apple supports both for Malaysia, and no other. The app is also in Chinese, so say so in the description, and add a Chinese listing on Google Play.
+2. **Fill in English (UK), Malay and Simplified Chinese on the App Store.** Malaysia reads the first two. Singapore reads English (UK) and Simplified Chinese, so the Chinese listing is for there. On Google Play, fill in all three.
 3. **Use kete.my for what a listing can't hold:** fuel prices, roadtax calculators and service schedules by model.
 4. **Always say "Kete app" in marketing.** For "kete", Google currently suggests Ketereh, keterangan and kereta.
 5. **Never look like a government app.** Kete mentions BUDI95 and road tax, so this is the main rejection risk.
@@ -15,156 +15,52 @@ Researched 28 December 2026 for Malaysia. Before each submission, remove anythin
 | Keyword | Use it in |
 |---|---|
 | roadtax | Title |
-| road tax | Keyword field, description |
-| car maintenance, car service | Subtitle, keyword field |
-| petrol malaysia | Title word |
-| ev charging | "EV" in the title only |
+| road tax, roadtax calculator | Keyword field, description |
+| car maintenance, car service | Subtitle |
+| fuel log | "log" in the subtitle, "fuel" in the keyword field |
+| petrol malaysia | Title word, keyword field |
+| harga minyak, harga petrol | Malay keyword field |
+| servis kereta | Malay title and subtitle, Play short description |
+| ev charging | "EV" in the title, "charging" in the keyword field |
 | kereta, motor | Malay title, to say what Kete is |
 | budi95 | Description only |
+| renew roadtax | Leave out: Kete cannot renew it |
 | saman | Leave out unless it gets built |
 
-**Watch the intent behind "roadtax".** Many of these people want to renew, and Kete only tracks and reminds. Put a "Renew on MyJPJ" link on the road tax screen, or they may leave and rate the app badly.
+**The rival to watch is Bengkel Auto**, the closest Malaysian logbook in both stores. The rest of the top results are government apps, insurers who renew roadtax, and foreign fuel logs.
 
-## App Store listing
+**Watch the intent behind "roadtax".** Many of these people want to renew, and Kete only tracks, works it out and reminds. Put a "Renew on MyJPJ" link on the road tax screen, or they may leave and rate the app badly.
 
-Limits: title 30, subtitle 30, keywords 100, promotional text 170.
+## The listing text
 
-### English (UK)
+The text is kept once, in the App Studio, which counts it and uploads it. Change it there:
 
-| Field | Copy |
-|---|---|
-| Title | `Kete: Roadtax, Petrol & EV` |
-| Subtitle | `Car & motor maintenance log` |
-| Keywords | `road,tax,service,reminder,fuel,tracker,insurance,motorcycle,vehicle,malaysia,charging,toll,expense` |
-| Promotional text | `Log petrol, charging, service, washes and tolls, see the cost per kilometre, and get a reminder before your roadtax runs out. In English, Malay and Chinese.` |
+| What | File | Limit |
+|---|---|---|
+| Name, subtitle, keywords, promotional text, Play short description | [`listingCopy.mjs`](../apps/app-studio/src/data/listingCopy.mjs) | 30, 30, 100, 170, 80 |
+| Description and release note | [`appDescriptions.ts`](../apps/app-studio/src/data/appDescriptions.ts) | 4,000 and 500 |
+| Which of our languages goes to which store language | [`storeLocales.mjs`](../apps/app-studio/src/data/storeLocales.mjs) | |
 
-### Malay
+### App Store rules
 
-| Field | Copy |
-|---|---|
-| Title | `Kete: Kereta, Motor & Roadtax` |
-| Subtitle | `Rekod minyak, servis & EV` |
-| Keywords | `cukai,jalan,insurans,motosikal,petrol,tayar,bateri,cas,tol,harga,kos,jadual,peringatan,belanja,cuci` |
-| Promotional text | `Rekod minyak, cas EV, servis, cuci dan tol, lihat kos sekilometer, dan dapat peringatan sebelum roadtax tamat.` |
-
-### Rules
-
-- Separate keywords with commas and no spaces. Don't repeat words from the title, subtitle or category.
+- Separate keywords with commas and no spaces. Don't repeat a word from the name, subtitle or category: a test catches the first two.
+- Words combine into phrases only inside one language. "roadtax" in English and "kalkulator" in Malay do not make a phrase, so each language needs its own whole ones.
 - Leave out competitor names, JPJ and MyJPJ. Apple doesn't allow trademarked terms or popular app names packed into metadata.
-- Promotional text doesn't affect ranking. Use it for news, such as a fuel price change.
+- The description and promotional text don't affect ranking. Use the promotional text for news, such as a fuel price change: it can change without a new version.
+- Nobody has shown that the words in screenshots or in the names of in-app purchases rank. Write them for the reader.
 - **Category:** Utilities. Finance is a sensible second.
 
-## Google Play listing
+### Google Play rules
 
-Limits: title 30, short description 80, full description 4,000. Play has no keyword field, so the description matters more. Use each main phrase naturally and don't stuff it.
+- Play has no keyword field, so the description matters more. Use each main phrase naturally and don't stuff it.
+- The short description shows before "read more". Put what Kete does first, not where it is made.
+- **Category:** Auto & Vehicles.
 
-| Field | English | Malay | Chinese (Simplified) |
-|---|---|---|---|
-| Title | `Kete: Roadtax, Petrol & EV` | `Kete: Kereta, Motor & Roadtax` | `Kete：路税、打油、电动车` |
-| Short description | `Petrol, EV charging, service, roadtax and insurance for your car and motorcycle.` | `Rekod minyak, cas EV, servis, roadtax dan insurans untuk kereta dan motor anda.` | `记录汽车和摩托车的打油、充电、保养、路税和保险。` |
+### Descriptions
 
-### Full description, English
-
-Use this on both stores. On the App Store, add this line under the terms link, because Kete uses Apple's standard licence: `Apple licence (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
-
-```text
-Kete keeps everything about your car or motorcycle in one place: petrol, EV charging, service, roadtax, insurance, washes and tolls. Made for Malaysia.
-
-COST PER KILOMETRE
-Log a fill or a charge and see your fuel use, your monthly spending and your cost per kilometre.
-
-BUDI95 QUOTA
-See roughly how many litres you have left this month, based on the fills you log.
-
-ROADTAX AND INSURANCE
-Get a reminder before your roadtax and insurance run out.
-
-SERVICE
-Keep service records and receipts, and see which parts are due next.
-
-PETROL, EV AND MOTORCYCLE
-Keep more than one vehicle, and share them with your family. In English, Malay and Chinese.
-
-KETE PRO
-Logging by hand, reminders and calculators are free. Kete Pro adds up to 1,000 photo readings a month, more vehicles, sharing and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
-Terms of use: https://kete.my/terms
-Privacy policy: https://kete.my/privacy
-
-NOT A GOVERNMENT APP
-Kete is an independent app. It does not represent, and is not affiliated with or endorsed by, JPJ, the Ministry of Finance or any government agency. Quota and roadtax figures are estimates. Official sources:
-Fuel prices: https://data.gov.my/data-catalogue/fuelprice
-BUDI95: https://www.budimadani.gov.my
-Roadtax: https://www.jpj.gov.my
-Weather: https://www.met.gov.my
-```
-
-### Full description, Malay
-
-```text
-Kete menyimpan semua hal kereta dan motor anda di satu tempat: minyak, cas EV, servis, roadtax, insurans, cuci dan tol. Dibuat untuk Malaysia.
-
-KOS SEKILOMETER
-Rekod setiap isian minyak atau cas EV, dan lihat penggunaan, belanja bulanan serta kos setiap kilometer.
-
-KUOTA BUDI95
-Lihat anggaran baki liter bulan ini berdasarkan isian yang anda rekod.
-
-ROADTAX DAN INSURANS
-Dapat peringatan sebelum roadtax dan insurans tamat.
-
-SERVIS
-Simpan rekod servis dan resit, dan lihat bahagian yang perlu diservis seterusnya.
-
-PETROL, EV DAN MOTOSIKAL
-Simpan lebih daripada satu kenderaan, dan kongsi dengan keluarga. Dalam bahasa Inggeris, Melayu dan Cina.
-
-KETE PRO
-Log sendiri, peringatan dan kalkulator adalah percuma. Kete Pro menambah bacaan foto, kenderaan, perkongsian dan eksport. Ia langganan bulanan atau tahunan, atau sekali bayar. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
-Terma penggunaan: https://kete.my/terms
-Dasar privasi: https://kete.my/privacy
-
-BUKAN APLIKASI KERAJAAN
-Kete ialah aplikasi bebas. Ia tidak mewakili, bergabung dengan atau disahkan oleh JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan. Angka kuota dan roadtax ialah anggaran. Sumber rasmi:
-Harga minyak: https://data.gov.my/data-catalogue/fuelprice
-BUDI95: https://www.budimadani.gov.my
-Roadtax: https://www.jpj.gov.my
-Cuaca: https://www.met.gov.my
-```
-
-### Full description, Chinese
-
-For Google Play.
-
-```text
-Kete 把汽车和摩托车的事记在一处：打油、电动车充电、保养、路税、保险、洗车和过路费。适用于马来西亚。
-
-每公里费用
-记录每次打油或充电，查看油耗、每月花费和每公里费用。
-
-BUDI95 配额
-根据您的打油记录，估计这个月还剩多少公升。
-
-路税和保险
-到期之前会提醒您。
-
-保养
-保存保养记录和收据，查看接下来该做什么。
-
-汽油车、电动车和摩托车
-可以放多辆车，也可以和家人共用。有中文、英文和马来文。
-
-Kete Pro
-自己记录、提醒和计算器免费。Kete Pro 可以读取更多照片、添加更多车辆、共用车库和导出。可以按月或按年订阅，或一次付清。订阅会自动续费，直到您在商店账号里取消，最迟在到期前 24 小时。
-使用条款：https://kete.my/terms
-隐私政策：https://kete.my/privacy
-
-不是政府应用
-Kete 是独立应用，不代表陆路交通局 (JPJ)、财政部或任何政府机构，与它们无关，也没有获得它们认可。配额和路税数字是估计。官方来源：
-油价: https://data.gov.my/data-catalogue/fuelprice
-BUDI95: https://www.budimadani.gov.my
-路税: https://www.jpj.gov.my
-天气: https://www.met.gov.my
-```
+- The first three lines show without a tap. They say what it is, what you get, that it is made for Malaysia, and that it is not a government app.
+- On the App Store, a line under the terms link names Apple's standard licence. The studio adds it.
+- Before each submission, open all four official links in the description. A dead one counts as a missing one.
 
 Have a fluent speaker read the Malay and the Chinese before they go live.
 
@@ -174,13 +70,15 @@ The first one to three can show in App Store search results, so they matter most
 
 | # | Screen | English | Malay | Chinese |
 |---|---|---|---|---|
-| 1 | Dash | BUDI95 left, and what is due | Baki BUDI95 dan yang perlu dibuat | BUDI95 剩余和到期事项 |
-| 2 | Road tax and insurance | A reminder before your roadtax runs out | Peringatan sebelum roadtax tamat | 路税到期前提醒 |
-| 3 | Log a fill | Log a fill at the pump | Rekod minyak di pam | 在油站记录打油 |
-| 4 | EV home | Charging cost for EVs | Kos cas untuk EV | 电动车的充电费用 |
-| 5 | Motorcycle home | Cars and motorcycles | Kereta dan motosikal | 汽车和摩托车 |
-| 6 | Care | What needs servicing next | Apa yang perlu diservis | 接下来要保养什么 |
-| 7 | One month | What the month cost | Kos sebulan | 一个月的费用 |
+| 1 | Dash | BUDI95 litres left, estimated | Anggaran baki liter BUDI95 | BUDI95估计剩余公升 |
+| 2 | Road tax and insurance | Roadtax and insurance countdown | Kiraan hari roadtax dan insurans | 路税和保险倒数 |
+| 3 | Log a fill | Log a fill at the pump | Rekod isian minyak di pam | 在油站记录打油 |
+| 4 | EV home | Charging cost for your EV | Kos cas untuk EV anda | 电动车充电费用 |
+| 5 | Motorcycle home | For your motorcycle too | Untuk motosikal anda juga | 摩托车也能用 |
+| 6 | Care | Service and parts due next | Servis dan alat ganti seterusnya | 接下来的保养和零件 |
+| 7 | One month | What each month costs | Kos setiap bulan | 每个月的费用 |
+
+The first three frames also run together as one picture. The iPhone and Android sets have a frame without a phone, which lists what Kete keeps. The captions are in [`src/scenes/locales`](../apps/app-studio/src/scenes/locales).
 
 - Show the real app, with made-up plates and amounts.
 - Don't put government logos or a picture of an official licence or road tax in any image.
@@ -227,7 +125,7 @@ The first one to three can show in App Store search results, so they matter most
 - Keep the "independent app" line in both store descriptions and inside the app.
 - Never ask for a government portal login.
 - Call the quota an estimate wherever Kete calculates it.
-- Link the official source of every government figure, in both descriptions and in the app. Google Play removes apps that leave either out.
+- Link the official source of every government figure, in both descriptions and in the app. Google's rejection notices name a missing source or disclaimer as the reason, and its [policy on government information](https://support.google.com/googleplay/android-developer/answer/17006354) asks for both.
 - Recheck fuel prices, quotas and road tax rates before each release. They change.
 
 ## Store review
@@ -271,12 +169,12 @@ Updates over the air carry JavaScript fixes only and never change what the app i
 - [ ] Set up Google Search Console and submit the sitemap.
 
 **At launch**
-- [ ] Fill in English and Malay on both stores, and Chinese on Google Play.
+- [ ] Fill in English, Malay and Chinese on both stores.
 - [ ] Test every link from the website to the stores.
 - [ ] Note the starting rank for the keywords below.
 
 **Every month**
-- [ ] Record ranks in the Malaysian stores: `kete`, `roadtax`, `car maintenance`, `car service`, `petrol malaysia`, `servis kereta`.
+- [ ] Record ranks in the Malaysian stores: `kete`, `roadtax`, `car maintenance`, `car service`, `petrol malaysia`, `servis kereta`, `roadtax calculator`, `harga minyak`, `fuel log`. In Singapore, `汽车保养`.
 - [ ] Check store conversion and which searches bring people in (App Store Connect and Play Console).
 - [ ] Check Search Console for pages on the second page of Google, and improve those first.
 - [ ] Change one thing at a time, such as the subtitle or first screenshot, and give it a few weeks before judging.
@@ -289,6 +187,7 @@ Updates over the air carry JavaScript fixes only and never change what the app i
 - [Apple: languages by country](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/)
 - [Google Play: metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842)
 - [Google Play: misleading claims and government links](https://support.google.com/googleplay/android-developer/answer/9888077)
+- [Google Play: government information](https://support.google.com/googleplay/android-developer/answer/17006354)
 - [Google Play: store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152)
 - [Google Search: software app structured data](https://developers.google.com/search/docs/appearance/structured-data/software-app)
 - [Google Search: language versions](https://developers.google.com/search/docs/specialty/international/localized-versions)

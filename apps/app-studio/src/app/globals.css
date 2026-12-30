@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* The app's own faces, copied from apps/mobile/assets/fonts. Chinese falls back to the system's. */
+@font-face { font-family: 'Kete Wide'; font-weight: 600; font-display: block; src: url('/fonts/KeteWide-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Kete Text'; font-weight: 400; font-display: block; src: url('/fonts/KeteText-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Kete Text'; font-weight: 600 700; font-display: block; src: url('/fonts/KeteText-SemiBold.ttf') format('truetype'); }
+
+body {
+  font-family: 'Kete Text', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: #0D0F12;
+  color: #F3F5F7;
+  -webkit-font-smoothing: antialiased;
+}

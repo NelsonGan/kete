@@ -13,6 +13,7 @@
       "!**/dist",
       "!**/*.d.ts",
       "!design",
+      "!apps/app-studio",
       "!docs",
       "!**/*.md",
       "!packages/data/research",
