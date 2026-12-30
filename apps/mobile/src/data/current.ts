@@ -1,7 +1,7 @@
 import type { Vehicle } from '@kete/shared'
 import { useCallback, useEffect } from 'react'
 import { createJsonStore } from '@/lib/store'
-import { useVehicles } from './garage'
+import { useTablesNow, useVehicles } from './garage'
 
 const store = createJsonStore<string | null>('kete-current', (v) =>
   typeof v === 'string' ? v : null,
@@ -22,10 +22,13 @@ export function useCurrentVehicle(): [Vehicle | null, (id: string) => void] {
  */
 export function useKeepCurrent(): void {
   const [current, choose] = useCurrentVehicle()
+  const tables = useTablesNow()
   const id = current?.id
   useEffect(() => {
-    if (id && store.get(KEY) !== id) choose(id)
-  }, [id, choose])
+    // A setup may have arrived since this was drawn, with the vehicle it was for.
+    const chosen = tables().vehicle[store.get(KEY) ?? '']
+    if (id && chosen?.archived_at !== null) choose(id)
+  }, [id, choose, tables])
 }
 
 export const forgetCurrent = () => store.remove(KEY)

@@ -22,7 +22,7 @@ import {
 } from '@kete/shared'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { keepMedia, useEntries, useMediaUri, useNearby, usePlaceSearch, useVehicles } from '@/data'
@@ -571,7 +571,7 @@ export function OdometerRow({
     <>
       <Row
         start={<Dot icon="gauge-fill" />}
-        title={t('km', { km: formatKm(value.km ?? expected) })}
+        title={t('km', { km: formatKm(guessed ? expected : (value.km ?? expected)) })}
         detail={guessed ? t('log.guess') : (since ?? t('log.odometer'))}
         onPress={() => setOpen(true)}
         end={
@@ -625,6 +625,10 @@ export function OdometerSheet({
   const { t } = useTranslation()
   const typed = value.source && value.source !== 'guess' ? value.km : null
   const [text, setText] = useState<string | null>(null)
+  // What was typed and then closed without Done was given up.
+  useEffect(() => {
+    if (open) setText(null)
+  }, [open])
   const shown = text ?? (typed !== null ? String(typed) : '')
   const km = shown ? Number(shown) : null
   const check = km !== null && shown.length >= 2 ? checkOdometer(km, at, readings, expected) : null

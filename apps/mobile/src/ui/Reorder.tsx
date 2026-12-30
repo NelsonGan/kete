@@ -78,6 +78,7 @@ export function Reorder({
           key={item.id}
           item={item}
           at={at}
+          last={at === items.length - 1}
           order={order}
           held={held}
           onMove={(by) => move(item.id, by)}
@@ -91,6 +92,7 @@ export function Reorder({
 function Line({
   item: { id, label, body, selected, onPress },
   at,
+  last,
   order,
   held,
   onMove,
@@ -98,6 +100,7 @@ function Line({
 }: {
   item: Item
   at: number
+  last: boolean
   order: SharedValue<string[]>
   held: SharedValue<string | null>
   onMove: (by: 1 | -1) => void
@@ -129,8 +132,8 @@ function Line({
     })
     .onUpdate((event) => {
       if (held.value !== id) return
-      const last = (order.value.length - 1) * HEIGHT
-      y.value = Math.max(0, Math.min(last, from.value + event.translationY))
+      const lowest = (order.value.length - 1) * HEIGHT
+      y.value = Math.max(0, Math.min(lowest, from.value + event.translationY))
       const to = Math.round(y.value / HEIGHT)
       if (to === order.value.indexOf(id)) return
       const next = order.value.filter((other) => other !== id)
@@ -171,12 +174,13 @@ function Line({
         accessibilityLabel={label}
         accessibilityState={{ selected }}
         accessibilityActions={[
-          { name: 'up', label: t('vehicle.moveUp') },
-          { name: 'down', label: t('vehicle.moveDown') },
+          ...(at > 0 ? [{ name: 'up', label: t('vehicle.moveUp') }] : []),
+          ...(last ? [] : [{ name: 'down', label: t('vehicle.moveDown') }]),
         ]}
-        onAccessibilityAction={({ nativeEvent }) =>
-          onMove(nativeEvent.actionName === 'up' ? -1 : 1)
-        }
+        onAccessibilityAction={({ nativeEvent: { actionName } }) => {
+          if (actionName === 'up') onMove(-1)
+          else if (actionName === 'down') onMove(1)
+        }}
         className="h-full min-w-0 flex-1 flex-row items-center gap-3"
       >
         {body}

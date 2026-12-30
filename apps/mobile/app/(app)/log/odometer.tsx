@@ -30,7 +30,8 @@ function Reading({ vehicle, draft }: { vehicle: Vehicle; draft: Draft }) {
     leaving.current = setTimeout(() => router.back(), 210)
   }
   const save = (value: OdometerValue) => {
-    if (value.source === 'guess' || value.km === null) return
+    // A second tap while it slides away is not a second reading.
+    if (leaving.current || value.source === 'guess' || value.km === null) return
     const entry = form.build(0, {}, 'odometer')
     const saved = form.save({ ...entry, odo_km: value.km, odo_source: value.source } as Entry)
     if (saved) toast({ title: t('saved') })
