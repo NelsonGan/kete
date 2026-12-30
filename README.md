@@ -216,7 +216,8 @@ maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces an
 
 Nine for the home screen on both phones, and six of them for the iOS lock screen too.
 `WIDGETS` in `packages/shared/src/widget-prefs.ts` lists them. The dial and what is next
-are free, and the rest come with Pro: a locked one shows the vehicle under a cover.
+are free, and the rest come with Pro: on the home screen a locked one shows the vehicle
+under a cover. The gallery and the app preview it in full.
 
 - A widget cannot work anything out, translate or draw in 3D. So the app leaves it a
   finished week ahead (`packages/shared/src/widget.ts`), with its colours, icons and
