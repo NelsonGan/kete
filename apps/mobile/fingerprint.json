@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "ba0a0ea83c04f6f0428e0f9148933a0f5da40067f61b96959f5e01e946780739",
+    "hash": "7771b55efa32bf75863973c2d0d23be3499f5ac78029708acff092f3d53899ea",
     "sources": [
       {
         "type": "contents",
@@ -643,7 +643,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2d111d011f85abfc1fcf17aebd70924d1bd07edb5a5325170adc85ff39443b06"
+        "hash": "01d2f44547320ae63f75e82ce77c1c71dc672478c324122bbc88e4dad52b810c"
       },
       {
         "type": "file",
@@ -780,6 +780,22 @@
           "extra-source"
         ],
         "hash": "ea1e2209ae83a8b4d97555f7bd36670728784380ee2e2125cd8ed1f11a66c812"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/studio/splash-dark.png",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "275534aff8b457aa2a3e72b1c57dbc7b6a81fa2c3408667775184cec1ad62ae1"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/studio/splash.png",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "1f4436684a34d2295e28b4d2a8c1ebecc178be8d212f23b194edce0610f17dc7"
       },
       {
         "type": "file",
@@ -1151,6 +1167,14 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withMadeBy.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e58532d9bae39c5f270cf9abce140813834c72d02812fe17f288b9d0338ce113"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withSharePrivacy.js",
         "reasons": [
           "extra-source"
@@ -1233,7 +1257,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "5ec78081615029a8b93a8b31b65e4c16c42abd589d558e3aab9d7e4daca813f5",
+    "hash": "a93159993c8dbc849b2aa6108c11bff970d58151e75076807a58200b0d0914ef",
     "sources": [
       {
         "type": "contents",
@@ -1848,7 +1872,7 @@
         "reasons": [
           "extra-source"
         ],
-        "hash": "2d111d011f85abfc1fcf17aebd70924d1bd07edb5a5325170adc85ff39443b06"
+        "hash": "01d2f44547320ae63f75e82ce77c1c71dc672478c324122bbc88e4dad52b810c"
       },
       {
         "type": "file",
@@ -1985,6 +2009,22 @@
           "extra-source"
         ],
         "hash": "ea1e2209ae83a8b4d97555f7bd36670728784380ee2e2125cd8ed1f11a66c812"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/studio/splash-dark.png",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "275534aff8b457aa2a3e72b1c57dbc7b6a81fa2c3408667775184cec1ad62ae1"
+      },
+      {
+        "type": "file",
+        "filePath": "assets/studio/splash.png",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "1f4436684a34d2295e28b4d2a8c1ebecc178be8d212f23b194edce0610f17dc7"
       },
       {
         "type": "file",
@@ -2260,6 +2300,14 @@
       },
       {
         "type": "file",
+        "filePath": "plugins/withMadeBy.js",
+        "reasons": [
+          "extra-source"
+        ],
+        "hash": "e58532d9bae39c5f270cf9abce140813834c72d02812fe17f288b9d0338ce113"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withSharePrivacy.js",
         "reasons": [
           "extra-source"
@@ -2354,6 +2402,7 @@
       "locales/**",
       "keys/public-key.pem",
       "assets/icons/**",
+      "assets/studio/splash*.png",
       "assets/fonts/**",
       "./keys/public-key.pem"
     ],

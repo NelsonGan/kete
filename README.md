@@ -233,6 +233,14 @@ foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for
 car with the P sticker on the icon, the splash, the favicons and the title (no
 maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces and `scripts/fonts/plate.py` for the plates.
 
+"made by hellotinkers" on the splash is `assets/studio/splash.png` and
+`splash-dark.png`, 200 x 80 points drawn at four times that. `expo-splash-screen` takes
+one image only, so `plugins/withMadeBy.js` adds this one after every other mod: to the
+launch storyboard on iOS, and as the branding image of Android 12's splash (older
+versions show the splash without it). RiceCal and Money2Time have the same plugin, and
+the same card in About (`src/features/StudioCard.tsx`), each in its own look. Kete's is the
+yellow panel, with the studio's peeker as the hub of a dial.
+
 ### Widgets
 
 Nine for the home screen on both phones, and six of them for the iOS lock screen too.
@@ -304,12 +312,18 @@ picks, and a receipt of what a month costs that ends where only they know the re
   `/contact` leads to the visitor's language.
 - The App Store and Google Play buttons are greyed out with a “Coming soon” badge, and are not links
   (`stores` in `src/page/parts.ts`), until the app is in the stores.
+- Every page ends with who makes Kete, Hello Tinkers, and their other apps (`studio` in
+  `src/page/frame.ts`). The apps' icons are stacked, and spread with their names under a
+  pointer or the keyboard's focus; a phone or a narrow window shows them spread.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion. A car kept from the last visit that has no
   still of its own loads its drawing at once, except for a visitor who saves data.
-- `/prices.json`, `/cars/*`, `/privacy`, `/terms` and `/delete-account` are passed on from the API Worker
-  over a service binding, so the documents and the drawings have one copy. Should prices not come, the page shows
+- `/en/privacy/`, `/en/terms/`, `/en/delete-account/` and their sisters are the documents the stores
+  ask for (`src/legal/`), with the same sections in each language. Move `changed` with every edit.
+  `/privacy` and the others lead to the visitor's language, and the API Worker's old addresses lead here.
+- `/prices.json` and `/cars/*` are passed on from the API Worker
+  over a service binding, so the drawings have one copy. Should prices not come, the page shows
   the latest week in the app’s `apps/mobile/src/data/prices.json`, with its date.
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
@@ -399,7 +413,7 @@ Worker has no public address, so use `wrangler dev --remote` or a temporary rout
 ### What the stores check
 
 - **A photo is read by somebody else's AI.** The app does not ask first. The privacy policy
-  in `pages.ts` says who reads it, and a new reader has to be named there before it is used.
+  in `apps/web/src/legal` says who reads it, and a new reader has to be named there before it is used.
 - An account can be deleted in Settings, Account and at `kete.my/delete-account`, the
   address Google Play asks for. Mail sent from there has to be answered within the 30 days it promises.
 - A free trial is offered only to somebody the store says will get one.

@@ -698,6 +698,13 @@ export const more = {
       failed: '无法检查，请再试。',
     },
     about: '关于 Kete',
+    studio: {
+      madeBy: '制作方',
+      about: '吉隆坡的小型应用工作室',
+      ricecal: '记录卡路里',
+      money2time: '看看价格等于几小时的工作',
+      failed: '无法打开页面',
+    },
     independent: '独立应用，与 JPJ、财政部或任何政府机构无关。',
     sources: {
       title: '资料来源',

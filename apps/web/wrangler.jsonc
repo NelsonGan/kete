@@ -26,6 +26,6 @@
   "ratelimits": [
     { "name": "CONTACT_LIMITER", "namespace_id": "3105", "simple": { "limit": 5, "period": 60 } }
   ],
-  // Prices, the two documents and the 3D drawings come from here.
+  // Prices and the 3D drawings come from here.
   "services": [{ "binding": "API", "service": "kete-api" }]
 }

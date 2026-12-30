@@ -1,9 +1,9 @@
-import * as Linking from 'expo-linking'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Image, View } from 'react-native'
 import { useReference } from '@/data'
+import { StudioCard } from '@/features/StudioCard'
 import { appVersion } from '@/lib/app'
-import { env } from '@/lib/env'
+import { openDocument } from '@/lib/documents'
 import { checkForUpdate, restartToApplyUpdate } from '@/lib/ota'
 import { useOtaStatus } from '@/lib/ota-status'
 import { useTheme } from '@/theme'
@@ -33,9 +33,9 @@ const ICONS: Record<ReturnType<typeof useOtaStatus>['phase'], IconName> = {
 }
 
 /**
- * What the app is, who it is not, and where its figures come from. It also shows what
- * the app runs and where its next update stands. Updates still come by
- * themselves (`lib/ota.ts`); this shows them, and lets somebody ask now or restart
+ * What the app is, who makes it and who does not, and where its figures come from.
+ * It also shows what the app runs and where its next update stands. Updates still come
+ * by themselves (`lib/ota.ts`); this shows them, and lets somebody ask now or restart
  * into one that is ready.
  */
 export default function About() {
@@ -93,13 +93,13 @@ export default function About() {
             start={<Tile icon="lock-simple-fill" />}
             title={t('settings.privacy')}
             chevron
-            onPress={() => void Linking.openURL(`${env.apiUrl}/privacy`)}
+            onPress={() => openDocument('privacy')}
           />
           <Row
             start={<Tile icon="file-text-fill" />}
             title={t('settings.terms')}
             chevron
-            onPress={() => void Linking.openURL(`${env.apiUrl}/terms`)}
+            onPress={() => openDocument('terms')}
           />
         </Rows>
       </Card>
@@ -139,6 +139,7 @@ export default function About() {
           />
         </Card>
       </Section>
+      <StudioCard />
     </Screen>
   )
 }

@@ -1,11 +1,13 @@
 import { isDateString, type PriceWeek } from '@kete/shared'
+import { languageOf } from '../../cloudflare/workers/language.ts'
 import { networkOf } from '../../cloudflare/workers/network.ts'
+import { DOCUMENTS } from './legal/index.ts'
 import { isJson, readBody, readMessage, supportEmail } from './message.ts'
-import { LANGUAGES, ORIGIN } from './site.ts'
+import { ORIGIN } from './site.ts'
 
 /**
  * kete.my is files. The Worker sends www to the address without it, picks a language at
- * `/`, passes on what the API Worker has: prices, the documents, the drawings, and
+ * `/`, passes on what the API Worker has: prices and the drawings, and
  * emails us what is sent with the contact form.
  */
 interface Fetcher {
@@ -26,24 +28,6 @@ export interface LiveRates {
   home: number
   ac: number
   dc: number
-}
-
-/** The first of our languages in the browser's list. English when it names neither. */
-export function languageOf(header: string | null): (typeof LANGUAGES)[number] {
-  const wanted = (header ?? '')
-    .split(',')
-    .map((part) => {
-      const [tag = '', ...options] = part.trim().toLowerCase().split(';')
-      const q = options.map((o) => /^\s*q=([\d.]+)/.exec(o)?.[1]).find(Boolean)
-      return { tag: tag.split('-')[0], q: q === undefined ? 1 : Number(q) }
-    })
-    .filter((l) => l.q > 0)
-    .sort((a, b) => b.q - a.q)
-  for (const { tag } of wanted) {
-    const found = LANGUAGES.find((l) => l === tag)
-    if (found) return found
-  }
-  return 'en'
 }
 
 const GRADES = [
@@ -88,6 +72,9 @@ export function liveRates(body: unknown, today: string): LiveRates | null {
   if (!isPrice(home) || !isPrice(ac) || !isPrice(dc)) return null
   return { week, quota, home, ac, dc }
 }
+
+/** They have no page of their own and lead to the one in the visitor's language. */
+const LED = new Set(['contact', ...DOCUMENTS])
 
 const malaysianDay = (now: number) => new Date(now + 8 * 3_600_000).toISOString().slice(0, 10)
 
@@ -153,20 +140,19 @@ export default {
       return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } })
     if (url.hostname.startsWith('www.'))
       return Response.redirect(`${ORIGIN}${url.pathname}${url.search}`, 301)
-    // Neither has a page of its own: they lead to the visitor's language.
-    const path = { '/': '', '/contact': 'contact/', '/contact/': 'contact/' }[url.pathname]
-    if (path !== undefined)
+    const name = url.pathname.replace(/^\/|\/$/g, '')
+    if (url.pathname === '/' || LED.has(name))
       return new Response(null, {
         status: 302,
         headers: {
-          location: `/${languageOf(request.headers.get('accept-language'))}/${path}`,
+          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}`,
           vary: 'accept-language',
           'cache-control': 'private, no-store',
         },
       })
     if (url.pathname === '/prices.json') return prices(request, env)
-    // The documents and the 3D drawings are the API Worker's, and stay in one place.
-    if (/^\/(?:privacy|terms|delete-account|cars\/[^/]+)$/.test(url.pathname))
+    // The 3D drawings are the API Worker's, and stay in one place.
+    if (/^\/cars\/[^/]+$/.test(url.pathname))
       return env.API.fetch(new Request(url, { method: request.method }))
     const file = await env.ASSETS.fetch(request)
     return file.status === 404 ? missing(url, env) : file

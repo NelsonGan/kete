@@ -2,6 +2,8 @@ export { SUPPORT_EMAIL as SUPPORT } from '@kete/shared'
 
 /** Where the site lives. Search engines are told this address whichever one they came by. */
 export const ORIGIN = 'https://kete.my'
+/** The LLP Act 2012, s.20(3), wants SSM's number beside the company's name on a website. */
+export const COMPANY = 'HelloTinkers PLT 202604003425 (LLP0048678-LGN)'
 export const LANGUAGES = ['en', 'ms', 'zh'] as const
 export type Language = (typeof LANGUAGES)[number]
 

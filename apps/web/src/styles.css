@@ -1346,6 +1346,42 @@ details p {
 .write-head .lede {
   padding-bottom: 44px;
 }
+.legal {
+  padding-top: 44px;
+  padding-bottom: 40px;
+}
+.legal section {
+  max-width: 720px;
+}
+.legal section + section {
+  margin-top: 38px;
+}
+.legal h2 {
+  font-size: 24px;
+}
+.legal :is(p, ul) {
+  margin-top: 10px;
+  color: var(--ink2);
+}
+.legal ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: 6px;
+}
+.legal b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legal a:not(.button) {
+  color: var(--ink);
+}
+.legal .button {
+  margin-top: 8px;
+  background: var(--cta);
+  color: var(--on-cta);
+}
 .write {
   padding-top: 44px;
   padding-bottom: 40px;
@@ -1485,6 +1521,101 @@ footer nav a {
   padding: 10px 0;
   color: var(--ink);
   font-weight: 600;
+}
+.company {
+  margin-top: 18px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.studio,
+.studio a,
+.studio div {
+  display: flex;
+  align-items: center;
+}
+.studio {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-top: 26px;
+  padding-top: 26px;
+  border-top: 1px solid var(--fill);
+  color: var(--ink2);
+}
+.studio div {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.studio a {
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.studio div a {
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.studio svg {
+  width: 145px;
+  height: 30px;
+  color: #2f5bff;
+}
+.studio b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.studio img {
+  border-radius: 7px;
+}
+@media (max-width: 520px) {
+  .studio span {
+    flex-basis: 100%;
+  }
+}
+/* A stack of icons, each ringed in the page's colour. It spreads to show the names,
+   which stay in the page for a screen reader. Only where the spread row still fits on
+   one line, in any language and at any text size: wrapping would take it from under the pointer. */
+@media (hover: hover) and (min-width: 54em) {
+  .studio div {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .studio div span {
+    margin-right: 14px;
+  }
+  .studio div a {
+    gap: 0;
+    transition: margin 0.25s ease-out;
+  }
+  .studio div img {
+    box-shadow: 0 0 0 3px var(--canvas);
+  }
+  .studio div b {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-width 0.25s ease-out,
+      margin 0.25s ease-out,
+      opacity 0.2s;
+  }
+  .studio div:not(:hover, :focus-within) a + a {
+    margin-left: -6px;
+  }
+  .studio div:is(:hover, :focus-within) a + a {
+    margin-left: 18px;
+  }
+  .studio div:is(:hover, :focus-within) b {
+    max-width: 10em;
+    margin-left: 8px;
+    opacity: 1;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .studio svg {
+    color: #fff;
+  }
 }
 
 .lost {

@@ -88,6 +88,17 @@ test('bugs and ideas go to Discord, from the section and the foot', () => {
     assert.equal(html.split('href="https://discord.gg/rFYCpcJhxd"').length, 3)
 })
 
+test('every page names the company with its number, the studio and the other apps', () => {
+  for (const { html } of pages)
+    for (const text of [
+      'HelloTinkers PLT 202604003425 (LLP0048678-LGN)',
+      'href="https://hellotinkers.com"',
+      'href="https://ricecal.app"',
+      'href="https://money2time.com"',
+    ])
+      assert.ok(html.includes(text), text)
+})
+
 test('nothing is loaded from anywhere else', () => {
   for (const { html } of pages)
     for (const [, url] of html.matchAll(/(?:src|srcset)="([^"]+)"/g))

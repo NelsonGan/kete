@@ -1,4 +1,3 @@
-import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +7,7 @@ import { api, setToken } from '@/data/api'
 import { googleConfigured, sendCode, signInWithApple, signInWithGoogle } from '@/data/auth'
 import { track } from '@/lib/analytics'
 import { appVariant } from '@/lib/app'
-import { env } from '@/lib/env'
+import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { useOnline } from '@/lib/online'
 import {
@@ -88,11 +87,11 @@ export default function SignIn() {
 
   const showApple = Platform.OS === 'ios' && appVariant !== 'simulator' && methods?.apple !== false
   const showGoogle = googleConfigured && methods?.google === true
-  const link = (path: string, words: string) => (
+  const link = (name: 'privacy' | 'terms', words: string) => (
     <NativeText
-      key={path}
+      key={name}
       accessibilityRole="link"
-      onPress={() => void Linking.openURL(`${env.apiUrl}${path}`)}
+      onPress={() => openDocument(name)}
       style={{ textDecorationLine: 'underline' }}
     >
       {words}
@@ -155,9 +154,9 @@ export default function SignIn() {
       <Text variant="caption" tone="ink3" center>
         {terms.map((part) =>
           part === '[[terms]]'
-            ? link('/terms', t('signIn.termsLink'))
+            ? link('terms', t('signIn.termsLink'))
             : part === '[[privacy]]'
-              ? link('/privacy', t('signIn.privacyLink'))
+              ? link('privacy', t('signIn.privacyLink'))
               : part,
         )}
       </Text>

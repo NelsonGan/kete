@@ -15,7 +15,7 @@ import {
 import { HttpError, json, readJson } from './http.ts'
 import { takeDaily } from './limits.ts'
 import { getMedia, putMedia } from './media.ts'
-import { deletePage, homePage, iconFile, joinPage, privacyPage, termsPage } from './pages.ts'
+import { documentPage, homePage, iconFile, joinPage } from './pages.ts'
 import { nearby, searchPlaces } from './places.ts'
 import { referenceData } from './reference.ts'
 import { scan } from './scan.ts'
@@ -47,9 +47,12 @@ type Route<C> = [method: string, path: RegExp, handle: (c: C) => Promise<Respons
 
 const PUBLIC: Route<PublicContext>[] = [
   ['GET', /^\/$/, ({ env }) => homePage(env)],
-  ['GET', /^\/privacy$/, () => privacyPage()],
-  ['GET', /^\/terms$/, () => termsPage()],
-  ['GET', /^\/delete-account$/, () => deletePage()],
+  [
+    'GET',
+    /^\/(privacy|terms|delete-account)$/,
+    ({ params, request }) =>
+      documentPage(params[0] as string, request.headers.get('accept-language')),
+  ],
   ['GET', /^\/icon\.svg$/, () => iconFile()],
   ['GET', /^\/join\/([^/]+)$/, ({ params }) => joinPage(params[0] as string)],
   ['GET', /^\/v1\/reference$/, ({ env }) => referenceData(env)],

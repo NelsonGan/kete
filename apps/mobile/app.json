@@ -135,6 +135,13 @@
     "plugins": [
       "expo-router",
       [
+        "./plugins/withMadeBy",
+        {
+          "image": "./assets/studio/splash.png",
+          "darkImage": "./assets/studio/splash-dark.png"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/icons/splash.png",

@@ -728,6 +728,13 @@ export const more = {
       failed: 'Could not check. Try again.',
     },
     about: 'About Kete',
+    studio: {
+      madeBy: 'Made by',
+      about: 'A small app studio in Kuala Lumpur',
+      ricecal: 'Track calories',
+      money2time: 'See prices in hours of work',
+      failed: 'The page did not open',
+    },
     independent:
       'Independent app. Not affiliated with JPJ, the Ministry of Finance or any government agency.',
     sources: {

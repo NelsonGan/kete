@@ -164,7 +164,11 @@ export const en = {
         'Is the BUDI95 figure official?',
         'No, it is an estimate, and Kete is not a government app. The official balance is on the <a>BUDI Madani portal</a>.',
       ],
-      ['How do I delete my account?', 'In Settings, or <a>without the app</a>.', '/delete-account'],
+      [
+        'How do I delete my account?',
+        'In Settings, or <a>without the app</a>.',
+        '/en/delete-account/',
+      ],
     ] as [question: string, answer: string, href?: string][],
   },
 
@@ -202,6 +206,9 @@ export const en = {
   foot: {
     privacy: 'Privacy',
     terms: 'Terms',
+    deleteAccount: 'Delete account',
+    madeBy: 'Made by',
+    alsoByUs: 'Also by us',
   },
 }
 export type Copy = typeof en
