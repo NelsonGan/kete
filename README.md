@@ -238,7 +238,8 @@ maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces an
 one image only, so `plugins/withMadeBy.js` adds this one after every other mod: to the
 launch storyboard on iOS, and as the branding image of Android 12's splash (older
 versions show the splash without it). RiceCal and Money2Time have the same plugin, and
-the same card in About (`src/features/StudioCard.tsx`).
+the same card in About (`src/features/StudioCard.tsx`), each in its own look. Kete's is the
+yellow panel, with the studio's peeker as the hub of a dial.
 
 ### Widgets
 
