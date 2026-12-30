@@ -311,7 +311,7 @@ export const core = {
     filledUp: '打到满',
     filledUpDetail: '才能算出真正的 km/L',
     level: '现在油箱有多满？',
-    levelDetail: '选填，用来估算 km/L',
+    levelDetail: '可不填，用来估算 km/L',
     saveAmount: '保存 {{amount}}',
     leftAfter: '剩 ~{{litres}} L',
     tanks: '等于 {{count}} 箱油',
