@@ -22,7 +22,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useDriver, usePriceWeek } from '@/data'
+import { useHasBudi, usePriceWeek } from '@/data'
 import { useWords } from '@/features/words'
 import { longDate, monthName, sayDate, today } from '@/lib/dates'
 import { joinPhrases } from '@/lib/phrases'
@@ -204,7 +204,7 @@ export function PriceCard({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation()
   const router = useRouter()
   const week = usePriceWeek()
-  const hasBudi = useDriver(vehicle)?.budi ?? false
+  const hasBudi = useHasBudi(vehicle)
   const grades = vehicle.power === 'diesel' ? (['diesel'] as const) : (['95', '97'] as const)
   const prices = grades.map((grade) => {
     const { sen, marketSen } = litrePrice(week, grade, vehicle.region, hasBudi)

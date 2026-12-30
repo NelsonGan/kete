@@ -9,7 +9,7 @@ import {
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { useCurrentVehicle, useDriver, usePriceWeek, useReference } from '@/data'
+import { useCurrentVehicle, useHasBudi, usePriceWeek, useReference } from '@/data'
 import { FillAdviceNotice } from '@/features/insights/Insights'
 import { setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
@@ -41,9 +41,7 @@ export default function Prices() {
   const { prices } = useReference()
   const week = usePriceWeek()
   const [vehicle] = useCurrentVehicle()
-  const driver = useDriver(vehicle)
-  // With no vehicle there is no driver to ask, and most people have a quota.
-  const hasBudi = vehicle ? (driver?.budi ?? false) : true
+  const hasBudi = useHasBudi(vehicle)
   const { prices: telling } = useChoices()
   const [grade, setGrade] = useState<GradeName>('97')
   const [span, setSpan] = useState<Span>('quarter')

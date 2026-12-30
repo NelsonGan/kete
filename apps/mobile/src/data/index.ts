@@ -41,6 +41,7 @@ export {
   loadServicePrices,
   useDriver,
   useGauge,
+  useHasBudi,
   useQuota,
   useSummary,
 } from './summary'

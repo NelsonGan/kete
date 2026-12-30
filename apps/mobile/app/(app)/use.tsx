@@ -8,6 +8,7 @@ import {
   formatKm,
   formatKwh,
   isFill,
+  litrePrice,
   litresPer100,
   monthlyKmPerKwh,
   monthlyUse,
@@ -21,7 +22,15 @@ import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { claimedFor, useActions, useEntries, usePriceWeek, useSummary, useVehicles } from '@/data'
+import {
+  claimedFor,
+  useActions,
+  useEntries,
+  useHasBudi,
+  usePriceWeek,
+  useSummary,
+  useVehicles,
+} from '@/data'
 import { ThirstNotice } from '@/features/insights/Insights'
 import { MARK_TONE, signed } from '@/features/logbook/figures'
 import { useThisVehicle } from '@/features/useThisVehicle'
@@ -398,11 +407,19 @@ function PerKm({
           },
         ],
   )
-  const other = usePetrolLine(petrol, week.ron95_budi)
+  const { sen, marketSen } = litrePrice(
+    week,
+    petrol?.grade ?? '95',
+    petrol?.region,
+    useHasBudi(petrol),
+  )
+  const other = usePetrolLine(petrol, sen)
   if (other !== null) {
     lines.push({
       key: 'petrol',
-      title: t(petrol?.grade === '95' ? 'use.onBudi' : 'use.onMarket', { name }),
+      title: t(petrol?.grade === '95' && marketSen !== null ? 'use.onBudi' : 'use.onMarket', {
+        name,
+      }),
       sen: other,
       role: 'tick',
     })

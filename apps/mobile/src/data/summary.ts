@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AppState } from 'react-native'
 import { useEntries, usePeople, useTable } from './garage'
 import { useReference } from './queries'
+import { useSession } from './session'
 
 /** The time, moving on when the app comes back to the front and at midnight. */
 export function useNow(): number {
@@ -112,6 +113,18 @@ export const driverOf = (vehicle: Vehicle, people: readonly Person[]): Person | 
 export function useDriver(vehicle: Vehicle | null): Person | null {
   const people = usePeople(vehicle?.garage_id)
   return vehicle ? driverOf(vehicle, people) : null
+}
+
+/**
+ * Whether whoever fills this vehicle pays the BUDI price. With no vehicle it is whoever is
+ * signed in, and a yes until that is known, because most people have a quota.
+ */
+export function useHasBudi(vehicle: Vehicle | null): boolean {
+  const driver = useDriver(vehicle)
+  const people = usePeople()
+  const { user } = useSession()
+  if (vehicle) return driver?.budi ?? false
+  return people.find((p) => p.user_id !== null && p.user_id === user?.id)?.budi ?? true
 }
 
 /** A person's quota this month, across every vehicle they have filled. */

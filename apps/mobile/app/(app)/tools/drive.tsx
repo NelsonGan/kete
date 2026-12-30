@@ -1,8 +1,8 @@
-import { budiPrice, formatRm, marketPrice, type Vehicle } from '@kete/shared'
+import { formatRm, litrePrice, type Vehicle } from '@kete/shared'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { usePriceWeek, useReference, useSummary, useVehicles } from '@/data'
+import { useHasBudi, usePriceWeek, useReference, useSummary, useVehicles } from '@/data'
 import { VehiclePicker } from '@/features/log/parts'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { useWords } from '@/features/words'
@@ -35,8 +35,8 @@ function Drive({ vehicle, onVehicle }: { vehicle: Vehicle; onVehicle: (v: Vehicl
   const ev = vehicle.power === 'ev'
   const economy = ev ? summary.kmPerKwh.value : summary.kmPerL.value
   const used = km / economy
-  const grade = vehicle.grade ?? '95'
-  const budi = budiPrice(week, grade)
+  const grade = vehicle.grade ?? (vehicle.power === 'diesel' ? 'diesel' : '95')
+  const { sen, marketSen } = litrePrice(week, grade, vehicle.region, useHasBudi(vehicle))
   const ways: { title: string; sen: number }[] = ev
     ? [
         { title: t('use.home'), sen: used * reference.home.flatSen },
@@ -44,12 +44,12 @@ function Drive({ vehicle, onVehicle }: { vehicle: Vehicle; onVehicle: (v: Vehicl
         { title: t('use.fast'), sen: used * reference.publicCharge.dcSen },
       ]
     : [
-        ...(budi === null
+        ...(marketSen === null
           ? []
-          : [{ title: t('prices.withBudi', { grade: t(`grades.${grade}`) }), sen: used * budi }]),
+          : [{ title: t('prices.withBudi', { grade: t(`grades.${grade}`) }), sen: used * sen }]),
         {
           title: joinPhrases(t(`grades.${grade}`), t('before.market').toLowerCase()),
-          sen: used * marketPrice(week, grade, vehicle.region),
+          sen: used * (marketSen ?? sen),
         },
       ]
   return (
