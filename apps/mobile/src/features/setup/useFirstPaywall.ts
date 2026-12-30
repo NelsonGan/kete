@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useGarages, useSyncStatus } from '@/data'
 import { useTablesNow } from '@/data/garage'
 import { reportError } from '@/lib/errors'
-import { cameByInvite } from '@/lib/pending-join'
+import { cameByInvite, forgetInvited } from '@/lib/pending-join'
 import { createJsonStore } from '@/lib/store'
 
 /** The accounts this phone has already decided about, so signing in again does not ask again. */
@@ -27,6 +27,8 @@ export function useFirstPaywall(userId: string): void {
   useLayoutEffect(() => {
     if (settled.current || !ready || !garages.length) return
     settled.current = true
+    const invited = cameByInvite()
+    forgetInvited()
     if (decided.get(userId)) return
     try {
       decided.set(userId, true)
@@ -36,7 +38,7 @@ export function useFirstPaywall(userId: string): void {
       return
     }
     const known = garages.length > 1 || garages.some((g) => g.pro)
-    if (known || cameByInvite() || Object.keys(tables().vehicle).length > 0) return
+    if (known || invited || Object.keys(tables().vehicle).length > 0) return
     router.push('/settings/pro')
   }, [ready, garages, tables, router, userId])
 }

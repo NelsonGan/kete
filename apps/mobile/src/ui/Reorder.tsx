@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -52,13 +52,22 @@ export function Reorder({
     next.splice(to, 0, id)
     onOrder(next)
   }
+  // A row taken away while it was held still lets go, after its last render. Reading the list
+  // as it is now keeps it from putting itself back.
+  const latest = useRef({ ids, onOrder })
+  latest.current = { ids, onOrder }
   /** Null when the drag was taken away, by a call or a second finger, and not let go of. */
-  const drop = (dropped: string[] | null) => {
-    const kept = (dropped ?? ids).filter((id) => ids.includes(id))
-    const next = [...kept, ...ids.filter((id) => !kept.includes(id))]
-    order.value = next
-    if (next.join() !== saved) onOrder(next)
-  }
+  const drop = useCallback(
+    (dropped: string[] | null) => {
+      const { ids, onOrder } = latest.current
+      const kept = (dropped ?? ids).filter((id) => ids.includes(id))
+      const next = [...kept, ...ids.filter((id) => !kept.includes(id))]
+      // Another row may have been picked up already.
+      if (held.value === null) order.value = next
+      if (next.join() !== ids.join()) onOrder(next)
+    },
+    [held, order],
+  )
   return (
     <View style={{ height: items.length * HEIGHT }}>
       {items.map((item, at) => (

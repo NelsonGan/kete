@@ -1,4 +1,5 @@
 import type { Vehicle } from '@kete/shared'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useActions } from '@/data'
@@ -27,6 +28,11 @@ export function ArrangeSheet({
   const { t } = useTranslation()
   const words = useWords()
   const { write } = useActions()
+  // Another phone may have sold the last one there was to move.
+  const emptied = open && !canArrange(vehicles)
+  useEffect(() => {
+    if (emptied) onClose()
+  }, [emptied, onClose])
   return (
     <Sheet open={open} onClose={onClose} title={t('garage.arrange')}>
       {groups(vehicles).map((group) => (

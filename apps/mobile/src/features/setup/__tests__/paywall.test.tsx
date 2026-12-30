@@ -14,7 +14,10 @@ const mock = {
   vehicle: {} as Record<string, object>,
 }
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }))
-jest.mock('@/lib/pending-join', () => ({ cameByInvite: () => mock.invited }))
+jest.mock('@/lib/pending-join', () => ({
+  cameByInvite: () => mock.invited,
+  forgetInvited: jest.fn(),
+}))
 jest.mock('@/lib/errors', () => ({ reportError: jest.fn() }))
 jest.mock('@/data', () => ({
   useSyncStatus: () => ({ ready: mock.ready }),

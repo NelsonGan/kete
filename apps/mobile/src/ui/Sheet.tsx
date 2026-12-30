@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -31,13 +32,16 @@ function InPlace({ children, onRequestClose }: ModalProps) {
   // Called without the event `Modal` would have given it, which nothing here reads.
   const close = useRef<(() => void) | undefined>(undefined)
   close.current = onRequestClose as (() => void) | undefined
+  // Not while a notification has opened another screen over it.
+  const focused = useIsFocused()
   useEffect(() => {
+    if (!focused) return
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       close.current?.()
       return true
     })
     return () => back.remove()
-  }, [])
+  }, [focused])
   return children
 }
 

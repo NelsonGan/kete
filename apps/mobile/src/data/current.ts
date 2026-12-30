@@ -1,5 +1,5 @@
 import type { Vehicle } from '@kete/shared'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { createJsonStore } from '@/lib/store'
 import { useVehicles } from './garage'
 
@@ -14,6 +14,18 @@ export function useCurrentVehicle(): [Vehicle | null, (id: string) => void] {
   const id = store.useValue(KEY)
   const choose = useCallback((next: string) => store.set(KEY, next), [])
   return [vehicles.find((v) => v.id === id) ?? vehicles[0] ?? null, choose]
+}
+
+/**
+ * Keeps the one nobody chose as if they had. Otherwise putting another vehicle first, here or
+ * on somebody else's phone, would change what this phone is logging for.
+ */
+export function useKeepCurrent(): void {
+  const [current, choose] = useCurrentVehicle()
+  const id = current?.id
+  useEffect(() => {
+    if (id && store.get(KEY) !== id) choose(id)
+  }, [id, choose])
 }
 
 export const forgetCurrent = () => store.remove(KEY)

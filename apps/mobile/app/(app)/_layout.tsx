@@ -2,6 +2,7 @@ import { Stack, useRouter } from 'expo-router'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/data'
+import { useKeepCurrent } from '@/data/current'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
 import { useSetupArrival } from '@/data/setup'
@@ -48,6 +49,7 @@ function Behind({ userId }: { userId: string }) {
   // Before the setup arrives, while an empty garage still says the account is new.
   useFirstPaywall(userId)
   useSetupArrival(userId)
+  useKeepCurrent()
   useReminderPlan()
   useSharedIn()
   useWidgetSnapshot()

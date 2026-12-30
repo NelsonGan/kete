@@ -23,8 +23,10 @@ export function onJoin(listen: () => void): () => void {
     if (listener === listen) listener = null
   }
 }
-/** Whether an invite was ever opened on this phone. */
+/** Whether this account, or whoever is about to sign in, opened an invite. */
 export const cameByInvite = (): boolean => storage.contains(CAME) || storage.contains(KEY)
+/** Once that has been acted on, or the account has left. */
+export const forgetInvited = (): void => void storage.remove(CAME)
 export const joinWaiting = (): boolean => storage.contains(KEY)
 export function takeJoin(): string | null {
   const code = storage.getString(KEY) ?? null

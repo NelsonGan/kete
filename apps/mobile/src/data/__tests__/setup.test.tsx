@@ -99,6 +99,22 @@ test('an account with vehicles keeps its quota and the one it already has', () =
   ])
 })
 
+test('it goes after the last one, however the others were arranged', () => {
+  const changes = settleSetup(
+    { person: null, vehicles: [car('VMK 2208')], reminders: [] },
+    {
+      garageId: 'G',
+      person: mine,
+      vehicles: [
+        car('X 1', { garage_id: 'shared', sort: 0 }),
+        car('A 1', { garage_id: 'G', sort: 5 }),
+        car('B 1', { garage_id: 'G', sort: 9, archived_at: 1 }),
+      ],
+    },
+  )
+  expect(changes).toMatchObject([{ table: 'vehicle', put: { sort: 6 } }])
+})
+
 test('one they had archived is back in use, and one archived by somebody else is not', () => {
   const archived = car('VJY 4827', { garage_id: 'G', archived_at: 1 })
   const setup = { person: null, vehicles: [car('VJY 4827')], reminders: [] }

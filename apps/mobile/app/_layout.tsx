@@ -26,6 +26,7 @@ import '@/features/reminders/prices'
 import { forgetShared } from '@/features/share-in/useSharedIn'
 import { clearWidgets } from '@/features/widgets/publish'
 import { startUpdateChecks } from '@/lib/ota'
+import { forgetInvited } from '@/lib/pending-join'
 import { startPostHog } from '@/lib/posthog'
 import { forgetBuyer } from '@/lib/purchases'
 import { ThemeProvider, useTheme } from '@/theme'
@@ -49,6 +50,7 @@ export default function RootLayout() {
     forgetShared()
     takeDraft()
     forgetPosition()
+    forgetInvited()
     forgetFillContexts()
     saveSpot(null)
     setCharging(null)
