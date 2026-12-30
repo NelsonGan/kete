@@ -30,11 +30,7 @@ export default function Drivers() {
     const next = { ...editing, name: editing.name.trim() }
     const was = people.find((p) => p.id === editing.id)
     if (!was) write({ table: 'person', put: next })
-    else
-      saveDriver(was, {
-        ...(next.name === was.name ? {} : { name: next.name }),
-        ...(next.budi === was.budi ? {} : { budi: next.budi }),
-      })
+    else saveDriver(was, { name: next.name, budi: next.budi })
     setEditing(null)
   }
   return (

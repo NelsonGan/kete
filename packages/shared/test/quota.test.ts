@@ -11,6 +11,7 @@ import {
   quoteForAmount,
   quoteForLitres,
   wholeDriver,
+  withOwnBudi,
 } from '../src/index.ts'
 import { at, DEC, fill, P } from './helpers.ts'
 
@@ -161,6 +162,13 @@ test('a driver in two garages is one driver with one quota', () => {
   const people = [shared, brother, mum, dad, own]
   assert.deepEqual(eachDriver(people, 'own'), [own, brother, mum, dad])
   assert.deepEqual(eachDriver(people, null), [shared, brother, mum, dad])
+
+  const without = { ...own, budi: false }
+  assert.deepEqual(
+    withOwnBudi([shared, brother, mum, without], 'own').map((p) => p.budi),
+    [false, true, true, false],
+    'their own garage says whether they have a quota',
+  )
 
   const fills = [
     { ...fill('2026-12-02', 57_300, 30), person_id: own.id },

@@ -67,6 +67,18 @@ type QuotaPerson = Pick<Person, 'id' | 'quota_ml' | 'balance_ml' | 'balance_at'>
 export const sameDriver = (a: Person, b: Person): boolean =>
   a.id === b.id || (a.user_id !== null && a.user_id === b.user_id)
 
+/**
+ * Everybody's rows, agreeing on who has a quota. A driver answers that in their own
+ * garage, and a row made for them in another may still say something else.
+ */
+export function withOwnBudi(people: readonly Person[], garageId: string | null): Person[] {
+  const own = people.filter((p) => p.garage_id === garageId && p.user_id !== null)
+  return people.map((person) => {
+    const answer = own.find((p) => sameDriver(p, person))
+    return answer && answer.budi !== person.budi ? { ...person, budi: answer.budi } : person
+  })
+}
+
 /** Each driver once, by the row in `garageId` where they have one there. */
 export function eachDriver(people: readonly Person[], garageId: string | null): Person[] {
   const drivers: Person[] = []

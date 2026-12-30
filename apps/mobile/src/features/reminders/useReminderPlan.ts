@@ -9,6 +9,7 @@ import {
   quotaState,
   summarise,
   wholeDriver,
+  withOwnBudi,
 } from '@kete/shared'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -63,7 +64,7 @@ export function useReminderPlan(): void {
           odo: summary.odo.km,
         }
       })
-      const everybody = Object.values(people)
+      const everybody = withOwnBudi(Object.values(people), own)
       const quotas = eachDriver(everybody, own)
         .filter((p) => p.budi)
         .map((person) => {
@@ -82,7 +83,10 @@ export function useReminderPlan(): void {
         })
       saveFillContexts(
         byVehicle.flatMap(({ vehicle, summary }) => {
-          const driver = people[vehicle.person_id ?? ''] ?? everybody.find((p) => p.budi) ?? null
+          const driver =
+            everybody.find((p) => p.id === vehicle.person_id) ??
+            everybody.find((p) => p.budi) ??
+            null
           const quota = driver?.budi
             ? quotaState(wholeDriver(driver, everybody, now), every, reference.budi95.quota, now)
             : null

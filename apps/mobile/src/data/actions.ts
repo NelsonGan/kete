@@ -124,16 +124,22 @@ export function useActions() {
   )
 
   /**
-   * What is true of a driver wherever they drive goes on their row in every garage. Only
-   * what changed: a family may know them by another name.
+   * What is true of a driver wherever they drive goes on their row in every garage. A new
+   * name only goes where they had the old one: a family may call them something else.
    */
   const saveDriver = useCallback(
     (driver: Person, change: Partial<Pick<Person, 'name' | 'budi' | 'quota_ml'>>) => {
       const keys = Object.keys(change) as (keyof typeof change)[]
+      const rows = Object.values(tables().person).filter((p) => sameDriver(p, driver))
       write(
-        ...Object.values(tables().person)
-          .filter((p) => sameDriver(p, driver) && keys.some((key) => p[key] !== change[key]))
-          .map((p) => ({ table: 'person' as const, put: { ...p, ...change } })),
+        ...rows
+          .map((p) => ({
+            ...p,
+            ...change,
+            name: p.name === driver.name ? (change.name ?? p.name) : p.name,
+          }))
+          .filter((next, i) => keys.some((key) => next[key] !== rows[i]?.[key]))
+          .map((put) => ({ table: 'person' as const, put })),
       )
     },
     [write, tables],

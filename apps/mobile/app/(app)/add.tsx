@@ -288,7 +288,8 @@ function SayIt({ onScan, vehicle }: { onScan: () => void; vehicle: Vehicle }): R
     else if (!(await speech.start())) setProblem(t('quick.noMic'))
   }
   return (
-    <>
+    // Beside the field is still the field: a finger that misses it does not close the menu.
+    <View className="gap-3" onStartShouldSetResponder={() => true}>
       {problem ? <Notice look="warn" icon="warning-fill" title={problem} /> : null}
       <View
         className="flex-row items-center gap-2 rounded-full py-2 pr-2 pl-5"
@@ -334,6 +335,6 @@ function SayIt({ onScan, vehicle }: { onScan: () => void; vehicle: Vehicle }): R
           size={46}
         />
       </View>
-    </>
+    </View>
   )
 }

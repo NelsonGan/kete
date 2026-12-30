@@ -9,6 +9,7 @@ import {
   type SyncResponse,
   type TableName,
   type Vehicle,
+  withOwnBudi,
 } from '@kete/shared'
 import { onlineManager } from '@tanstack/react-query'
 import {
@@ -330,7 +331,7 @@ export function usePeople(garageId?: string | null): Person[] {
   const table = useTable('person')
   const own = useOwnGarage()?.id ?? null
   return useMemo(() => {
-    const people = Object.values(table).sort(bySort)
+    const people = withOwnBudi(Object.values(table).sort(bySort), own)
     return garageId ? people.filter((p) => p.garage_id === garageId) : eachDriver(people, own)
   }, [table, garageId, own])
 }
