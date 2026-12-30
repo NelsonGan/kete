@@ -16,6 +16,7 @@ import {
   summarise,
   type Vehicle,
   type VehicleSummary,
+  wholeDriver,
 } from '@kete/shared'
 import { useEffect, useMemo, useState } from 'react'
 import { AppState } from 'react-native'
@@ -116,19 +117,20 @@ export function useDriver(vehicle: Vehicle | null): Person | null {
 /** A person's quota this month, across every vehicle they have filled. */
 export function useQuota(person: Person | null): QuotaState | null {
   const entries = useTable('entry')
+  const people = useTable('person')
   const { reference } = useReference()
   const now = useNow()
   return useMemo(
     () =>
       person?.budi
         ? quotaState(
-            person,
+            wholeDriver(person, Object.values(people)),
             Object.values(entries),
             reference.budi95.quota,
             Math.max(now, Date.now()),
           )
         : null,
-    [person, entries, reference, now],
+    [person, people, entries, reference, now],
   )
 }
 

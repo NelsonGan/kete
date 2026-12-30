@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
-import { ApiError, useSync } from '@/data'
+import { ApiError, useGarages, useSync } from '@/data'
 import { api } from '@/data/api'
 import { reportError } from '@/lib/errors'
 import { Button, Empty, Loader, Screen, TopBar, useToast } from '@/ui'
@@ -13,12 +13,15 @@ export default function Join() {
   const router = useRouter()
   const toast = useToast()
   const sync = useSync()
+  const garages = useGarages()
   const { code } = useLocalSearchParams<{ code: string }>()
   const [busy, setBusy] = useState(false)
   const invite = useQuery({
     queryKey: ['invite', code],
     queryFn: () =>
-      api<{ owner_name: string; vehicles: number; full: boolean }>(`/v1/invites/${code}`),
+      api<{ garage_id?: string; owner_name: string; vehicles: number; full: boolean }>(
+        `/v1/invites/${code}`,
+      ),
     gcTime: 0,
     meta: { persist: false },
   })
@@ -42,12 +45,15 @@ export default function Join() {
     }
   }
   const { data, isLoading, error } = invite
+  const mine = garages.some((g) => g.id === data?.garage_id)
   const gone = error instanceof ApiError && error.status === 404
   return (
     <Screen
       bar={<TopBar close />}
       footer={
-        data && !data.full ? (
+        mine ? (
+          <Button title={t('join.open')} onPress={() => router.dismissTo('/garage')} />
+        ) : data && !data.full ? (
           <Button title={t('join.accept')} busy={busy} onPress={() => void accept()} />
         ) : error && !gone ? (
           <Button title={t('retry')} onPress={() => void invite.refetch()} />
@@ -57,6 +63,8 @@ export default function Join() {
       <View className="pt-16">
         {isLoading ? (
           <Loader label={t('loading')} />
+        ) : mine ? (
+          <Empty icon="garage-fill" title={t('join.already')} />
         ) : data ? (
           <Empty
             icon={data.full ? 'warning-fill' : 'garage-fill'}

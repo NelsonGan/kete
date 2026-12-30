@@ -13,7 +13,6 @@ import {
   yearRange,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SectionList, View } from 'react-native'
@@ -36,6 +35,7 @@ import {
   RoundButton,
   Screen,
   Text,
+  useStatusBar,
 } from '@/ui'
 
 const GROUPS: readonly CostGroup[] = ['fuel', 'care', 'wash', 'toll', 'cover', 'other']
@@ -59,6 +59,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { scheme } = useTheme()
+  useStatusBar(scheme === 'dark')
   const words = useWords()
   const pro = usePro()
   const entries = useEntries(vehicle.id)
@@ -115,8 +116,10 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   )
   const noteFor = (entry: Entry): { note: string | null; tone: 'ink2' | 'ok' | 'yellow-text' } => {
     if (entry.kind === 'charge') {
+      const energy = `${(entry.detail.energy_wh / 1000).toFixed(1)} kWh`
+      // Without the name of a place, the row is already called "Home" or "Fast".
       return {
-        note: `${(entry.detail.energy_wh / 1000).toFixed(1)} kWh, ${t(`places.${entry.detail.place}`)}`,
+        note: entry.place_name ? `${energy}, ${t(`places.${entry.detail.place}`)}` : energy,
         tone: 'ink2',
       }
     }
@@ -145,7 +148,6 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   }
   return (
     <View className="flex-1 bg-canvas">
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Column className="px-[18px]">
         <View style={{ height: insets.top + 4 }} />
         <BigTitle

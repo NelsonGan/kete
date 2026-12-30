@@ -1,9 +1,9 @@
 import type { CostGroup, Vehicle } from '@kete/shared'
 import { formatRmShort, isCharge, isFill, parseSpoken } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { type ReactNode, useState } from 'react'
+import { type ComponentRef, type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, TextInput, View } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCurrentVehicle, useEntries, useSummary } from '@/data'
@@ -12,7 +12,18 @@ import { draftFromSpoken, FORM, leaveDraft } from '@/features/log/draft'
 import { useSpeech } from '@/features/log/useSpeech'
 import { useWords } from '@/features/words'
 import { fonts, groupTile, useTheme } from '@/theme'
-import { Chip, ChipWrap, Column, Icon, type IconName, Notice, Press, RoundButton, Text } from '@/ui'
+import {
+  Chip,
+  ChipWrap,
+  Column,
+  Icon,
+  type IconName,
+  Notice,
+  Press,
+  RoundButton,
+  Text,
+  useStatusBar,
+} from '@/ui'
 
 export default function QuickAdd() {
   const [vehicle] = useCurrentVehicle()
@@ -25,6 +36,8 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { color, scheme } = useTheme()
+  useStatusBar(scheme === 'dark')
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   const markDone = useMarkDone()
@@ -67,7 +80,17 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
         pointerEvents="box-none"
         style={{ flex: 1, justifyContent: 'flex-end' }}
       >
-        <View pointerEvents="box-none" style={{ paddingBottom: Math.max(14, insets.bottom - 6) }}>
+        {/* Shorter than its content once the keyboard is up, so it scrolls under the clock
+            and not over it. What is being typed is at the end. */}
+        <ScrollView
+          ref={scroll}
+          onLayout={() => scroll.current?.scrollToEnd({ animated: false })}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          alwaysBounceVertical={false}
+          style={{ flexGrow: 0, flexShrink: 1, marginTop: insets.top }}
+          contentContainerStyle={{ paddingBottom: Math.max(14, insets.bottom - 6) }}
+        >
           <Column className="gap-3 px-4">
             <Text
               variant="title"
@@ -169,7 +192,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
               </Press>
             </View>
           </Column>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </View>
   )
@@ -203,7 +226,7 @@ function Choice({
     <Press
       onPress={onPress}
       accessibilityLabel={`${title}. ${detail}`}
-      className="min-h-[136px] flex-1 justify-between rounded-[30px] p-[18px]"
+      className="min-h-[136px] flex-1 justify-between gap-2 rounded-[30px] p-[18px]"
       style={{ backgroundColor: look.background }}
     >
       <Icon name={icon ?? icons[group ?? 'other']} size={34} color={look.ink} />

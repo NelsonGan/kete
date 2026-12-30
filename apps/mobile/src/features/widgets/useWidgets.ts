@@ -5,6 +5,7 @@ import {
   quotaState,
   summariseAhead,
   type WidgetWords,
+  wholeDriver,
   widgetMoments,
   widgetSnapshot,
 } from '@kete/shared'
@@ -120,7 +121,9 @@ export function useWidgetDocument() {
           .filter((p) => p.budi)
           .map((p) => [
             p.id,
-            moments.map((at) => quotaState(p, recent, reference.budi95.quota, at)),
+            moments.map((at) =>
+              quotaState(wholeDriver(p, drivers), recent, reference.budi95.quota, at),
+            ),
           ]),
       )
       const snapshot = widgetSnapshot(

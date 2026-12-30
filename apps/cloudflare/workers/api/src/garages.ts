@@ -173,10 +173,14 @@ async function findInvite(env: Env, code: string): Promise<InviteRow> {
   return row
 }
 
-/** What an invite says before anybody signs in: who it is from, and nothing more. */
+/**
+ * What an invite says before anybody signs in: who it is from, and which garage, so
+ * the app can tell somebody they are already in it.
+ */
 export async function previewInvite(env: Env, code: string) {
   const row = await findInvite(env, code)
   return {
+    garage_id: row.garage_id,
     owner_name: displayName({ id: row.owner_id, email: row.owner_email, name: row.owner_name }),
     vehicles: row.vehicles,
     full: row.members >= GARAGE_SEATS,

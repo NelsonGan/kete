@@ -110,6 +110,7 @@ function Adding({
   const { addVehicle } = useActions()
   const [, choose] = useCurrentVehicle()
   const [person] = usePeople(garageId)
+  const plates = useVehicles().flatMap((v) => (v.id === id ? [] : [v.plate]))
   // After the last one, wherever the others have been moved to.
   const last = Math.max(-1, ...useVehicles().flatMap((v) => (v.id === id ? [] : [v.sort])))
 
@@ -170,6 +171,8 @@ function Adding({
   }
   const choices = goesFor(kind, known?.power ?? null)
   const checked = validateRow('vehicle', vehicle)
+  // Said and not refused: a plate can be on its way from one vehicle to the next.
+  const twice = plate !== '' && plates.includes(plate)
 
   const next = () => {
     if (!isPlausiblePlate(plate)) {
@@ -260,6 +263,9 @@ function Adding({
             setPicking(true)
           }}
         />
+        {twice ? (
+          <Notice look="warn" icon="warning-fill" title={t('vehicle.plateTwice', { plate })} />
+        ) : null}
       </Section>
       <ModelRows
         kind={kind}

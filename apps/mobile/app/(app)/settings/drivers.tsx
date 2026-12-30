@@ -9,7 +9,7 @@ export default function Drivers() {
   const garage = useOwnGarage()
   const { user } = useSession()
   const people = usePeople()
-  const { write } = useActions()
+  const { write, saveDriver } = useActions()
   const [editing, setEditing] = useState<Person | null>(null)
   const isNew = editing !== null && !people.some((p) => p.id === editing.id)
   const add = () =>
@@ -27,7 +27,7 @@ export default function Drivers() {
     })
   const save = () => {
     if (!editing?.name.trim()) return
-    write({ table: 'person', put: { ...editing, name: editing.name.trim() } })
+    saveDriver({ ...editing, name: editing.name.trim() })
     setEditing(null)
   }
   return (

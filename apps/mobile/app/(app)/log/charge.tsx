@@ -143,6 +143,7 @@ function ChargeForm({
   // Charging at a socket you own costs the same however far you went, so this is
   // what a kilometre on this charge will cost.
   const senKm = perKwh / form.summary.kmPerKwh.value
+  const measured = form.summary.kmPerKwh.from === 'measured'
 
   const made = () =>
     form.build(
@@ -170,7 +171,9 @@ function ChargeForm({
       footer={
         <Button
           title={t('log.saveAmount', { amount: formatRm(sen) })}
-          badge={wh > 0 ? t('receipt.senKm', { sen: formatSen(senKm) }) : null}
+          badge={
+            wh > 0 ? t('receipt.senKm', { sen: `${measured ? '' : '~'}${formatSen(senKm)}` }) : null
+          }
           disabled={wh <= 0 || wrong !== null}
           onPress={save}
         />

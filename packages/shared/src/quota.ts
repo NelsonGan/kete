@@ -58,7 +58,47 @@ export interface QuotaState {
   unexplainedMl: number
 }
 
-type QuotaPerson = Pick<Person, 'id' | 'quota_ml' | 'balance_ml' | 'balance_at'>
+type QuotaPerson = Pick<Person, 'id' | 'quota_ml' | 'balance_ml' | 'balance_at'> & {
+  /** Every row this driver has, when they are in more than one garage. */
+  rows?: readonly string[]
+}
+
+/** Two rows for one driver: each garage somebody is in keeps its own. */
+export const sameDriver = (a: Person, b: Person): boolean =>
+  a.id === b.id || (a.user_id !== null && a.user_id === b.user_id)
+
+/** Each driver once, by the row in `garageId` where they have one there. */
+export function eachDriver(people: readonly Person[], garageId: string | null): Person[] {
+  const drivers: Person[] = []
+  for (const person of people) {
+    const at = drivers.findIndex((d) => sameDriver(d, person))
+    if (at < 0) drivers.push(person)
+    else if (person.garage_id === garageId) drivers[at] = person
+  }
+  return drivers
+}
+
+/**
+ * A driver with all of their rows, because the quota belongs to the MyKad: what was
+ * pumped into a car in one garage is gone from the other. The last balance typed in
+ * counts, whichever row it is on.
+ */
+export function wholeDriver(
+  person: Person,
+  people: readonly Person[],
+): Person & { rows: string[] } {
+  const others = people.filter((p) => p.id !== person.id && sameDriver(p, person))
+  const checked = [person, ...others].reduce((last, p) =>
+    (p.balance_at ?? 0) > (last.balance_at ?? 0) ? p : last,
+  )
+  return {
+    ...person,
+    quota_ml: person.quota_ml ?? others.find((p) => p.quota_ml !== null)?.quota_ml ?? null,
+    balance_ml: checked.balance_ml,
+    balance_at: checked.balance_at,
+    rows: [person.id, ...others.map((p) => p.id)],
+  }
+}
 
 const budiMl = (entry: Entry) => (entry.kind === 'fuel' ? entry.detail.budi_ml : 0)
 
@@ -69,11 +109,11 @@ export function quotaState(
   now: number,
 ): QuotaState {
   const month = monthOf(now)
+  const rows = person.rows ?? [person.id]
+  const theirs = (e: Entry) => e.person_id !== null && rows.includes(e.person_id)
   let quotaMl = person.quota_ml ?? quotaLitres(steps, month) * 1000
   const fills: QuotaFill[] = entries
-    .filter(
-      (e) => e.at <= now && e.person_id === person.id && budiMl(e) > 0 && monthOf(e.at) === month,
-    )
+    .filter((e) => e.at <= now && theirs(e) && budiMl(e) > 0 && monthOf(e.at) === month)
     .sort((a, b) => a.at - b.at)
     .map((e) => ({ entryId: e.id, date: dateOf(e.at), ml: budiMl(e) }))
   const loggedMl = fills.reduce((sum, f) => sum + f.ml, 0)
@@ -88,9 +128,7 @@ export function quotaState(
   let usedMl = loggedMl
   let unexplainedMl = 0
   if (checked) {
-    const before = entries.filter(
-      (e) => e.person_id === person.id && monthOf(e.at) === month && e.at <= checked.at,
-    )
+    const before = entries.filter((e) => theirs(e) && monthOf(e.at) === month && e.at <= checked.at)
     const loggedBefore = before.reduce((sum, e) => sum + budiMl(e), 0)
     // More left than the usual quota means this driver has a bigger one. What was
     // logged says nothing about it: a fill may have been on another MyKad.

@@ -16,6 +16,7 @@ import {
   quoteForLitres,
   quoteForReceipt,
   type Vehicle,
+  wholeDriver,
 } from '@kete/shared'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -97,6 +98,7 @@ function FuelForm({
   const form = useLogForm({ vehicle, existing, draft, poi: 'fuel', kinds: ['fuel'] })
   const entries = useEntries(vehicle.id)
   const everyEntry = useTable('entry')
+  const everybody = useTable('person')
   const motorcycle = vehicle.kind === 'motorcycle'
   const lastFill = entries.find(
     (e): e is EntryOf<'fuel'> => e.kind === 'fuel' && e.id !== existing?.id,
@@ -135,8 +137,9 @@ function FuelForm({
   const quota = useMemo(() => {
     if (!form.person?.budi) return null
     const others = Object.values(everyEntry).filter((e) => e.id !== existing?.id)
-    return quotaState(form.person, others, reference.budi95.quota, form.at)
-  }, [form.person, everyEntry, existing?.id, reference, form.at])
+    const driver = wholeDriver(form.person, Object.values(everybody))
+    return quotaState(driver, others, reference.budi95.quota, form.at)
+  }, [form.person, everybody, everyEntry, existing?.id, reference, form.at])
   const subsidised = week ? budiPrice(week, grade, dateOf(form.at)) !== null : false
   const left = quota && subsidised ? quota.leftMl : 0
 

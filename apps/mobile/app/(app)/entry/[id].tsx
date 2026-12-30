@@ -84,6 +84,7 @@ function Printed({
   vehicle,
   label,
   value,
+  about,
   unit,
   over,
   children,
@@ -93,6 +94,8 @@ function Printed({
   vehicle: Vehicle
   label: string
   value: string
+  /** Worked out from a figure nobody measured. */
+  about?: boolean
   unit: string
   over: string | null
   children: ReactNode
@@ -140,7 +143,13 @@ function Printed({
       hero={
         <View className="px-[22px] pt-4 pb-9">
           <Text variant="label">{label}</Text>
-          <Num variant="hero" value={value} unit={over ? undefined : unit} />
+          <Num
+            variant="hero"
+            before={about ? '~' : undefined}
+            value={value}
+            unit={over ? undefined : unit}
+            accessibilityLabel={about ? `${t('about')} ${value} ${unit}` : undefined}
+          />
           {over ? (
             <Text variant="heading" tone="ink">
               {unit}
@@ -229,7 +238,7 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       {senKm !== null ? (
         <PaperLine
           title={t('receipt.fuelCost')}
-          value={t('receipt.senKm', { sen: formatSen(senKm) })}
+          value={t('receipt.senKm', { sen: `${good ? '' : '~'}${formatSen(senKm)}` })}
         />
       ) : null}
       {kept > 0 ? <PaperLine title={t('receipt.subsidy')} value={formatRm(kept)} /> : null}
@@ -261,6 +270,7 @@ function ChargeReceipt({ entry, vehicle }: { entry: EntryOf<'charge'>; vehicle: 
       vehicle={vehicle}
       label={t('receipt.charged', { place: t(`places.${detail.place}`) })}
       value={formatSen(senKm)}
+      about={summary.kmPerKwh.from !== 'measured'}
       unit={t('perKm')}
       over={null}
     >

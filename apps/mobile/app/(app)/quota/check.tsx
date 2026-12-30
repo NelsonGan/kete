@@ -4,6 +4,7 @@ import {
   QUOTA_TOLERANCE_ML,
   quotaState,
   validateRow,
+  wholeDriver,
 } from '@kete/shared'
 import * as Linking from 'expo-linking'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -51,13 +52,14 @@ function Check({ person, others }: { person: Person; others: Person[] }) {
   const { write } = useActions()
   const { reference } = useReference()
   const entries = Object.values(useTable('entry'))
+  const driver = wholeDriver(person, Object.values(useTable('person')))
   const [text, setText] = useState('')
   const [checked, setChecked] = useState<number | null>(null)
 
   const now = Date.now()
   const at = (balance: number | null) =>
     quotaState(
-      { ...person, balance_ml: balance, balance_at: balance === null ? null : now },
+      { ...driver, balance_ml: balance, balance_at: balance === null ? null : now },
       entries,
       reference.budi95.quota,
       now,

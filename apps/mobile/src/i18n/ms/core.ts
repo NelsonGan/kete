@@ -185,6 +185,7 @@ export const core: Core = {
     plate: 'Nombor plat',
     platePlaceholder: 'VJY 4827',
     plateMissing: 'Taip nombor plat anda',
+    plateTwice: '{{plate}} sudah ada dalam garaj anda',
     which: 'Yang mana satu?',
     pick: 'Pilih model',
     notListed: 'Tiada dalam senarai',

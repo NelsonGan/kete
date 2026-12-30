@@ -1,6 +1,5 @@
 import type { Face as FaceName } from '@kete/shared'
 import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
@@ -12,6 +11,7 @@ import { cn } from './cn'
 import { FacePanel } from './face'
 import type { IconName } from './Icon'
 import { Text } from './Text'
+import { useStatusBar } from './useStatusBar'
 
 /** Wide enough for a phone and no wider, so an iPad shows a phone's layout centred. */
 export const MAX_WIDTH = 560
@@ -120,6 +120,7 @@ export function Screen({
   const { scheme, face: paletteOf } = useTheme()
   const palette = face ? paletteOf(face) : null
   const dark = palette ? !palette.bright : scheme === 'dark'
+  useStatusBar(dark)
   const bottom = tabs ? 118 + insets.bottom : footer ? 20 : 28 + insets.bottom
 
   const top = (
@@ -146,7 +147,6 @@ export function Screen({
   const Scroller = keyboard ? KeyboardAwareScrollView : ScrollView
   return (
     <View className="flex-1 bg-canvas">
-      <StatusBar style={dark ? 'light' : 'dark'} />
       {face ? null : top}
       <Scroller
         className="flex-1"

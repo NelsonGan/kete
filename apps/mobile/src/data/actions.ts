@@ -8,6 +8,7 @@ import {
   newId,
   type Person,
   type Reminder,
+  sameDriver,
   settleExpiry,
   type Vehicle,
 } from '@kete/shared'
@@ -122,7 +123,22 @@ export function useActions() {
     [write, tables, toast, t],
   )
 
-  return { write, addVehicle, saveVehicle, saveEntry, removeEntry }
+  /** What is true of a driver wherever they drive goes on their row in every garage. */
+  const saveDriver = useCallback(
+    (driver: Person) => {
+      const { name, budi, quota_ml } = driver
+      const others = Object.values(tables().person).filter(
+        (p) => p.id !== driver.id && sameDriver(p, driver),
+      )
+      write(
+        { table: 'person', put: driver },
+        ...others.map((p) => ({ table: 'person' as const, put: { ...p, name, budi, quota_ml } })),
+      )
+    },
+    [write, tables],
+  )
+
+  return { write, saveDriver, addVehicle, saveVehicle, saveEntry, removeEntry }
 }
 
 /** A blank entry for now, with nothing in it but whose it is. */
