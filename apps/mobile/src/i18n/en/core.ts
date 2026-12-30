@@ -258,10 +258,9 @@ export const core = {
     quotaDiesel: 'BUDI diesel left',
     battery: 'Battery',
     tank: 'In the tank',
-    // Half the width of the screen, so shorter than the title of the screen it opens.
-    fuelUse: 'Fuel use',
-    energyUse: 'Energy use',
     alerts: 'What is due',
+    economy: 'Your {{name}} is doing <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',
+    economyGuess: 'Your {{name}} should do about <i>gauge-fill</i> <b>{{value}} {{unit}}</b>.',
     range: 'Good for <i>road-horizon-fill</i> <b>{{km}} km</b>.',
     monthCost: '{{month}} has cost you <b>{{sen}} sen a km</b>.',
     firstFill:

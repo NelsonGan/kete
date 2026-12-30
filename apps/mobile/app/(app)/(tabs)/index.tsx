@@ -30,6 +30,7 @@ import { GarageLoading } from '@/features/NoVehicle'
 import { ParkedCard } from '@/features/park/ParkedCard'
 import { useTracks } from '@/features/tracks/choices'
 import { arrange } from '@/features/vehicle/arrange'
+import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
 import { useOnline } from '@/lib/online'
 import {
@@ -237,11 +238,9 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
       }
       hero={<DialPanel vehicle={vehicle} />}
     >
-      {sentence ? (
-        <View className="px-1 pt-1 pb-2">
-          <Say>{sentence}</Say>
-        </View>
-      ) : null}
+      <View className="px-1 pt-1 pb-2">
+        <Say>{sentence}</Say>
+      </View>
       <Unsent />
       {!online && waiting > 0 ? (
         <Notice icon="cloud-slash-fill" title={t('waiting', { count: waiting })} />
@@ -284,9 +283,10 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
   )
 }
 
-/** What to do first, or how far an EV can go. Fuel use is already beside the dial. */
+/** How it is doing. What comes next is the card right below. */
 function useSentence(vehicle: Vehicle): string {
   const { t } = useTranslation()
+  const words = useWords()
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   return useMemo(() => {
@@ -305,7 +305,15 @@ function useSentence(vehicle: Vehicle): string {
           }),
         )
       }
+    } else {
+      parts.push(
+        t(summary.kmPerL.from === 'measured' ? 'dash.economy' : 'dash.economyGuess', {
+          name: words.vehicle(vehicle),
+          value: summary.kmPerL.value.toFixed(1),
+          unit: 'km/L',
+        }),
+      )
     }
     return parts.join(' ')
-  }, [vehicle, entries, summary, t])
+  }, [vehicle, entries, summary, t, words])
 }
