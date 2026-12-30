@@ -1,6 +1,6 @@
 import { type CostGroup, groupOf, yearRange } from './costs.ts'
-import { averageKmPerKwh, isCharge } from './energy.ts'
-import { averageKmPerL, goodTanks, type Tank } from './fuel.ts'
+import { averageKmPerKwh, isCharge, legsOf } from './energy.ts'
+import { averageKmPerL, basisOf, estimatesOf, goodTanks, type Tank, tanksOf } from './fuel.ts'
 import type { Entry, Vehicle } from './schema.ts'
 import type { VehicleSummary } from './summary.ts'
 import { monthOf, shiftMonth } from './time.ts'
@@ -35,6 +35,8 @@ export interface FillFigure {
   value: number
   by: number
   mark: UseMark
+  /** From the gauge, not from two full tanks. Never better or worse, and never the best. */
+  estimated: boolean
   /** The best of the year, picked out in the line of recent fills. */
   best: boolean
 }
@@ -42,6 +44,8 @@ export interface FillFigure {
 export interface FillUse {
   unit: 'km/L' | 'km/kWh'
   average: number | null
+  /** Whether the average itself rests on estimates, for want of two full tanks. */
+  estimated: boolean
   senPerKm: number | null
   /** Oldest first, without the ones left out of the average. */
   figures: FillFigure[]
@@ -54,18 +58,33 @@ export interface FillUse {
 export function fillUse(
   vehicle: Pick<Vehicle, 'power'>,
   entries: readonly Entry[],
-  { tanks, legs }: Pick<VehicleSummary, 'tanks' | 'legs'>,
+  { tanks, estimates, legs }: Pick<VehicleSummary, 'tanks' | 'estimates' | 'legs'>,
   year: number,
 ): FillUse {
   const ev = vehicle.power === 'ev'
-  const good = goodTanks(tanks)
-  const average = ev ? averageKmPerKwh(legs) : averageKmPerL(good)
+  const basis = basisOf(tanks, estimates)
+  const average = ev ? averageKmPerKwh(legs) : averageKmPerL(basis.tanks)
+  const figure = (estimated: boolean) => (t: Tank) => ({
+    entryId: t.entryId,
+    at: t.at,
+    km: t.km,
+    value: t.kmPerL,
+    estimated,
+  })
   const found = ev
-    ? legs.map((l) => ({ entryId: l.entryId, at: l.at, km: l.km, value: l.kmPerKwh }))
-    : good.map((t) => ({ entryId: t.entryId, at: t.at, km: t.km, value: t.kmPerL }))
+    ? legs.map((l) => ({
+        entryId: l.entryId,
+        at: l.at,
+        km: l.km,
+        value: l.kmPerKwh,
+        estimated: false,
+      }))
+    : [...goodTanks(tanks).map(figure(false)), ...goodTanks(estimates).map(figure(true))].sort(
+        (a, b) => a.at - b.at,
+      )
 
   const [from, to] = yearRange(year)
-  const inYear = found.filter((f) => f.at >= from && f.at < to)
+  const inYear = found.filter((f) => !f.estimated && f.at >= from && f.at < to)
   // A record means nothing until there is something to have beaten.
   const best =
     inYear.length >= 3 ? inYear.reduce((a, b) => (b.value > a.value ? b : a)).entryId : null
@@ -73,16 +92,38 @@ export function fillUse(
   return {
     unit: ev ? 'km/kWh' : 'km/L',
     average,
-    senPerKm: ev ? electricSenPerKm(entries, average) : tankSenPerKm(good, entries),
+    estimated: !ev && average !== null && basis.estimated,
+    senPerKm: ev ? electricSenPerKm(entries, average) : tankSenPerKm(basis.tanks, entries),
     figures: found.map((f) => {
-      const against = againstAverage(f.value, average)
+      // A glance at a gauge cannot tell a good tank from a bad one.
+      const against = f.estimated
+        ? { by: 0, mark: 'usual' as const }
+        : againstAverage(f.value, average)
       // The best of a bad year is still nothing to point out.
       return { ...f, ...against, best: f.entryId === best && against.mark !== 'worse' }
     }),
   }
 }
 
-/** Petrol over full tanks, and in a plug-in hybrid what was paid to charge on the way. */
+/** Only the figures, from one vehicle's entries in any order, for an export. */
+export function figuresOf(
+  vehicle: Vehicle,
+  entries: readonly Entry[],
+): Pick<FillFigure, 'entryId' | 'value' | 'estimated'>[] {
+  if (vehicle.power === 'ev')
+    return legsOf(entries, vehicle.battery_wh).map((l) => ({
+      entryId: l.entryId,
+      value: l.kmPerKwh,
+      estimated: false,
+    }))
+  const options = { kind: vehicle.kind, tankMl: vehicle.tank_ml }
+  const tanks = tanksOf(entries, options)
+  const from = (list: readonly Tank[], estimated: boolean) =>
+    goodTanks(list).map((t) => ({ entryId: t.entryId, value: t.kmPerL, estimated }))
+  return [...from(tanks, false), ...from(estimatesOf(entries, options, tanks).estimates, true)]
+}
+
+/** Petrol over the tanks, and in a plug-in hybrid what was paid to charge on the way. */
 function tankSenPerKm(good: readonly Tank[], entries: readonly Entry[]): number | null {
   const km = good.reduce((sum, t) => sum + t.km, 0)
   if (km === 0) return null

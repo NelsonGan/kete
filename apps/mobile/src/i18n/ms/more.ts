@@ -43,6 +43,8 @@ export const more: Words<typeof English> = {
 
   receipt: {
     thisTank: 'Tangki ini',
+    estimated: 'Anggaran',
+    estimatedDetail: 'Dikira daripada paras tangki yang anda nyatakan.',
     over: 'untuk {{km}} km',
     saved: 'Disimpan',
     budiLine: '{{grade}} BUDI',
@@ -53,7 +55,8 @@ export const more: Words<typeof English> = {
     senKm: '{{sen}} sen sekilometer',
     subsidy: 'Jimat dengan subsidi',
     quotaLeft: 'Baki BUDI',
-    needFull: 'Isi penuh dan masukkan odometer dua kali berturut-turut untuk lihat km/L di sini.',
+    needFull:
+      'Isi penuh dan masukkan odometer dua kali berturut-turut, atau nyatakan paras tangki setiap kali, untuk lihat km/L di sini.',
     needOdo: 'Tambah odometer kali depan untuk lihat km/L di sini.',
     missing:
       'Nampaknya ada log isi minyak yang tertinggal sebelum ini, jadi yang ini tidak dikira dalam purata.',
@@ -80,6 +83,7 @@ export const more: Words<typeof English> = {
     year: '{{amount}} dalam 12 bulan',
     yearTitle: '12 bulan lepas',
     notFull: 'Tidak diisi penuh',
+    tooShort: 'Jarak terlalu pendek',
     noOdometer: 'Tiada odometer',
     checkOdometer: 'Semak odometer',
     missing: 'Ada log isi minyak yang tertinggal sebelum ini',
@@ -101,6 +105,9 @@ export const more: Words<typeof English> = {
     note: 'Nota',
     workKm: 'Km kerja',
     workClaim: 'Tuntutan kerja RM',
+    kmPerL: 'km/L',
+    kmPerKwh: 'km/kWh',
+    estimated: 'Anggaran',
     yes: 'ya',
   },
 
@@ -258,7 +265,8 @@ export const more: Words<typeof English> = {
     best: 'Bulan terbaik anda tahun ini.',
     worst: 'Penggunaan tertinggi tahun ini.',
     usual: 'Lebih kurang seperti biasa.',
-    needMore: 'Log dua tangki penuh dengan odometer untuk lihat angka sebenar anda di sini.',
+    needMore:
+      'Log dua kali isi dengan odometer, sama ada penuh atau dengan paras tangki, untuk lihat km/L anda di sini.',
     needMoreEv: 'Log dua kali cas dengan odometer untuk lihat angka sebenar anda di sini.',
     everyTank: 'Setiap tangki',
     brochure: 'Pengeluar {{value}}',

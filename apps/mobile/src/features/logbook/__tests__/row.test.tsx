@@ -37,6 +37,7 @@ const figure: FillFigure = {
   value: 14.2,
   by: 1.2,
   mark: 'better',
+  estimated: false,
   best: false,
 }
 
@@ -80,6 +81,16 @@ test('a worse fill is written with a minus sign', async () => {
   const { all, said } = await row({ fills: true, figure: { ...figure, by: -0.9, mark: 'worse' } })
   expect(all('UseTag')).toMatchObject([{ title: '−0.9', mark: 'worse' }])
   expect(said).toContain('logbook.below 0.9')
+})
+
+test('an estimate is written and said as one, with no colour', async () => {
+  const rough: FillFigure = { ...figure, by: 0, mark: 'usual', estimated: true }
+  const among = await row({ figure: rough })
+  expect(among.all('UseTag')).toMatchObject([{ title: '~14.2 km/L', mark: 'usual' }])
+  const { all, said } = await row({ fills: true, figure: rough })
+  expect(all('Text').map((p) => p.children)).toContain('~14.2')
+  expect(all('UseTag')).toHaveLength(0)
+  expect(said).toContain('about 14.2 km/L')
 })
 
 test('a fill with no figure says why', async () => {

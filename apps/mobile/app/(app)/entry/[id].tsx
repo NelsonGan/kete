@@ -194,7 +194,11 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
   const quota = useQuota(person)
   const { detail } = entry
   const tank = summary.tanks.find((x) => x.entryId === entry.id)
-  const good = tank && !tank.suspect ? tank : null
+  const measured = tank && !tank.suspect ? tank : null
+  const estimate = summary.estimates.find((x) => x.entryId === entry.id)
+  const good = measured ?? (estimate && !estimate.suspect ? estimate : null)
+  const suspect = (tank ?? estimate)?.suspect
+  const about = good !== null && measured === null
   const market = detail.market_sen ? marketCost(detail.litres_ml, detail.market_sen) : null
   const kept = market !== null && detail.budi_ml > 0 ? market - entry.amount_sen : 0
   const grade = t(`grades.${detail.grade}`)
@@ -205,17 +209,22 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       : null
   const read = entry.odo_km !== null && entry.odo_source !== 'guess'
   const hint = good
-    ? null
-    : tank?.suspect === 'missed_fill'
-      ? t('receipt.missing')
-      : read
-        ? t('receipt.needFull')
-        : t('receipt.needOdo')
+    ? about
+      ? t('receipt.estimatedDetail')
+      : null
+    : suspect
+      ? t(suspect === 'missed_fill' ? 'receipt.missing' : 'logbook.checkOdometer')
+      : summary.short.includes(entry.id)
+        ? t('logbook.tooShort')
+        : read
+          ? t('receipt.needFull')
+          : t('receipt.needOdo')
   return (
     <Printed
       entry={entry}
       vehicle={vehicle}
-      label={good ? t('receipt.thisTank') : grade}
+      label={good ? t(about ? 'receipt.estimated' : 'receipt.thisTank') : grade}
+      about={about}
       value={good ? good.kmPerL.toFixed(1) : formatLitres(detail.litres_ml)}
       unit={good ? 'km/L' : 'L'}
       over={good ? t('receipt.over', { km: formatKm(good.km) }) : null}
@@ -238,7 +247,7 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       {senKm !== null ? (
         <PaperLine
           title={t('receipt.fuelCost')}
-          value={t('receipt.senKm', { sen: `${good ? '' : '~'}${formatSen(senKm)}` })}
+          value={t('receipt.senKm', { sen: `${measured ? '' : '~'}${formatSen(senKm)}` })}
         />
       ) : null}
       {kept > 0 ? <PaperLine title={t('receipt.subsidy')} value={formatRm(kept)} /> : null}

@@ -185,6 +185,8 @@ interface FuelDetail {
   full: boolean
   /** A fill before this one was never logged, so the distance is not this fuel's. */
   missed_before?: boolean
+  /** Read off the gauge after a fill that was not to the top, in percent. */
+  level_after?: number | null
 }
 
 interface ChargeDetail {
@@ -440,6 +442,7 @@ function entryDetail(value: unknown, row: Record<string, unknown>): unknown {
       optional('market_sen', (v) => isNum(v, 0, 10_000))
       need(typeof d.full === 'boolean', 'full')
       optional('missed_before', (v) => typeof v === 'boolean')
+      optional('level_after', (v) => isInt(v, 0, 100))
       break
     case 'charge':
       need(isInt(d.energy_wh, 0, MAX_ENERGY_WH), 'energy_wh')

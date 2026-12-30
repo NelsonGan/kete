@@ -25,6 +25,7 @@ jest.mock('../parts', () => ({
 }))
 jest.mock('../useFinish', () => ({ useFinish: () => jest.fn() }))
 const mockTarget = jest.fn()
+const mockBuild = jest.fn()
 jest.mock('../useLogForm', () => ({
   useLogTarget: () => mockTarget(),
   useLogForm: () => {
@@ -43,7 +44,7 @@ jest.mock('../useLogForm', () => ({
       setPerson,
       odo: { source: null },
       summary: { kmPerL: { value: 12 } },
-      build: jest.fn(),
+      build: mockBuild,
       refused: () => null,
     }
   },
@@ -52,20 +53,29 @@ jest.mock('@/ui', () => ({
   ...jest.requireActual('@/ui/typing'),
   gradeLook: () => ({}),
   ...Object.fromEntries(
-    'Button Card Chip Grade Icon Keypad Notice Press PumpPanel PumpRow Row Rows Ruler Screen Text Toggle'
+    'Button Card Chip Grade Icon Keypad Notice Press PumpPanel PumpRow Row Rows Ruler Screen TankGauge Text Toggle'
       .split(' ')
       .map((name) => [name, name]),
   ),
 }))
 
-async function pump(existing?: { amount_sen: number; litres_ml: number }, kind = 'car') {
+async function pump(
+  existing?: { amount_sen: number; litres_ml: number; full?: boolean; level_after?: number },
+  kind = 'car',
+  tank_ml: number | null = 36000,
+) {
   mockTarget.mockReturnValue({
-    vehicle: { id: 'v', kind, grade: '95', tank_ml: 36000 },
+    vehicle: { id: 'v', kind, grade: '95', tank_ml },
     existing: existing && {
       id: 'fill',
       kind: 'fuel',
       amount_sen: existing.amount_sen,
-      detail: { grade: '95', litres_ml: existing.litres_ml },
+      detail: {
+        grade: '95',
+        litres_ml: existing.litres_ml,
+        full: existing.full,
+        level_after: existing.level_after,
+      },
     },
     draft: {},
   })
@@ -147,4 +157,43 @@ test('accepting the RM50 correction clears the extra tankfuls', async () => {
   expect(row('PumpRow', 1).value).toBe('25.13')
   expect(row('PumpRow', 2).value).toBe('1.99')
   expect(root.container.queryAll((n) => n.props.title === 'log.tanks')).toHaveLength(0)
+})
+
+const saved = () => mockBuild.mock.lastCall?.[1] as { full: boolean; level_after?: number }
+
+test('how full the tank is is asked only when it was not filled up, and can be left out', async () => {
+  const { row, root } = await pump(receipt)
+  const toggle = (on: boolean) =>
+    act(async () =>
+      (row('Row').end as ReactElement<{ onChange: (on: boolean) => void }>).props.onChange(on),
+    )
+  const gauges = () => root.container.queryAll((n) => n.type === 'TankGauge')
+  expect(gauges()).toHaveLength(0)
+  await toggle(false)
+  expect(gauges()).toHaveLength(1)
+  expect(row('TankGauge').value).toBeNull()
+  expect(saved()).not.toHaveProperty('level_after')
+  await act(async () => (row('TankGauge').onChange as (n: number) => void)(7))
+  expect(saved()).toMatchObject({ full: false, level_after: 88 })
+  await toggle(true)
+  expect(saved()).not.toHaveProperty('level_after')
+})
+
+test('the tank cannot hold less than was just pumped', async () => {
+  // 25.13 L of 36 is past five eighths.
+  const { row } = await pump({ ...receipt, full: false, level_after: 25 })
+  expect(row('TankGauge')).toMatchObject({ value: 6, least: 6 })
+  expect(saved().level_after).toBe(75)
+})
+
+test('a tank of unknown size is not asked about', async () => {
+  const { root } = await pump({ ...receipt, full: false }, 'car', null)
+  expect(root.container.queryAll((n) => n.type === 'TankGauge')).toHaveLength(0)
+})
+
+test('a level from elsewhere stays on the gauge, which has no empty or full', async () => {
+  const small = { amount_sen: 200, litres_ml: 1000, full: false }
+  expect((await pump({ ...small, level_after: 0 })).row('TankGauge').value).toBe(1)
+  expect((await pump({ ...small, level_after: 100 })).row('TankGauge').value).toBe(7)
+  expect((await pump({ ...small, litres_ml: 0 })).row('TankGauge').least).toBe(1)
 })

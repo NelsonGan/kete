@@ -1,7 +1,15 @@
 import { type CareStatus, careList } from './care.ts'
 import { type CostSummary, costsBetween, monthRange } from './costs.ts'
 import { averageKmPerKwh, type BatteryLevel, batteryLevel, type Leg, legsOf } from './energy.ts'
-import { recentKmPerL, type Tank, type TankLevel, tankLevel, tanksOf } from './fuel.ts'
+import {
+  basisOf,
+  estimatesOf,
+  recentKmPerL,
+  type Tank,
+  type TankLevel,
+  tankLevel,
+  tanksOf,
+} from './fuel.ts'
 import {
   dailyKm,
   distanceBetween,
@@ -18,10 +26,11 @@ import { dateOf, type MonthString, monthOf } from './time.ts'
 interface Economy {
   value: number
   /**
-   * `measured` from this vehicle's own tanks. `claimed` from the maker, less what
+   * `measured` from this vehicle's own tanks. `estimated` from how full its driver
+   * said the tank was. `claimed` from the maker, less what
    * traffic takes off. `typical` when nothing is known at all.
    */
-  from: 'measured' | 'claimed' | 'typical'
+  from: 'measured' | 'estimated' | 'claimed' | 'typical'
 }
 
 /** Makers' figures come from a rolling road. About four fifths of it is real. */
@@ -40,7 +49,12 @@ export interface VehicleSummary {
   readings: Reading[]
   daily: { km: number; known: boolean }
   odo: OdometerEstimate
+  /** Full to full, which is measured. */
   tanks: Tank[]
+  /** Fills with no measured figure, from how full the driver said the tank was. */
+  estimates: Tank[]
+  /** Fills with a level said, too soon after the last one for an estimate. */
+  short: string[]
   kmPerL: Economy
   legs: Leg[]
   kmPerKwh: Economy
@@ -99,10 +113,13 @@ export function summariseAhead(
   const readings = trustedReadings(vehicle, past)
   const at = entryOdometer(vehicle, readings)
 
-  const tanks = tanksOf(past, { kind: vehicle.kind, tankMl: vehicle.tank_ml })
-  const measured = recentKmPerL(tanks)
-  const kmPerL: Economy = measured
-    ? { value: measured, from: 'measured' }
+  const options = { kind: vehicle.kind, tankMl: vehicle.tank_ml }
+  const tanks = tanksOf(past, options)
+  const { estimates, short } = estimatesOf(past, options, tanks)
+  const basis = basisOf(tanks, estimates)
+  const own = recentKmPerL(basis.tanks)
+  const kmPerL: Economy = own
+    ? { value: own, from: basis.estimated ? 'estimated' : 'measured' }
     : claimed?.kmPerL
       ? { value: claimed.kmPerL * REAL_WORLD, from: 'claimed' }
       : { value: TYPICAL[vehicle.kind], from: 'typical' }
@@ -124,6 +141,8 @@ export function summariseAhead(
       daily,
       odo,
       tanks,
+      estimates,
+      short,
       kmPerL,
       legs,
       kmPerKwh,

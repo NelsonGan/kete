@@ -15,6 +15,7 @@ import {
   marketPrice,
   nextPriceDate,
   shareTicks,
+  type Tank,
   type Vehicle,
   type VehicleSummary,
 } from '@kete/shared'
@@ -110,7 +111,9 @@ export function LastFillCard({
   const router = useRouter()
   const ev = vehicle.power === 'ev'
   const last = ev ? entries.find(isCharge) : entries.find(isFill)
-  const tank = last && !ev ? summary.tanks.find((x) => x.entryId === last.id && !x.suspect) : null
+  const fits = (x: Tank) => x.entryId === last?.id && !x.suspect
+  const measured = ev ? undefined : summary.tanks.find(fits)
+  const tank = measured ?? (ev ? undefined : summary.estimates.find(fits))
   const litres = last?.kind === 'fuel' ? last.detail.litres_ml / 1000 : null
   const kwh = last?.kind === 'charge' ? last.detail.energy_wh / 1000 : null
   return (
@@ -133,6 +136,7 @@ export function LastFillCard({
       <View>
         <Num
           variant="title"
+          before={tank && !measured ? '~' : undefined}
           value={
             tank
               ? tank.kmPerL.toFixed(1)

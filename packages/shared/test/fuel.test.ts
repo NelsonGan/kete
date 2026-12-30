@@ -7,6 +7,7 @@ import {
   checkOdometer,
   dailyKm,
   distanceBetween,
+  estimatesOf,
   goodTanks,
   monthlyUse,
   odometerAt,
@@ -209,4 +210,95 @@ test('a motorcycle tank runs down with distance and up with fuel', () => {
   near((level?.leftMl ?? 0) / 1000, 4.5 - 150 / 42 + 1, 0.01)
   near(level?.rangeKm, (4.5 - 150 / 42 + 1) * 42, 0.5)
   assert.equal(level?.known, true)
+})
+
+const estimate = (entries: Parameters<typeof tanksOf>[0]) =>
+  estimatesOf(entries, car, tanksOf(entries, car)).estimates
+const part = (date: string, km: number | null, litres: number, level?: number) =>
+  fill(date, km, litres, { full: false, level })
+
+test('what the gauge fell by is burnt as well as what went in', () => {
+  // 25 L in, and from three quarters of 36 L down to a half: 34 L over 442 km.
+  const [got] = estimate([part('2026-12-01', 50_000, 25, 75), part('2026-12-08', 50_442, 25, 50)])
+  near(got?.kmPerL, 13)
+  assert.equal(got?.litresMl, 34_000)
+  // 25 L at RM1.99 is RM49.75, and 34 L of it is RM67.66.
+  assert.equal(got?.amountSen, 6_766)
+})
+
+test('a fill with no level said, or no reading, adds up to the next', () => {
+  const got = estimate([
+    part('2026-12-01', 50_000, 25, 50),
+    part('2026-12-04', 50_100, 10),
+    part('2026-12-06', null, 10, 50),
+    part('2026-12-09', 50_390, 10, 50),
+  ])
+  assert.equal(got.length, 1)
+  near(got[0]?.kmPerL, 13)
+  assert.equal(got[0]?.fills.length, 3)
+})
+
+test('a short stretch waits, because the gauge is not that good', () => {
+  const short = [part('2026-12-01', 50_000, 25, 50), part('2026-12-03', 50_130, 10, 50)]
+  assert.deepEqual(estimatesOf(short, car, []), { estimates: [], short: [short[1]?.id] })
+  const got = estimate([...short, part('2026-12-06', 50_260, 10, 50)])
+  assert.equal(got.length, 1)
+  assert.equal(got[0]?.km, 260)
+})
+
+test('a part fill between two full tanks leaves the measured figure alone', () => {
+  const fills = [
+    fill('2026-12-01', 50_000, 30),
+    part('2026-12-08', 50_260, 20, 100 - 10),
+    fill('2026-12-15', 50_520, 20),
+  ]
+  const tanks = tanksOf(fills, car)
+  assert.deepEqual(
+    tanks.map((t) => [t.entryId, t.km, t.litresMl]),
+    [[fills[2]?.id, 520, 40_000]],
+  )
+  assert.deepEqual(
+    estimate(fills).map((t) => t.entryId),
+    [fills[1]?.id],
+  )
+})
+
+test('filling up after a part fill is an estimate until there is a full tank before it', () => {
+  const fills = [part('2026-12-01', 50_000, 25, 50), fill('2026-12-08', 50_260, 38)]
+  assert.equal(tanksOf(fills, car).length, 0)
+  // 38 L in, 18 of them to bring it up from a half.
+  near(estimate(fills)[0]?.kmPerL, 13)
+})
+
+test('no tank size and a missed fill give no estimate', () => {
+  const fills = [part('2026-12-01', 50_000, 25, 50), part('2026-12-08', 50_260, 20, 50)]
+  assert.equal(estimatesOf(fills, { kind: 'car', tankMl: null }, []).estimates.length, 0)
+  const missed = fill('2026-12-08', 50_260, 20, { full: false, level: 50, missed: true })
+  // Neither is too short: there is nothing before them to measure from.
+  assert.deepEqual(estimatesOf([fills[0] as typeof missed, missed], car, []), {
+    estimates: [],
+    short: [],
+  })
+})
+
+test('an estimate far from the usual is not believed', () => {
+  const got = estimate([
+    fill('2026-11-01', 50_000, 30),
+    fill('2026-11-10', 50_390, 30),
+    fill('2026-11-20', 50_780, 30),
+    fill('2026-12-01', 51_170, 30),
+    part('2026-12-08', 51_800, 20, 90),
+  ])
+  assert.equal(got[0]?.suspect, 'missed_fill')
+})
+
+test('the tank is as full as the driver last said', () => {
+  const level = (fills: ReturnType<typeof part>[]) =>
+    tankLevel(fills, 36_000, 50_130, 13, (e) => e.odo_km ?? 0)
+  assert.deepEqual(level([part('2026-12-01', 50_000, 20, 75)]), {
+    leftMl: 17_000,
+    rangeKm: 221,
+    known: true,
+  })
+  assert.equal(level([part('2026-12-01', 50_000, 20)])?.known, false)
 })

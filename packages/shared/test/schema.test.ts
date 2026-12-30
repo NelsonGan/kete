@@ -107,3 +107,11 @@ test('nonsense from the model is an unclear photo, not a crash', () => {
   }
   assert.equal(normaliseScan({ kind: 'odometer', odometer_km: 99_999_999 }).odometer_km, null)
 })
+
+test('how full a tank was left is a percentage, and need not be there', () => {
+  const { detail, ...rest } = fill('2026-12-01', 50_000, 20, { full: false })
+  const check = (level_after?: unknown) =>
+    validateRow('entry', { ...rest, detail: { ...detail, level_after } })
+  for (const level of [undefined, null, 0, 38, 100]) assert.equal(check(level).ok, true)
+  for (const level of [-1, 101, 37.5, '50']) assert.equal(check(level).ok, false)
+})

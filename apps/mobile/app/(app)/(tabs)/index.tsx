@@ -47,6 +47,14 @@ import {
   VehicleArt,
 } from '@/ui'
 
+/** How sure the line about fuel use is, by where the figure came from. */
+const ECONOMY = {
+  measured: 'dash.economy',
+  estimated: 'dash.economyEstimate',
+  claimed: 'dash.economyGuess',
+  typical: 'dash.economyGuess',
+} as const
+
 export default function Dash() {
   const [vehicle, choose] = useCurrentVehicle()
 
@@ -307,7 +315,7 @@ function useSentence(vehicle: Vehicle): string {
       }
     } else {
       parts.push(
-        t(summary.kmPerL.from === 'measured' ? 'dash.economy' : 'dash.economyGuess', {
+        t(ECONOMY[summary.kmPerL.from], {
           name: words.vehicle(vehicle),
           value: summary.kmPerL.value.toFixed(1),
           unit: 'km/L',

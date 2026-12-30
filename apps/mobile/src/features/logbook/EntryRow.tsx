@@ -22,6 +22,9 @@ import { signed } from './figures'
 
 const ENTRY_ROW = 88
 
+/** `14.2`, or `~14.2` when it was worked out from the gauge. */
+const written = (figure: FillFigure) => `${figure.estimated ? '~' : ''}${figure.value.toFixed(1)}`
+
 /** What was pumped or charged, `28.03 L` or `43 kWh`. */
 const amountIn = (entry: Entry): string | null =>
   entry.kind === 'fuel'
@@ -61,7 +64,7 @@ export const EntryRow = memo(function EntryRow(props: EntryRowProps) {
   const second = under === title ? null : under
   const said = figure
     ? [
-        `${figure.value.toFixed(1)} ${unit}`,
+        [figure.estimated && t('about'), figure.value.toFixed(1), unit].filter(Boolean).join(' '),
         fills ? `${formatKm(figure.km)} km` : null,
         figure.by === 0
           ? null
@@ -164,7 +167,7 @@ function Plain({
             className="mt-0.5 flex-row flex-wrap items-center gap-x-2 overflow-hidden"
             style={{ height: 24 }}
           >
-            <UseTag mark={figure.mark} title={`${figure.value.toFixed(1)} ${unit}`} />
+            <UseTag mark={figure.mark} title={`${written(figure)} ${unit}`} />
             <View className="justify-center" style={{ height: 24 }}>
               <Text variant="support" tone="ink2" maxFontSizeMultiplier={1.15}>
                 {amountIn(entry)}
@@ -219,7 +222,7 @@ function Fill({ entry, figure, unit, note, warn, title }: EntryRowProps & { titl
         <View className="items-end gap-1">
           {/* Two texts: as one, Android measures it a hair short and breaks it at the slash. */}
           <View className="flex-row items-baseline gap-1">
-            <Text variant="fact">{figure.value.toFixed(1)}</Text>
+            <Text variant="fact">{written(figure)}</Text>
             <Text variant="caption" tone="ink3">
               {unit}
             </Text>
@@ -227,7 +230,12 @@ function Fill({ entry, figure, unit, note, warn, title }: EntryRowProps & { titl
           {figure.by !== 0 ? <UseTag mark={figure.mark} title={signed(figure.by)} /> : null}
         </View>
       ) : note && !warn ? (
-        <Text variant="caption" tone="ink3">
+        <Text
+          variant="caption"
+          tone="ink3"
+          numberOfLines={2}
+          style={{ maxWidth: 112, textAlign: 'right' }}
+        >
           {note}
         </Text>
       ) : null}
