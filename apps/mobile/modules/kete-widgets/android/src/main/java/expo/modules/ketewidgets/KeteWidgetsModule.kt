@@ -29,17 +29,20 @@ class KeteWidgetsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("KeteWidgets")
 
-    Function("setSnapshot") { json: String, files: Map<String, String> ->
+    // Every widget is drawn here, twice, which is too long to hold the app up for.
+    AsyncFunction("setSnapshot") { json: String, files: Map<String, String> ->
       context?.let {
         WidgetStore.keep(it, at(files))
         publish(it, json)
       }
     }
 
-    Function("clearSnapshot") {
+    AsyncFunction("clearSnapshot") {
       context?.let {
         publish(it, null)
         WidgetStore.keep(it, emptyMap())
+        // They have a plate on them too.
+        previews(it).deleteRecursively()
       }
     }
 
@@ -56,7 +59,7 @@ class KeteWidgetsModule : Module() {
       // Named after what is in it, so a changed one is a new picture to the image view.
       val digest = MessageDigest.getInstance("SHA-256").digest(png).take(8)
         .joinToString("") { "%02x".format(it) }
-      val file = File(File(context.cacheDir, "widgets").apply { mkdirs() }, "$digest.png")
+      val file = File(previews(context).apply { mkdirs() }, "$digest.png")
       if (!file.exists()) file.writeBytes(png)
       Uri.fromFile(file).toString()
     }
@@ -72,6 +75,8 @@ class KeteWidgetsModule : Module() {
         .requestPinAppWidget(ComponentName(context, provider), null, null)
     }
   }
+
+  private fun previews(context: Context) = File(context.cacheDir, "widgets")
 
   private fun at(files: Map<String, String>): Map<String, File> =
     files.mapValues { File(checkNotNull(Uri.parse(it.value).path)) }

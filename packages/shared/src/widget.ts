@@ -266,7 +266,7 @@ export function widgetSnapshot(
           facts: [
             { label: total.label, value: total.value },
             due ? { label: due.title, value: due.left } : { label: '', value: words.nothingDue },
-            { label: month.title, value: `RM${month.rm}` },
+            { label: month.title, value: `RM${month.rm}.${month.sen}` },
           ],
         }
       }),
@@ -361,7 +361,13 @@ function odometerOn(
     digits: known ? String(km).padStart(DRUMS, '0') : null,
     value: known ? (month ? `~${monthKm} km` : known) : '–',
     guess: month || !summary.odo.exact,
-    line: !known ? null : month ? known : summary.month.km >= 1 ? words.monthKm(monthKm) : null,
+    line: !known
+      ? null
+      : month
+        ? known
+        : summary.month.km >= 1
+          ? words.monthKm(summary.odo.exact ? monthKm : `~${monthKm}`)
+          : null,
   }
 }
 

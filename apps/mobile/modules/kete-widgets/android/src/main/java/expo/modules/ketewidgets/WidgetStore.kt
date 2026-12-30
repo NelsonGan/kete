@@ -120,7 +120,8 @@ object WidgetStore {
     folder.listFiles()?.filter { it.name !in wanted }?.forEach { it.delete() }
     for ((name, from) in wanted) {
       val to = File(folder, name)
-      if (!to.exists()) from.copyTo(to)
+      // One that is gone costs its vehicle a picture, and not every widget its figures.
+      if (!to.exists()) runCatching { from.copyTo(to) }
     }
   }
 

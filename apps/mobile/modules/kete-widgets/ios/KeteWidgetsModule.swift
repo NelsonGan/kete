@@ -17,7 +17,7 @@ public class KeteWidgetsModule: Module {
   public func definition() -> ModuleDefinition {
     Name("KeteWidgets")
 
-    Function("setSnapshot") { (json: String, files: [String: URL]) in
+    AsyncFunction("setSnapshot") { (json: String, files: [String: URL]) in
       try KeteWidgetStore.keep(files)
       KeteWidgetStore.write(json)
       WidgetCenter.shared.reloadAllTimelines()
@@ -27,9 +27,11 @@ public class KeteWidgetsModule: Module {
       }
     }
 
-    Function("clearSnapshot") {
+    AsyncFunction("clearSnapshot") {
       KeteWidgetStore.write(nil)
       try KeteWidgetStore.keep([:])
+      // They have a plate on them too.
+      try? FileManager.default.removeItem(at: previews)
       WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -43,6 +45,9 @@ public class KeteWidgetsModule: Module {
     AsyncFunction("pin") { (_: String) in false }
   }
 }
+
+private let previews = FileManager.default.temporaryDirectory
+  .appendingPathComponent("widgets", isDirectory: true)
 
 @MainActor
 private func preview(
@@ -63,10 +68,9 @@ private func preview(
   guard let png = renderer.uiImage?.pngData() else { return nil }
   // Named after what is in it, so a changed one is a new picture to the image view.
   let files = FileManager.default
-  let folder = files.temporaryDirectory.appendingPathComponent("widgets", isDirectory: true)
-  try files.createDirectory(at: folder, withIntermediateDirectories: true)
+  try files.createDirectory(at: previews, withIntermediateDirectories: true)
   let digest = SHA256.hash(data: png).prefix(8).map { String(format: "%02x", $0) }.joined()
-  let file = folder.appendingPathComponent("\(options.kind)-\(digest).png")
+  let file = previews.appendingPathComponent("\(options.kind)-\(digest).png")
   if !files.fileExists(atPath: file.path) { try png.write(to: file) }
   return file.absoluteString
 }

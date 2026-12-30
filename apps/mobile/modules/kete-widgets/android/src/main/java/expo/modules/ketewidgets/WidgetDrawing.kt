@@ -11,6 +11,8 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -116,31 +118,41 @@ class WidgetDrawing(
     } else {
       22f
     }
-    canvas.clipPath(Path().apply {
-      addRoundRect(RectF(0f, 0f, across, down), radius, radius, Path.Direction.CW)
-    })
+    canvas.draw(night)
+    // Cut off last and not clipped first, because the edge of a clip is not smoothed.
+    canvas.drawPath(
+      Path().apply {
+        fillType = Path.FillType.EVEN_ODD
+        addRect(-1f, -1f, across + 1f, down + 1f, Path.Direction.CW)
+        addRoundRect(RectF(0f, 0f, across, down), radius, radius, Path.Direction.CW)
+      },
+      fill(Color.BLACK).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) },
+    )
+    return bitmap
+  }
+
+  private fun Canvas.draw(night: Boolean) {
     val skin = page?.skin(night)
     // A page left before a widget existed has nothing for it, and says to open the app.
-    if (page == null || skin == null) return bitmap.also { canvas.open(night) }
-    canvas.drawColor(skin.panel)
+    if (page == null || skin == null) return open(night)
+    drawColor(skin.panel)
     val day = page.day
     val what = day.optJSONObject(kind.key)
     when {
-      page.locked -> canvas.locked(skin)
-      kind == Kind.DIAL -> canvas.dial(day.getJSONObject("dial"), skin)
-      kind == Kind.NEXT -> canvas.next(what, skin)
+      page.locked -> locked(skin)
+      kind == Kind.DIAL -> dial(day.getJSONObject("dial"), skin)
+      kind == Kind.NEXT -> next(what, skin)
       kind == Kind.MONTH ->
-        if (page.receipt) canvas.receipt(day.getJSONObject("month"), skin)
-        else canvas.month(day.getJSONObject("month"), skin)
-      kind == Kind.CAR -> canvas.car(what, skin)
-      kind == Kind.PARKED -> canvas.parked(skin)
-      kind == Kind.LOG -> canvas.log(skin)
-      what == null -> canvas.open(night)
-      kind == Kind.TANK -> canvas.tank(what, skin)
-      kind == Kind.ODOMETER -> canvas.odometer(what, skin)
-      else -> canvas.prices(what, skin)
+        if (page.receipt) receipt(day.getJSONObject("month"), skin)
+        else month(day.getJSONObject("month"), skin)
+      kind == Kind.CAR -> car(what, skin)
+      kind == Kind.PARKED -> parked(skin)
+      kind == Kind.LOG -> log(skin)
+      what == null -> open(night)
+      kind == Kind.TANK -> tank(what, skin)
+      kind == Kind.ODOMETER -> odometer(what, skin)
+      else -> prices(what, skin)
     }
-    return bitmap
   }
 
   // Pieces ------------------------------------------------------------------------------
@@ -824,7 +836,7 @@ class WidgetDrawing(
   private fun Canvas.parked(skin: Skin) {
     val spot = page!!.parked
     val none = page.document.optJSONObject("notParked")
-    val bays = if (beside) min(across * 0.51f, 220f) else min(across * 0.39f, 86f)
+    val bays = if (beside) min(across * 0.51f, 220f) else min(across * 0.37f, 86f)
     val left = across - bays
     bays(left, if (beside) 3 else 1, spot != null)
     val end = left - 8f
@@ -900,7 +912,7 @@ class WidgetDrawing(
     val gap = 8f
     val wide = (across - 28f - gap * 3) / 4
     val top = floor + 11f
-    val tall = min(52f, down - 13f - 20f - top)
+    val tall = min(66f, down - 13f - 20f - top)
     actions.forEachIndexed { i, action ->
       val x = 14f + i * (wide + gap)
       val name = if (action.getString("path") == "log/charge") "charge"

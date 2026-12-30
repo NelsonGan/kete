@@ -267,6 +267,8 @@ test('the odometer has six drums, and none before anybody has said', () => {
   const today = page(0).odometer
   assert.match(today.digits ?? '', /^058\d{3}$/)
   assert.match(today.line ?? '', /^[\d,]+ km this month$/)
+  // A distance counted up to a guess is one too.
+  assert.match(page(3).odometer.line ?? '~', /^~/)
   assert.equal(page(3).odometer.guess, true)
   assert.ok(Number(page(3).odometer.digits) > Number(today.digits))
   const month = snapshot(myvi, december, [], { prefs: { odometer: { show: 'month' } } }).page(0)

@@ -41,7 +41,8 @@ public enum KeteWidgetStore {
     }
     for (name, from) in wanted {
       let to = pictures.appendingPathComponent(name)
-      if !files.fileExists(atPath: to.path) { try files.copyItem(at: from, to: to) }
+      // One that is gone costs its vehicle a picture, and not every widget its figures.
+      if !files.fileExists(atPath: to.path) { try? files.copyItem(at: from, to: to) }
     }
   }
 

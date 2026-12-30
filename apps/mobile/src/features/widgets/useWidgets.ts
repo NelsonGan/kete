@@ -24,7 +24,7 @@ import { useSpot } from '@/features/park/spot'
 import { useWords } from '@/features/words'
 import { monthName, sayClock, shortDate, weekdayShort } from '@/lib/dates'
 import { type VehiclePictures, widgetDocument } from './document'
-import { fileName, useDrawnVehicles, useWidgetPictures } from './pictures'
+import { pictureFile, useDrawnVehicles, useWidgetPictures } from './pictures'
 import { useWidgetPrefs } from './prefs'
 import { publishWidgets } from './publish'
 
@@ -160,11 +160,14 @@ export function useWidgetDocument() {
       const files: Record<string, string> = {}
       const pictures: Record<string, VehiclePictures> = {}
       for (const { id } of vehicles) {
-        const named = Object.entries(drawn[id] ?? {}).map(([view, { uri }]) => {
-          files[fileName(uri)] = uri
-          return [view, fileName(uri)]
-        })
-        pictures[id] = Object.fromEntries(named)
+        const mine: VehiclePictures = {}
+        for (const view of ['side', 'turned', 'top'] as const) {
+          const name = drawn[id]?.[view]?.name
+          if (!name) continue
+          mine[view] = name
+          files[name] = pictureFile(view, name).uri
+        }
+        pictures[id] = mine
       }
       return { document: widgetDocument(snapshot, { prefs, pro, pictures }), files }
     },

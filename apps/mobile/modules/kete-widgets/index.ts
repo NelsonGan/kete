@@ -15,8 +15,8 @@ export interface WidgetPreviewOptions {
  */
 interface KeteWidgetsNativeModule {
   /** `files` are the pictures the document names, by their names, and where they are now. */
-  setSnapshot(json: string, files: Record<string, string>): void
-  clearSnapshot(): void
+  setSnapshot(json: string, files: Record<string, string>): Promise<void>
+  clearSnapshot(): Promise<void>
   /** The widget's own code, drawn to a file. */
   preview(
     json: string,

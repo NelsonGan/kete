@@ -23,15 +23,19 @@
     android:scaleType="fitCenter"
     android:visibility="gone" />
 
-  <!-- The system's own countdown, since a picture cannot count. `Widgets.kt` puts it in place. -->
+  <!--
+    The system's own countdown, since a picture cannot count. `Widgets.kt` puts it in place.
+    In the system's type: a launcher does not load a font for a widget.
+  -->
   <Chronometer
     android:id="@+id/kete_widget_clock"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom|start"
-    android:fontFamily="@font/ketewide_semibold"
+    android:fontFamily="sans-serif"
     android:importantForAccessibility="no"
     android:includeFontPadding="false"
+    android:textStyle="bold"
     android:visibility="gone" />
 
   <!-- Quick log: a tap for each of its four buttons, over the lower 55 parts of the picture. -->

@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system'
+import { Directory, File, Paths } from 'expo-file-system'
 import { GLView } from 'expo-gl'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { load } from './format'
@@ -34,14 +34,17 @@ export async function prepare(meshUri: string, webpUri: string): Promise<Model> 
 
 // Serialise misses across the whole garage, even for different vehicles.
 let queue = Promise.resolve()
+/** The ones with a plate on them, apart from the rest so they can all be let go of at once. */
+export const posed = () => new Directory(Paths.cache, 'posed')
+
 /** Where a picture is, or will be. `version` must identify both the model and its revision. */
-export const snapshotFile = (version: string, paint: string, width: number, pose?: Pose) =>
-  new File(
-    Paths.cache,
-    `kcar-v1-${version}-${paint.slice(1)}-${width}${
-      pose ? `-${pose.turn}${pose.plate.ev ? 'e' : ''}-${pose.plate.text.replace(/\W/g, '')}` : ''
-    }.png`,
-  )
+export function snapshotFile(version: string, paint: string, width: number, pose?: Pose): File {
+  const name = `kcar-v1-${version}-${paint.slice(1)}-${width}`
+  if (!pose) return new File(Paths.cache, `${name}.png`)
+  const { turn, plate } = pose
+  const worn = `${plate.ev ? 'e' : ''}-${plate.text.replace(/\W/g, '')}`
+  return new File(posed(), `${name}-${turn}${worn}.png`)
+}
 
 /** Turned by so many degrees, from a little above, with its plate on. */
 export interface Pose {
@@ -61,6 +64,7 @@ export function snapshot(
   const file = snapshotFile(version, paint, width, pose)
   const task = queue.then(async () => {
     if (file.exists) return file.uri
+    if (pose && !posed().exists) posed().create({ intermediates: true, idempotent: true })
     // A headless framebuffer has no MSAA. Render at double resolution for
     // antialiasing when the list image is displayed at its target width.
     width *= 2
@@ -96,7 +100,14 @@ export function snapshot(
           format: 'png',
           rect: { x: 0, y: 0, width, height },
         })
-        new File(saved.localUri).move(file)
+        const made = new File(saved.localUri)
+        try {
+          made.move(file)
+        } catch (error) {
+          // Signed out meanwhile, and the folder went with the account. So must this.
+          if (made.exists) made.delete()
+          throw error
+        }
         return file.uri
       } finally {
         car.dispose()
