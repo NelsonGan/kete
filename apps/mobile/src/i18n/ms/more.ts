@@ -709,6 +709,13 @@ export const more: Words<typeof English> = {
       failed: 'Tidak dapat menyemak. Cuba lagi.',
     },
     about: 'Perihal Kete',
+    studio: {
+      madeBy: 'Dibuat oleh',
+      about: 'Studio aplikasi kecil di Kuala Lumpur',
+      ricecal: 'Jejak kalori',
+      money2time: 'Lihat harga dalam jam bekerja',
+      failed: 'Halaman tidak dapat dibuka',
+    },
     independent:
       'Aplikasi bebas. Tiada kaitan dengan JPJ, Kementerian Kewangan atau mana-mana agensi kerajaan.',
     sources: {

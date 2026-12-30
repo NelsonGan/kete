@@ -192,5 +192,7 @@ export const zh: Copy = {
   foot: {
     privacy: '隐私政策',
     terms: '使用条款',
+    madeBy: '制作方',
+    alsoByUs: '我们的其他应用',
   },
 }

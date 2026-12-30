@@ -201,5 +201,7 @@ export const ms: Copy = {
   foot: {
     privacy: 'Privasi',
     terms: 'Terma',
+    madeBy: 'Dibuat oleh',
+    alsoByUs: 'Aplikasi kami yang lain',
   },
 }

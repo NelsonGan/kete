@@ -114,6 +114,9 @@ for (const size of FAVICONS)
   put(`favicon-${size}.png`, readFileSync(join(root, `public/favicon-${size}.png`)))
 // Search engines and old links know it by this name.
 put('favicon.png', readFileSync(join(root, 'public/favicon-96.png')))
+// The other apps, in the foot of every page.
+for (const name of ['ricecal', 'money2time'])
+  put(`${name}.webp`, readFileSync(join(root, `public/${name}.webp`)))
 put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
 const PATHS = ['', 'contact/']
 const entries = PATHS.flatMap((path) => {

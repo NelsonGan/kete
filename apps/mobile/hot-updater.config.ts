@@ -178,6 +178,7 @@ export default defineConfig({
       'locales/**',
       'keys/public-key.pem',
       'assets/icons/**',
+      'assets/studio/splash*.png',
       'assets/fonts/**',
     ],
     // Raise when JavaScript starts to depend on a native change none of the

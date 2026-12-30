@@ -202,6 +202,8 @@ export const en = {
   foot: {
     privacy: 'Privacy',
     terms: 'Terms',
+    madeBy: 'Made by',
+    alsoByUs: 'Also by us',
   },
 }
 export type Copy = typeof en

@@ -233,6 +233,13 @@ foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for
 car with the P sticker on the icon, the splash, the favicons and the title (no
 maker's badge or model name on it), `scripts/fonts/cut.py` for the text faces and `scripts/fonts/plate.py` for the plates.
 
+"made by hellotinkers" on the splash is `assets/studio/splash.png` and
+`splash-dark.png`, 200 x 80 points drawn at four times that. `expo-splash-screen` takes
+one image only, so `plugins/withMadeBy.js` adds this one after every other mod: to the
+launch storyboard on iOS, and as the branding image of Android 12's splash (older
+versions show the splash without it). RiceCal and Money2Time have the same plugin, and
+the same card in About (`src/features/StudioCard.tsx`).
+
 ### Widgets
 
 Nine for the home screen on both phones, and six of them for the iOS lock screen too.
@@ -304,6 +311,9 @@ picks, and a receipt of what a month costs that ends where only they know the re
   `/contact` leads to the visitor's language.
 - The App Store and Google Play buttons are greyed out with a “Coming soon” badge, and are not links
   (`stores` in `src/page/parts.ts`), until the app is in the stores.
+- Every page ends with who makes Kete, Hello Tinkers, and their other apps (`studio` in
+  `src/page/frame.ts`). The apps' icons are stacked, and spread with their names under a
+  pointer or the keyboard's focus; a phone or a narrow window shows them spread.
 - The page works as HTML alone. The script moves the dial, and the 3D drawing (about
   240 KB) comes after the page has loaded, or not until it is touched for a visitor
   who saves data or asks for less motion. A car kept from the last visit that has no

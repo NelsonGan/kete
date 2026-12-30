@@ -3,6 +3,7 @@ import type { Copy } from '../copy/en.ts'
 import { LANGUAGES, type Language, NAMES, ORIGIN } from '../site.ts'
 import type { Assets } from './page.ts'
 import { attribute, titleBanner } from './parts.ts'
+import { STUDIO_LOGO } from './studio.ts'
 import { panelColor } from './theme.ts'
 
 /** Each is drawn for its size: a browser tab has 16 or 32 pixels, a search result 48 or 96. */
@@ -63,6 +64,25 @@ export const top = (language: Language, copy: Copy, assets: Assets, path = ''): 
 <nav class="tongues" aria-label="${copy.languages}">${LANGUAGES.map((l) => `<a href="/${l}/${path}" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}"${l === language ? ' aria-current="page"' : ''}><span aria-hidden="true">${NAMES[l].short}</span><span class="sr">${NAMES[l].full}</span></a>`).join('')}</nav>
 </header>`
 
+/** The LLP Act 2012, s.20(3), wants SSM's number beside the company's name on a website. */
+const COMPANY = 'HelloTinkers PLT 202604003425 (LLP0048678-LGN)'
+
+/**
+ * Who makes Kete, and their other apps. RiceCal's and Money2Time's footers end the same
+ * way. The apps' icons lie in a stack that a pointer or the keyboard spreads, with their
+ * names (`.studio` in styles.css). A phone shows it spread.
+ */
+const studio = (copy: Copy): string =>
+  `<div class="studio"><a href="https://hellotinkers.com" rel="noopener">${copy.foot.madeBy} ${STUDIO_LOGO}</a><div><span>${copy.foot.alsoByUs}</span>${[
+    ['RiceCal', 'https://ricecal.app', 'ricecal'],
+    ['Money2Time', 'https://money2time.com', 'money2time'],
+  ]
+    .map(
+      ([name, href, icon]) =>
+        `<a href="${href}" rel="noopener"><img src="/${icon}.webp" alt="" width="28" height="28" loading="lazy"><b>${name}</b></a>`,
+    )
+    .join('')}</div></div>`
+
 export const foot = (language: Language, copy: Copy, path = ''): string =>
   `<footer class="wrap">
 <nav aria-label="Kete"><a href="/privacy">${copy.foot.privacy}</a><a href="/terms">${copy.foot.terms}</a><a href="/${language}/contact/">${copy.write.title}</a><a href="${DISCORD_INVITE}" rel="noopener">Discord</a>${others(
@@ -73,4 +93,6 @@ export const foot = (language: Language, copy: Copy, path = ''): string =>
         `<a href="/${l}/${path}" hreflang="${NAMES[l].tag}" lang="${NAMES[l].tag}">${NAMES[l].full}</a>`,
     )
     .join('')}</nav>
+<p class="company">© ${new Date().getFullYear()} ${COMPANY}</p>
+${studio(copy)}
 </footer>`
