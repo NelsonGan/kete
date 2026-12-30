@@ -403,7 +403,7 @@ export async function androidEditCommit(editId) {
   if (held.ok) return;
   // Play refuses to hold changes back when it would not have sent them itself, which is so
   // before the first release. After that a plain commit is a submission, so stop instead.
-  if (!/changesNotSentForReview/i.test(`${held.stderr}${held.stdout}`)) {
+  if (!refusedToHold(`${held.stderr}${held.stdout}`)) {
     throw new Error(`gplay edits commit failed: ${briefError(held)}`);
   }
   const tracks = await runJson('gplay', ['tracks', 'list', '--package', pkg, '--edit', editId]);
@@ -413,6 +413,9 @@ export async function androidEditCommit(editId) {
   const res = await run('gplay', commit);
   if (!res.ok) throw new Error(`gplay edits commit failed: ${briefError(res)}`);
 }
+
+/** Play's own refusal. A timeout can name the parameter too, in the address it was calling. */
+export const refusedToHold = (text) => /changesNotSentForReview\W+must not be set/i.test(text);
 
 /** Whether nothing has gone out on production, so a commit only saves. Unknown is a no. */
 export function commitCannotSubmit(tracks) {
@@ -687,3 +690,8 @@ export async function uploadAndroidDescriptions({ localizations, dryRun = false,
     if (!committed) await androidEditDelete(editId);
   }
 }
+
+export {
+  IOS_LOCALE_MAP, ANDROID_LOCALE_MAP, IOS_DEVICE_TYPE, ANDROID_IMAGE_TYPES,
+  ANDROID_ICON_FILE,
+};

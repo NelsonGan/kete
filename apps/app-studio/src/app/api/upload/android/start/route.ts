@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   androidReady, androidEditCreate, androidEditDelete, androidListingLocales,
-  androidBusy, androidSessions, ANDROID_IMAGE_TYPES, BUSY,
+  androidSessions, ANDROID_IMAGE_TYPES, BUSY, claimPlay, releasePlay,
 } from '../../_lib';
 
 /**
@@ -17,17 +17,18 @@ export async function POST(req: NextRequest) {
   const ready = await androidReady();
   if (!ready.ok) return NextResponse.json({ error: ready.why }, { status: 503 });
 
-  if (androidBusy()) return NextResponse.json({ error: BUSY }, { status: 409 });
-
   const { device } = await req.json() as { device: string };
   if (!Object.hasOwn(ANDROID_IMAGE_TYPES, device)) {
     return NextResponse.json({ error: `Unknown device: ${device}` }, { status: 400 });
   }
 
+  if (!claimPlay()) return NextResponse.json({ error: BUSY }, { status: 409 });
   try {
     const editId = await androidEditCreate();
+    // The claim before this one may have lapsed: its edit is gone now.
+    androidSessions.clear();
     const sessionId = `android-${editId}`;
-    androidSessions.set(sessionId, { editId, device, openedAt: Date.now() });
+    androidSessions.set(sessionId, { editId, device });
     console.log(`[Android] edit ${editId} opened (${device})`);
 
     try {
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
       throw err;
     }
   } catch (err) {
+    releasePlay();
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[Android start]', msg);
     return NextResponse.json({ error: msg }, { status: 500 });

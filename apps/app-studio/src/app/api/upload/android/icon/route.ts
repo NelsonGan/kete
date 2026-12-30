@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
-import { androidSessions, androidIconPath, uploadAndroidIcon } from '../../_lib';
+import { androidSessions, keepPlay, androidIconPath, uploadAndroidIcon } from '../../_lib';
 
 /**
  * Put the app icon on one Play listing, inside the open edit.
@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'No such edit session. Start a new upload.' }, { status: 410 });
   }
+  keepPlay();
 
   const file = androidIconPath();
   if (!fs.existsSync(file)) {

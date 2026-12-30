@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
-import { briefError, commitCannotSubmit, mergeReleaseNotes, opaqueCopy } from '../src/data/storeUpload.mjs';
+import { briefError, commitCannotSubmit, mergeReleaseNotes, opaqueCopy, refusedToHold } from '../src/data/storeUpload.mjs';
 import { shouldCommitAndroidEdit, requireSuccessfulUpload } from '../src/utils/uploadPolicy.mjs';
 
 test('only a complete successful upload commits the store edit', () => {
@@ -50,4 +51,17 @@ test('a Play commit that could go to review is never made plainly', () => {
 test('sending one release note keeps the others', () => {
   const kept = { language: 'ms', text: 'lama' };
   assert.deepEqual(mergeReleaseNotes([kept, { language: 'en-US', text: 'old' }], [{ language: 'en-US', text: 'new' }]), [kept, { language: 'en-US', text: 'new' }]);
+});
+
+test('only Play saying so counts as refusing to hold changes back', () => {
+  assert.equal(refusedToHold('Error 400: The query parameter changesNotSentForReview must not be set.'), true);
+  assert.equal(refusedToHold('Post "https://host/edits/1:commit?changesNotSentForReview=true": context deadline exceeded'), false);
+});
+
+test('both upload commands start, and stop when the store CLI is missing', () => {
+  for (const script of ['upload-ios.mjs', 'upload-android.mjs']) {
+    const res = spawnSync(process.execPath, [new URL(script, import.meta.url).pathname, '--dry-run'], { env: { PATH: '' }, encoding: 'utf8', cwd: os.tmpdir() });
+    assert.equal(res.status, 1, script);
+    assert.match(res.stderr, /^Not ready: /, script);
+  }
 });

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { androidBusy, androidReady, uploadAndroidDescriptions, BUSY } from '../../_lib';
+import { androidReady, uploadAndroidDescriptions, BUSY, claimPlay, releasePlay } from '../../_lib';
 
 interface DescriptionPayload {
   name?: string;
@@ -22,12 +22,11 @@ export async function POST(req: NextRequest) {
   const ready = await androidReady();
   if (!ready.ok) return NextResponse.json({ error: ready.why }, { status: 503 });
 
-  if (androidBusy()) return NextResponse.json({ error: BUSY }, { status: 409 });
-
   const { localizations } = await req.json() as {
     localizations: Record<string, DescriptionPayload>;
   };
 
+  if (!claimPlay()) return NextResponse.json({ error: BUSY }, { status: 409 });
   try {
     const result = await uploadAndroidDescriptions({
       localizations,
@@ -44,5 +43,7 @@ export async function POST(req: NextRequest) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[Android descriptions]', msg);
     return NextResponse.json({ error: msg }, { status: 500 });
+   } finally {
+    releasePlay();
   }
 }

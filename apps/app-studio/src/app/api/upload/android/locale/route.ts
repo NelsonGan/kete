@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { androidSessions, readUpload, stageLocale, stagingDir, UNREADABLE_UPLOAD, uploadAndroidLocale } from '../../_lib';
+import { androidSessions, keepPlay, readUpload, stageLocale, stagingDir, UNREADABLE_UPLOAD, uploadAndroidLocale } from '../../_lib';
 
 /** Stage one locale's images, then push them into the open edit via `gplay`. */
 export async function POST(req: NextRequest) {
@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'No such edit session. Start a new upload.' }, { status: 410 });
   }
+  keepPlay();
 
   try {
     const dir = stageLocale(stagingDir('android', session.device), locale, screenshots);

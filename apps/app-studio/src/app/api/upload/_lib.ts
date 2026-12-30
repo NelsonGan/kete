@@ -46,7 +46,6 @@ export function stagingDir(...parts: string[]): string {
 export interface AndroidSession {
   editId: string;
   device: string;
-  openedAt: number;
 }
 
 declare global { var __androidSessions: Map<string, AndroidSession> | undefined; }
@@ -59,11 +58,23 @@ if (!globalThis.__androidSessions) {
 }
 
 /**
- * Play keeps one edit for an app, and opening another kills the first. A session whose tab
- * was closed stops counting after 20 minutes.
+ * Play keeps one edit for an app, and opening another kills the first, so whatever opens one
+ * claims this before it asks. A run whose tab was closed lets go after 20 minutes in which
+ * nothing was sent.
  */
-export const androidBusy = () =>
-  [...androidSessions.values()].some((s) => Date.now() - s.openedAt < 20 * 60_000);
+declare global { var __playClaim: { usedAt: number } | undefined; }
+
+export function claimPlay(): boolean {
+  if (globalThis.__playClaim && Date.now() - globalThis.__playClaim.usedAt < 20 * 60_000) return false;
+  globalThis.__playClaim = { usedAt: Date.now() };
+  return true;
+}
+export function keepPlay() {
+  if (globalThis.__playClaim) globalThis.__playClaim.usedAt = Date.now();
+}
+export function releasePlay() {
+  globalThis.__playClaim = undefined;
+}
 export const BUSY = 'Another Play upload is running. Wait for it to finish.';
 
 /**
