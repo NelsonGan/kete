@@ -759,8 +759,8 @@ export const more: Words<typeof English> = {
   pro: {
     title: 'Kete Pro',
     heading: 'Lebih imbasan, kenderaan dan orang',
-    scans: 'Baca foto sepanjang bulan',
-    scansDetail: 'Pam, odometer, resit. Sehingga {{most}} sebulan, percuma dapat {{count}}',
+    scans: 'Log foto tanpa had',
+    scansDetail: 'Pam, odometer, resit. Percuma dapat {{count}} sebulan. Had guna wajar {{most}}',
     vehicles: 'Lebih banyak kenderaan',
     vehiclesDetail: 'Percuma muat {{count}}',
     family: 'Kongsi dengan keluarga',
@@ -768,7 +768,6 @@ export const more: Words<typeof English> = {
     export: 'Eksport semuanya',
     widgetsDetail: 'Kesemua {{n}} widget skrin utama. Dua adalah percuma.',
     exportDetail: 'Untuk tuntutan, cukai atau pembeli',
-    free: 'Log sendiri, peringatan dan semua kalkulator kekal percuma.',
     buy: 'Dapatkan Kete Pro',
     trial: 'Cuba percuma {{days}}',
     yearly: 'Setahun',
@@ -791,7 +790,11 @@ export const more: Words<typeof English> = {
     unconfirmed: 'Sudah dibayar, belum disahkan',
     unconfirmedDetail:
       'Kedai aplikasi sudah terima bayaran. Kete Pro aktif sebaik sahaja disahkan.',
-    failed: 'Kedai aplikasi tidak menjawab. Anda tidak dicaj.',
+    failed: 'Pembelian tidak selesai. Adakah anda dicaj?',
+    restoreShort: 'Pulihkan',
+    notRestored: 'Tidak dapat dipulihkan. Cuba lagi.',
+    pending: 'Menunggu kedai aplikasi',
+    pendingDetail: 'Kete Pro aktif sebaik sahaja bayaran dibuat atau diluluskan.',
   },
 
   insights: {

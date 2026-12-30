@@ -780,8 +780,8 @@ export const more = {
   pro: {
     title: 'Kete Pro',
     heading: 'More scans, vehicles and people',
-    scans: 'Read photos all month',
-    scansDetail: 'Pumps, odometers, receipts. Up to {{most}} a month, free has {{count}}',
+    scans: 'Unlimited photo logging',
+    scansDetail: 'Pumps, odometers, receipts. Free has {{count}} a month. Fair use is {{most}}',
     vehicles: 'More vehicles',
     vehiclesDetail: 'Free has room for {{count}}',
     family: 'Share with your family',
@@ -789,7 +789,6 @@ export const more = {
     export: 'Export everything',
     widgetsDetail: 'All {{n}} home screen widgets. Two are free.',
     exportDetail: 'For claims, tax or a buyer',
-    free: 'Logging by hand, reminders and every calculator stay free.',
     buy: 'Get Kete Pro',
     trial: 'Try it free for {{days}}',
     yearly: 'A year',
@@ -811,7 +810,11 @@ export const more = {
     done: 'Kete Pro is on',
     unconfirmed: 'Paid, not confirmed yet',
     unconfirmedDetail: 'The store took the payment. Kete Pro turns on once it is confirmed.',
-    failed: 'The store did not answer. You were not charged.',
+    failed: 'The purchase did not finish. Were you charged?',
+    restoreShort: 'Restore',
+    notRestored: 'Could not restore. Try again.',
+    pending: 'Waiting for the store',
+    pendingDetail: 'Kete Pro turns on once the payment is made or approved.',
   },
 
   insights: {

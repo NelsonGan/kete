@@ -11,7 +11,9 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn() } }))
-jest.mock('@/lib/purchases', () => ({ canSell: true }))
+let mockWaits = false
+jest.mock('@/lib/purchases', () => ({ canSell: true, useWaiting: () => mockWaits }))
+jest.mock('@/features/purchase', () => ({ useConfirmPurchase: () => jest.fn() }))
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }))
 jest.mock('@/lib/errors', () => ({}))
 jest.mock('@/lib/env', () => ({ env: {} }))
@@ -95,6 +97,13 @@ test('a shared allowance leaves buy and restore available', async () => {
   const get = await screen(<Pro />)
   expect(get('Button').title).toBe('pro.buy')
   expect(get('Restore').children).toBe('pro.restore')
+})
+
+test('a payment still to be made stays on the screen', async () => {
+  mockWaits = true
+  const get = await screen(<Pro />)
+  expect(get('Notice').title).toBe('pro.pending')
+  mockWaits = false
 })
 
 test('switching a low rate and dragging the ruler keep its origin fixed', async () => {

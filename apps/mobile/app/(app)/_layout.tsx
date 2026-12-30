@@ -2,10 +2,13 @@ import { Stack, useRouter } from 'expo-router'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/data'
+import { useKeepCurrent } from '@/data/current'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
 import { useSetupArrival } from '@/data/setup'
+import { useWaitingPurchase } from '@/features/purchase'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
+import { useFirstPaywall } from '@/features/setup/useFirstPaywall'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
 import { useWidgets } from '@/features/widgets/useWidgets'
@@ -44,11 +47,15 @@ export default function AppLayout() {
 function Behind({ userId }: { userId: string }) {
   const router = useRouter()
   const online = useOnline()
+  // Before the setup arrives, while an empty garage still says the account is new.
+  useFirstPaywall(userId)
   useSetupArrival(userId)
+  useKeepCurrent()
   useReminderPlan()
   useSharedIn()
   useWidgets()
   useDailyActive()
+  useWaitingPurchase(userId)
   useEffect(() => sweepStaged(), [])
   useEffect(() => {
     if (online) void sendUploads()
@@ -88,7 +95,8 @@ function Screens() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="add" options={OVER} />
-      <Stack.Screen name="log/odometer" options={OVER} />
+      {/* Its sheet slides and dims by itself. */}
+      <Stack.Screen name="log/odometer" options={{ ...OVER, animation: 'none' }} />
       <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="settings/pro" options={MADE} />
     </Stack>

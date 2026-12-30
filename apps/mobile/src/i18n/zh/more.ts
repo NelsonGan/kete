@@ -751,8 +751,8 @@ export const more = {
   pro: {
     title: 'Kete Pro',
     heading: '更多扫描、车辆和成员',
-    scans: '整个月随时读取照片',
-    scansDetail: '油泵、里程表、收据。每月最多 {{most}} 次，免费版 {{count}} 次',
+    scans: '无限拍照记录',
+    scansDetail: '油泵、里程表、收据。免费版每月 {{count}} 次。合理使用上限 {{most}} 次',
     vehicles: '更多车辆',
     vehiclesDetail: '免费版可放 {{count}} 辆',
     family: '和家人共用',
@@ -760,7 +760,6 @@ export const more = {
     export: '导出全部',
     widgetsDetail: '全部 {{n}} 个主屏幕小组件，其中两个免费。',
     exportDetail: '用来报销、报税或给买家看',
-    free: '自己记录、提醒和所有计算器一直免费。',
     buy: '购买 Kete Pro',
     trial: '免费试用 {{days}}',
     yearly: '一年',
@@ -782,7 +781,11 @@ export const more = {
     done: 'Kete Pro 已开通',
     unconfirmed: '已付款，等待确认',
     unconfirmedDetail: '商店已收到付款。确认后就会开通 Kete Pro。',
-    failed: '商店没有回应，您没有被收费。',
+    failed: '购买没有完成。已被收费？',
+    restoreShort: '恢复',
+    notRestored: '无法恢复，请再试。',
+    pending: '正在等商店确认',
+    pendingDetail: '付款或获批准后，就会开通 Kete Pro。',
   },
 
   insights: {

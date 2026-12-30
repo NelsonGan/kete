@@ -46,6 +46,11 @@ export function settleSetup(setup: Setup, account: Account): Change[] {
   const { garageId, person } = account
   const own = account.vehicles.filter((v) => v.garage_id === garageId)
   const vehicles = setup.vehicles.filter((v) => !knownAs(v, account))
+  // After the last one in use, wherever the others have been moved to.
+  const last = Math.max(
+    -1,
+    ...account.vehicles.flatMap((v) => (v.archived_at === null ? [v.sort] : [])),
+  )
   const added = new Set(vehicles.map((v) => v.id))
   const changes: Change[] = []
   if (setup.person && person && own.length === 0) {
@@ -67,7 +72,7 @@ export function settleSetup(setup: Setup, account: Account): Change[] {
         ...v,
         garage_id: garageId,
         person_id: person?.id ?? null,
-        sort: own.length + i,
+        sort: last + 1 + i,
       },
     })
   })

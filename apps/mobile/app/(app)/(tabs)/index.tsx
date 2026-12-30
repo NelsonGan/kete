@@ -29,6 +29,7 @@ import { VehicleSheet } from '@/features/log/parts'
 import { GarageLoading } from '@/features/NoVehicle'
 import { ParkedCard } from '@/features/park/ParkedCard'
 import { useTracks } from '@/features/tracks/choices'
+import { arrange } from '@/features/vehicle/arrange'
 import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
 import { useOnline } from '@/lib/online'
@@ -203,6 +204,7 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
   const sync = useSync()
   const online = useOnline()
   const tracks = useTracks()
+  const write = useWrite()
   const [switching, setSwitching] = useState(false)
   const pressing = summary.care.filter((c) => c.urgency !== 'later')
   const next = pressing[0] ?? summary.care[0]
@@ -273,6 +275,9 @@ function VehicleDash({ vehicle, onChoose }: { vehicle: Vehicle; onChoose: (id: s
         vehicles={vehicles}
         current={vehicle.id}
         onPick={(v) => onChoose(v.id)}
+        onOrder={(ids) =>
+          write(...arrange(vehicles, ids).map((put) => ({ table: 'vehicle' as const, put })))
+        }
       />
     </Screen>
   )

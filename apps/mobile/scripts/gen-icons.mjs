@@ -18,7 +18,7 @@ question receipt road-horizon scan seal-check share-network shield-check shower 
 sparkle squares-four star steering-wheel storefront sun tag tire toilet trash users van warning
 warning-circle warning-octagon whatsapp-logo wind wrench hand-tap`.split(/\s+/)
 const BOLD = `arrow-left arrow-up arrow-up-right arrows-clockwise caret-down caret-left caret-right
-caret-up check crosshair-simple export gauge garage keyboard link
+caret-up check crosshair-simple dots-six-vertical export gauge garage keyboard link
 magnifying-glass map-pin plus receipt x`.split(/\s+/)
 /** Drawn for the design board to match: Phosphor has no windscreen wiper. */
 const OWN = {

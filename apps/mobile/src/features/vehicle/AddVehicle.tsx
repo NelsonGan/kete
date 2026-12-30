@@ -110,6 +110,8 @@ function Adding({
   const { addVehicle } = useActions()
   const [, choose] = useCurrentVehicle()
   const [person] = usePeople(garageId)
+  // After the last one, wherever the others have been moved to.
+  const last = Math.max(-1, ...useVehicles().flatMap((v) => (v.id === id ? [] : [v.sort])))
 
   const [step, setStep] = useState<'about' | 'style'>('about')
   const [picking, setPicking] = useState(false)
@@ -163,7 +165,7 @@ function Adding({
     ncd_percent: null,
     claim_sen: null,
     person_id: person?.id ?? null,
-    sort: count,
+    sort: last + 1,
     archived_at: null,
   }
   const choices = goesFor(kind, known?.power ?? null)
