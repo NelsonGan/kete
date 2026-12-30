@@ -70,15 +70,17 @@ The first one to three can show in App Store search results, so they matter most
 
 | # | Screen | English | Malay | Chinese |
 |---|---|---|---|---|
-| 1 | Dash | BUDI95 litres left, estimated | Anggaran baki liter BUDI95 | BUDI95估计剩余公升数 |
-| 2 | Road tax and insurance | Roadtax and insurance countdown | Baki hari roadtax dan insurans | 路税和保险倒数 |
-| 3 | Log a fill | Log a fill at the pump | Rekod isi minyak di pam | 在油站记录打油 |
-| 4 | EV home | Charging cost for your EV | Kos cas untuk EV anda | 电动车充电费用 |
-| 5 | Motorcycle home | For your motorcycle too | Untuk motosikal anda juga | 摩托车也能用 |
-| 6 | Care | Service and parts due next | Servis dan alat ganti seterusnya | 接下来的保养和零件 |
-| 7 | One month | What each month costs | Kos setiap bulan | 每个月的费用 |
+| 1 | Home | Track your fuel efficiency | Pantau penggunaan minyak anda | 记录您的油耗 |
+| 2 | No phone | What Kete keeps for you | Apa yang Kete simpan | Kete 帮您记录 |
+| 3 | Care | Track service and parts | Pantau servis dan alat ganti | 记录保养和零件 |
+| 4 | Fuel use | See your km/L month by month | Lihat km/L anda setiap bulan | 每个月的 km/L |
+| 5 | Road tax and insurance | Roadtax and insurance countdown | Baki hari roadtax dan insurans | 路税和保险倒数 |
+| 6 | Log a fill | Log a fill at the pump | Rekod isi minyak di pam | 在油站记录打油 |
+| 7 | EV home | Charging cost for your EV | Kos cas untuk EV anda | 电动车充电费用 |
+| 8 | Motorcycle home | For your motorcycle too | Untuk motosikal anda juga | 摩托车也能用 |
+| 9 | One month | What each month costs | Kos setiap bulan | 每个月的费用 |
 
-The first three frames also run together as one picture. The iPhone and Android sets have a frame without a phone, which lists what Kete keeps. The captions are in [`src/scenes/locales`](../apps/app-studio/src/scenes/locales).
+Fuel efficiency and service lead, because they are what a driver keeps a logbook for. The home is captured with BUDI95 off, so it shows the range left and the km/L: the quota is an estimate, and it must not look like the point of the app. On the iPhone the first three run together as one picture. The iPad and Duo sets leave out 2, which is drawn for a tall screen, and Play leaves out 9, because it takes eight. The captions are in [`src/scenes/locales`](../apps/app-studio/src/scenes/locales).
 
 - Show the real app, with made-up plates and amounts.
 - Don't put government logos or a picture of an official licence or road tax in any image.

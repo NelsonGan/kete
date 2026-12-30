@@ -1,9 +1,10 @@
 #!/bin/zsh
-# Captures the seven screens in one language, on a leased device that is signed in.
+# Captures the eight screens in one language, on a leased device that is signed in.
+# The home is captured apart from the rest, with the driver's BUDI95 off (budi.mjs).
 #
-#   shoot.sh <iphone|duo|ipad|android> <agent-device> <en|ms|zh> [device id, for the Duo]
+#   [ONLY=home|rest] shoot.sh <iphone|duo|ipad|android> <agent-device> <en|ms|zh> [device id, for the Duo]
 set -u
-KIND=$1; AD=$2; LANG_ID=$3; ID=${4:-}
+KIND=$1; AD=$2; LANG_ID=$3; ID=${4:-}; ONLY=${ONLY:-rest}
 OUT=${0:a:h}/../../public/assets/screenshots-${KIND/duo/iphone-duo}/$LANG_ID
 mkdir -p $OUT
 [[ $KIND == duo ]] && UDID=$(simlock-udid $ID)
@@ -56,11 +57,13 @@ swap() { # to "EVK 88", from whatever is showing
 go settings/display
 if [[ $KIND == android ]]; then q $AD press "$(ref "\"$LABEL\"")"; else q $AD press "label=\"$LABEL\""; fi
 sleep 1.5
-go ''; swap 'KET 1234'; shot 1-dash
+go ''; swap 'KET 1234'
+if [[ $ONLY == home ]]; then shot 1-dash; exit; fi
 go cover; shot 2-cover
 go log/fuel; shot 3-fuel
 go care; shot 6-care
 go month; shot 7-month
+go use; shot 8-use
 go ''; swap 'EVK 88'; shot 4-ev
 swap 'KTE 150'; shot 5-moto
 swap 'KET 1234'

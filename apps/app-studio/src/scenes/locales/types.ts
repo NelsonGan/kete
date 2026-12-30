@@ -5,7 +5,7 @@ export interface SceneCopy {
   h: string;
 }
 
-/** The last frame, which has no phone in it. */
+/** The second frame, which has no phone in it. */
 export interface PanelCopy {
   title: string;
   fuel: { t: string; b: string };
@@ -16,7 +16,8 @@ export interface PanelCopy {
 }
 
 export interface PhoneStrings {
-  dash: SceneCopy;
+  use: SceneCopy;
+  home: SceneCopy;
   cover: SceneCopy;
   fuel: SceneCopy;
   ev: SceneCopy;

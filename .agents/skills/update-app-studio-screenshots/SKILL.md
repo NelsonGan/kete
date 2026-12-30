@@ -5,9 +5,9 @@ description: Recapture the app screens the Kete App Studio frames (iPhone, iPhon
 
 # Recapture the store screens
 
-Seven screens a language in `apps/app-studio/public/assets/screenshots-<set>/<lang>/`
+Eight screens a language in `apps/app-studio/public/assets/screenshots-<set>/<lang>/`
 (the Duo's set is `screenshots-iphone-duo`):
-`1-dash`, `2-cover`, `3-fuel`, `4-ev`, `5-moto`, `6-care`, `7-month`. The sizes are in
+`1-dash`, `2-cover`, `3-fuel`, `4-ev`, `5-moto`, `6-care`, `7-month`, `8-use`. The sizes are in
 `apps/app-studio/scripts/captures.mjs`.
 
 | Set | Device to lease | Notes |
@@ -34,9 +34,13 @@ One device at a time: close each before the next.
    scripts/capture/shoot.sh <iphone|duo|ipad|android> <agent-device> <en|ms|zh> [device id]
    ```
 
+   That takes every screen but the home. For `1-dash`, turn the driver's BUDI95 off with
+   `KETE_EMAIL=... KETE_CODE=... node scripts/capture/budi.mjs off`, open the app again, and
+   run the same command with `ONLY=home` in front. Then turn it back `on`.
+
 4. **Look at every picture** for the wrong language, vehicle or screen, a toast, an open
    sheet, or the development tools:
-   `ffmpeg -pattern_type glob -i 'zh/*.png' -vf 'scale=300:-1,tile=7x1' -frames:v 1 sheet.png`.
+   `ffmpeg -pattern_type glob -i 'zh/*.png' -vf 'scale=300:-1,tile=8x1' -frames:v 1 sheet.png`.
 5. **Record them.** `oxipng -o 4 --nc --strip safe` each file, commit nothing yet, then
    `node scripts/record-captures.mjs screenshots-<set>` and
    `pnpm --filter @kete/app-studio check:screenshots`.

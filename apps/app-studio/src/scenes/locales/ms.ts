@@ -3,16 +3,17 @@ import type { LocaleModule } from './types';
 const ms: LocaleModule = {
   meta: { code: 'ms', flag: '🇲🇾', label: 'Bahasa Melayu' },
   phone: {
-    dash: { h: 'Anggaran baki\nliter BUDI95' },
+    home: { h: 'Pantau penggunaan\nminyak anda' },
+    use: { h: 'Lihat km/L anda\nsetiap bulan' },
     cover: { h: 'Baki hari roadtax\ndan insurans' },
     fuel: { h: 'Rekod isi minyak\ndi pam' },
     ev: { h: 'Kos cas\nuntuk EV anda' },
     moto: { h: 'Untuk motosikal\nanda juga' },
-    care: { h: 'Servis dan alat ganti\nseterusnya' },
+    care: { h: 'Pantau servis\ndan alat ganti' },
     month: { h: 'Kos\nsetiap bulan' },
     panel: {
       title: 'Apa yang Kete\nsimpan',
-      fuel: { t: 'Minyak', b: 'Liter, harga dan km seliter' },
+      fuel: { t: 'Penggunaan minyak', b: 'Km seliter bagi setiap tangki penuh' },
       charge: { t: 'Cas EV', b: 'Di rumah atau di luar, dan kos sekilometer' },
       care: { t: 'Servis', b: 'Apa yang sudah dibuat dan yang seterusnya' },
       cover: { t: 'Roadtax dan insurans', b: 'Peringatan sebelum tamat' },

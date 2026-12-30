@@ -1,19 +1,20 @@
 import type { LocaleModule } from './types';
 
-/** The source. Say what the screen shows: no slogans, no prices, and the BUDI figure is an estimate. */
+/** The source. Say what the screen shows: no slogans, no prices. */
 const en: LocaleModule = {
   meta: { code: 'en', flag: '🇬🇧', label: 'English' },
   phone: {
-    dash: { h: 'BUDI95 litres left,\nestimated' },
+    home: { h: 'Track your\nfuel efficiency' },
+    use: { h: 'See your km/L\nmonth by month' },
     cover: { h: 'Roadtax and\ninsurance countdown' },
     fuel: { h: 'Log a fill\nat the pump' },
     ev: { h: 'Charging cost\nfor your EV' },
     moto: { h: 'For your\nmotorcycle too' },
-    care: { h: 'Service and parts\ndue next' },
+    care: { h: 'Track service\nand parts' },
     month: { h: 'What each\nmonth costs' },
     panel: {
       title: 'What Kete\nkeeps for you',
-      fuel: { t: 'Petrol', b: 'Litres, price and km per litre' },
+      fuel: { t: 'Fuel efficiency', b: 'Km per litre, from every full tank' },
       charge: { t: 'EV charging', b: 'At home or outside, and the cost per km' },
       care: { t: 'Service', b: 'What was done, and what is due next' },
       cover: { t: 'Roadtax and insurance', b: 'A reminder before they run out' },

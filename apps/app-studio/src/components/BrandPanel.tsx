@@ -1,4 +1,4 @@
-/** The last phone frame, and the one without a phone: what Kete keeps, a card each. */
+/** The second phone frame, and the one without a phone: what Kete keeps, a card each. */
 import type { ReactNode } from 'react';
 import { DISPLAY_FONT } from './sceneParts';
 import { C, R } from './tokens';
@@ -37,20 +37,21 @@ export function BrandPanel({ t }: { t: PanelCopy }) {
   const headlineRef = useFitText<HTMLHeadingElement>(112);
   const rows = [
     { mark: 'fuel', color: C.fuel, ...t.fuel },
-    { mark: 'charge', color: C.wash, ...t.charge },
     { mark: 'care', color: C.care, ...t.care },
+    { mark: 'charge', color: C.wash, ...t.charge },
     { mark: 'cover', color: C.cover, ...t.cover },
     { mark: 'other', color: C.toll, ...t.other },
   ];
   return (
     <div style={{ position: 'absolute', left: 0, top: 0, width: 1290, padding: '150px 84px 0', boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 56 }}>
-        <img src="/assets/icons/play_store_512.png" alt="" crossOrigin="anonymous" style={{ width: 250, height: 250, borderRadius: 58, display: 'block' }} />
+      {/* As tall as the headline of the frames beside it, so the cards start where their phones do. */}
+      <div style={{ height: 410 }}>
         <h1 ref={headlineRef} style={{ width: '100%', margin: 0, textAlign: 'center', fontFamily: DISPLAY_FONT, fontWeight: 600, color: C.ink, lineHeight: 1.12, letterSpacing: '-0.03em', whiteSpace: 'pre-line' }}>{t.title}</h1>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 40, marginTop: 84 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
         {rows.map((row) => <Row key={row.mark} mark={row.mark} color={row.color} title={row.t} body={row.b} />)}
       </div>
+      <img src="/assets/icons/play_store_512.png" alt="" crossOrigin="anonymous" style={{ width: 280, height: 280, borderRadius: 64, display: 'block', margin: '64px auto 0' }} />
     </div>
   );
 }

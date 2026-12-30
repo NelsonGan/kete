@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { ANDROID_IMAGE_TYPES, ANDROID_LOCALE_MAP, ANDROID_MAX_SCREENSHOTS, IOS_DEVICE_TYPE, IOS_LOCALE_MAP } from '../src/data/storeLocales.mjs';
+import { ANDROID_IMAGE_TYPES, ANDROID_LOCALE_MAP, ANDROID_MAX_SCREENSHOTS, IOS_DEVICE_TYPE, IOS_LOCALE_MAP, IOS_MAX_SCREENSHOTS } from '../src/data/storeLocales.mjs';
 import { SCREENS, SETS } from './captures.mjs';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
@@ -13,12 +13,16 @@ test('each gallery goes to its own store, and an iPhone is never sent to Play', 
   assert.match(modal, /device === 'phone' \|\| device === 'duo'\) return \['ios'\]/);
 });
 
-test('the story shows every capture once, in order, and fits a Play gallery', async () => {
+test('the story shows every capture once, panel second, and fits each store', async () => {
   const scenes = await read('../src/scenes/sceneData.tsx');
-  assert.deepEqual([...scenes.matchAll(/\$\{p\}\/([^`]+)\.png/g)].map((m) => m[1]), SCREENS);
-  const ids = [...scenes.matchAll(/id: '(\d+)-/g)].map((m) => Number(m[1]));
-  assert.deepEqual(ids, ids.map((_, i) => i + 1));
-  assert.ok(ids.length <= ANDROID_MAX_SCREENSHOTS);
+  assert.deepEqual([...scenes.matchAll(/\$\{p\}\/([^`]+)\.png/g)].map((m) => m[1]).sort(), SCREENS);
+  const ids = [...scenes.matchAll(/\{ id: '([a-z]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(ids.slice(0, 3), ['home', 'panel', 'care']);
+  // The last is the one Play has no room for.
+  assert.equal(ids.at(-1), 'month');
+  assert.match(scenes, /gallery === 'android'\s*\? \[\]/);
+  assert.ok(ids.length - 1 <= ANDROID_MAX_SCREENSHOTS);
+  assert.ok(ids.length <= IOS_MAX_SCREENSHOTS);
 });
 
 test('every set the scenes name is one that is checked', async () => {

@@ -35,9 +35,15 @@ const car = (o) => { const id = newId(); put('vehicle', { id, garage_id: g, ev_p
 const entry = (vehicle_id, kind, at, odo_km, amount_sen, detail, place = null, brand = null) =>
   put('entry', { id: newId(), garage_id: g, vehicle_id, kind, at, odo_km, odo_source: odo_km ? 'typed' : null, amount_sen, place_name: place, place_brand: brand, person_id: person.id, media: [], detail })
 const fuel = (v, d, km, l, place, brand) => entry(v, 'fuel', ago(d, 8), km, Math.round(l * P95), { litres_ml: Math.round(l * 1000), grade: '95', budi_ml: Math.round(l * 1000), price_sen: P95, market_sen: M95, full: true }, place, brand)
-const myvi = car({ kind: 'car', power: 'petrol', plate: 'KET 1234', make: 'Perodua', model: 'Myvi', year: 2023, catalogue_id: 'perodua-myvi', body: 'hatch', cc: 1496, tank_ml: 36000, grade: '95', look: 'perodua-myvi-3f', paint: '#C8202A', saloon: true, start_km: 38200, daily_km: 38, road_tax_until: date(12), insurance_until: date(12), insurer: 'Etiqa', ncd_percent: 38.33 })
-let km = 38200
-;[92, 82, 73, 63, 53, 44, 34, 25, 16, 6].forEach((d, i) => { km += 372 + ((i * 37) % 60); fuel(myvi, d, km, 27 + ((i * 1.7) % 4), ['Petronas Bangsar', 'Shell Jalan Tun Razak', 'Petronas Damansara'][i % 3], ['Petronas', 'Shell', 'Petronas'][i % 3]) })
+// A year of full tanks, because the fuel use screen draws twelve months. The use gets a
+// little better, so the last month is the best one.
+const AIM = [12.5, 12.9, 12.3, 12.7, 13.1, 12.8, 12.6, 13.2, 13, 13.4, 13.5, 13.9]
+const fills = Array.from({ length: 39 }, (_, i) => 6 + Math.round((38 - i) * 9.4))
+const leg = (i) => 372 + ((i * 37) % 60)
+// 42,186 km at the last fill, whatever the year before it adds up to.
+let km = 42186 - fills.reduce((sum, _, i) => sum + leg(i), 0)
+const myvi = car({ kind: 'car', power: 'petrol', plate: 'KET 1234', make: 'Perodua', model: 'Myvi', year: 2023, catalogue_id: 'perodua-myvi', body: 'hatch', cc: 1496, tank_ml: 36000, grade: '95', look: 'perodua-myvi-3f', paint: '#C8202A', saloon: true, start_km: km, daily_km: 38, start_at: ago(372), road_tax_until: date(12), insurance_until: date(12), insurer: 'Etiqa', ncd_percent: 38.33 })
+fills.forEach((d, i) => { km += leg(i); const month = 11 - Math.min(11, Math.floor(d / 30.5)); fuel(myvi, d, km, leg(i) / (AIM[month] + ((i % 3) - 1) * 0.3), ['Petronas Bangsar', 'Shell Jalan Tun Razak', 'Petronas Damansara'][i % 3], ['Petronas', 'Shell', 'Petronas'][i % 3]) })
 entry(myvi, 'care', ago(70, 11), 39300, 18500, { items: [{ id: 'engine_oil', cost_sen: 13500 }, { id: 'oil_filter', cost_sen: 2000 }], by: 'workshop', labour_sen: 3000, service_km: 40000 }, 'Perodua Service Centre Glenmarie')
 entry(myvi, 'wash', ago(11, 17), null, 1500, { type: 'snow', by: 'someone', extras: [] }, 'Snow Wash TTDI')
 entry(myvi, 'wash', ago(38, 17), null, 1500, { type: 'snow', by: 'someone', extras: [] }, 'Snow Wash TTDI')
