@@ -177,6 +177,8 @@ export const core = {
   },
 
   vehicle: {
+    moveUp: '上移',
+    moveDown: '下移',
     addTitle: '添加车辆',
     car: '汽车',
     motorcycle: '摩托车',
@@ -340,7 +342,6 @@ export const core = {
     sinceCharge: '上次充电后走了 {{km}} km',
     odoTitle: '里程表显示多少？',
     odoGuess: '估计：{{km}} km',
-    odoUseGuess: '使用估计',
     odoBack: '比之前少',
     odoBackDetail: '上次是 {{km}} km',
     odoJump: '{{days}}走了 {{km}} km？',

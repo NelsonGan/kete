@@ -256,9 +256,6 @@ export default function Pro() {
           }
         />
       )}
-      <Text variant="support" tone="ink2" center>
-        {t('pro.free')}
-      </Text>
       <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
         {canSell && !pro && !unconfirmed ? (
           <Small title={t('pro.restore')} onPress={() => void bringBack()} />

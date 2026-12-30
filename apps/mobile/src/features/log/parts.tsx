@@ -22,7 +22,7 @@ import {
 } from '@kete/shared'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { keepMedia, useEntries, useMediaUri, useNearby, usePlaceSearch, useVehicles } from '@/data'
@@ -49,6 +49,7 @@ import {
   Plate,
   Press,
   press,
+  Reorder,
   Row,
   Rows,
   Sheet,
@@ -143,42 +144,80 @@ export function VehiclePicker({
   )
 }
 
+/** The vehicles to choose from. With `onOrder`, each has a handle to put it somewhere else. */
 export function VehicleSheet({
   open,
   onClose,
   vehicles,
   current,
   onPick,
+  onOrder,
 }: {
   open: boolean
   onClose: () => void
   vehicles: Vehicle[]
   current: string | null
   onPick: (vehicle: Vehicle) => void
+  onOrder?: (ids: string[]) => void
 }) {
   const { t } = useTranslation()
+  const rows = vehicles.map((v) => ({
+    id: v.id,
+    art: (
+      <View className="w-[76px] items-center">
+        <VehicleArt vehicle={v} width={74} shadow={false} />
+      </View>
+    ),
+    plate: <Plate plate={v.plate} ev={v.ev_plate} size="sm" />,
+    plateText: v.plate,
+    name: v.name ?? [v.make, v.model].filter(Boolean).join(' '),
+    check: v.id === current ? <Icon name="check-circle-fill" size={24} /> : null,
+    onPress: () => {
+      onPick(v)
+      onClose()
+    },
+  }))
   return (
     <Sheet open={open} onClose={onClose} title={t('vehicle.switch')}>
       <Card className="py-1">
-        <Rows>
-          {vehicles.map((v) => (
-            <Row
-              key={v.id}
-              start={
-                <View className="w-[76px] items-center">
-                  <VehicleArt vehicle={v} width={74} shadow={false} />
-                </View>
-              }
-              title={<Plate plate={v.plate} ev={v.ev_plate} size="sm" />}
-              detail={v.name ?? [v.make, v.model].filter(Boolean).join(' ')}
-              end={v.id === current ? <Icon name="check-circle-fill" size={24} /> : null}
-              onPress={() => {
-                onPick(v)
-                onClose()
-              }}
-            />
-          ))}
-        </Rows>
+        {onOrder ? (
+          <Reorder
+            items={rows.map((r) => ({
+              id: r.id,
+              label: [r.plateText, r.name].filter(Boolean).join(', '),
+              selected: r.check !== null,
+              onPress: r.onPress,
+              body: (
+                <>
+                  {r.art}
+                  <View className="min-w-0 flex-1">
+                    {r.plate}
+                    {r.name ? (
+                      <Text variant="support" tone="ink3" numberOfLines={1}>
+                        {r.name}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {r.check}
+                </>
+              ),
+            }))}
+            onOrder={onOrder}
+          />
+        ) : (
+          <Rows>
+            {rows.map((r) => (
+              <Row
+                key={r.id}
+                start={r.art}
+                title={r.plate}
+                detail={r.name}
+                end={r.check}
+                onPress={r.onPress}
+              />
+            ))}
+          </Rows>
+        )}
       </Card>
     </Sheet>
   )
@@ -532,7 +571,7 @@ export function OdometerRow({
     <>
       <Row
         start={<Dot icon="gauge-fill" />}
-        title={t('km', { km: formatKm(value.km ?? expected) })}
+        title={t('km', { km: formatKm(guessed ? expected : (value.km ?? expected)) })}
         detail={guessed ? t('log.guess') : (since ?? t('log.odometer'))}
         onPress={() => setOpen(true)}
         end={
@@ -569,6 +608,8 @@ export function OdometerSheet({
   readings,
   expected,
   at,
+  inPlace,
+  readingOnly,
 }: {
   open: boolean
   onClose: () => void
@@ -577,10 +618,17 @@ export function OdometerSheet({
   readings: readonly Reading[]
   expected: number
   at: number
+  inPlace?: boolean
+  /** Only a reading is worth saving here, so the estimate cannot be taken as one. */
+  readingOnly?: boolean
 }) {
   const { t } = useTranslation()
   const typed = value.source && value.source !== 'guess' ? value.km : null
   const [text, setText] = useState<string | null>(null)
+  // What was typed and then closed without Done was given up.
+  useEffect(() => {
+    if (open) setText(null)
+  }, [open])
   const shown = text ?? (typed !== null ? String(typed) : '')
   const km = shown ? Number(shown) : null
   const check = km !== null && shown.length >= 2 ? checkOdometer(km, at, readings, expected) : null
@@ -598,20 +646,17 @@ export function OdometerSheet({
       open={open}
       onClose={onClose}
       title={t('log.odoTitle')}
+      inPlace={inPlace}
       footer={
-        <>
-          <Button
-            title={t('done')}
-            disabled={km === null || tooFar}
-            onPress={() => km !== null && finish({ km, source: 'typed' })}
-          />
-          <Button
-            look="quiet"
-            size="md"
-            title={t('log.odoUseGuess')}
-            onPress={() => finish({ km: expected, source: 'guess' })}
-          />
-        </>
+        // With nothing typed, the grey number is what is kept. It is left to be worked out, since
+        // another date changes it.
+        <Button
+          title={t('done')}
+          disabled={tooFar || (km === null && readingOnly)}
+          onPress={() =>
+            finish(km === null ? { km: null, source: 'guess' } : { km, source: 'typed' })
+          }
+        />
       }
     >
       <View className="items-center gap-1 py-2">
@@ -622,7 +667,7 @@ export function OdometerSheet({
           tone={km === null ? 'ink4' : 'ink'}
         />
         <Text variant="support" tone="ink2">
-          {t('log.odoGuess', { km: formatKm(expected) })}
+          {km === null ? t('log.guess') : t('log.odoGuess', { km: formatKm(expected) })}
         </Text>
       </View>
       {tooFar ? (

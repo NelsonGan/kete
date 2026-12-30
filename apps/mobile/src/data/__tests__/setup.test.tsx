@@ -3,6 +3,7 @@ jest.mock('react-native-nitro-modules', () => ({}))
 import { newId, type Person, type Reminder, type Vehicle } from '@kete/shared'
 import { act, renderHook } from 'expo-router/testing-library'
 import type { ReactNode } from 'react'
+import { useCurrentVehicle, useKeepCurrent } from '../current'
 import {
   GarageProvider,
   openSetup,
@@ -99,6 +100,22 @@ test('an account with vehicles keeps its quota and the one it already has', () =
   ])
 })
 
+test('it goes after the last one, however the others were arranged', () => {
+  const changes = settleSetup(
+    { person: null, vehicles: [car('VMK 2208')], reminders: [] },
+    {
+      garageId: 'G',
+      person: mine,
+      vehicles: [
+        car('X 1', { garage_id: 'shared', sort: 0 }),
+        car('A 1', { garage_id: 'G', sort: 5 }),
+        car('B 1', { garage_id: 'G', sort: 9, archived_at: 1 }),
+      ],
+    },
+  )
+  expect(changes).toMatchObject([{ table: 'vehicle', put: { sort: 6 } }])
+})
+
 test('one they had archived is back in use, and one archived by somebody else is not', () => {
   const archived = car('VJY 4827', { garage_id: 'G', archived_at: 1 })
   const setup = { person: null, vehicles: [car('VJY 4827')], reminders: [] }
@@ -175,4 +192,37 @@ test('what is set up survives a restart, waits for the server, and arrives once'
     ['reminder', mockGarage],
   ])
   expect(Object.keys(openSetup().state.tables.vehicle)).toEqual([])
+})
+
+test('the vehicle just set up stays the one shown, in an account that has others', async () => {
+  const setup = await renderHook(() => ({ write: useWrite(), choose: useCurrentVehicle()[1] }), {
+    wrapper: ({ children }: { children: ReactNode }) => <SetupProvider>{children}</SetupProvider>,
+  })
+  const fresh = car('WXY 1234', { garage_id: openSetup().state.garages[0]?.id ?? '' })
+  await act(() => {
+    setup.result.current.write({ table: 'vehicle', put: fresh })
+    setup.result.current.choose(fresh.id)
+  })
+  await setup.unmount()
+
+  mockRows.person = [{ ...mine, garage_id: mockGarage, user_id: 'u2' }]
+  mockRows.vehicle = [car('VJY 4827', { garage_id: mockGarage })]
+  mockOnline = true
+  const account = await renderHook(
+    () => {
+      useSetupArrival('u2')
+      useKeepCurrent()
+      return { shown: useCurrentVehicle()[0], vehicles: useVehicles(), sync: useSync() }
+    },
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <GarageProvider userId="u2" onRefused={() => {}}>
+          {children}
+        </GarageProvider>
+      ),
+    },
+  )
+  await act(() => account.result.current.sync())
+  expect(account.result.current.vehicles).toHaveLength(2)
+  expect(account.result.current.shown?.id).toBe(fresh.id)
 })

@@ -1,6 +1,15 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { useIsFocused } from 'expo-router'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import {
+  BackHandler,
+  Modal,
+  type ModalProps,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import Animated, {
@@ -18,6 +27,24 @@ import { Text } from './Text'
 const OPEN = { duration: 260, easing: Easing.out(Easing.cubic) }
 const SHUT = { duration: 200, easing: Easing.in(Easing.cubic) }
 
+/** Takes what `Modal` takes, and only draws what is in it. Android's back still closes it. */
+function InPlace({ children, onRequestClose }: ModalProps) {
+  // Called without the event `Modal` would have given it, which nothing here reads.
+  const close = useRef<(() => void) | undefined>(undefined)
+  close.current = onRequestClose as (() => void) | undefined
+  // Not while a notification has opened another screen over it.
+  const focused = useIsFocused()
+  useEffect(() => {
+    if (!focused) return
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      close.current?.()
+      return true
+    })
+    return () => back.remove()
+  }, [focused])
+  return children
+}
+
 /**
  * A panel that comes up over the screen to choose something, and goes away when
  * pulled down, tapped outside, or backed out of.
@@ -30,12 +57,18 @@ export function Sheet({
   title,
   children,
   footer,
+  inPlace,
 }: {
   open: boolean
   onClose: () => void
   title?: string
   children: ReactNode
   footer?: ReactNode
+  /**
+   * For a sheet that is a route of its own, already drawn over the screen behind. A second
+   * native modal would wait for the route to finish arriving before it showed anything.
+   */
+  inPlace?: boolean
 }) {
   const { t } = useTranslation()
   const { color } = useTheme()
@@ -70,8 +103,9 @@ export function Sheet({
     opacity: Math.max(0, Math.min(1, 1 - y.value / (window.height * 0.6))),
   }))
   if (!mounted) return null
+  const Over = inPlace ? InPlace : Modal
   return (
-    <Modal
+    <Over
       transparent
       visible
       animationType="none"
@@ -149,6 +183,6 @@ export function Sheet({
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </Over>
   )
 }
