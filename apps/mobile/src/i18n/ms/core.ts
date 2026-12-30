@@ -256,6 +256,8 @@ export const core: Core = {
     quotaDiesel: 'Baki BUDI diesel',
     battery: 'Bateri',
     tank: 'Dalam tangki',
+    fuelUse: 'Penggunaan',
+    energyUse: 'Penggunaan',
     alerts: 'Yang perlu dibuat',
     range: 'Cukup untuk <i>road-horizon-fill</i> <b>{{km}} km</b>.',
     monthCost: 'Kos {{month}} ialah <b>{{sen}} sen sekilometer</b>.',

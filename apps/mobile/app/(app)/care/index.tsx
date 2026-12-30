@@ -2,6 +2,7 @@ import { careJobs } from '@kete/data'
 import {
   type CareStatus,
   dateOf,
+  formatKm,
   formatRmShort,
   officialService,
   SERVICE,
@@ -78,6 +79,9 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
             <Text variant="caption" tone="ink2" style={{ paddingHorizontal: 6, marginTop: -4 }}>
               {price.list
                 ? [
+                    // The list goes by round numbers, which may not be where this one is due.
+                    price.visitKm !== first.serviceKm &&
+                      t('care.service', { km: formatKm(price.visitKm) }),
                     `${t('care.listPrice')} ${formatRmShort(price.from)}`,
                     price.noTax && t('care.noTax'),
                   ]
@@ -162,11 +166,17 @@ function Care({ vehicle }: { vehicle: Vehicle }) {
 function usualPrice(
   vehicle: Vehicle,
   status: CareStatus,
-): { from: number; to: number; list: boolean; noTax?: boolean } | null {
+):
+  | { from: number; to: number; list: true; visitKm: number; noTax: boolean }
+  | { from: number; to: number; list: false }
+  | null {
   const { item } = status.reminder
   if (item === SERVICE && status.milestoneKm) {
     const visit = officialService(vehicle, status.milestoneKm, loadServicePrices().lists)
-    if (visit) return { from: visit.sen, to: visit.sen, list: true, noTax: visit.noTax }
+    if (visit) {
+      const visitKm = status.milestoneKm
+      return { from: visit.sen, to: visit.sen, list: true, visitKm, noTax: visit.noTax }
+    }
   }
   const job = careJobs.find((j) => j.id === (item === SERVICE ? 'engine_oil' : item))
   const price = (vehicle.kind === 'motorcycle' ? job?.motorcycle : job?.car)?.price

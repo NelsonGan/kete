@@ -82,6 +82,19 @@ test('a service early or late counts its full distance from where it was done', 
   }
 })
 
+test('a service is named by where it falls due, to a round number', () => {
+  for (const [every, done, name] of [
+    [10_000, 22_000, 32_000],
+    [10_000, 50_118, 60_000],
+    [7_500, 30_000, 37_500],
+    [7_500, 37_612, 45_000],
+  ] as const) {
+    const service = { ...july, odo_km: done }
+    const status = careStatus(reminder({ every_km: every }), myvi, [service], context())
+    assert.equal(status.serviceKm, name)
+  }
+})
+
 test('never told when it was last done: counted from when the vehicle was added', () => {
   const status = careStatus(
     reminder({ item: 'battery', every_km: null, every_months: 24 }),

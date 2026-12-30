@@ -256,6 +256,8 @@ export const core = {
     quotaDiesel: 'BUDI 柴油剩余',
     battery: '电池',
     tank: '油箱里',
+    fuelUse: '油耗',
+    energyUse: '电耗',
     alerts: '到期事项',
     range: '还能走 <i>road-horizon-fill</i> <b>{{km}} km</b>。',
     monthCost: '{{month}}每公里花 <b>{{sen}} 仙</b>。',

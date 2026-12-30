@@ -28,7 +28,7 @@ import {
 type Care = EntryOf<'care'>
 const isCare = (entry: Entry): entry is Care => entry.kind === 'care'
 
-/** The bundled visit a workshop does: oil, filter, checks. Named by its milestone. */
+/** The bundled visit a workshop does: oil, filter, checks. Named by where it falls due. */
 export const SERVICE = 'service'
 /** Doing any of these counts as having had the service, and a service does them all. */
 const SERVICE_ITEMS = ['engine_oil', 'oil_filter']
@@ -55,7 +55,7 @@ export interface CareStatus {
   urgency: Urgency
   /** The visit on the maker's schedule, such as 60000, for its price. Only for a car's `service`. */
   milestoneKm: number | null
-  /** What to call it: where it falls due, to the nearest thousand. Null when `milestoneKm` is. */
+  /** What to call it: where it falls due, as a round number. Null when `milestoneKm` is. */
   serviceKm: number | null
 }
 
@@ -159,7 +159,8 @@ export function careStatus(
       // Oil lasts a distance from when it was changed, so a service at 22,000 is due
       // again at 32,000, not 30,000. The maker's price list still goes by round numbers.
       milestoneKm = Math.max(every, roundTo(last.km, every) + every)
-      serviceKm = roundTo(dueKm, 1_000)
+      // Every 7,500 km, the one due at 37,500 is not a 38,000 km service.
+      serviceKm = roundTo(dueKm, every % 1_000 ? 500 : 1_000)
     }
   }
   const dueOn = reminder.every_months ? addMonths(last.on, reminder.every_months) : null

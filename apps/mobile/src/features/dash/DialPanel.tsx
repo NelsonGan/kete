@@ -40,7 +40,7 @@ export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
   const ev = vehicle.power === 'ev'
   const economy = ev ? summary.kmPerKwh : summary.kmPerL
   const use = {
-    label: t(ev ? 'use.energyTitle' : 'use.fuelTitle'),
+    label: t(ev ? 'dash.energyUse' : 'dash.fuelUse'),
     guess: economy.from !== 'measured',
     value: economy.value.toFixed(1),
     unit: ev ? 'km/kWh' : 'km/L',
@@ -65,9 +65,7 @@ export function DialPanel({ vehicle }: { vehicle: Vehicle }) {
         <Press
           className="min-w-0 flex-1"
           onPress={() => router.push('/use')}
-          accessibilityLabel={[use.label, use.guess && t('about'), use.value, use.unit]
-            .filter(Boolean)
-            .join(' ')}
+          accessibilityLabel={`${use.label}, ${use.guess ? `${t('about')} ` : ''}${use.value} ${use.unit}`}
         >
           <View className="flex-row items-center gap-1.5">
             <Text variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>
