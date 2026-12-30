@@ -6,6 +6,7 @@ import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
 import { useSetupArrival } from '@/data/setup'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
+import { useFirstPaywall } from '@/features/setup/useFirstPaywall'
 import { useSharedIn } from '@/features/share-in/useSharedIn'
 import { useDailyActive } from '@/features/useDailyActive'
 import { useWidgetSnapshot } from '@/features/widgets/useWidgetSnapshot'
@@ -44,6 +45,8 @@ export default function AppLayout() {
 function Behind({ userId }: { userId: string }) {
   const router = useRouter()
   const online = useOnline()
+  // Before the setup arrives, while an empty garage still says the account is new.
+  useFirstPaywall()
   useSetupArrival(userId)
   useReminderPlan()
   useSharedIn()
@@ -88,7 +91,8 @@ function Screens() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="add" options={OVER} />
-      <Stack.Screen name="log/odometer" options={OVER} />
+      {/* Its sheet slides and dims by itself. */}
+      <Stack.Screen name="log/odometer" options={{ ...OVER, animation: 'none' }} />
       <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="settings/pro" options={MADE} />
     </Stack>

@@ -569,6 +569,7 @@ export function OdometerSheet({
   readings,
   expected,
   at,
+  inPlace,
 }: {
   open: boolean
   onClose: () => void
@@ -577,6 +578,7 @@ export function OdometerSheet({
   readings: readonly Reading[]
   expected: number
   at: number
+  inPlace?: boolean
 }) {
   const { t } = useTranslation()
   const typed = value.source && value.source !== 'guess' ? value.km : null
@@ -598,6 +600,7 @@ export function OdometerSheet({
       open={open}
       onClose={onClose}
       title={t('log.odoTitle')}
+      inPlace={inPlace}
       footer={
         <>
           <Button

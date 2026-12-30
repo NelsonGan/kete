@@ -165,6 +165,10 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
   or year. It keeps one height, so nothing below it moves.
 - Stations, chargers and map apps wear their own signs (`assets/brands`), which belong
   to their companies and only say whose place it is. A brand without one gets an icon.
+- A sheet that is a route of its own (`log/odometer`) passes `inPlace` to `Sheet`. A native
+  modal inside it would wait for the route to arrive before showing anything.
+- Vehicles are put in order from the Garage, cars and motorcycles apart. The order is each
+  vehicle's `sort`, so it is the garage's and everybody in it sees the same one.
 - A toast is drawn under a modal screen, so `add` says what went wrong in place.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to
@@ -216,13 +220,17 @@ changes. The native half is `apps/mobile/modules/kete-widgets` and
 
 ### Free and Pro
 
-Logging by hand, reminders and every calculator are free. Pro adds photo reading
-all month, more vehicles, sharing a garage, and exports. The allowances are `FREE`
+Logging by hand, reminders and every calculator are free. Pro adds unlimited photo
+logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, and exports. The allowances are `FREE`
 and `PRO` in `packages/shared/src/reference.ts`. The API enforces them; the app
 only explains them. Prices are set in the stores and read from RevenueCat, and
 never written here. Joining a Pro garage shares the allowance (`pro`). Only
 the owner's own entitlement (`personalPro`) raises their garage's vehicle limit
 and confirms a purchase or restore.
+
+A new account is shown Kete Pro once, over its dash, and can close it
+(`src/features/setup/useFirstPaywall.ts`). An account that already has a vehicle or Pro is
+not, and neither is somebody who came by an invite.
 
 A photo no model answered about is not counted. One that was answered but could not
 be read is free 20 times a month, and counts after that.

@@ -1,0 +1,160 @@
+import { type ReactNode, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import Animated, {
+  type SharedValue,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
+import { haptic } from '@/lib/haptics'
+import { useTheme } from '@/theme'
+import { Icon } from './Icon'
+
+const HEIGHT = 72
+const SETTLE = { duration: 180 }
+
+interface Item {
+  id: string
+  /** Said by a screen reader, which moves the row with actions instead of a drag. */
+  label: string
+  body: ReactNode
+}
+
+/** Rows put in another order by the handle at their end. Every row is one height. */
+export function Reorder({
+  items,
+  onOrder,
+}: {
+  items: readonly Item[]
+  onOrder: (ids: string[]) => void
+}) {
+  const ids = items.map((item) => item.id)
+  const order = useSharedValue(ids)
+  const held = useSharedValue<string | null>(null)
+  // What is on the phone wins, whichever way it changed.
+  const saved = ids.join()
+  useEffect(() => {
+    order.value = saved.split(',')
+  }, [saved, order])
+  const move = (id: string, by: 1 | -1) => {
+    const to = ids.indexOf(id) + by
+    if (to < 0 || to >= ids.length) return
+    const next = ids.filter((other) => other !== id)
+    next.splice(to, 0, id)
+    onOrder(next)
+  }
+  const drop = (next: string[]) => {
+    if (next.join() !== saved) onOrder(next)
+  }
+  return (
+    <View style={{ height: items.length * HEIGHT }}>
+      {items.map((item, at) => (
+        <Line
+          key={item.id}
+          item={item}
+          at={at}
+          order={order}
+          held={held}
+          onMove={(by) => move(item.id, by)}
+          onDrop={drop}
+        />
+      ))}
+    </View>
+  )
+}
+
+function Line({
+  item: { id, label, body },
+  at,
+  order,
+  held,
+  onMove,
+  onDrop,
+}: {
+  item: Item
+  at: number
+  order: SharedValue<string[]>
+  held: SharedValue<string | null>
+  onMove: (by: 1 | -1) => void
+  onDrop: (ids: string[]) => void
+}) {
+  const { t } = useTranslation()
+  const { color } = useTheme()
+  const y = useSharedValue(at * HEIGHT)
+  const from = useSharedValue(0)
+  const tick = haptic.tick
+
+  useAnimatedReaction(
+    () => order.value.indexOf(id),
+    (now, before) => {
+      if (now < 0 || now === before || held.value === id) return
+      y.value = before === null ? now * HEIGHT : withTiming(now * HEIGHT, SETTLE)
+    },
+  )
+
+  const drag = Gesture.Pan()
+    // Takes hold at once, before the sheet can scroll.
+    .minDistance(0)
+    .onStart(() => {
+      if (held.value !== null) return
+      held.value = id
+      from.value = y.value
+    })
+    .onUpdate((event) => {
+      if (held.value !== id) return
+      const last = (order.value.length - 1) * HEIGHT
+      y.value = Math.max(0, Math.min(last, from.value + event.translationY))
+      const to = Math.round(y.value / HEIGHT)
+      if (to === order.value.indexOf(id)) return
+      const next = order.value.filter((other) => other !== id)
+      next.splice(to, 0, id)
+      order.value = next
+      scheduleOnRN(tick)
+    })
+    .onFinalize(() => {
+      if (held.value !== id) return
+      held.value = null
+      y.value = withTiming(order.value.indexOf(id) * HEIGHT, SETTLE)
+      scheduleOnRN(onDrop, order.value)
+    })
+
+  const place = useAnimatedStyle(() => ({
+    transform: [{ translateY: y.value }],
+    zIndex: held.value === id ? 1 : 0,
+    backgroundColor: held.value === id ? color.inset : color.card,
+  }))
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={label}
+      accessibilityActions={[
+        { name: 'up', label: t('garage.moveUp') },
+        { name: 'down', label: t('garage.moveDown') },
+      ]}
+      onAccessibilityAction={({ nativeEvent }) => onMove(nativeEvent.actionName === 'up' ? -1 : 1)}
+      style={[
+        {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          height: HEIGHT,
+          borderRadius: 18,
+          flexDirection: 'row',
+          alignItems: 'center',
+        },
+        place,
+      ]}
+    >
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">{body}</View>
+      <GestureDetector gesture={drag}>
+        <View className="h-full w-14 items-center justify-center">
+          <Icon name="dots-six-vertical-bold" size={26} tone="ink3" />
+        </View>
+      </GestureDetector>
+    </Animated.View>
+  )
+}

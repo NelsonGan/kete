@@ -1,5 +1,6 @@
 import { formatLitres, type Person, type Vehicle } from '@kete/shared'
 import { useRouter } from 'expo-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import {
@@ -12,6 +13,7 @@ import {
   useVehicles,
 } from '@/data'
 import { GarageLoading } from '@/features/NoVehicle'
+import { ArrangeSheet, canArrange } from '@/features/vehicle/ArrangeSheet'
 import { useWords } from '@/features/words'
 import { today } from '@/lib/dates'
 import { useTheme } from '@/theme'
@@ -47,6 +49,7 @@ export default function Garage() {
   const sold = useVehicles({ archived: true })
   const people = usePeople().filter((p) => p.budi)
   const [current] = useCurrentVehicle()
+  const [arranging, setArranging] = useState(false)
   const cars = vehicles.filter((v) => v.kind === 'car')
   const bikes = vehicles.filter((v) => v.kind === 'motorcycle')
   const quota = people.length > 0 && vehicles.some((v) => v.power !== 'ev')
@@ -119,6 +122,13 @@ export default function Garage() {
                 label={t('settings.title')}
                 onPress={() => router.push('/settings')}
               />
+              {ready && canArrange(vehicles) ? (
+                <RoundButton
+                  icon="arrows-down-up-bold"
+                  label={t('garage.arrange')}
+                  onPress={() => setArranging(true)}
+                />
+              ) : null}
               {ready ? (
                 <RoundButton
                   icon="plus-bold"
@@ -186,6 +196,7 @@ export default function Garage() {
           </Card>
         </Section>
       ) : null}
+      <ArrangeSheet open={arranging} onClose={() => setArranging(false)} vehicles={vehicles} />
     </Screen>
   )
 }
