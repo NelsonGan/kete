@@ -47,7 +47,9 @@ function FuelCard({ vehicle, use, sen }: { vehicle: Vehicle; use: FillUse; sen: 
     )
   }
   const value = average.toFixed(1)
-  const each = senPerKm === null ? null : t('receipt.senKm', { sen: formatSen(senPerKm) })
+  const cost = (sign: string) =>
+    senPerKm === null ? null : t('receipt.senKm', { sen: `${sign}${formatSen(senPerKm)}` })
+  const each = cost(estimated ? '~' : '')
   const recent = figures.slice(-RECENT)
   return (
     <Card
@@ -55,7 +57,7 @@ function FuelCard({ vehicle, use, sen }: { vehicle: Vehicle; use: FillUse; sen: 
       onPress={() => router.push({ pathname: '/use', params: { vehicle: vehicle.id } })}
       label={[
         [t('logbook.average'), estimated && t('about'), value, unit].filter(Boolean).join(' '),
-        each,
+        cost(estimated ? `${t('about')} ` : ''),
         spent,
       ]
         .filter(Boolean)

@@ -131,10 +131,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     (entry: Entry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } }),
     [router],
   )
-  const firstLevel = useMemo(
-    () => entries.findLast((e) => e.kind === 'fuel' && levelAfter(e) !== null)?.id,
-    [entries],
-  )
+  const short = useMemo(() => new Set(summary.short), [summary.short])
   /** Why a fill has no figure, where the driver can do something about it. */
   const noteFor = (entry: Entry): string | null => {
     // A plug-in hybrid goes by its petrol, so its charges are not missing anything.
@@ -142,11 +139,9 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
     if (!counts || figures.has(entry.id)) return null
     const suspect = suspects.get(entry.id)
     if (suspect) return t(suspect === 'missed_fill' ? 'logbook.missing' : 'logbook.checkOdometer')
-    const level = entry.kind === 'fuel' ? levelAfter(entry) : 100
-    if (level === null) return t('logbook.notFull')
+    if (entry.kind === 'fuel' && levelAfter(entry) === null) return t('logbook.notFull')
     if (entry.odo_km === null || entry.odo_source === 'guess') return t('logbook.noOdometer')
-    // The first level ever said has nothing behind it, like the first full tank.
-    return level < 100 && entry.id !== firstLevel ? t('logbook.tooShort') : null
+    return short.has(entry.id) ? t('logbook.tooShort') : null
   }
   const share = () => {
     if (!pro) {

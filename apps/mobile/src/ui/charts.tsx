@@ -30,10 +30,13 @@ export function DashChart({
   points,
   format,
   better = 'high',
+  about = false,
 }: {
   points: readonly DashPoint[]
   format: (value: number) => string
   better?: 'high' | 'low'
+  /** Estimates: written with a `~`, and none of them picked out as the best. */
+  about?: boolean
 }) {
   const height = 190
   const { color } = useTheme()
@@ -60,7 +63,7 @@ export function DashChart({
   const axis = [0, Math.floor(rungs / 2), rungs].map((r) => bottom + r * step)
   const highKey = points.findLast((p) => p.value === high)?.key
   const lowKey = points.findLast((p) => p.value === low)?.key
-  const bestKey = better === 'high' ? highKey : lowKey
+  const bestKey = about ? undefined : better === 'high' ? highKey : lowKey
   const labelled = new Set([highKey, lowKey, picked].filter(Boolean) as string[])
   return (
     <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
@@ -107,7 +110,7 @@ export function DashChart({
                 }}
               >
                 <Text variant="scale" center style={{ fontSize: 14 }}>
-                  {format(p.value)}
+                  {`${about ? '~' : ''}${format(p.value)}`}
                 </Text>
               </View>
             ) : null}

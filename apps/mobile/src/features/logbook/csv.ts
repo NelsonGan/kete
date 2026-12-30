@@ -1,12 +1,4 @@
-import {
-  clockOf,
-  dateOf,
-  type Entry,
-  type FillFigure,
-  figuresOf,
-  tripClaim,
-  type Vehicle,
-} from '@kete/shared'
+import { clockOf, dateOf, type Entry, figuresOf, tripClaim, type Vehicle } from '@kete/shared'
 
 const cell = (value: string | number | null | undefined): string => {
   let text = String(value ?? '')
@@ -45,11 +37,18 @@ export function entriesCsv(
   nameOf: (entry: Entry) => string,
   word: (key: CsvWord) => string,
 ): string {
-  const figures = new Map<string, FillFigure>()
-  for (const [id, vehicle] of vehicles) {
-    const own = entries.filter((e) => e.vehicle_id === id)
-    for (const figure of figuresOf(vehicle, own)) figures.set(figure.entryId, figure)
+  const garage = new Map<string, Entry[]>()
+  for (const entry of entries) {
+    const own = garage.get(entry.vehicle_id)
+    if (own) own.push(entry)
+    else garage.set(entry.vehicle_id, [entry])
   }
+  const figures = new Map(
+    [...garage].flatMap(([id, own]) => {
+      const vehicle = vehicles.get(id)
+      return vehicle ? figuresOf(vehicle, own).map((f) => [f.entryId, f] as const) : []
+    }),
+  )
   const rows = [...entries]
     .sort((a, b) => a.at - b.at)
     .map((e) => {

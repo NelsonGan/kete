@@ -14,7 +14,7 @@ import { at, entry, fill, myvi } from './helpers.ts'
 const use = (entries: ReturnType<typeof fill>[], year = 2026) => {
   const options = { kind: 'car', tankMl: 36_000 } as const
   const tanks = tanksOf(entries, options)
-  const estimates = estimatesOf(entries, options, tanks)
+  const { estimates } = estimatesOf(entries, options, tanks)
   return fillUse(myvi, entries, { tanks, estimates, legs: [] }, year)
 }
 

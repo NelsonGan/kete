@@ -53,6 +53,8 @@ export interface VehicleSummary {
   tanks: Tank[]
   /** Fills with no measured figure, from how full the driver said the tank was. */
   estimates: Tank[]
+  /** Fills with a level said, too soon after the last one for an estimate. */
+  short: string[]
   kmPerL: Economy
   legs: Leg[]
   kmPerKwh: Economy
@@ -113,7 +115,7 @@ export function summariseAhead(
 
   const options = { kind: vehicle.kind, tankMl: vehicle.tank_ml }
   const tanks = tanksOf(past, options)
-  const estimates = estimatesOf(past, options, tanks)
+  const { estimates, short } = estimatesOf(past, options, tanks)
   const basis = basisOf(tanks, estimates)
   const own = recentKmPerL(basis.tanks)
   const kmPerL: Economy = own
@@ -140,6 +142,7 @@ export function summariseAhead(
       odo,
       tanks,
       estimates,
+      short,
       kmPerL,
       legs,
       kmPerKwh,

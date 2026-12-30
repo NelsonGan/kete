@@ -213,7 +213,7 @@ test('a motorcycle tank runs down with distance and up with fuel', () => {
 })
 
 const estimate = (entries: Parameters<typeof tanksOf>[0]) =>
-  estimatesOf(entries, car, tanksOf(entries, car))
+  estimatesOf(entries, car, tanksOf(entries, car)).estimates
 const part = (date: string, km: number | null, litres: number, level?: number) =>
   fill(date, km, litres, { full: false, level })
 
@@ -240,7 +240,7 @@ test('a fill with no level said, or no reading, adds up to the next', () => {
 
 test('a short stretch waits, because the gauge is not that good', () => {
   const short = [part('2026-12-01', 50_000, 25, 50), part('2026-12-03', 50_130, 10, 50)]
-  assert.equal(estimate(short).length, 0)
+  assert.deepEqual(estimatesOf(short, car, []), { estimates: [], short: [short[1]?.id] })
   const got = estimate([...short, part('2026-12-06', 50_260, 10, 50)])
   assert.equal(got.length, 1)
   assert.equal(got[0]?.km, 260)
@@ -272,9 +272,13 @@ test('filling up after a part fill is an estimate until there is a full tank bef
 
 test('no tank size and a missed fill give no estimate', () => {
   const fills = [part('2026-12-01', 50_000, 25, 50), part('2026-12-08', 50_260, 20, 50)]
-  assert.equal(estimatesOf(fills, { kind: 'car', tankMl: null }, []).length, 0)
+  assert.equal(estimatesOf(fills, { kind: 'car', tankMl: null }, []).estimates.length, 0)
   const missed = fill('2026-12-08', 50_260, 20, { full: false, level: 50, missed: true })
-  assert.equal(estimate([fills[0] as typeof missed, missed]).length, 0)
+  // Neither is too short: there is nothing before them to measure from.
+  assert.deepEqual(estimatesOf([fills[0] as typeof missed, missed], car, []), {
+    estimates: [],
+    short: [],
+  })
 })
 
 test('an estimate far from the usual is not believed', () => {

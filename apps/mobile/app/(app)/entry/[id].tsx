@@ -195,8 +195,9 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
   const { detail } = entry
   const tank = summary.tanks.find((x) => x.entryId === entry.id)
   const measured = tank && !tank.suspect ? tank : null
-  const good =
-    measured ?? summary.estimates.find((x) => x.entryId === entry.id && !x.suspect) ?? null
+  const estimate = summary.estimates.find((x) => x.entryId === entry.id)
+  const good = measured ?? (estimate && !estimate.suspect ? estimate : null)
+  const suspect = (tank ?? estimate)?.suspect
   const about = good !== null && measured === null
   const market = detail.market_sen ? marketCost(detail.litres_ml, detail.market_sen) : null
   const kept = market !== null && detail.budi_ml > 0 ? market - entry.amount_sen : 0
@@ -211,11 +212,13 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
     ? about
       ? t('receipt.estimatedDetail')
       : null
-    : tank?.suspect === 'missed_fill'
-      ? t('receipt.missing')
-      : read
-        ? t('receipt.needFull')
-        : t('receipt.needOdo')
+    : suspect
+      ? t(suspect === 'missed_fill' ? 'receipt.missing' : 'logbook.checkOdometer')
+      : summary.short.includes(entry.id)
+        ? t('logbook.tooShort')
+        : read
+          ? t('receipt.needFull')
+          : t('receipt.needOdo')
   return (
     <Printed
       entry={entry}
@@ -244,7 +247,7 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       {senKm !== null ? (
         <PaperLine
           title={t('receipt.fuelCost')}
-          value={t('receipt.senKm', { sen: `${good ? '' : '~'}${formatSen(senKm)}` })}
+          value={t('receipt.senKm', { sen: `${measured ? '' : '~'}${formatSen(senKm)}` })}
         />
       ) : null}
       {kept > 0 ? <PaperLine title={t('receipt.subsidy')} value={formatRm(kept)} /> : null}

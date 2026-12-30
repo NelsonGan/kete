@@ -105,14 +105,22 @@ export function fillUse(
   }
 }
 
-/** The same figures from the entries alone, for an export. In any order. */
-export function figuresOf(vehicle: Vehicle, entries: readonly Entry[]): FillFigure[] {
+/** Only the figures, from one vehicle's entries in any order, for an export. */
+export function figuresOf(
+  vehicle: Vehicle,
+  entries: readonly Entry[],
+): Pick<FillFigure, 'entryId' | 'value' | 'estimated'>[] {
+  if (vehicle.power === 'ev')
+    return legsOf(entries, vehicle.battery_wh).map((l) => ({
+      entryId: l.entryId,
+      value: l.kmPerKwh,
+      estimated: false,
+    }))
   const options = { kind: vehicle.kind, tankMl: vehicle.tank_ml }
   const tanks = tanksOf(entries, options)
-  const estimates = estimatesOf(entries, options, tanks)
-  const legs = legsOf(entries, vehicle.battery_wh)
-  // The year only picks the best one, which an export does not say.
-  return fillUse(vehicle, entries, { tanks, estimates, legs }, 0).figures
+  const from = (list: readonly Tank[], estimated: boolean) =>
+    goodTanks(list).map((t) => ({ entryId: t.entryId, value: t.kmPerL, estimated }))
+  return [...from(tanks, false), ...from(estimatesOf(entries, options, tanks).estimates, true)]
 }
 
 /** Petrol over the tanks, and in a plug-in hybrid what was paid to charge on the way. */

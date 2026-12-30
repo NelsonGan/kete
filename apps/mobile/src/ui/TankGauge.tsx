@@ -45,6 +45,11 @@ export function TankGauge({
     now.current = next
     onChange(next)
   }
+  const clear = () => {
+    haptic.tick()
+    now.current = null
+    onChange(null)
+  }
   const at = (x: number) => Math.round((x / width) * PARTS)
   const pan = Gesture.Pan()
     .runOnJS(true)
@@ -57,8 +62,7 @@ export function TankGauge({
       const mark = at(event.x)
       // Only the lit mark itself. Lower than there can be is not asking to clear it.
       if (mark !== now.current) return set(keep(mark))
-      haptic.tick()
-      onChange(null)
+      clear()
     })
   return (
     <GestureDetector gesture={Gesture.Race(pan, tap)}>
@@ -68,15 +72,13 @@ export function TankGauge({
         accessibilityLabel={label}
         accessibilityValue={{ text: value === null ? '–' : `${value}/${PARTS}` }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(event) =>
-          set(
-            keep(
-              value === null
-                ? PARTS / 2
-                : value + (event.nativeEvent.actionName === 'increment' ? 1 : -1),
-            ),
-          )
-        }
+        onAccessibilityAction={(event) => {
+          const up = event.nativeEvent.actionName === 'increment'
+          if (value === null) {
+            if (up) set(keep(PARTS / 2))
+          } else if (!up && value <= least) clear()
+          else set(keep(value + (up ? 1 : -1)))
+        }}
         className="py-2"
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >

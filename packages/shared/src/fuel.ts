@@ -101,16 +101,18 @@ const ENOUGH = 0.5
  *
  * What was burnt is what went in, and what the gauge fell by. It is only as good as a
  * glance at a gauge, so it is kept apart from the full tanks, and a fill that has a
- * measured figure gets no estimate.
+ * measured figure gets no estimate. `short` names the fills that are waiting for more
+ * to be burnt.
  */
 export function estimatesOf(
   entries: readonly Entry[],
   { kind, tankMl }: TankOptions,
   measured: readonly Tank[],
-): Tank[] {
-  if (!tankMl) return []
+): { estimates: Tank[]; short: string[] } {
+  if (!tankMl) return { estimates: [], short: [] }
   const exact = new Set(measured.map((t) => t.entryId))
   const found: Tank[] = []
+  const short: string[] = []
   let anchor: { at: number; km: number; level: number } | null = null
   let litres = 0
   let amount = 0
@@ -143,7 +145,10 @@ export function estimatesOf(
           fills: ids,
           suspect: null,
         })
-      } else if (!fill.detail.full) continue
+      } else if (!fill.detail.full) {
+        short.push(fill.id)
+        continue
+      }
     }
     anchor = { at: fill.at, km, level }
     litres = 0
@@ -152,7 +157,7 @@ export function estimatesOf(
   }
   const known = goodTanks(measured)
   const usual = known.length >= 3 ? known : found
-  return flagSuspects(found, { kind, tankMl: null }, usual)
+  return { estimates: flagSuspects(found, { kind, tankMl: null }, usual), short }
 }
 
 /** What an average is worked out from: full tanks when there are any, or the estimates. */

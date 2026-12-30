@@ -313,7 +313,7 @@ export const core: Core = {
     full: 'Penuh',
     filledUp: 'Diisi sampai penuh',
     filledUpDetail: 'Perlu untuk km/L sebenar',
-    level: 'Berapa penuh tangki sekarang?',
+    level: 'Paras tangki sekarang?',
     levelDetail: 'Tidak wajib, untuk anggaran km/L',
     saveAmount: 'Simpan {{amount}}',
     leftAfter: 'Baki ~{{litres}} L',

@@ -90,6 +90,9 @@ function Chart({
   }))
   const last = shown.findLast((m) => m.value !== null)
   if (!last || last.value === null) return <Empty icon="gauge-fill" title={title} detail={empty} />
+  const named = units.find((u) => u.key === unit)?.title ?? ''
+  const spoken = (value: number) =>
+    [about && t('about'), value.toFixed(1), named].filter(Boolean).join(' ')
   const known = months.flatMap((m) => (m.value === null ? [] : [m.value]))
   const latest = months.findLast((m) => m.value !== null)?.value ?? 0
   const verdict =
@@ -116,7 +119,9 @@ function Chart({
           variant="number"
           before={about ? '~' : undefined}
           value={last.value.toFixed(1)}
-          unit={units.find((u) => u.key === unit)?.title}
+          unit={named}
+          // A screen reader would say "tilde".
+          accessibilityLabel={spoken(last.value)}
         />
         {verdict ? (
           <Text variant="small" color={verdict === 'best' ? color.ok : color.ink2}>
@@ -126,12 +131,13 @@ function Chart({
       </View>
       <DashChart
         better={flipped ? 'low' : 'high'}
+        about={about}
         format={(v) => v.toFixed(1)}
         points={shown.map((m) => ({
           key: m.month,
           label: monthLetter(m.month),
           value: m.value,
-          spoken: `${monthName(m.month)}, ${m.value?.toFixed(1) ?? '–'}`,
+          spoken: `${monthName(m.month)}, ${m.value === null ? '–' : spoken(m.value)}`,
         }))}
       />
     </Card>

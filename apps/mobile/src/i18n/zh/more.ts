@@ -41,7 +41,7 @@ export const more = {
   receipt: {
     thisTank: '这一箱',
     estimated: '估算',
-    estimatedDetail: '根据您填的油箱满度算出。',
+    estimatedDetail: '根据您填的油量算出。',
     over: '走了 {{km}} km',
     saved: '已保存',
     budiLine: '{{grade}} BUDI',
