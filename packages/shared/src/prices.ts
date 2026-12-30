@@ -147,13 +147,33 @@ export function quoteForLitres(litresMl: number, input: QuoteInput): PumpQuote {
   }
 }
 
-/** Both figures came from the pump. Infer the split, allowing for pump rounding. */
+/**
+ * Whether two figures are what the pump's own meter shows. It counts every litre at the
+ * market price, and a BUDI subsidy only comes off when the driver pays.
+ */
+export function isMeterReading(amountSen: number, litresMl: number, input: QuoteInput): boolean {
+  const market = marketPrice(input.week, input.grade, input.region)
+  const budi = budiPrice(input.week, input.grade, input.date)
+  if (budi === null || market <= budi || litresMl <= 0) return false
+  // Rounding only: a sen on the amount, and half of the last decimal on the litres.
+  return Math.abs(amountSen - (litresMl / 1000) * market) <= 1 + market * 0.005
+}
+
+/**
+ * Both figures came from the pump or its receipt. A meter reading by somebody with quota
+ * left becomes what they paid. Otherwise infer the split, allowing for pump rounding.
+ */
 export function quoteForReceipt(
   amountSen: number,
   litresMl: number,
   input: QuoteInput,
   usedCard: boolean,
 ): PumpQuote {
+  if (usedCard && input.budiLeftMl > 0 && isMeterReading(amountSen, litresMl, input)) {
+    const quote = quoteForLitres(litresMl, input)
+    // With only drops of quota left, rounding can come to more than the meter showed.
+    if (quote.amount_sen < amountSen) return quote
+  }
   const paid = litresMl ? (amountSen * 1000) / litresMl : 0
   const market = marketPrice(input.week, input.grade, input.region)
   const budi = budiPrice(input.week, input.grade, input.date)

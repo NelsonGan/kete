@@ -321,6 +321,8 @@ export const core = {
     tankHolds: 'Your {{name}} holds {{litres}} L',
     pastQuota: '{{litres}} L of this is past your quota',
     pastQuotaDetail: 'Charged at {{price}} a litre',
+    subsidyOff: '{{amount}} BUDI subsidy taken off',
+    pumpShowed: 'The pump showed {{amount}}',
     correct: {
       amount: 'Check the amount',
       litres: 'Check the litres',

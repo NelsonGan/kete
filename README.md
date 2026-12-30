@@ -114,7 +114,11 @@ eighth. An estimate is kept apart from the measured tanks: it is written `~12.9`
 better, worse or the best, and sets the average only when there is no measured tank.
 Without a tank size there is nothing to ask.
 
-A fuel receipt can give ringgit, litres or both. Typing both keeps both.
+A fuel receipt can give ringgit, litres or both. Typing both keeps both, with one exception.
+A pump's meter counts at the market price, and the BUDI subsidy comes off at payment. So
+when both figures come to the market price, the MyKad was used and it has quota left,
+`quoteForReceipt` saves what was paid instead of what the meter showed. A driver who did pay
+the market price picks "No BUDI". A fill saved before this is put right when it is opened and saved.
 Picking an amount with the ruler, a shortcut or a suggested correction works
 out the litres again. When only one was given, the fill remembers which one Kete worked
 out (`worked_out`), so changing the MyKad, the grade or the day later works it out again. Figures
