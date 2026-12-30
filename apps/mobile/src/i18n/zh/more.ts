@@ -619,7 +619,7 @@ export const more = {
     after: '{{years}}后还欠',
     settle: '提早卖车或还清',
     estimate: '仅供参考，以银行的数目为准。',
-    depositPercent: '车价的 {{percent}}%',
+    depositPercent: '车价 {{percent}}%',
     yearsCount_other: '{{count}} 年',
   },
 
