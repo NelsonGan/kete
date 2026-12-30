@@ -68,6 +68,24 @@ test('a fill past the quota splits into two prices that add up to what was paid'
   }
 })
 
+test('a pump meter at the market price becomes what a driver with quota left paid', () => {
+  const read = (sen: number, ml: number, budiLeftMl: number, card = true) =>
+    quoteForReceipt(sen, ml, { week: DEC, grade: '95', budiLeftMl }, card)
+  const paid = read(7_380, 21_899, 200_000)
+  assert.deepEqual([paid.amount_sen, paid.budi_ml, paid.price_sen], [4_358, 21_899, 199])
+  // Only the litres left are subsidised.
+  const split = read(7_380, 21_900, 10_000)
+  assert.deepEqual([split.amount_sen, split.budi_ml], [6_000, 10_000])
+  // No quota left, no MyKad, or a price that was already paid: the figures stay.
+  for (const [quote, sen, budi] of [
+    [read(7_380, 21_900, 0), 7_380, 0],
+    [read(7_380, 21_900, 200_000, false), 7_380, 0],
+    [read(4_358, 21_900, 200_000), 4_358, 21_900],
+    [read(7_380, 2_000, 200_000), 7_380, 0],
+  ] as const)
+    assert.deepEqual([quote.amount_sen, quote.budi_ml], [sen, budi])
+})
+
 test('a fill at one price has no parts', () => {
   const at = (budiLeftMl: number) => quoteForLitres(30_000, { week: DEC, grade: '95', budiLeftMl })
   assert.equal(fillParts(5_970, at(200_000)), null)

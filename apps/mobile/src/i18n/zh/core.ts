@@ -318,6 +318,8 @@ export const core = {
     tankHolds: '您的 {{name}} 油箱是 {{litres}} L',
     pastQuota: '其中 {{litres}} L 超出配额',
     pastQuotaDetail: '以每公升 {{price}} 计算',
+    subsidyOff: '已扣除 BUDI 补贴 {{amount}}',
+    pumpShowed: '油泵显示 {{amount}}',
     correct: {
       amount: '检查金额',
       litres: '检查公升数',

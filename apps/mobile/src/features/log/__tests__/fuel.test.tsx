@@ -288,3 +288,30 @@ test('moving a saved fill to another day takes that day’s price, and the same 
   expect(shown(form)).toEqual(['50.00', '24.39', '2.05'])
   expect(saved()).toMatchObject({ budi_ml: 0, worked_out: 'litres' })
 })
+
+const titles = ({ root }: Form) =>
+  root.container.queryAll((n) => n.type === 'Notice').map((n) => n.props.title)
+
+test('a pump that shows the market price is saved at the BUDI price, unless No BUDI is chosen', async () => {
+  const form = await pump()
+  await form.type(0, '73.80')
+  await form.type(1, '21.90')
+  await act(async () => (form.row('PumpRow', 1).onPress as () => void)())
+  expect(shown(form)).toEqual(['43.58', '21.90', '1.99'])
+  expect(titles(form)).toEqual(['log.subsidyOff'])
+  expect(saved()).toMatchObject({ budi_ml: 21900, worked_out: 'amount' })
+  await choose(form, null)
+  expect(shown(form)).toEqual(['73.80', '21.90', '3.37'])
+  expect(titles(form)).toEqual([])
+})
+
+test('a fill saved at the pump’s market price is put right when opened', async () => {
+  const fill = { amount_sen: 7380, litres_ml: 21900, budi_ml: 0, price_sen: 337 }
+  const form = await pump(fill)
+  expect(shown(form)).toEqual(['43.58', '21.90', '1.99'])
+  expect(titles(form)).toEqual(['log.subsidyOff'])
+  // Litres worked out at the market price were never a reading of the pump.
+  const chosen = await pump({ ...fill, worked_out: 'litres' })
+  expect(shown(chosen)).toEqual(['73.80', '21.90', '3.37'])
+  expect(titles(chosen)).toEqual([])
+})

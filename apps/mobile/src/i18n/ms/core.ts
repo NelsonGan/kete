@@ -321,6 +321,8 @@ export const core: Core = {
     tankHolds: '{{name}} anda muat {{litres}} L',
     pastQuota: '{{litres}} L daripadanya melebihi kuota',
     pastQuotaDetail: 'Dicaj pada {{price}} seliter',
+    subsidyOff: 'Subsidi BUDI {{amount}} ditolak',
+    pumpShowed: 'Pam menunjukkan {{amount}}',
     correct: {
       amount: 'Semak jumlahnya',
       litres: 'Semak liternya',

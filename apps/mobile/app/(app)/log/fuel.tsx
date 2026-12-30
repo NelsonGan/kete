@@ -9,6 +9,7 @@ import {
   formatRm,
   formatRmShort,
   type Grade as GradeName,
+  isMeterReading,
   type PumpQuote,
   pricesOn,
   quotaState,
@@ -152,9 +153,23 @@ function FuelForm({
   const subsidised = week ? budiPrice(week, grade, dateOf(form.at)) !== null : false
   const left = quota && subsidised ? quota.leftMl : 0
 
+  const input = useMemo(
+    () => week && { week, grade, region: vehicle.region, budiLeftMl: left, date: dateOf(form.at) },
+    [week, grade, vehicle.region, left, form.at],
+  )
+
+  // Saved with the pump's market price as if it had been paid, so opening it puts that right.
+  const misread =
+    existing !== null &&
+    input !== null &&
+    left > 0 &&
+    existing.detail.budi_ml === 0 &&
+    existing.detail.worked_out == null &&
+    isMeterReading(existing.amount_sen, existing.detail.litres_ml, input)
   // Adding a photo or moving it to another vehicle must not work a saved fill's quota out again.
   const kept =
     existing !== null &&
+    !misread &&
     amount === existing.amount_sen &&
     litres === existing.detail.litres_ml &&
     grade === existing.detail.grade &&
@@ -174,7 +189,7 @@ function FuelForm({
         market_sen: market_sen ?? 0,
       }
     }
-    if (!week)
+    if (!input)
       return {
         amount_sen: amount ?? 0,
         litres_ml: litres ?? 0,
@@ -182,25 +197,14 @@ function FuelForm({
         price_sen: 0,
         market_sen: 0,
       }
-    const input = { week, grade, region: vehicle.region, budiLeftMl: left, date: dateOf(form.at) }
     if (amount !== null && litres !== null)
       return quoteForReceipt(amount, litres, input, !!form.person?.budi)
     if (litres !== null || fullEstimate !== null)
       return quoteForLitres(litres ?? fullEstimate ?? 0, input)
     return quoteForAmount(amount ?? suggested, input)
-  }, [
-    kept,
-    week,
-    grade,
-    vehicle.region,
-    left,
-    amount,
-    litres,
-    form.person,
-    form.at,
-    fullEstimate,
-    suggested,
-  ])
+  }, [kept, input, amount, litres, form.person, fullEstimate, suggested])
+  // The amount given was the pump's, before the subsidy came off.
+  const metered = amount !== null && litres !== null && quote.amount_sen < amount ? amount : null
 
   /** The price is about to change, and a figure that came from the old one goes with it. */
   const reprice = () => {
@@ -247,7 +251,11 @@ function FuelForm({
   }
 
   const typo = checkFill(quote.litres_ml, quote.amount_sen, vehicle.tank_ml)
-  const past = left > 0 && quote.budi_ml < quote.litres_ml ? quote.litres_ml - quote.budi_ml : 0
+  // A fill that took nothing from a quota with litres left did not run past it.
+  const past =
+    left > 0 && quote.budi_ml > 0 && quote.budi_ml < quote.litres_ml
+      ? quote.litres_ml - quote.budi_ml
+      : 0
   const typedOdo = form.odo.source !== null && form.odo.source !== 'guess' ? form.odo.km : null
   const lastFullOdo = entries.find(
     (e) =>
@@ -274,7 +282,7 @@ function FuelForm({
   const gauge = full || !vehicle.tank_ml || level === null ? null : Math.max(least, level)
 
   const derived =
-    amount !== null && litres !== null
+    amount !== null && litres !== null && metered === null
       ? workedOut
       : litres !== null || fullEstimate !== null
         ? 'amount'
@@ -477,6 +485,13 @@ function FuelForm({
             </View>
           )}
 
+          {metered !== null ? (
+            <Notice
+              icon="check-circle-fill"
+              title={t('log.subsidyOff', { amount: formatRm(metered - quote.amount_sen) })}
+              detail={t('log.pumpShowed', { amount: formatRm(metered) })}
+            />
+          ) : null}
           {past > 0 ? (
             <Notice
               look="warn"
