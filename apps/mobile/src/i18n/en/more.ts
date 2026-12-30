@@ -282,6 +282,7 @@ export const more = {
     fast: 'Fast charger',
     onBudi: '{{name}} on BUDI95',
     onMarket: '{{name}} on petrol',
+    onDiesel: '{{name}} on diesel',
     homeWins: 'Home is your cheapest charge',
     fastLoses: 'A fast charger costs more per km than the {{name}}',
     share: '{{percent}}% charged at home',

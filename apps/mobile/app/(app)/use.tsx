@@ -417,9 +417,14 @@ function PerKm({
   if (other !== null) {
     lines.push({
       key: 'petrol',
-      title: t(petrol?.grade === '95' && marketSen !== null ? 'use.onBudi' : 'use.onMarket', {
-        name,
-      }),
+      title: t(
+        petrol?.grade === 'diesel'
+          ? 'use.onDiesel'
+          : petrol?.grade === '95' && marketSen !== null
+            ? 'use.onBudi'
+            : 'use.onMarket',
+        { name },
+      ),
       sen: other,
       role: 'tick',
     })

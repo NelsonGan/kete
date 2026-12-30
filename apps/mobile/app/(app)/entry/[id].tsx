@@ -204,6 +204,9 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
   const kept = market !== null && detail.budi_ml > 0 ? market - entry.amount_sen : 0
   const grade = t(`grades.${detail.grade}`)
   const parts = fillParts(entry.amount_sen, detail)
+  // Two prices with one part too small to show: the average, named for what most of it was.
+  const mixed = !parts && detail.budi_ml > 0 && detail.budi_ml < detail.litres_ml
+  const mostlyBudi = detail.budi_ml > 0 && detail.budi_ml * 2 >= detail.litres_ml
   const lines = parts
     ? [
         { title: t('receipt.budiLine', { grade }), ...parts.budi },
@@ -211,9 +214,11 @@ function FuelReceipt({ entry, vehicle }: { entry: EntryOf<'fuel'>; vehicle: Vehi
       ]
     : [
         {
-          title: detail.budi_ml > 0 ? t('receipt.budiLine', { grade }) : grade,
+          title: mostlyBudi ? t('receipt.budiLine', { grade }) : grade,
           litres_ml: detail.litres_ml,
-          price_sen: detail.price_sen,
+          price_sen: mixed
+            ? Math.round((entry.amount_sen * 1000) / detail.litres_ml)
+            : detail.price_sen,
           amount_sen: entry.amount_sen,
         },
       ]

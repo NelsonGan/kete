@@ -274,6 +274,7 @@ export const more = {
     fast: '快充',
     onBudi: '{{name}} 用 BUDI95',
     onMarket: '{{name}} 用汽油',
+    onDiesel: '{{name}} 用柴油',
     homeWins: '在家充电最便宜',
     fastLoses: '快充每公里比 {{name}} 还贵',
     share: '{{percent}}% 在家充电',

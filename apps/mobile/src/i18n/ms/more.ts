@@ -281,6 +281,7 @@ export const more: Words<typeof English> = {
     fast: 'Pengecas pantas',
     onBudi: '{{name}} dengan BUDI95',
     onMarket: '{{name}} dengan petrol',
+    onDiesel: '{{name}} dengan diesel',
     homeWins: 'Cas di rumah paling murah',
     fastLoses: 'Kos sekilometer pengecas pantas lebih tinggi daripada {{name}}',
     share: '{{percent}}% dicas di rumah',
