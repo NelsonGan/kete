@@ -38,6 +38,7 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
   const { color, scheme } = useTheme()
   useStatusBar(scheme === 'dark')
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  const toEnd = () => scroll.current?.scrollToEnd({ animated: false })
   const entries = useEntries(vehicle.id)
   const summary = useSummary(vehicle)
   const markDone = useMarkDone()
@@ -84,7 +85,8 @@ function Choices({ vehicle }: { vehicle: Vehicle }) {
             and not over it. What is being typed is at the end. */}
         <ScrollView
           ref={scroll}
-          onLayout={() => scroll.current?.scrollToEnd({ animated: false })}
+          onLayout={toEnd}
+          onContentSizeChange={toEnd}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           alwaysBounceVertical={false}

@@ -18,6 +18,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }))
 jest.mock('expo-router', () => ({
+  Stack: { Screen: () => null },
   useLocalSearchParams: () => ({}),
   useRouter: () => ({ replace: jest.fn(), back: jest.fn() }),
   useNavigation: () => mockNavigation,

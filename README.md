@@ -112,7 +112,8 @@ Picking an amount with the ruler, a shortcut or a suggested correction works
 out the litres again.
 
 The quota estimate uses only fills and balance checks up to that moment, across
-the driver's vehicles. Advice about waiting for a new price uses the new month's
+the driver's vehicles in every garage they are in. Each garage keeps its own row for a
+driver, so `eachDriver` lists them once and `wholeDriver` adds their rows together. Advice about waiting for a new price uses the new month's
 allowance if the quota resets first. The evening alert and Insights give the
 same reason for the saving. Bundled pump prices fill gaps in older
 imports, including the start of the nationwide diesel quota on 1 July 2026.
@@ -175,6 +176,8 @@ a dashboard. A big number, a dial or a row of ticks, and the vehicle itself.
 - Vehicles are put in order in the list the plate on the dash opens. The order is each
   vehicle's `sort`, so it is the garage's and everybody in it sees the same one. The Garage
   keeps cars above motorcycles.
+- The status bar's colour is `useStatusBar`, which `Screen` calls. A `<StatusBar>` on a
+  screen would also decide for the tabs mounted before it.
 - A toast is drawn under a modal screen, so `add` says what went wrong in place.
 - A number plate is drawn like the real one: white on black, or the electric plate's
   black frame, lime strip and German-style letters. Both alphabets are ours, drawn to

@@ -3,7 +3,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import * as Linking from 'expo-linking'
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
+import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -56,7 +56,10 @@ export default function Scan() {
   // The question is on an ordinary page, and everything after it on black.
   const asking = permission !== null && !permission.granted && !photo
   const { scheme } = useTheme()
-  useStatusBar(asking ? scheme === 'dark' : true)
+  const dark = asking ? scheme === 'dark' : true
+  useStatusBar(dark)
+  // iOS asks a full-screen modal itself, and not the app.
+  const statusBar = <Stack.Screen options={{ statusBarStyle: dark ? 'light' : 'dark' }} />
   // Its own types leave out the events every screen in a stack has.
   const navigation = useNavigation<{
     addListener: (event: 'beforeRemove', listener: () => void) => () => void
@@ -144,6 +147,7 @@ export default function Scan() {
         className="flex-1 bg-canvas"
         style={{ paddingTop: insets.top + 4, paddingBottom: Math.max(16, insets.bottom + 4) }}
       >
+        {statusBar}
         <Column className="flex-1 px-gutter">
           <View className="items-start">
             <RoundButton icon="x-bold" label={t('close')} onPress={close} />
@@ -167,6 +171,7 @@ export default function Scan() {
     account && !account.pro ? Math.max(0, account.scans.limit - account.scans.used) : null
   return (
     <FacePanel face="malam" className="flex-1">
+      {statusBar}
       {photo ? (
         <Image
           source={{ uri: photo }}
