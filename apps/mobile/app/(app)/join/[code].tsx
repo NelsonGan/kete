@@ -45,7 +45,8 @@ export default function Join() {
     }
   }
   const { data, isLoading, error } = invite
-  const mine = garages.some((g) => g.id === data?.garage_id)
+  // Not while joining: it is theirs a moment before this screen closes.
+  const mine = !busy && garages.some((g) => g.id === data?.garage_id)
   const gone = error instanceof ApiError && error.status === 404
   return (
     <Screen

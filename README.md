@@ -111,12 +111,13 @@ A fuel receipt can give ringgit, litres or both. Typing both keeps both.
 Picking an amount with the ruler, a shortcut or a suggested correction works
 out the litres again.
 
-The quota estimate uses only fills and balance checks up to that moment, across
-the driver's vehicles in every garage they are in. Each garage keeps its own row for a
-driver, so `eachDriver` lists them once and `wholeDriver` adds their rows together. Advice about waiting for a new price uses the new month's
-allowance if the quota resets first. The evening alert and Insights give the
-same reason for the saving. Bundled pump prices fill gaps in older
-imports, including the start of the nationwide diesel quota on 1 July 2026.
+The quota estimate uses only fills and balance checks up to that moment, across the
+driver's vehicles in every garage they are in. Each garage keeps its own row for a
+driver, so `eachDriver` lists them once and `wholeDriver` adds their rows together.
+Advice about waiting for a new price uses the new month's allowance if the quota resets
+first. The evening alert and Insights give the same reason for the saving. Bundled pump
+prices fill gaps in older imports, including the start of the nationwide diesel quota on
+1 July 2026.
 
 A work trip (`kind: 'work'`) costs nothing itself, because its petrol and tolls
 are entries of their own. It keeps the rate it was logged at, so a new rate does

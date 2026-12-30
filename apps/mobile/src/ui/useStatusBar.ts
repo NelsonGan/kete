@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router'
-import { setStatusBarStyle } from 'expo-status-bar'
+import { StatusBar } from 'expo-status-bar'
 import { useCallback } from 'react'
 
 /**
@@ -10,7 +10,7 @@ import { useCallback } from 'react'
 export function useStatusBar(dark: boolean): void {
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle(dark ? 'light' : 'dark')
+      StatusBar.setStyle(dark ? 'light' : 'dark')
     }, [dark]),
   )
 }
