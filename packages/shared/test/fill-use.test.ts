@@ -65,7 +65,7 @@ test('the difference is between the two figures on screen', () => {
   assert.deepEqual(againstAverage(13, null), { by: 0, mark: 'usual' })
 })
 
-test('the best of a year worse than usual gets no star', () => {
+test('the best of a year worse than usual is not picked out', () => {
   const { figures } = use([
     fill('2025-10-01', 40_000, 30),
     fill('2025-10-10', 40_600, 30),

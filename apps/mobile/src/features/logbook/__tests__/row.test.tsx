@@ -82,11 +82,6 @@ test('a worse fill is written with a minus sign', async () => {
   expect(said).toContain('logbook.below 0.9')
 })
 
-test('the best fill is said to be, along with how far over it is', async () => {
-  const { said } = await row({ figure: { ...figure, best: true } })
-  expect(said).toContain('14.2 km/L, logbook.bestTank, logbook.above 1.2')
-})
-
 test('a fill with no figure says why', async () => {
   const { all, said } = await row({ fills: true, figure: null, note: 'logbook.notFull' })
   expect(all('Text').map((p) => p.children)).not.toContain('km/L')

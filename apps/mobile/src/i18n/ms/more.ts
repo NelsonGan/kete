@@ -74,8 +74,6 @@ export const more: Words<typeof English> = {
     empty: 'Belum ada apa-apa',
     searchPlaceholder: 'Tempat, servis atau nota',
     noMatch: 'Tiada yang sepadan',
-    bestTank: 'Tangki paling jimat tahun ini',
-    bestCharge: 'Cas paling jimat tahun ini',
     average: 'Purata',
     above: '{{by}} lebih daripada purata anda',
     below: '{{by}} kurang daripada purata anda',

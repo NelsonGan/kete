@@ -35,6 +35,7 @@ export interface FillFigure {
   value: number
   by: number
   mark: UseMark
+  /** The best of the year, picked out in the line of recent fills. */
   best: boolean
 }
 
@@ -75,7 +76,7 @@ export function fillUse(
     senPerKm: ev ? electricSenPerKm(entries, average) : tankSenPerKm(good, entries),
     figures: found.map((f) => {
       const against = againstAverage(f.value, average)
-      // The best of a bad year is still nothing to put a star on.
+      // The best of a bad year is still nothing to point out.
       return { ...f, ...against, best: f.entryId === best && against.mark !== 'worse' }
     }),
   }

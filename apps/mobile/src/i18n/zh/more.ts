@@ -70,8 +70,6 @@ export const more = {
     empty: '还没有记录',
     searchPlaceholder: '地点、项目或备注',
     noMatch: '找不到',
-    bestTank: '今年最省油的一箱',
-    bestCharge: '今年最省电的一次',
     average: '平均',
     above: '比平均高 {{by}}',
     below: '比平均低 {{by}}',

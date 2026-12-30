@@ -63,7 +63,6 @@ export const EntryRow = memo(function EntryRow(props: EntryRowProps) {
     ? [
         `${figure.value.toFixed(1)} ${unit}`,
         fills ? `${formatKm(figure.km)} km` : null,
-        figure.best ? t(entry.kind === 'charge' ? 'logbook.bestCharge' : 'logbook.bestTank') : null,
         figure.by === 0
           ? null
           : t(figure.by > 0 ? 'logbook.above' : 'logbook.below', {
@@ -165,11 +164,7 @@ function Plain({
             className="mt-0.5 flex-row flex-wrap items-center gap-x-2 overflow-hidden"
             style={{ height: 24 }}
           >
-            <UseTag
-              mark={figure.mark}
-              best={figure.best}
-              title={`${figure.value.toFixed(1)} ${unit}`}
-            />
+            <UseTag mark={figure.mark} title={`${figure.value.toFixed(1)} ${unit}`} />
             <View className="justify-center" style={{ height: 24 }}>
               <Text variant="support" tone="ink2" maxFontSizeMultiplier={1.15}>
                 {amountIn(entry)}
@@ -229,13 +224,7 @@ function Fill({ entry, figure, unit, note, warn, title }: EntryRowProps & { titl
               {unit}
             </Text>
           </View>
-          {figure.by !== 0 || figure.best ? (
-            <UseTag
-              mark={figure.mark}
-              best={figure.best}
-              title={figure.by === 0 ? '0.0' : signed(figure.by)}
-            />
-          ) : null}
+          {figure.by !== 0 ? <UseTag mark={figure.mark} title={signed(figure.by)} /> : null}
         </View>
       ) : note && !warn ? (
         <Text variant="caption" tone="ink3">

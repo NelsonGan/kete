@@ -71,8 +71,6 @@ export const more = {
     empty: 'Nothing here yet',
     searchPlaceholder: 'Place, job or note',
     noMatch: 'Nothing matches',
-    bestTank: 'Best tank this year',
-    bestCharge: 'Best charge this year',
     average: 'Average',
     above: '{{by}} above your average',
     below: '{{by}} below your average',
