@@ -357,7 +357,7 @@ export const core = {
     batteryTo: '到',
     washTitle: '新的洗车记录',
     someone: '别人洗',
-    me: '自己洗',
+    me: '自己动手',
     paid: '付了',
     careTitle: '记录保养',
     whatDone: '做了什么？',
