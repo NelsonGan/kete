@@ -50,5 +50,5 @@ pnpm upload:android --dir <folder> --device android --dry-run # android or table
 ```
 
 `asc` and `gplay` hold the credentials (`asc doctor`, `gplay doctor`). `.env.local` only
-names the app: copy `.env.local.example`. Never put a key or a store identifier in the repo.
+names the app: copy `.env.example`. Never put a key or a store identifier in the repo.
 iOS needs a version that can still be edited.

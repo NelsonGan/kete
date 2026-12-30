@@ -337,7 +337,7 @@ deploys it, so a change to it alone sends drivers nothing. Paths below are insid
 - **An export needs a visible tab.** Drawing waits on a frame that a hidden tab never gets,
   so it hangs there with no error.
 - Uploading needs `asc` and `gplay` signed in, `ffmpeg` for the Search video, and an
-  `.env.local` copied from `.env.local.example`. The store identifiers stay in that file.
+  `.env.local` copied from `.env.example`. The store identifiers stay in that file.
 - An upload changes a live listing or the version under review. Do a `--dry-run` first.
   Nothing in it submits for review.
 
