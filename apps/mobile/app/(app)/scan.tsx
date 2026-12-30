@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking'
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
 import { authHeader } from '@/data/api'
@@ -58,8 +58,11 @@ export default function Scan() {
   const { scheme } = useTheme()
   const dark = asking ? scheme === 'dark' : true
   useStatusBar(dark)
-  // iOS asks a full-screen modal itself, and not the app.
-  const statusBar = <Stack.Screen options={{ statusBarStyle: dark ? 'light' : 'dark' }} />
+  // iOS asks a full-screen modal itself, and not the app. On Android it would outlive it.
+  const statusBar =
+    Platform.OS === 'ios' ? (
+      <Stack.Screen options={{ statusBarStyle: dark ? 'light' : 'dark' }} />
+    ) : null
   // Its own types leave out the events every screen in a stack has.
   const navigation = useNavigation<{
     addListener: (event: 'beforeRemove', listener: () => void) => () => void
