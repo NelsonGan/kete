@@ -137,6 +137,8 @@ function FuelForm({
   const [litres, setLitres] = useState<number | null>(
     existing?.detail.litres_ml ?? draft.litres_ml ?? null,
   )
+  // Which of two saved figures was only ever worked out, so it can be worked out again.
+  const [workedOut, setWorkedOut] = useState(existing?.detail.worked_out ?? null)
   const [typing, setTyping] = useState<Typing>(null)
   const [text, setText] = useState<string | null>(null)
 
@@ -178,10 +180,18 @@ function FuelForm({
     suggested,
   ])
 
+  /** The price is about to change, and a figure that came from the old one goes with it. */
+  const reprice = () => {
+    if (workedOut === 'litres') setLitres(null)
+    if (workedOut === 'amount') setAmount(null)
+    setWorkedOut(null)
+    setText(null)
+  }
   const pick = (sen: number) => {
     // A shortcut asks for a fresh quote. Only keypad edits keep both figures.
     setAmount(sen)
     setLitres(null)
+    setWorkedOut(null)
     setFullEstimate(null)
     setText(null)
   }
@@ -191,6 +201,7 @@ function FuelForm({
     setFullEstimate(enough)
     setLitres(null)
     setAmount(null)
+    setWorkedOut(null)
     setFull(true)
     setText(null)
   }
@@ -204,8 +215,11 @@ function FuelForm({
       maxDigits: typing === 'amount' ? 4 : 3,
       fresh: text === null,
     })
-    setText(next)
     setFullEstimate(null)
+    // Typing one figure lets go of the other if it was worked out from it.
+    if (workedOut !== null && workedOut !== typing) reprice()
+    setWorkedOut(null)
+    setText(next)
     if (typing === 'amount') setAmount(next === '' ? null : Math.round(Number(next) * 100))
     else setLitres(next === '' ? null : Math.round(Number(next) * 1000))
   }
@@ -237,6 +251,12 @@ function FuelForm({
   const least = Math.min(7, Math.max(1, Math.ceil(share * 8)))
   const gauge = full || !vehicle.tank_ml || level === null ? null : Math.max(least, level)
 
+  const derived =
+    amount !== null && litres !== null
+      ? workedOut
+      : litres !== null || fullEstimate !== null
+        ? 'amount'
+        : 'litres'
   const made = () =>
     form.build(
       quote.amount_sen,
@@ -249,6 +269,7 @@ function FuelForm({
         full,
         ...(gauge === null ? {} : { level_after: Math.round(gauge * 12.5) }),
         ...(missed ? { missed_before: true } : {}),
+        ...(derived === null ? {} : { worked_out: derived }),
       },
       'fuel',
     )
@@ -411,7 +432,10 @@ function FuelForm({
                     feel="tick"
                     accessibilityState={{ selected: on }}
                     accessibilityLabel={t(`grades.${g}`)}
-                    onPress={() => setGrade(g)}
+                    onPress={() => {
+                      if (g !== grade) reprice()
+                      setGrade(g)
+                    }}
                     className="h-14 flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2"
                     style={{ backgroundColor: on ? look.background : undefined }}
                   >
@@ -496,7 +520,14 @@ function FuelForm({
               </View>
               <WhenRow at={form.at} onChange={form.setAt} />
               {subsidised ? (
-                <PersonRow people={form.people} value={form.person} onChange={form.setPerson} />
+                <PersonRow
+                  people={form.people}
+                  value={form.person}
+                  onChange={(person) => {
+                    if (person?.id !== form.person?.id) reprice()
+                    form.setPerson(person)
+                  }}
+                />
               ) : null}
               <PhotoRow garage={vehicle.garage_id} media={form.media} onChange={form.setMedia} />
             </Rows>
