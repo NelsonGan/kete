@@ -130,7 +130,7 @@ export const en = {
     list: [
       ['dash', 'Dash', 'Estimated BUDI95 left, and what is due'],
       ['logbook', 'Logbook', 'Fills, tolls and washes, newest first'],
-      ['care', 'Care', 'Which parts are due'],
+      ['care', 'Service', 'Which parts are due'],
       ['charge', 'Charging', 'Amount, kWh and battery'],
       ['claims', 'Work claims', 'Mileage and toll for the month'],
       ['papers', 'Glovebox', 'Road tax, licence and insurance'],
