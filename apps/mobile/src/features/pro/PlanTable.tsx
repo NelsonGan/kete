@@ -7,8 +7,8 @@ import { Card, Divider, Icon, Section, Text } from '@/ui'
 
 /** A few words, with how they are read out where that differs, or whether it is there at all. */
 type Cell = string | boolean | { short: string; spoken: string }
-/** Wide enough for "Unlimited" on one line. */
-const COLUMN = 88
+/** Wide enough for "Unlimited" on one line, and for "10/mo". */
+const COLUMN = { pro: 88, free: 76 }
 
 /**
  * What is free and what Pro adds, side by side. What everybody has comes first, so that
@@ -56,7 +56,7 @@ export function PlanTable() {
               top: 0,
               bottom: 0,
               right: 0,
-              width: COLUMN + 8,
+              width: COLUMN.pro + 8,
               backgroundColor: color['yellow-tint'],
             }}
           />
@@ -94,7 +94,10 @@ export function PlanTable() {
 
 function Heading({ title, sold }: { title: string; sold?: boolean }) {
   return (
-    <View className="items-center justify-center" style={{ width: COLUMN, height: 48 }}>
+    <View
+      className="items-center justify-center"
+      style={{ width: sold ? COLUMN.pro : COLUMN.free, height: 48 }}
+    >
       {sold ? (
         <View
           className="flex-row items-center gap-1 rounded-full px-2.5"
@@ -116,7 +119,10 @@ function Heading({ title, sold }: { title: string; sold?: boolean }) {
 
 function Value({ of, sold }: { of: Cell; sold?: boolean }) {
   return (
-    <View className="items-center justify-center px-1" style={{ width: COLUMN }}>
+    <View
+      className="items-center justify-center px-1"
+      style={{ width: sold ? COLUMN.pro : COLUMN.free }}
+    >
       {typeof of !== 'boolean' ? (
         <Text
           variant={sold ? 'small' : 'caption'}
