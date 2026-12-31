@@ -8,16 +8,19 @@ import {
   planReminders,
   quotaState,
   summarise,
+  TRIAL_NOTICE_DAYS,
+  trialNotice,
   wholeDriver,
   withOwnBudi,
 } from '@kete/shared'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOwnGarage, useReference, useTable, useVehicles } from '@/data'
+import { useAccount, useOwnGarage, useReference, useTable, useVehicles } from '@/data'
 import { claimed, useNow } from '@/data/summary'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
 import { type Message, replacePlan } from '@/lib/notify'
+import { proScreen } from '@/lib/pro'
 import { fillContextOf, saveFillContexts } from '../insights/fill'
 import { useChoices } from './choices'
 import { useRecap } from './useRecap'
@@ -41,6 +44,7 @@ export function useReminderPlan(): void {
   const since = useNow()
 
   const recap = useRecap()
+  const subscription = useAccount().data?.subscription
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -169,8 +173,31 @@ export function useReminderPlan(): void {
             ]
         }
       })
+      const trial = trialNotice(subscription, now)
+      if (trial) {
+        messages.unshift({
+          id: 'trial',
+          at: trial.at,
+          title: t('push.trial', { when: words.inDays(TRIAL_NOTICE_DAYS) }),
+          body: t('push.trialBody', { date: longDate(trial.endsOn) }),
+          url: proScreen('trial'),
+        })
+      }
       void replacePlan(messages)
     }, 4_000)
     return () => clearTimeout(timer)
-  }, [vehicles, entries, reminders, people, reference, choices, since, t, words, recap, own])
+  }, [
+    vehicles,
+    entries,
+    reminders,
+    people,
+    reference,
+    choices,
+    since,
+    t,
+    words,
+    recap,
+    own,
+    subscription,
+  ])
 }

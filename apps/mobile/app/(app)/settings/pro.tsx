@@ -1,4 +1,4 @@
-import { yearlySaving } from '@kete/shared'
+import { dateOf, yearlySaving } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
@@ -7,9 +7,12 @@ import { useWindowDimensions, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useCurrentVehicle, useOwnGarage, useSession, useVehicle } from '@/data'
 import { sessionGuard } from '@/data/api'
+import { offerNotice } from '@/features/pro/offerNotice'
 import { PlanTable } from '@/features/pro/PlanTable'
+import { TrialTimeline } from '@/features/pro/TrialTimeline'
 import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
+import { longDate } from '@/lib/dates'
 import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
@@ -130,7 +133,9 @@ export default function Pro() {
       const on = await settle()
       if (!still()) return
       ended(on ? 'done' : 'unconfirmed')
-      if (on) celebrate()
+      if (!on) return
+      celebrate()
+      if (pick.trial) void offerNotice(t)
     } catch (error) {
       reportError(error, { where: 'purchase' })
       if (!still()) return
@@ -185,6 +190,13 @@ export default function Pro() {
     list.find((p) => p.packageType === 'MONTHLY')?.product,
   )
   const trial = pick?.trial ?? null
+  const running = account?.subscription
+  const freeUntil =
+    running?.trial && running.expires_at !== null
+      ? t(running.renews ? 'trial.untilRenews' : 'trial.until', {
+          date: longDate(dateOf(running.expires_at)),
+        })
+      : null
   const recurring = pick && pick.packageType !== 'LIFETIME'
   const period = pick?.packageType === 'MONTHLY' ? t('pro.perMonthWord') : t('pro.perYearWord')
   return (
@@ -246,7 +258,7 @@ export default function Pro() {
         ) : undefined
       }
     >
-      {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} /> : null}
+      {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} detail={freeUntil} /> : null}
       {unconfirmed && !pro ? (
         <Notice
           look="warn"
@@ -291,6 +303,9 @@ export default function Pro() {
           }
         />
       )}
+      {pick && trial && !pro && !unconfirmed ? (
+        <TrialTimeline trial={trial} price={pick.product.priceString} />
+      ) : null}
       <PlanTable />
       <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
         {canSell && !pro && !unconfirmed ? (

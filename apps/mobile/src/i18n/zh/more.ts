@@ -825,6 +825,19 @@ export const more = {
     pendingDetail: '付款完成或获批准后，就会开通 Kete Pro。',
   },
 
+  trial: {
+    title: '免费试用怎么运作',
+    todayDetail: 'Pro 的全部功能都会开通',
+    noticeDetail: '提醒您一次（需开启通知）',
+    payDetail: '支付 {{price}}。至少提前一天取消就不用付款。',
+    until: '免费至{{date}}',
+    untilRenews: '免费至{{date}}，之后自动续费',
+    askTitle: '付款前要提醒您吗？',
+    askDetail: '免费试用结束前 {{count}} 天发送通知。',
+    askYes: '提醒我',
+    askNo: '暂时不要',
+  },
+
   insights: {
     onDay: '{{day}}',
     reset: '配额{{day}}重新计算',
@@ -890,6 +903,8 @@ export const more = {
   },
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
+    trial: '您的免费试用{{when}}结束',
+    trialBody: '如果没有至少提前一天取消，Kete Pro 会在{{date}}续费。',
     care: '{{job}}{{when}}到期',
     careBody: '{{plate}}。完成后点一下。',
     coverRenew: '{{plate}} 可以更新路税或保险了',

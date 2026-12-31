@@ -1,3 +1,4 @@
+import type { TrialLength } from '@kete/shared'
 import { Linking, Platform } from 'react-native'
 import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases'
 import { env } from './env'
@@ -42,29 +43,24 @@ function sdk(userId: string): Promise<Sdk> {
   })
 }
 
-/** As the store counts it: a month is a month, not thirty days. */
-export interface Trial {
-  unit: 'days' | 'months'
-  count: number
-}
 export interface Offer extends PurchasesPackage {
   /** What is free before the first payment, when this driver would really get it. */
-  trial: Trial | null
+  trial: TrialLength | null
 }
 
-const UNITS: Record<string, Trial> = {
+const UNITS: Record<string, TrialLength> = {
   DAY: { unit: 'days', count: 1 },
   WEEK: { unit: 'days', count: 7 },
   MONTH: { unit: 'months', count: 1 },
   YEAR: { unit: 'months', count: 12 },
 }
-const lasting = (unit: string, count: number): Trial | null => {
+const lasting = (unit: string, count: number): TrialLength | null => {
   const one = UNITS[unit]
   return one ? { ...one, count: one.count * count } : null
 }
 
 /** The App Store names a trial to everybody. Google only to somebody it will give one. */
-export function trialOf({ product }: PurchasesPackage, eligible: boolean): Trial | null {
+export function trialOf({ product }: PurchasesPackage, eligible: boolean): TrialLength | null {
   const intro = product.introPrice
   if (eligible && intro && intro.price === 0)
     return lasting(intro.periodUnit, intro.periodNumberOfUnits * intro.cycles)

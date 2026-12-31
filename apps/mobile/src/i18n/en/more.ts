@@ -857,6 +857,19 @@ export const more = {
     pendingDetail: 'Kete Pro turns on once the payment is made or approved.',
   },
 
+  trial: {
+    title: 'How the free trial works',
+    todayDetail: 'Everything in Pro is on',
+    noticeDetail: 'A reminder, if notifications are on',
+    payDetail: 'You pay {{price}}. Cancel at least a day before to pay nothing.',
+    until: 'Free until {{date}}',
+    untilRenews: 'Free until {{date}}, then it renews',
+    askTitle: 'Want a reminder before you pay?',
+    askDetail: 'A notification {{count}} days before the free trial ends.',
+    askYes: 'Remind me',
+    askNo: 'Not now',
+  },
+
   insights: {
     onDay: 'on {{day}}',
     reset: 'Your quota resets {{day}}',
@@ -922,6 +935,8 @@ export const more = {
   },
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
+    trial: 'Your free trial ends {{when}}',
+    trialBody: 'Kete Pro renews on {{date}} unless you cancel at least a day before.',
     care: '{{job}} is due {{when}}',
     careBody: '{{plate}}. Tap when it is done.',
     coverRenew: '{{plate}} can be renewed from today',

@@ -314,6 +314,11 @@ A new account is shown Kete Pro once, over its dash, and can close it
 (`src/features/setup/useFirstPaywall.ts`). An account that already has a vehicle or Pro is
 not, and neither is somebody who came by an invite.
 
+A free trial needs nothing here: set one in the stores, and the Pro screen offers it to those
+the store gives it to, with a timeline of what happens on which day. The reminder two days
+before the first payment (`TRIAL_NOTICE_DAYS`) is booked with the others in
+`useReminderPlan`, and dropped once the trial is cancelled.
+
 A payment can be made later: cash at a shop for Google Play, a parent's approval for
 Apple. The Pro screen says so, and the phone remembers it for 14 days: RevenueCat hears of
 such a purchase from its SDK, so the app loads it at launch until the store answers.

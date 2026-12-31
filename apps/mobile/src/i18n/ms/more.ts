@@ -838,6 +838,20 @@ export const more: Words<typeof English> = {
     pendingDetail: 'Kete Pro aktif sebaik sahaja bayaran dibuat atau diluluskan.',
   },
 
+  trial: {
+    title: 'Cara percubaan percuma berfungsi',
+    todayDetail: 'Semua dalam Pro dihidupkan',
+    noticeDetail: 'Peringatan, jika pemberitahuan dihidupkan',
+    payDetail:
+      'Anda bayar {{price}}. Batal sekurang-kurangnya sehari sebelum itu untuk tidak bayar apa-apa.',
+    until: 'Percuma hingga {{date}}',
+    untilRenews: 'Percuma hingga {{date}}, kemudian dibaharui',
+    askTitle: 'Mahu peringatan sebelum anda bayar?',
+    askDetail: 'Pemberitahuan {{count}} hari sebelum percubaan percuma tamat.',
+    askYes: 'Ingatkan saya',
+    askNo: 'Bukan sekarang',
+  },
+
   insights: {
     onDay: 'pada {{day}}',
     reset: 'Kuota baharu {{day}}',
@@ -902,6 +916,9 @@ export const more: Words<typeof English> = {
     odometerDetail: 'Sebulan sekali, jika bacaannya masih anggaran',
   },
   push: {
+    trial: 'Percubaan percuma anda tamat {{when}}',
+    trialBody:
+      'Kete Pro dibaharui pada {{date}} melainkan anda batal sekurang-kurangnya sehari sebelum itu.',
     care: '{{job}} tiba masanya {{when}}',
     careBody: '{{plate}}. Ketik bila sudah siap.',
     coverRenew: '{{plate}} boleh dibaharui mulai hari ini',

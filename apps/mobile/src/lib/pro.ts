@@ -13,6 +13,7 @@ const FROM = [
   'claims',
   'logbook',
   'studio',
+  'trial',
   'other',
 ] as const
 export type ProFrom = (typeof FROM)[number]
