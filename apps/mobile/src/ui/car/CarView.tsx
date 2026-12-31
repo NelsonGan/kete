@@ -1,9 +1,11 @@
+import type { Custom } from '@kete/shared'
 import { type ExpoWebGLRenderingContext, GLView } from 'expo-gl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import {
   cancelAnimation,
+  Easing,
   useAnimatedReaction,
   useReducedMotion,
   useSharedValue,
@@ -12,8 +14,21 @@ import {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { reportError } from '@/lib/errors'
+import * as shop from './custom'
 import type { Plate } from './plate'
 import { create, type Model } from './renderer'
+
+/** A place to look at it from. Angles in degrees. */
+export interface Shot {
+  turn: number
+  /** From above. */
+  pitch?: number
+  /** Nearer than whole, with this place on the vehicle, in mm, in the middle. */
+  zoom?: number
+  at?: readonly [number, number, number]
+}
+const RAD = Math.PI / 180
+const MOVE = { duration: 620, easing: Easing.inOut(Easing.cubic) }
 
 /** Long enough without moving to say it has stopped. */
 const REST = 200
@@ -21,6 +36,7 @@ const REST = 200
 type Props = {
   model: Model
   paint: string
+  custom?: Custom | null
   /** Worn front and back. */
   plate?: Plate | null
   style?: StyleProp<ViewStyle>
@@ -29,11 +45,26 @@ type Props = {
   /** Where it starts, and where it comes to rest, in degrees. */
   turn?: number
   onTurn?: (degrees: number) => void
+  /** Moves there whenever it is another one. A finger still turns it from there. */
+  shot?: Shot | null
 }
-export function CarView({ model, paint, plate, style, onReady, turn: from = 0, onTurn }: Props) {
+export function CarView({
+  model,
+  paint,
+  custom,
+  plate,
+  style,
+  onReady,
+  turn: from = 0,
+  onTurn,
+  shot,
+}: Props) {
   const [gl, setGL] = useState<ExpoWebGLRenderingContext>()
   const renderer = useRef<ReturnType<typeof create> | null>(null)
-  const yaw = useSharedValue((from * Math.PI) / 180)
+  const yaw = useSharedValue((shot?.turn ?? from) * RAD)
+  const pitch = useSharedValue((shot?.pitch ?? 0) * RAD)
+  const zoom = useSharedValue(shot?.zoom ?? 1)
+  const at = useRef(shot?.at)
   const start = useSharedValue(0)
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
@@ -45,8 +76,11 @@ export function CarView({ model, paint, plate, style, onReady, turn: from = 0, o
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       renderer.current.draw({
         yaw: angle,
-        pitch: 0,
+        pitch: pitch.value,
+        zoom: zoom.value,
+        at: at.current,
         paint,
+        custom,
         width: gl.drawingBufferWidth,
         height: gl.drawingBufferHeight,
         shadow: true,
@@ -56,13 +90,13 @@ export function CarView({ model, paint, plate, style, onReady, turn: from = 0, o
       // and shows them long after the finger has stopped.
       gl.getError()
     },
-    [gl, paint],
+    [gl, paint, custom, pitch, zoom],
   )
   useEffect(() => {
     if (!gl) return
     let car: ReturnType<typeof create>
     try {
-      car = create(gl, model)
+      car = create(gl, model, shop)
     } catch (error) {
       // The phone took the context back. The still picture stays where it is.
       reportError(error, { where: 'car view' })
@@ -107,16 +141,33 @@ export function CarView({ model, paint, plate, style, onReady, turn: from = 0, o
     })
   }, [])
   useAnimatedReaction(
-    () => yaw.value,
+    () => [yaw.value, pitch.value, zoom.value] as const,
     (next, prev) => {
-      if (prev !== null && next !== prev) scheduleOnRN(turn, next)
+      if (prev !== null && next.some((value, i) => value !== prev[i])) scheduleOnRN(turn, next[0])
     },
   )
+  const seen = useRef(shot)
+  useEffect(() => {
+    if (!shot || shot === seen.current) return
+    seen.current = shot
+    // What it was close to stays in the middle on the way out.
+    if (shot.at) at.current = shot.at
+    // The short way round, however often a finger has turned it.
+    const full = 2 * Math.PI
+    const away = (((shot.turn * RAD - yaw.value) % full) + full) % full
+    const to = yaw.value + (away > Math.PI ? away - full : away)
+    const go = (value: number) => (reduced ? value : withTiming(value, MOVE))
+    yaw.value = go(to)
+    pitch.value = go((shot.pitch ?? 0) * RAD)
+    zoom.value = go(shot.zoom ?? 1)
+  }, [shot, reduced, yaw, pitch, zoom])
   const pan = Gesture.Pan()
     .activeOffsetX([-5, 5])
     .failOffsetY([-12, 12])
     .onStart(() => {
       cancelAnimation(yaw)
+      // Close up there is nothing to turn. It steps back to be seen whole.
+      if (zoom.value > 1) zoom.value = withTiming(1, { duration: 260 })
       start.value = yaw.value
     })
     .onUpdate((event) => {

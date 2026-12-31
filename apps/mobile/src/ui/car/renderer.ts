@@ -1,3 +1,5 @@
+import type { Custom } from '@kete/shared'
+import type * as Shop from './custom.ts'
 import type { Geometry } from './format.ts'
 import { type Plate, plateMesh } from './plate.ts'
 
@@ -7,12 +9,17 @@ type Pose = {
   yaw: number
   pitch: number
   paint: string
+  /** What its owner changed on it. */
+  custom?: Custom | null
   width: number
   height: number
   shadow: boolean
   baseline?: number
   /** Framed by what this side of it needs, and not by its length, so the front fills it too. */
   close?: boolean
+  /** Nearer than whole: how many times, and the place on it, in mm, that comes to the middle. */
+  zoom?: number
+  at?: readonly [number, number, number]
 }
 /** How wide and how tall it stands seen from there, in millimetres. */
 export function extent(
@@ -31,6 +38,8 @@ const TURN = `
 uniform vec4 camera;
 uniform vec3 frame;
 uniform vec3 size;
+// How far the body stands from where it was made to, in mm.
+uniform float drop;
 vec3 rotate(vec3 a) {
  float z=a.x*camera.y+a.z*camera.x;
  return vec3(a.x*camera.x-a.z*camera.y,a.y*camera.z-z*camera.w,z*camera.z+a.y*camera.w);
@@ -42,13 +51,13 @@ varying vec3 ink;
 ${TURN}
 void main(){
  ink=color*(.8+.2*abs(camera.y));
- gl_Position=place(rotate(position));
+ gl_Position=place(rotate(position+vec3(0.,drop,0.)));
 }`
 const plateFragment = `
 precision mediump float;
 varying vec3 ink;
 void main(){gl_FragColor=vec4(ink,1.);}`
-const vertex = `
+const vertex = (own?: typeof Shop.VERTEX) => `
 attribute vec3 position, normal;
 attribute float material;
 attribute vec2 uv, blend;
@@ -57,13 +66,16 @@ uniform bool ground;
 varying vec3 n,p;
 varying vec2 st,weights;
 varying float kind;
+${own ? own.head : ''}
 void main(){
+ ${own ? own.main : ''}
  st=uv;
  weights=blend;
  kind=material;
  p=position*.1;
  n=rotate(normal);
- vec3 v=rotate(p);
+ // The wheels stay on the road.
+ vec3 v=rotate(p+vec3(0.,material>.5&&material<1.5?0.:drop,0.));
  if(ground){
     p=position;
     v=vec3(position.x*(abs(camera.x)*size.x+abs(camera.y)*size.z)*.6,
@@ -72,7 +84,7 @@ void main(){
  }
  gl_Position=place(v);
 }`
-const fragment = `
+const fragment = (own?: typeof Shop.FRAGMENT) => `
 precision highp float;
 varying vec3 n,p;
 varying vec2 st,weights;
@@ -87,6 +99,7 @@ float contact(vec2 pos,float x,float z){
 uniform vec3 paint,size;
 uniform vec4 axles;
 uniform bool ground;
+${own ? own.head : ''}
 void main(){
  if(ground){
    float ratio=size.z/size.x;
@@ -133,17 +146,21 @@ void main(){
      if(kind>1.5){gl_FragColor=vec4(.036,.037,.043,1.);return;}
    }
  }
+ ${own ? own.wheels + own.glass : ''}
  float fixedPart=clamp((tex.a-.251)*1.335,0.,1.);
  float tone=tex.g/.895;
  float facing=abs(N.z);
  float sky=smoothstep(-.3,.7,N.y);
  float strip=exp(-pow(abs(N.y-.29)*5.,2.));
  float rim=pow(1.-min(facing,1.),3.);
- vec3 base=mix(vec3(.035),vec3(1.),paint);
- float dark=1.-smoothstep(.04,.65,max(paint.r,max(paint.g,paint.b)));
+ vec3 hue=paint;
+ ${own ? own.paint : ''}
+ vec3 base=mix(vec3(.035),vec3(1.),hue);
+ float dark=1.-smoothstep(.04,.65,max(hue.r,max(hue.g,hue.b)));
  float gloss=dark*(.048*sky+.052*strip+.032*rim);
  vec3 coat=base*tone*(.81+.135*sky+.048*N.x)+
     vec3(.88,.93,1.)*(gloss+.017+.043*sky+.082*strip+.095*rim+max(tone-1.,0.)*.81);
+ ${own ? own.coat : ''}
  vec3 trim=tex.rgb*(.89+.14*sky)+vec3(.7,.8,1.)*(.034*strip+.06*rim);
  if(kind<.5) trim*=mix(.23+.73*max(paint.r,max(paint.g,paint.b)),1.,smoothstep(.76,.985,fixedPart));
  if(kind>.5 && kind<2.5) trim=tex.rgb*(.62+.38*facing);
@@ -172,31 +189,47 @@ function link(gl: WebGLRenderingContext, vertexSource: string, fragmentSource: s
   return program
 }
 
-export function create(gl: WebGLRenderingContext, model: Model) {
-  const program = link(gl, vertex, fragment)
-  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
-  gl.useProgram(program)
-  const uniform = (name: string) => gl.getUniformLocation(program, name)
-  const camera = uniform('camera'),
-    frame = uniform('frame'),
-    paint = uniform('paint'),
-    ground = uniform('ground')
+/** `shop` draws what an owner changed. Without it every vehicle is as the factory made it, as on the website. */
+export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Shop) {
   const { length: L, height: H, width: W, wheels } = model
-  gl.uniform3f(uniform('size'), L, H, W)
-  gl.uniform4f(
-    uniform('axles'),
-    wheels[0]?.x ?? 0,
-    wheels[0]?.radius ?? 0,
-    wheels[1]?.x ?? 0,
-    (wheels[1]?.radius ?? 0) * (model.kind === 'cycle' ? -1 : 1),
-  )
+  /** The shader for a stock vehicle, or the longer one for a customised one. */
+  function prepare(own?: typeof Shop) {
+    const program = link(gl, vertex(own?.VERTEX), fragment(own?.FRAGMENT))
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
+    gl.useProgram(program)
+    const at = new Map<string, WebGLUniformLocation | null>()
+    const uniform = (name: string) => {
+      if (!at.has(name)) at.set(name, gl.getUniformLocation(program, name))
+      return at.get(name) ?? null
+    }
+    gl.uniform3f(uniform('size'), L, H, W)
+    gl.uniform4f(
+      uniform('axles'),
+      wheels[0]?.x ?? 0,
+      wheels[0]?.radius ?? 0,
+      wheels[1]?.x ?? 0,
+      (wheels[1]?.radius ?? 0) * (model.kind === 'cycle' ? -1 : 1),
+    )
+    const attributes = ['position', 'normal', 'material', 'uv', 'blend'].map((name) =>
+      gl.getAttribLocation(program, name),
+    )
+    return { program, uniform, attributes }
+  }
+  let stock: ReturnType<typeof prepare> | null = null
+  let own: ReturnType<typeof prepare> | null = null
   const vertices = gl.createBuffer(),
     indices = gl.createBuffer(),
     quad = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
-  gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW)
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW)
+  let count = 0
+  let parts = ''
+  function fill(mesh: Pick<Geometry, 'vertices' | 'indices'>) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
+    count = mesh.indices.length
+  }
+  fill(model)
   gl.bindBuffer(gl.ARRAY_BUFFER, quad)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
   const texture = gl.createTexture()
@@ -213,10 +246,8 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     gl.UNSIGNED_BYTE,
     model.texture as TexImageSource,
   )
-  const attributes = ['position', 'normal', 'material', 'uv', 'blend'].map((name) =>
-    gl.getAttribLocation(program, name),
-  )
   function attribute(
+    attributes: readonly number[],
     index: number,
     count: number,
     type: number,
@@ -246,7 +277,12 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW)
     worn.count = mesh.length / 6
   }
-  function drawPlates(view: [number, number, number, number], fit: [number, number, number]) {
+  function drawPlates(
+    attributes: readonly number[],
+    view: [number, number, number, number],
+    fit: [number, number, number],
+    drop: number,
+  ) {
     if (!worn?.count) return
     // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
     gl.useProgram(worn.program)
@@ -254,6 +290,7 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     gl.uniform4f(gl.getUniformLocation(own, 'camera'), ...view)
     gl.uniform3f(gl.getUniformLocation(own, 'frame'), ...fit)
     gl.uniform3f(gl.getUniformLocation(own, 'size'), L, H, W)
+    gl.uniform1f(gl.getUniformLocation(own, 'drop'), drop)
     for (const id of attributes) if (id >= 0) gl.disableVertexAttribArray(id)
     gl.bindBuffer(gl.ARRAY_BUFFER, worn.buffer)
     const used = ['position', 'color'].map((name) => gl.getAttribLocation(own, name))
@@ -263,12 +300,26 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     })
     gl.drawArrays(gl.TRIANGLES, 0, worn.count)
     for (const id of used) gl.disableVertexAttribArray(id)
-    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
-    gl.useProgram(program)
   }
   function draw(pose: Pose) {
     const { width, height, shadow, pitch, baseline = height * 0.94 } = pose
     if (width <= 0 || height <= 0) return
+    const custom = shop && pose.custom && Object.keys(pose.custom).length ? pose.custom : null
+    if (custom) own ??= prepare(shop)
+    else stock ??= prepare()
+    const { program, uniform, attributes } = (custom ? own : stock) as ReturnType<typeof prepare>
+    const wanted = `${custom?.spoiler ?? ''} ${custom?.carrier ?? ''}`.trim()
+    if (shop && wanted !== parts) {
+      parts = wanted
+      fill(shop.dressed(model, custom))
+    }
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
+    gl.useProgram(program)
+    const {
+      drop,
+      height: tall,
+      length: long,
+    } = shop?.stance(model, custom) ?? { drop: 0, height: H, length: L }
     const c = Math.cos(pose.yaw),
       s = Math.sin(pose.yaw),
       d = Math.cos(pitch),
@@ -277,51 +328,68 @@ export function create(gl: WebGLRenderingContext, model: Model) {
     const scale = Math.min(
       width /
         (pose.close
-          ? extent(model, pose.yaw, pitch).across * 1.1
-          : Math.max(L, Math.abs(c) * L + Math.abs(s) * W)),
-      baseline / (H * d + depth),
+          ? extent({ ...model, length: long }, pose.yaw, pitch).across * 1.1
+          : Math.max(long, Math.abs(c) * long + Math.abs(s) * W)),
+      baseline / (tall * d + depth),
     )
     const rgb = pose.paint.replace(/^#/, '')
     const color = Number.parseInt(rgb.length === 3 ? rgb.replace(/./g, '$&$&') : rgb, 16)
-    gl.viewport(0, 0, width, height)
-    gl.clearColor(0, 0, 0, 0)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    gl.uniform3f(
-      paint,
-      ((color >> 16) & 255) / 255,
-      ((color >> 8) & 255) / 255,
-      (color & 255) / 255,
-    )
-    gl.uniform4f(camera, c, s, d, u)
     const fit: [number, number, number] = [
       (2 * scale) / width,
       (2 * scale) / height,
       1 - (2 * baseline) / height + (depth * scale) / height,
     ]
-    gl.uniform3f(frame, ...fit)
+    const { zoom = 1, at: [x, y, z] = [0, 0, 0] } = pose
+    // It is brought to the middle over the first part of the way in.
+    const near = Math.min(1, Math.max(0, (zoom - 1) / 0.8))
+    const back = x * s + z * c
+    const across = (near * (x * c - z * s) * fit[0]) / 2
+    const up = (near * (y * d - back * u) * fit[1] + near * fit[2]) / 2
+    gl.viewport(
+      Math.round(width * (0.5 - (0.5 + across) * zoom)),
+      Math.round(height * (0.5 - (0.5 + up) * zoom)),
+      Math.round(width * zoom),
+      Math.round(height * zoom),
+    )
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.uniform3f(
+      uniform('paint'),
+      ((color >> 16) & 255) / 255,
+      ((color >> 8) & 255) / 255,
+      (color & 255) / 255,
+    )
+    gl.uniform4f(uniform('camera'), c, s, d, u)
+    gl.uniform1f(uniform('drop'), drop)
+    if (shop && custom) {
+      gl.uniform1f(uniform('pixel'), 1 / (scale * zoom))
+      for (const [name, value] of Object.entries(shop.settings(custom, model)))
+        gl.uniform4f(uniform(name), ...value)
+    }
+    gl.uniform3f(uniform('frame'), ...fit)
     if (shadow) {
       gl.disable(gl.DEPTH_TEST)
-      gl.uniform1i(ground, 1)
+      gl.uniform1i(uniform('ground'), 1)
       gl.bindBuffer(gl.ARRAY_BUFFER, quad)
       for (const id of attributes) if (id >= 0) gl.disableVertexAttribArray(id)
-      attribute(0, 2, gl.FLOAT, false, 0, 0)
+      attribute(attributes, 0, 2, gl.FLOAT, false, 0, 0)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     }
     gl.enable(gl.DEPTH_TEST)
-    gl.uniform1i(ground, 0)
+    gl.uniform1i(uniform('ground'), 0)
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
-    attribute(0, 3, gl.SHORT, false, 0)
-    attribute(1, 3, gl.BYTE, true, 6)
-    attribute(2, 1, gl.UNSIGNED_BYTE, false, 9)
-    attribute(3, 2, gl.UNSIGNED_SHORT, true, 10)
-    attribute(4, 2, gl.UNSIGNED_BYTE, true, 14)
-    gl.drawElements(gl.TRIANGLES, model.indices.length, gl.UNSIGNED_SHORT, 0)
-    drawPlates([c, s, d, u], fit)
+    attribute(attributes, 0, 3, gl.SHORT, false, 0)
+    attribute(attributes, 1, 3, gl.BYTE, true, 6)
+    attribute(attributes, 2, 1, gl.UNSIGNED_BYTE, false, 9)
+    attribute(attributes, 3, 2, gl.UNSIGNED_SHORT, true, 10)
+    attribute(attributes, 4, 2, gl.UNSIGNED_BYTE, true, 14)
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0)
+    drawPlates(attributes, [c, s, d, u], fit, drop)
   }
   function dispose() {
     for (const b of [vertices, indices, quad]) gl.deleteBuffer(b)
     gl.deleteTexture(texture)
-    gl.deleteProgram(program)
+    for (const made of [stock, own]) if (made) gl.deleteProgram(made.program)
     if (worn) {
       gl.deleteBuffer(worn.buffer)
       gl.deleteProgram(worn.program)

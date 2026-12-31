@@ -155,6 +155,7 @@ function Adding({
     power,
     grade: fuel === 'electric' ? null : fuel,
     paint: style.paint ?? PAINTS[spec?.model.paint ?? (kind === 'car' ? 'white' : 'black')],
+    custom: null,
     face: style.face ?? FACES_IN_ORDER[count % FACES_IN_ORDER.length] ?? 'kuning',
     region: regionOfPlate(plate) ?? 'peninsular',
     start_km: Number(odometer.replace(/\D/g, '')) || 0,

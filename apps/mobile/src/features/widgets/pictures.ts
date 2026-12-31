@@ -1,4 +1,4 @@
-import { drawnLook, SHAPES, type Vehicle } from '@kete/shared'
+import { customKey, drawnLook, SHAPES, type Vehicle } from '@kete/shared'
 import { Asset } from 'expo-asset'
 import { File, Paths } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
@@ -73,9 +73,9 @@ async function draw(view: View, vehicle: Vehicle, turn: number, index: Index): P
 
 /** Draws whichever of a vehicle's pictures are missing or out of date. */
 async function redraw(vehicle: Vehicle, turn: number, index: Index): Promise<Views> {
-  const { look, body, paint, plate, ev_plate: ev } = vehicle
+  const { look, body, paint, custom, plate, ev_plate: ev } = vehicle
   const drawn = drawnLook(look ?? '', index, body)
-  const model = `${drawn}.${drawn ? index[drawn] : ''}.${body}.${paint}`
+  const model = `${drawn}.${drawn ? index[drawn] : ''}.${body}.${paint}${customKey(custom)}`
   const wanted: Record<View, string> = {
     side: model,
     turned: `${model}.${turn}.${plate}.${ev}`,

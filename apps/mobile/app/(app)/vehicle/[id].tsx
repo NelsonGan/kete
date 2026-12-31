@@ -91,7 +91,9 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
   })
   const save = () => {
     if (!checked.ok) return
-    saveVehicle(vehicle, checked.row)
+    // The studio saves these by itself, maybe since this screen was opened.
+    const { paint, custom } = vehicle
+    saveVehicle(vehicle, { ...checked.row, paint, custom })
     leave()
   }
   const remove = () =>
@@ -119,7 +121,11 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
         />
       }
     >
-      <StyleEditor vehicle={draft} onChange={set} />
+      <StyleEditor
+        vehicle={{ ...draft, paint: vehicle.paint, custom: vehicle.custom }}
+        onChange={set}
+        onCustomise={() => router.push(`/vehicle/studio/${vehicle.id}`)}
+      />
       <Field
         label={t('vehicle.name')}
         placeholder={t('vehicle.namePlaceholder')}

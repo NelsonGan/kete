@@ -70,6 +70,7 @@ function rideOf(model: CatalogueModel, gen: CatalogueGen, engine: CatalogueEngin
     grade: engine.grade ?? null,
     look,
     paint: PAINTS[model.paint],
+    custom: null,
     face: 'kuning',
     region,
     saloon: engine.saloon ?? null,

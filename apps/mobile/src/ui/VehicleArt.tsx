@@ -3,7 +3,8 @@ import { Image } from 'expo-image'
 import { useCallback, useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg'
-import { CarView } from './car/CarView'
+import { CarView, type Shot } from './car/CarView'
+import { stance } from './car/custom'
 import { useCar, useCarPicture, useCarThumb } from './car/library'
 import { foamArt, vehicleArt, vehicleSizes } from './vehicles.generated'
 
@@ -50,7 +51,8 @@ function Shadow({ width, dark }: { width: number; dark?: boolean }) {
 }
 
 /** What it takes to draw somebody's vehicle. */
-type Drawn = Pick<Vehicle, 'body' | 'paint'> & Partial<Pick<Vehicle, 'look' | 'plate' | 'ev_plate'>>
+type Drawn = Pick<Vehicle, 'body' | 'paint'> &
+  Partial<Pick<Vehicle, 'look' | 'plate' | 'ev_plate' | 'custom'>>
 
 /**
  * The driver's own vehicle, side on and facing right: the drawing of its own
@@ -70,7 +72,12 @@ export function VehicleArt({
   foam?: boolean
   dark?: boolean
 }) {
-  const own = useCarPicture(foam ? null : vehicle.look, vehicle.paint, foam ? null : vehicle.body)
+  const own = useCarPicture(
+    foam ? null : vehicle.look,
+    vehicle.paint,
+    foam ? null : vehicle.body,
+    vehicle.custom,
+  )
   const aspect = foam ? 900 / 417 : (own?.aspect ?? aspectOf(vehicle.body))
   const drawing = foam ? foamArt : vehicleArt[SHAPES[vehicle.body]][nearestPaint(vehicle.paint)]
   return (
@@ -104,14 +111,19 @@ export function SpinArt(props: {
   /** Where it starts, and where it was left, in degrees. */
   turn?: number
   onTurn?: (degrees: number) => void
+  /** Where to look at it from, moving there when it changes. */
+  shot?: Shot | null
+  /** For a stage of one size, whatever the vehicle and its parts take. */
+  height?: number
 }) {
-  const { vehicle, width, turn, onTurn } = props
+  const { vehicle, width, turn, onTurn, shot } = props
   const car = useCar(vehicle.look, vehicle.body)
   const [ready, setReady] = useState(false)
   const show = useCallback(() => setReady(true), [])
   if (!car) return <VehicleArt {...props} />
   const { model } = car
-  const height = Math.ceil((width * model.height) / model.length / 0.94)
+  const size = stance(model, vehicle.custom)
+  const height = props.height ?? Math.ceil((width * size.height) / size.length / 0.94)
   return (
     <View style={{ width, height }}>
       {ready ? null : (
@@ -123,10 +135,12 @@ export function SpinArt(props: {
         key={car.version}
         model={model}
         paint={vehicle.paint}
+        custom={vehicle.custom}
         plate={vehicle.plate ? { text: vehicle.plate, ev: vehicle.ev_plate } : null}
         onReady={show}
         turn={turn}
         onTurn={onTurn}
+        shot={shot}
         style={{ width, height }}
       />
     </View>

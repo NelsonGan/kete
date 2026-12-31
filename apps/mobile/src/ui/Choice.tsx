@@ -1,3 +1,4 @@
+import { Image } from 'expo-image'
 import { Children, type ComponentRef, type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '@/theme'
@@ -243,6 +244,50 @@ export function OptionTile({
           </Text>
         ) : null}
       </View>
+    </Press>
+  )
+}
+
+/** A choice shown as a picture of what it does, with its name under it. */
+export function PictureTile({
+  title,
+  picture,
+  on,
+  onPress,
+}: {
+  title: string
+  /** Null while it is being drawn. */
+  picture: string | null
+  on: boolean
+  onPress: () => void
+}) {
+  const { color } = useTheme()
+  return (
+    <Press
+      feel="tick"
+      onPress={onPress}
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={title}
+      className="overflow-hidden rounded-[20px] bg-card"
+      style={{ borderWidth: 3, borderColor: on ? color.ink : color.card }}
+    >
+      <Image
+        source={picture ? { uri: picture } : null}
+        style={{ width: '100%', aspectRatio: 1.6 }}
+        contentFit="cover"
+        transition={120}
+        accessible={false}
+      />
+      <Text
+        variant="caption"
+        color={on ? color.ink : color.ink2}
+        center
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.15}
+        style={{ paddingHorizontal: 4, paddingBottom: 7 }}
+      >
+        {title}
+      </Text>
     </Press>
   )
 }

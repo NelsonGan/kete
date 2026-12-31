@@ -1,14 +1,24 @@
-import { type Body, drawnLook } from '@kete/shared'
+import { type Body, type Custom, customKey, drawnLook } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Directory, File, Paths } from 'expo-file-system'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@/data/api'
 import { env } from '@/lib/env'
 import { reportError } from '@/lib/errors'
 import { isOnline } from '@/lib/online'
 import { createJsonStore } from '@/lib/store'
+import { stance } from './custom'
 import type { Model } from './renderer'
-import { type Pose, prepare, snapshot, snapshotFile } from './snapshot'
+import {
+  type Coat,
+  type Pose,
+  prepare,
+  snapshot,
+  snapshotFile,
+  type Trial,
+  trialFile,
+  tryOn,
+} from './snapshot'
 
 /**
  * Every model's 3D drawing lives on our server and comes to the phone when
@@ -117,7 +127,7 @@ export function useCar(
 /** A picture of a vehicle from any side, or null for a model that is not drawn yet. */
 export async function drawVehicle(
   index: Index,
-  { look: wanted, body, paint }: { look?: string | null; body: Body; paint: string },
+  { look: wanted, body, paint, custom }: Coat & { look?: string | null; body: Body },
   width: number,
   pose?: Pose,
 ): Promise<string | null> {
@@ -125,9 +135,9 @@ export async function drawVehicle(
   const version = look && index[look]
   if (!look || !version) return null
   const name = `${look}.${version}`
-  const file = snapshotFile(name, paint, width, pose)
+  const file = snapshotFile(name, { paint, custom }, width, pose)
   if (file.exists) return file.uri
-  return snapshot(await loadCar(look, version), name, paint, width, pose)
+  return snapshot(await loadCar(look, version), name, { paint, custom }, width, pose)
 }
 
 interface Picture {
@@ -148,8 +158,13 @@ export function useCarPicture(
   look: string | null | undefined,
   paint: string,
   body?: Body | null,
+  custom?: Custom | null,
 ): { uri: string; aspect: number } | null {
-  const key = `${look}:${paint}`
+  const own = customKey(custom)
+  const key = `${look}:${paint}${own && `:${own}`}`
+  // The same choices are the same picture, whichever object they come in.
+  const chosen = useRef(custom)
+  chosen.current = custom
   const kept = pictures.useValue(key)
   const file = kept ? new File(Paths.cache, kept.name) : null
   const there = file?.exists ?? false
@@ -160,15 +175,57 @@ export function useCarPicture(
   const car = useCar(done ? null : look, body)
   useEffect(() => {
     if (!car || !now || done) return
-    snapshot(car.model, now, paint, 900)
+    const wears = chosen.current
+    const { height, length } = stance(car.model, wears)
+    snapshot(car.model, now, { paint, custom: wears }, 900)
       .then((uri) =>
         pictures.set(key, {
           of: now,
           name: decodeURIComponent(uri.split('/').pop() ?? ''),
-          aspect: (car.model.length * 0.94) / car.model.height,
+          aspect: (length * 0.94) / height,
         }),
       )
       .catch((error) => reportError(error, { where: 'car picture', look: now }))
   }, [car, now, paint, done, key])
   return kept && file && there ? { uri: file.uri, aspect: kept.aspect } : null
+}
+
+/**
+ * Pictures of this vehicle with each of a few things changed. One that is not drawn
+ * yet is null. `trials` has to be the same list until something in it changes.
+ */
+export function useTrials(
+  car: { model: Model; version: string } | null,
+  look: string,
+  trials: readonly Trial[],
+): (string | null)[] {
+  const [made, refresh] = useState(0)
+  const name = car && `${look}.${car.version}`
+  useEffect(() => {
+    if (!car || !name) return
+    let live = true
+    // Not for every colour a finger passes on the way to the one it wants.
+    const wait = setTimeout(() => {
+      tryOn(
+        car.model,
+        name,
+        trials,
+        () => live,
+        () => refresh((n) => n + 1),
+      ).catch((error) => reportError(error, { where: 'car trials', look }))
+    }, 90)
+    return () => {
+      live = false
+      clearTimeout(wait)
+    }
+  }, [car, name, trials, look])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `made` counts the files that came since.
+  return useMemo(
+    () =>
+      trials.map((trial) => {
+        const file = name ? trialFile(name, trial) : null
+        return file?.exists ? file.uri : null
+      }),
+    [name, trials, made],
+  )
 }

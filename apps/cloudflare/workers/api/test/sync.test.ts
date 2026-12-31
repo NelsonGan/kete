@@ -41,6 +41,21 @@ test('what is saved comes back the same, and only once', async (t) => {
   assert.deepEqual(quiet.body.rows.vehicle, [])
 })
 
+test('an app from before the studio never undoes what was changed in it', async (t) => {
+  const { signIn } = world(t)
+  const aina = await signIn()
+  const custom = { wheel: 'mesh', rim: '#C8A24A' }
+  const myvi = vehicle(aina.garage, { custom })
+  await aina.mutate(put('vehicle', myvi))
+  const { custom: _, ...older } = myvi
+  assert.deepEqual(codes(await aina.mutate(put('vehicle', { ...older, name: 'Kecil' }))), ['ok'])
+  const saved = async () => (await aina.sync()).body.rows.vehicle[0]
+  assert.deepEqual((await saved()).custom, custom)
+  assert.equal((await saved()).name, 'Kecil')
+  await aina.mutate(put('vehicle', { ...myvi, custom: null }))
+  assert.equal((await saved()).custom, null)
+})
+
 test('sending the same change twice is harmless', async (t) => {
   const { signIn, app } = world(t)
   const aina = await signIn()

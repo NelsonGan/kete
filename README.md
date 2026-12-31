@@ -239,6 +239,21 @@ zero leaves that end bare. A look with no description yet falls back to the near
 the same model, then to a drawing of its body type. An engine in `generations.json` can
 name a `look` of its own, for a car sold with two roofs, such as the MX-5.
 
+**The studio** (`src/features/vehicle/studio`) is where an owner changes more than the
+paint: a finish, wheels, rims, brakes, a roof, stripes, tint, ride height and what is
+bolted on. The choices are one field, `vehicle.custom`, words from the lists in
+`packages/shared/src/custom.ts`. A word this version does not know is kept and not drawn.
+
+- **No model file knows about any of it.** `src/ui/car/custom.ts` adds to the shader, which
+  works from where on the vehicle a pixel is, so it fits every drawing, and
+  `src/ui/car/parts.ts` measures the mesh to place spoilers, roof boxes and baskets. A stock
+  vehicle runs the plain shader, and the website is given neither file.
+- A change to how a choice is drawn needs `DRAWN` in the shared file raised, or phones keep
+  the pictures they have.
+- Each tile is the owner's own vehicle with that choice on, drawn when its part is opened.
+- To add a choice: its word in the shared list, its drawing in `custom.ts`, its name in the
+  three languages. Then look at it on a hatch, a saloon, a van, a pickup and a kapcai.
+
 The other drawings are made by scripts too, and only need running after a change to one:
 `scripts/vehicle-art/build.py` for the body types, the car from above and the one in
 foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the
