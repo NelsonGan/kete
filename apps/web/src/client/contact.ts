@@ -1,4 +1,5 @@
-import { count } from './visit.ts'
+/** On its own, so that a blocker that takes it away leaves the rest working. */
+const visit = import('./visit.ts').catch(() => null)
 
 const form = document.querySelector<HTMLFormElement>('.write form')
 const button = form?.querySelector('button')
@@ -36,7 +37,7 @@ if (form && button && told) {
       if (!reply.ok) throw new Error(String(reply.status))
       form.reset()
       tell('sent')
-      count('Contact Sent')
+      void visit.then((v) => v?.count('Contact Sent'))
     } catch {
       // What was typed stays, to send again.
       tell('failed')

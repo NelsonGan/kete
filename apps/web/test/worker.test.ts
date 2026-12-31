@@ -217,3 +217,18 @@ test('a page is marked for a browser that asks not to be tracked only in its req
     if (marked) assert.equal(asked?.headers.has('if-none-match'), false)
   }
 })
+
+test('a marked page without its last slash is still sent to the one with it', async () => {
+  const { it } = env(() => new Response())
+  let asked: Request | undefined
+  it.ASSETS = {
+    fetch: async (request) => {
+      asked = request
+      return new Response(null, { status: 307, headers: { location: '/en/privacy/' } })
+    },
+  }
+  const reply = await worker.fetch(get('/en/privacy', { dnt: '1' }), it)
+  assert.equal(asked?.redirect, 'manual')
+  assert.equal(reply.status, 307)
+  assert.equal(reply.headers.get('location'), '/en/privacy/')
+})

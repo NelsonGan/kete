@@ -138,7 +138,8 @@ async function missing(url: URL, env: Env): Promise<Response> {
  * afresh, or the browser could go on with the one from before it asked.
  */
 async function quiet(url: URL, env: Env): Promise<Response> {
-  const page = await env.ASSETS.fetch(new Request(url))
+  // An address without its last slash is sent on, as it is for everybody.
+  const page = await env.ASSETS.fetch(new Request(url, { redirect: 'manual' }))
   if (page.status === 404) return missing(url, env)
   if (!page.headers.get('content-type')?.startsWith('text/html')) return page
   const headers = new Headers(page.headers)
