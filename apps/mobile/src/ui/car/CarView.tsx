@@ -73,6 +73,13 @@ export function CarView({
   const start = useSharedValue(0)
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
+  /** This phone cannot draw it. The still picture stays where it is. */
+  const giveUp = useCallback((error: unknown) => {
+    renderer.current?.dispose()
+    renderer.current = null
+    reportError(error, { where: 'car drawing' })
+    failed.current?.()
+  }, [])
   const render = useCallback(
     (angle: number, tilt = pitch.value, near = zoom.value) => {
       if (!gl || !renderer.current) return false
@@ -92,11 +99,7 @@ export function CarView({
           shadow: true,
         })
       } catch (error) {
-        // This phone cannot draw it. The still picture stays where it is.
-        renderer.current.dispose()
-        renderer.current = null
-        reportError(error, { where: 'car drawing' })
-        failed.current?.()
+        giveUp(error)
         return false
       }
       gl.endFrameEXP()
@@ -105,7 +108,7 @@ export function CarView({
       gl.getError()
       return true
     },
-    [gl, paint, custom, pitch, zoom],
+    [gl, paint, custom, pitch, zoom, giveUp],
   )
   useEffect(() => {
     if (!gl) return
@@ -129,7 +132,11 @@ export function CarView({
   const ev = plate?.ev ?? false
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new car is undressed.
   useEffect(() => {
-    renderer.current?.wear(text ? { text, ev } : null)
+    try {
+      renderer.current?.wear(text ? { text, ev } : null)
+    } catch (error) {
+      giveUp(error)
+    }
     if (renderer.current) render(yaw.value)
   }, [text, ev, gl, model])
   useEffect(() => {

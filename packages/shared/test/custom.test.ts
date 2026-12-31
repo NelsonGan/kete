@@ -6,6 +6,7 @@ import {
   customChange,
   customise,
   customKey,
+  restyle,
   validateRow,
 } from '../src/index.ts'
 import { myvi } from './helpers.ts'
@@ -55,6 +56,36 @@ test('two people can each change their own part', () => {
     tint: 'dark',
   })
   assert.deepEqual(customChange(null, null), {})
+})
+
+test('a new look leaves alone what only a newer app knows', () => {
+  assert.deepEqual(restyle({ wheel: 'five', neon: 'blue' } as Custom, { tint: 'dark' }), {
+    tint: 'dark',
+    neon: 'blue',
+  })
+  const full = Object.fromEntries(
+    Array.from({ length: 24 }, (_, i) => [`new_${'abcdefghijklmnopqrstuvwxyz'[i]}`, 'x']),
+  )
+  const kept = validateRow('vehicle', {
+    ...myvi,
+    custom: restyle(full, { wheel: 'mesh', rim: '#C8A24A' }),
+  })
+  assert.ok(kept.ok)
+})
+
+test('a key that every object has is only a key', () => {
+  for (const key of ['constructor', '__proto__']) {
+    const from = JSON.parse(`{"${key}":"blue"}`) as Custom
+    const change = customChange(from, { wheel: 'mesh' })
+    assert.deepEqual(
+      Object.entries(change).sort(),
+      [
+        [key, null],
+        ['wheel', 'mesh'],
+      ].sort(),
+    )
+    assert.deepEqual(customise(from, change), { wheel: 'mesh' })
+  }
 })
 
 test('a picture is known by the choices and not by their order', () => {

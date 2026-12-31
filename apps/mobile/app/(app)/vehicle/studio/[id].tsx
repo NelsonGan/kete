@@ -17,7 +17,7 @@ export default function StudioRoute() {
       key={vehicle.id}
       vehicle={{
         ...vehicle,
-        look: look === undefined ? vehicle.look : look || null,
+        look: typeof look === 'string' ? look || null : vehicle.look,
         body: BODIES.includes(body as Body) ? (body as Body) : vehicle.body,
       }}
       onSave={({ paint, custom }) => {

@@ -121,7 +121,14 @@ export function SpinArt(props: {
   const [ready, setReady] = useState(false)
   const show = useCallback(() => setReady(true), [])
   const [failed, setFailed] = useState(false)
-  if (!car || failed) return <VehicleArt {...props} />
+  if (!car || failed)
+    return props.height ? (
+      <View style={{ width, height: props.height, justifyContent: 'flex-end' }}>
+        <VehicleArt {...props} />
+      </View>
+    ) : (
+      <VehicleArt {...props} />
+    )
   const { model } = car
   const size = stance(model, vehicle.custom)
   const height = props.height ?? Math.ceil((width * size.height) / size.length / 0.94)

@@ -7,6 +7,7 @@ import {
   customKey,
   FINISHES,
   PAINTS,
+  restyle,
   SPOILERS,
   STANCES,
   STRIPES,
@@ -258,7 +259,10 @@ export function Studio({
                 setPart('looks')
                 put({
                   paint,
-                  custom: only(shuffle({ ...vehicle, paint }), (w) => fits(car.model, w)),
+                  custom: restyle(
+                    custom,
+                    only(shuffle({ ...vehicle, paint }), (w) => fits(car.model, w)),
+                  ),
                 })
               }}
             />
@@ -349,7 +353,7 @@ function choicesOf(
         ...(kind === 'car' ? LOOKS : BIKE_LOOKS).map((look) => ({
           key: look,
           title: t(`studio.looks.${look}`),
-          custom: customise(null, only(lookOf(look, vehicle), fit)),
+          custom: restyle(custom, only(lookOf(look, vehicle), fit)),
           shot: shotOf(part, model),
         })),
       ]

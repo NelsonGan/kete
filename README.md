@@ -248,6 +248,12 @@ bolted on. The choices are one field, `vehicle.custom`, words from the lists in
   works from where on the vehicle a pixel is, so it fits every drawing, and
   `src/ui/car/parts.ts` measures the mesh to place spoilers, roof boxes and baskets. A stock
   vehicle runs the plain shader, and the website is given neither file.
+- **A design is numbers, not a branch.** Wheels and stripes are rows of a table fed to the
+  same few lines of shader, and a car's wheels have a shader to themselves. A shader full of
+  branches takes a phone seconds to put together the first time.
+- Expo's GL writes a uniform that a shader has not got over its first one, where a browser
+  ignores it. So look at a change on a phone, not only in Chrome. The iOS simulator draws
+  without a GPU: the first frame of a customised car takes it some seconds.
 - A change to how a choice is drawn needs `DRAWN` in the shared file raised, or phones keep
   the pictures they have.
 - Each tile is the owner's own vehicle with that choice on, drawn when its part is opened.

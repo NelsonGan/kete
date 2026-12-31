@@ -39,9 +39,25 @@ export const CARRIERS = ['bars', 'box'] as const
 /** What a motorcycle can carry instead. */
 export const BIKE_CARRIERS = ['topbox', 'basket'] as const
 
+/** Everything this version can change. */
+const KNOWN: readonly string[] = [
+  'finish',
+  'roof',
+  'stripe',
+  'stripe_paint',
+  'wheel',
+  'rim',
+  'brake',
+  'tint',
+  'stance',
+  'spoiler',
+  'carrier',
+] satisfies (keyof Custom)[]
+
 const KEY = /^[a-z_]{1,20}$/
 const VALUE = /^#?[A-Za-z0-9_-]{1,24}$/
-const MOST = 32
+/** How many it keeps for a newer app. Its own always fit beside them. */
+const MOST = 24
 
 /** Keeps what it does not know. Null when nothing is changed. */
 export function checkCustom(value: unknown): Record<string, string> | null {
@@ -53,7 +69,7 @@ export function checkCustom(value: unknown): Record<string, string> | null {
     if (!KEY.test(key) || typeof word !== 'string' || !VALUE.test(word)) throw new Error('custom')
     out.push([key, word])
   }
-  if (out.length > MOST) throw new Error('custom')
+  if (out.filter(([key]) => !KNOWN.includes(key)).length > MOST) throw new Error('custom')
   return out.length ? Object.fromEntries(out) : null
 }
 
@@ -61,15 +77,21 @@ type Change = { [K in keyof Custom]?: string | null }
 
 /** With some of it changed. A value of null puts that back as the factory made it. */
 export function customise(custom: Custom | null | undefined, change: Change): Custom | null {
-  const next = Object.entries({ ...custom, ...change }).filter(([, word]) => word)
-  return next.length ? (Object.fromEntries(next) as Custom) : null
+  const next = new Map([...Object.entries(custom ?? {}), ...Object.entries(change)])
+  const kept = [...next].filter(([, word]) => word)
+  return kept.length ? (Object.fromEntries(kept) as Custom) : null
 }
+
+/** A whole look in place of what there was, but for what only a newer app knows. */
+export const restyle = (custom: Custom | null | undefined, look: Custom): Custom | null =>
+  customise(custom, { ...Object.fromEntries(KNOWN.map((key) => [key, null])), ...look })
 
 /** What to change in the one to get the other, so that two people can each change their part. */
 export function customChange(from: Custom | null | undefined, to: Custom | null): Change {
-  const [a, b] = [from ?? {}, to ?? {}] as Record<string, string | undefined>[]
-  const keys = Object.keys({ ...a, ...b }).filter((key) => a?.[key] !== b?.[key])
-  return Object.fromEntries(keys.map((key) => [key, b?.[key] ?? null]))
+  // Maps, because a key can be any word, such as one that every object has.
+  const [a, b] = [new Map(Object.entries(from ?? {})), new Map(Object.entries(to ?? {}))]
+  const keys = [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key))
+  return Object.fromEntries(keys.map((key) => [key, b.get(key) ?? null]))
 }
 
 /** Raised when the drawing of a choice changes, so that pictures kept on a phone are made again. */

@@ -305,7 +305,7 @@ export const core: Core = {
     extras: {
       lip: 'Spoiler kecil',
       wing: 'Spoiler besar',
-      bars: 'Palang bumbung',
+      bars: 'Rak bumbung',
       box: 'Kotak bumbung',
       topbox: 'Kotak belakang',
       basket: 'Bakul',
