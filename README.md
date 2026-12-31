@@ -475,6 +475,14 @@ each `wrangler.jsonc` list them. The working copies are in `.secrets/`.
 | EAS, `production` | `EXPO_PUBLIC_HOT_UPDATER_API_KEY`, `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` |
 | EAS, `production`, optional | `POSTHOG_CLI_API_KEY` (sensitive, since a local build cannot read a secret one: a personal key with error tracking write and organisation read) and `POSTHOG_CLI_PROJECT_ID`, for readable crash reports |
 
+`OPENROUTER_API_KEY` comes from Kete's own OpenRouter workspace, never another project's.
+That workspace holds an Anthropic key from Kete's own Claude Console workspace, first in
+line and with OpenRouter's Anthropic capacity turned off, so Anthropic bills Kete directly.
+Give both keys no expiry (the Claude Console offers 30 days) and both workspaces a spend
+limit. If either key stops working, Workers AI reads the photos and the Worker logs
+`photo reader failed`. The scan prompt is the same for everybody and is cached for an hour:
+keep dates and anything about a person out of it.
+
 The GitHub environment `ota-soak` holds no secrets. Its wait timer is the hour an
 update spends on beta.
 

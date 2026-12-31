@@ -295,6 +295,26 @@ test('photos sent at once cannot share the last scan, and endless blank ones cou
   assert.equal((await blank()).body.scans.used, 1)
 })
 
+test('Claude is asked through Anthropic alone, with the shared prompt cached and the date after it', async (t) => {
+  const w = world(t, { OPENROUTER_API_KEY: 'key', OPENROUTER_MODEL: 'anthropic/claude-haiku-5.5' })
+  const aina = await w.signIn()
+  type Part = { text: string; cache_control?: unknown }
+  let sent: { provider?: unknown; messages: { content: Part[] }[] } = { messages: [] }
+  globalThis.fetch = async (_url, init) => {
+    sent = JSON.parse(String(init?.body))
+    return Response.json({ choices: [{ message: { content: '{"kind":"unclear"}' } }] })
+  }
+  assert.equal((await w.call('POST', '/v1/scan', { token: aina.token, body: JPEG })).status, 200)
+  assert.deepEqual(sent.provider, { only: ['anthropic'], allow_fallbacks: false })
+  assert.equal('temperature' in sent, false)
+  const [system, user] = sent.messages.map((message) => message.content[0])
+  assert.deepEqual(system?.cache_control, { type: 'ephemeral', ttl: '1h' })
+  // Anything that changes from day to day or person to person would spoil the cache.
+  const today = dateOf(Date.now())
+  assert.equal(system?.text.includes(today), false)
+  assert.equal(user?.text, `Today is ${today}.`)
+})
+
 test('when the first reader is down the second one answers, and a broken one is not a blank photo', async (t) => {
   const w = world(t, {
     OPENROUTER_API_KEY: 'key',
