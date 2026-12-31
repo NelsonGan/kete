@@ -82,7 +82,7 @@ async function askOpenRouter(env: Env, image: string, today: string): Promise<st
     body: JSON.stringify({
       model: env.OPENROUTER_MODEL || 'anthropic/claude-haiku-5.5',
       max_tokens: MAX_TOKENS,
-      temperature: 0,
+      // No temperature: Claude Haiku 5.5 does not take one.
       reasoning: { enabled: false },
       // Only who the app and the privacy policy name. When it fails, Workers AI reads it.
       provider: { only: ['anthropic'], allow_fallbacks: false },
