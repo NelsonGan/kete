@@ -4,6 +4,7 @@ import {
   type Custom,
   customKey,
   FINISHES,
+  PAINTS,
   SPOILERS,
   STANCES,
   STRIPES,
@@ -43,53 +44,28 @@ const BIKE: readonly Part[] = ['looks', 'paint', 'wheels', 'extras']
 
 export const partsOf = (kind: Vehicle['kind']) => (kind === 'car' ? CAR : BIKE)
 
-const BLACK = '#22262C'
-const WHITE = '#F4F4F2'
 const GOLD = '#C8A24A'
-const RED = '#C8202A'
-const YELLOW = '#FFC21A'
+
+const { white, silver, graphite, black, red, orange, yellow, green, blue, brown } = PAINTS
 
 export const RIM_COLOURS = {
-  silver: '#C9CED6',
-  graphite: '#5A616B',
-  black: BLACK,
-  white: WHITE,
+  silver,
+  graphite,
+  black,
+  white,
   gold: GOLD,
   bronze: '#8A5A34',
-  red: RED,
-  blue: '#2459C4',
+  red,
+  blue,
 } as const
-export const BRAKE_COLOURS = {
-  red: RED,
-  yellow: YELLOW,
-  orange: '#F0701F',
-  blue: '#2459C4',
-  green: '#1F7A4D',
-} as const
-export const ROOF_COLOURS = {
-  black: BLACK,
-  white: WHITE,
-  silver: '#C9CED6',
-  graphite: '#5A616B',
-  red: RED,
-  blue: '#2459C4',
-  brown: '#7A5A42',
-} as const
-export const STRIPE_COLOURS = {
-  white: WHITE,
-  black: BLACK,
-  silver: '#C9CED6',
-  red: RED,
-  orange: '#F0701F',
-  yellow: YELLOW,
-  blue: '#2459C4',
-  green: '#1F7A4D',
-} as const
+export const BRAKE_COLOURS = { red, yellow, orange, blue, green } as const
+export const ROOF_COLOURS = { black, white, silver, graphite, red, blue, brown } as const
+export const STRIPE_COLOURS = { white, black, silver, red, orange, yellow, blue, green } as const
 
 /** Black on a light paint and white on a dark one, so a stripe always shows. */
 export function against(paint: string): string {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(paint.slice(i, i + 2), 16))
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? BLACK : WHITE
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? black : white
 }
 
 export const LOOKS = ['street', 'track', 'touring', 'retro', 'stealth', 'trail'] as const
@@ -100,18 +76,18 @@ export type Look = (typeof LOOKS)[number] | (typeof BIKE_LOOKS)[number]
 export function lookOf(look: Look, { kind, paint }: Pick<Vehicle, 'kind' | 'paint'>): Custom {
   if (kind === 'motorcycle') {
     if (look === 'gold') return { finish: 'metallic', rim: GOLD }
-    if (look === 'street') return { rim: RED }
-    if (look === 'courier') return { rim: BLACK, carrier: 'topbox' }
-    if (look === 'classic') return { rim: RIM_COLOURS.silver, carrier: 'basket' }
-    return { finish: 'matte', rim: BLACK }
+    if (look === 'street') return { rim: red }
+    if (look === 'courier') return { rim: black, carrier: 'topbox' }
+    if (look === 'classic') return { rim: silver, carrier: 'basket' }
+    return { finish: 'matte', rim: black }
   }
   const line = against(paint)
   switch (look) {
     case 'track':
       return {
         wheel: 'split',
-        rim: RIM_COLOURS.graphite,
-        brake: YELLOW,
+        rim: graphite,
+        brake: yellow,
         stripe: 'twin',
         stripe_paint: line,
         stance: 'low',
@@ -123,21 +99,21 @@ export function lookOf(look: Look, { kind, paint }: Pick<Vehicle, 'kind' | 'pain
       return {
         wheel: 'dish',
         stripe: 'lower',
-        stripe_paint: line === WHITE ? '#F1E9D6' : '#7A5A42',
+        stripe_paint: line === white ? '#F1E9D6' : '#7A5A42',
       }
     case 'stealth':
-      return { finish: 'matte', roof: BLACK, wheel: 'turbine', rim: BLACK, tint: 'dark' }
+      return { finish: 'matte', roof: black, wheel: 'turbine', rim: black, tint: 'dark' }
     case 'trail':
       return {
         wheel: 'steel',
-        rim: BLACK,
+        rim: black,
         stripe: 'side',
         stripe_paint: line,
         stance: 'high',
         carrier: 'box',
       }
     default:
-      return { wheel: 'five', rim: BLACK, brake: RED, tint: 'dark', stance: 'low', spoiler: 'lip' }
+      return { wheel: 'five', rim: black, brake: red, tint: 'dark', stance: 'low', spoiler: 'lip' }
   }
 }
 

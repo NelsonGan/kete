@@ -73,21 +73,21 @@ export function checkCustom(value: unknown): Record<string, string> | null {
   return out.length ? Object.fromEntries(out) : null
 }
 
-type Change = { [K in keyof Custom]?: string | null }
+export type CustomChange = { [K in keyof Custom]?: string | null }
 
 /** With some of it changed. A value of null puts that back as the factory made it. */
-export function customise(custom: Custom | null | undefined, change: Change): Custom | null {
+export function customise(custom: Custom | null | undefined, change: CustomChange): Custom | null {
   const next = new Map([...Object.entries(custom ?? {}), ...Object.entries(change)])
   const kept = [...next].filter(([, word]) => word)
   return kept.length ? (Object.fromEntries(kept) as Custom) : null
 }
 
-/** A whole look in place of what there was, but for what only a newer app knows. */
+/** A whole look in place of what there was. A thing only a newer app can change stays. */
 export const restyle = (custom: Custom | null | undefined, look: Custom): Custom | null =>
   customise(custom, { ...Object.fromEntries(KNOWN.map((key) => [key, null])), ...look })
 
 /** What to change in the one to get the other, so that two people can each change their part. */
-export function customChange(from: Custom | null | undefined, to: Custom | null): Change {
+export function customChange(from: Custom | null | undefined, to: Custom | null): CustomChange {
   // Maps, because a key can be any word, such as one that every object has.
   const [a, b] = [new Map(Object.entries(from ?? {})), new Map(Object.entries(to ?? {}))]
   const keys = [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key))

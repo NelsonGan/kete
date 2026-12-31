@@ -60,7 +60,7 @@ jest.mock('@/ui', () => ({
   plateFont: jest.fn(),
   useToast: () => jest.fn(),
   ...Object.fromEntries(
-    'Button Card Chip ChipScroll Dial Field Icon Money Notice PickField PlateBlank Press Progress Radio Row Rows Ruler Screen Section Segmented Text Ticks Tile TopBar VehicleArt'
+    'Button Card Chip ChipScroll Dial Divider Field Icon Money Notice PickField PlateBlank Press Progress Radio Row Rows Ruler Screen Section Segmented SpinArt Text Ticks Tile TopBar VehicleArt'
       .split(' ')
       .map((name) => [name, name]),
   ),

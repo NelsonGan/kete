@@ -242,7 +242,9 @@ name a `look` of its own, for a car sold with two roofs, such as the MX-5.
 **The studio** (`src/features/vehicle/studio`) is where an owner changes more than the
 paint: a finish, wheels, rims, brakes, a roof, stripes, tint, ride height and what is
 bolted on. The choices are one field, `vehicle.custom`, words from the lists in
-`packages/shared/src/custom.ts`. A word this version does not know is kept and not drawn.
+`packages/shared/src/custom.ts`. A word this version does not know is not
+drawn, and is kept until another choice takes its place. Two phones that save a look at the
+same time do not mix them: the last one stays.
 
 - **No model file knows about any of it.** `src/ui/car/custom.ts` adds to the shader, which
   works from where on the vehicle a pixel is, so it fits every drawing, and

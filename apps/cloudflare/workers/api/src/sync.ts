@@ -205,15 +205,6 @@ export async function mutate(
       continue
     }
     const fields = new Set(supplied.filter((key) => !mask || mask.includes(key)))
-    // A look is Pro, for anybody in a garage that has it. Without, it can only be taken off,
-    // and the rest of the change is still made. Undo puts a vehicle back as it was.
-    if (table === 'vehicle' && fields.has('custom') && !(raw as { undo?: unknown }).undo) {
-      const vehicle = row as Rows['vehicle']
-      if (vehicle.custom && (await pro()).size === 0) {
-        vehicle.custom = null
-        fields.delete('custom')
-      }
-    }
     // The kind determines the schema of the detail.
     if (table === 'entry' && (fields.has('kind') || fields.has('detail'))) {
       fields.add('kind')
@@ -224,6 +215,16 @@ export async function mutate(
     if (cancel !== undefined && (!isId(cancel) || cancel === op)) {
       refuse('invalid', 'cancelDelete')
       continue
+    }
+    // A look is Pro, for anybody in a garage that has it. Without, it can only be taken off,
+    // and the rest of the change is still made. A new row takes every value it came with,
+    // listed as a change or not. Undo puts back a vehicle that was deleted, as it was.
+    if (table === 'vehicle' && !undo) {
+      const vehicle = row as Rows['vehicle']
+      if (vehicle.custom && (await pro()).size === 0) {
+        vehicle.custom = null
+        fields.delete('custom')
+      }
     }
     prepared.push({
       op,

@@ -58,6 +58,15 @@ test('a look is kept with Pro, and without it can only be taken off', async (t) 
   await aina.mutate(put('vehicle', { ...myvi, custom, paint: '#C8202A' }))
   assert.deepEqual([(await saved()).custom, (await saved()).paint], [null, '#C8202A'])
 
+  // Nor by a word that only looks like undo, or on a new row that does not list it.
+  await aina.mutate({ ...put('vehicle', { ...myvi, custom }), undo: 1 as unknown as boolean })
+  assert.equal((await saved()).custom, null)
+  const second = vehicle(aina.garage, { plate: 'KTE 150' })
+  await aina.mutate({ ...put('vehicle', { ...second, custom }), fields: ['name'] })
+  const rows = (await aina.sync()).body.rows.vehicle as { id: string; custom: unknown }[]
+  assert.equal(rows.find((v) => v.id === second.id)?.custom, null)
+  await aina.mutate(del('vehicle', second.id, aina.garage))
+
   subscribe(app, aina.userId)
   await aina.mutate(put('vehicle', { ...myvi, custom }))
   assert.deepEqual((await saved()).custom, custom)

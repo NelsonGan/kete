@@ -19,15 +19,16 @@ const lift = (custom: Custom | null | undefined, kind: Geometry['kind']): number
   kind === 'cycle' ? 0 : (pick(HEIGHTS, custom?.stance) ?? 0)
 
 type Mesh = Pick<Geometry, 'vertices' | 'indices'>
-/** What is bolted on, by the word for it. A word for a car does nothing to a motorcycle. */
-const PARTS: Record<string, readonly Part[]> = {
-  lip: ['lip'],
-  wing: ['wing'],
-  bars: ['bars'],
-  box: ['box'],
-  topbox: ['topbox'],
-  basket: ['basket'],
+/** What is bolted on. A word for a car does nothing to a motorcycle. */
+const PARTS: Record<Part, true> = {
+  lip: true,
+  wing: true,
+  bars: true,
+  box: true,
+  topbox: true,
+  basket: true,
 }
+const isPart = (word: string | undefined): word is Part => pick(PARTS, word) === true
 type Fitted = Mesh & { top: number; reach: number }
 /** How far from the middle it goes. Marks it too, so the shader knows it from a mirror. */
 function measured(mesh: Mesh & { top: number }): Fitted {
@@ -58,20 +59,18 @@ function part(model: Geometry, name: Part) {
 }
 /** Whether there is a good place for it on this vehicle. */
 export const fits = (model: Geometry, word: string): boolean =>
-  (pick(PARTS, word) ?? []).every((name) => part(model, name) !== null)
+  isPart(word) && part(model, word) !== null
 
 /** Vertices are counted in 16 bits. */
 const MOST = 65_535
 function worn(model: Geometry, custom: Custom | null | undefined): Fitted[] {
   let count = model.vertices.length / 16
-  return [custom?.spoiler, custom?.carrier].flatMap((word) =>
-    (pick(PARTS, word) ?? []).flatMap((name) => {
-      const made = part(model, name)
-      if (!made || count + made.vertices.length / 16 > MOST) return []
-      count += made.vertices.length / 16
-      return [made]
-    }),
-  )
+  return [custom?.spoiler, custom?.carrier].flatMap((word) => {
+    const made = isPart(word) ? part(model, word) : null
+    if (!made || count + made.vertices.length / 16 > MOST) return []
+    count += made.vertices.length / 16
+    return [made]
+  })
 }
 
 /** How the body stands, and how tall and long that makes it, parts and all. */
@@ -190,10 +189,10 @@ const TINT: Record<string, readonly [number, number, number, number]> = {
 }
 
 /** A colour, or none for a value no phone of this version writes. */
-const colour = (hex: string | undefined, last = 1): Four => {
+const colour = (hex: string | undefined): Four => {
   if (!hex || !/^#[0-9A-Fa-f]{6}$/.test(hex)) return NONE
   const n = Number.parseInt(hex.slice(1), 16)
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, last]
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1]
 }
 /** Polished alloy, for a new wheel nobody chose a colour for. */
 const ALLOY = '#C9CED6'
@@ -248,8 +247,6 @@ export function settings(
     rings: [...(wheel?.rings ?? [9, 9]), 0, 0] as Four,
   }
 }
-export type Settings = ReturnType<typeof settings>
-
 export const VERTEX = {
   head: 'varying vec3 own;',
   main: 'own=normal;',

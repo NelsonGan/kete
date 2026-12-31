@@ -261,6 +261,7 @@ export const core = {
     rim: '轮圈颜色',
     brake: '刹车卡钳颜色',
     stripeColour: '拉花颜色',
+    reset: '去掉这个外观',
     paintOnly: '只保存颜色',
     parts: {
       looks: '风格',

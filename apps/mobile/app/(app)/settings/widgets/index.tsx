@@ -3,8 +3,9 @@ import { useIsFocused, useRouter } from 'expo-router'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
+import { useHasPro } from '@/data'
 import { WidgetPreview, widgetSizes } from '@/features/widgets/Preview'
-import { useWidgetDocument, useWidgetsPro } from '@/features/widgets/useWidgets'
+import { useWidgetDocument } from '@/features/widgets/useWidgets'
 import { Icon, MAX_WIDTH, Press, Screen, Text, TopBar } from '@/ui'
 
 const GAP = 14
@@ -13,7 +14,7 @@ const GAP = 14
 export default function Widgets() {
   const { t } = useTranslation()
   const window = useWindowDimensions()
-  const locked = lockedWidgets(useWidgetsPro())
+  const locked = lockedWidgets(useHasPro())
   const make = useWidgetDocument()
   const focused = useIsFocused()
   // Under a widget's own page nothing here can be seen, so nothing is drawn until it is.

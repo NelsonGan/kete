@@ -70,6 +70,8 @@ export function CarView({
   const pitch = useSharedValue((shot?.pitch ?? 0) * RAD)
   const zoom = useSharedValue(shot?.zoom ?? 1)
   const at = useRef(shot?.at)
+  /** Where a tap turns it back to. */
+  const home = useSharedValue((shot?.turn ?? 0) * RAD)
   const start = useSharedValue(0)
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
@@ -175,6 +177,7 @@ export function CarView({
   useEffect(() => {
     if (!shot || shot === seen.current) return
     seen.current = shot
+    home.value = shot.turn * RAD
     // What it was close to stays in the middle on the way out.
     if (shot.at) at.current = shot.at
     // The short way round, however often a finger has turned it.
@@ -185,7 +188,7 @@ export function CarView({
     yaw.value = go(to)
     pitch.value = go((shot.pitch ?? 0) * RAD)
     zoom.value = go(shot.zoom ?? 1)
-  }, [shot, reduced, yaw, pitch, zoom])
+  }, [shot, reduced, yaw, pitch, zoom, home])
   const pan = Gesture.Pan()
     .activeOffsetX([-5, 5])
     .failOffsetY([-12, 12])
@@ -207,7 +210,8 @@ export function CarView({
     })
   const tap = Gesture.Tap().onEnd((_, ok) => {
     if (!ok) return
-    const side = Math.round(yaw.value / (2 * Math.PI)) * 2 * Math.PI
+    const full = 2 * Math.PI
+    const side = home.value + Math.round((yaw.value - home.value) / full) * full
     yaw.value = reduced ? side : withTiming(side, { duration: 280 })
   })
   return (

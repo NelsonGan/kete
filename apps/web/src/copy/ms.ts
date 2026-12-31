@@ -149,7 +149,7 @@ export const ms: Copy = {
     list: [
       [
         'Berapa harganya?',
-        'Log, peringatan dan kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, kenderaan, perkongsian dan eksport.',
+        'Log, peringatan dan kalkulator adalah percuma. Kete Pro ialah langganan untuk lebih banyak bacaan foto, kenderaan, ubah suai rupa kenderaan, perkongsian dan eksport.',
       ],
       ['Boleh baca resit?', 'Boleh, daripada foto resit, pam atau odometer.'],
       [

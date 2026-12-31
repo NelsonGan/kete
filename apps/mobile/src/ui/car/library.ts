@@ -215,7 +215,10 @@ export function useTrials(
       )
         // One that was being drawn for the last list came without a word.
         .then(() => live && refresh((n) => n + 1))
-        .catch((error) => reportError(error, { where: 'car trials', look }))
+        .catch((error) => {
+          // Closed meanwhile, and the folder went with it.
+          if (live) reportError(error, { where: 'car trials', look })
+        })
     }, 90)
     return () => {
       live = false

@@ -1,10 +1,9 @@
 import { BODIES, type Body, customise } from '@kete/shared'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useActions, useVehicle } from '@/data'
+import { useActions, useHasPro, useVehicle } from '@/data'
 import { Studio } from '@/features/vehicle/studio/Studio'
-import { useWidgetsPro } from '@/features/widgets/useWidgets'
 import { haptic } from '@/lib/haptics'
-import { proScreen } from '@/lib/pro'
+import { proScreenTrying } from '@/lib/pro'
 import { Screen, TopBar, useLeave } from '@/ui'
 
 export default function StudioRoute() {
@@ -14,7 +13,7 @@ export default function StudioRoute() {
   const { write } = useActions()
   const leave = useLeave()
   const router = useRouter()
-  const pro = useWidgetsPro()
+  const pro = useHasPro()
   if (!vehicle) return <Screen bar={<TopBar />} />
   return (
     <Studio
@@ -25,7 +24,7 @@ export default function StudioRoute() {
         body: BODIES.includes(body as Body) ? (body as Body) : vehicle.body,
       }}
       pro={pro}
-      onPro={() => router.push(proScreen('studio'))}
+      onPro={(coat) => router.push(proScreenTrying({ id: vehicle.id, ...coat }))}
       onSave={({ paint, custom }) => {
         write({
           table: 'vehicle',

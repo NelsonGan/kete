@@ -13,9 +13,8 @@ import {
 import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  useAccount,
   useCurrentVehicle,
-  useGarages,
+  useHasPro,
   useOwnGarage,
   useReference,
   useSyncStatus,
@@ -84,13 +83,6 @@ function useWidgetWords(): WidgetWords {
     }),
     [t, words],
   )
-}
-
-/** The account's word on it, or the garage's while there is no account to ask. */
-export function useWidgetsPro(): boolean {
-  const { data: account } = useAccount()
-  const garages = useGarages()
-  return account?.pro ?? garages.some((garage) => garage.pro)
 }
 
 /**
@@ -205,7 +197,7 @@ export function useWidgetDocument() {
 export function useWidgets(): void {
   const vehicles = useVehicles()
   const { ready } = useSyncStatus()
-  const pro = useWidgetsPro()
+  const pro = useHasPro()
   const make = useWidgetDocument()
   const { car } = useWidgetPrefs()
   const [current] = useCurrentVehicle()

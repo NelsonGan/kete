@@ -2,6 +2,7 @@ import {
   BIKE_CARRIERS,
   CARRIERS,
   type Custom,
+  type CustomChange,
   customChange,
   customise,
   customKey,
@@ -61,7 +62,6 @@ import {
   shuffle,
 } from './choices'
 
-type Change = { [K in keyof Custom]?: string | null }
 interface Choice {
   key: string
   title: string
@@ -84,9 +84,10 @@ export function Studio({
   vehicle: Vehicle
   /** Without it every choice can be tried. Only the paint, or taking a look off, can be kept. */
   pro: boolean
-  onPro: () => void
+  /** Given what is being tried. */
+  onPro: (coat: Coat) => void
   /** Given only what was changed here: somebody else may have changed the rest meanwhile. */
-  onSave: (change: { paint?: string; custom?: ReturnType<typeof customChange> }) => void
+  onSave: (change: { paint?: string; custom?: CustomChange }) => void
 }) {
   const { t } = useTranslation()
   const { scheme, face } = useTheme()
@@ -106,13 +107,14 @@ export function Studio({
     if (next.paint === paint && customKey(next.custom) === customKey(custom)) return
     setHistory((h) => [...h.slice(-40), next])
   }
-  const change = (next: Change) => put({ paint, custom: customise(custom, next) })
+  const change = (next: CustomChange) => put({ paint, custom: customise(custom, next) })
 
+  const { kind } = vehicle
   const model = car?.model
   const shot = useMemo(() => (model ? shotOf(part, model, word) : null), [part, model, word])
   const choices = useMemo(
-    () => (model ? choicesOf(part, { ...vehicle, paint, custom }, t, model) : []),
-    [part, vehicle, paint, custom, t, model],
+    () => (model ? choicesOf(part, { kind, paint, custom }, t, model) : []),
+    [part, kind, paint, custom, t, model],
   )
   const pictures = useTrials(
     car,
@@ -200,23 +202,39 @@ export function Studio({
               />
             </Section>
           ) : null}
+          {/* With no drawing there is nothing to choose by, but a look can still come off. */}
+          {!car && custom ? (
+            <Button
+              look="quiet"
+              size="md"
+              title={t('studio.reset')}
+              onPress={() => put({ paint, custom: null })}
+            />
+          ) : null}
           {choices.length ? (
             <TileGrid columns={choices.length === 4 ? 4 : 3}>
-              {choices.map((choice, i) => (
-                <PictureTile
-                  key={choice.key}
-                  title={choice.title}
-                  picture={pictures[i] ?? null}
-                  locked={!pro && choice.key !== 'original'}
-                  waiting={vehicle.kind === 'car' ? 'car-profile-fill' : 'motorcycle-fill'}
-                  on={customKey(choice.custom) === now}
-                  onPress={() => {
-                    setWord(choice.key)
-                    const off = choice.off !== undefined && customKey(choice.custom) === now
-                    put({ paint, custom: (off ? choice.off : choice.custom) ?? null })
-                  }}
-                />
-              ))}
+              {choices.map((choice, i) => {
+                const on = customKey(choice.custom) === now
+                // Pressed again, an extra comes off.
+                const next = {
+                  paint,
+                  custom: on && choice.off !== undefined ? choice.off : choice.custom,
+                }
+                return (
+                  <PictureTile
+                    key={choice.key}
+                    title={choice.title}
+                    picture={pictures[i] ?? null}
+                    locked={changesOf(saved, next, pro).locked}
+                    waiting={kind === 'car' ? 'car-profile-fill' : 'motorcycle-fill'}
+                    on={on}
+                    onPress={() => {
+                      setWord(choice.key)
+                      put(next)
+                    }}
+                  />
+                )
+              })}
             </TileGrid>
           ) : null}
           {shown === 'wheels' ? (
@@ -285,7 +303,7 @@ export function Studio({
               look="yellow"
               icon="lock-simple-fill"
               title={t('widgets.pro')}
-              onPress={onPro}
+              onPress={() => onPro(coat)}
             />
           ) : (
             <Button
@@ -350,7 +368,7 @@ function Fade({ color, height }: { color: string; height: number }) {
 /** The tiles of one part, the vehicle without it first. */
 function choicesOf(
   part: Part,
-  vehicle: Vehicle,
+  vehicle: Pick<Vehicle, 'kind' | 'paint' | 'custom'>,
   t: TFunction,
   model: NonNullable<ReturnType<typeof useCar>>['model'],
 ): Choice[] {
@@ -360,7 +378,7 @@ function choicesOf(
   const list = <W extends string>(
     words: readonly W[],
     title: (word: W) => string,
-    change: (word: W | null) => Change,
+    change: (word: W | null) => CustomChange,
     first = shotOf(part, model),
   ): Choice[] => [
     { ...original, custom: customise(custom, change(null)), shot: first },

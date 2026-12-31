@@ -18,10 +18,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, useWindowDimensions, View } from 'react-native'
-import { useCurrentVehicle, useVehicles } from '@/data'
+import { useCurrentVehicle, useHasPro, useVehicles } from '@/data'
 import { WidgetPreview, type WidgetSize, widgetSizes } from '@/features/widgets/Preview'
 import { setWidget, useWidgetPrefs } from '@/features/widgets/prefs'
-import { useWidgetDocument, useWidgetsPro } from '@/features/widgets/useWidgets'
+import { useWidgetDocument } from '@/features/widgets/useWidgets'
 import { useWords } from '@/features/words'
 import { reportError } from '@/lib/errors'
 import { proScreen } from '@/lib/pro'
@@ -61,7 +61,7 @@ function WidgetPage({ kind }: { kind: WidgetKind }) {
   const prefs = useWidgetPrefs()
   const make = useWidgetDocument()
   const made = useMemo(() => make(true), [make])
-  const locked = lockedWidgets(useWidgetsPro()).includes(kind)
+  const locked = lockedWidgets(useHasPro()).includes(kind)
   const sizes = widgetSizes(kind)
   const [size, setSize] = useState<WidgetSize>(sizes.at(kind === 'month' ? 1 : -1) ?? 'medium')
   const canPin = useMemo(() => getWidgetsModule()?.canPin() ?? false, [])

@@ -261,6 +261,7 @@ export const core: Core = {
     rim: 'Warna rim',
     brake: 'Warna brek',
     stripeColour: 'Warna jalur',
+    reset: 'Buang gaya ini',
     paintOnly: 'Simpan warna sahaja',
     parts: {
       looks: 'Gaya',

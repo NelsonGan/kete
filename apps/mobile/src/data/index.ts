@@ -21,6 +21,7 @@ export {
   useMediaUri,
   useUnsentMedia,
 } from './media'
+export { useHasPro } from './pro'
 export {
   useAccount,
   useNearby,
