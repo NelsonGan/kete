@@ -16,6 +16,7 @@ import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
+import { proScreen } from '@/lib/pro'
 import { useTheme, YELLOW } from '@/theme'
 import {
   Button,
@@ -102,11 +103,12 @@ export default function Scan() {
         setRead(result)
       }
     } catch (error) {
-      if (!open.current) return
-      haptic.warn()
       const api = error instanceof ApiError ? error : null
       const why = api?.offline ? 'offline' : api?.status === 402 ? 'limit' : 'failed'
+      // Before asking whether it is still open: closing it is what people do with a slow one.
       track('Photo Read', { outcome: why })
+      if (!open.current) return
+      haptic.warn()
       if (api?.offline) setProblem('offline')
       else if (api?.status === 402) setProblem('limit')
       else {
@@ -365,7 +367,7 @@ function Answer({
             )}
           />
           {problem === 'limit' && pro ? null : problem === 'limit' ? (
-            <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
+            <Button title={t('pro.buy')} onPress={() => router.replace(proScreen('scan'))} />
           ) : (
             <Button title={t('scan.again')} onPress={onAgain} />
           )}

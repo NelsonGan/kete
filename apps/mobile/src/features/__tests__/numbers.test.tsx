@@ -6,7 +6,10 @@ import AddVehicle from '../../../app/(app)/vehicle/add'
 
 const mockAdd = jest.fn()
 const mockAccount = { pro: true, personalPro: false }
-jest.mock('expo-router', () => ({ useRouter: () => ({ dismissTo: jest.fn() }) }))
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ dismissTo: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))

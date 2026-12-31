@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, useAccount, useOwnGarage, useSession } from '@/data'
 import { api } from '@/data/api'
+import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { manageSubscription } from '@/lib/purchases'
 import { Button, Notice, Screen, Text, TopBar, useLeave } from '@/ui'
@@ -21,6 +22,7 @@ export default function DeleteAccount() {
     setProblem(null)
     try {
       await api('/v1/account', { method: 'DELETE', json: {}, timeoutMs: 40_000 })
+      track('Account Deleted', {})
       await signOut()
     } catch (error) {
       if (!(error instanceof ApiError && error.offline))

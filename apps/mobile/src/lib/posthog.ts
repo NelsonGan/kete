@@ -58,6 +58,8 @@ export function startPostHog(): void {
       before_send: filter,
       preloadFeatureFlags: false,
       disableSurveys: true,
+      // Or PostHog adds a town, postcode and coordinates worked out from the network address.
+      disableGeoip: true,
       flushInterval: 30_000,
     })
     void client.register(own)

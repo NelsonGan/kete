@@ -7,6 +7,7 @@ import { offerAnswered } from '@/features/reminders/Offer'
 import { watchPrices } from '@/features/reminders/prices'
 import { Step } from '@/features/setup/Step'
 import { useTracks } from '@/features/tracks/choices'
+import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { askToNotify } from '@/lib/notify'
 import { Button, Card, Row, Rows, Toggle } from '@/ui'
@@ -36,6 +37,7 @@ export default function SetupReminders() {
     } catch (error) {
       reportError(error, { where: 'setup reminders' })
     }
+    track('Reminders Answered', { allowed, where: 'setup' })
     setChoice('care', on.care)
     setChoice('cover', on.cover)
     setChoice('prices', allowed && petrol && on.prices)

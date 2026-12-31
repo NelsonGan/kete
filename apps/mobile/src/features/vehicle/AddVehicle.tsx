@@ -23,6 +23,7 @@ import { Keyboard, TextInput, View } from 'react-native'
 import { useActions, useCurrentVehicle, useOwnGarage, usePeople, useVehicles } from '@/data'
 import { Refused } from '@/features/log/parts'
 import { GarageLoading } from '@/features/NoVehicle'
+import { proScreen } from '@/lib/pro'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -69,7 +70,9 @@ export function AddVehicle({
     return (
       <Screen
         bar={<TopBar close />}
-        footer={<Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />}
+        footer={
+          <Button title={t('pro.buy')} onPress={() => router.replace(proScreen('vehicles'))} />
+        }
       >
         <Empty
           icon="garage-fill"
@@ -212,7 +215,7 @@ function Adding({
             icon="garage-fill"
             title={t('vehicle.limitTitle')}
             detail={t('vehicle.limitDetail')}
-            onPress={() => router.push('/settings/pro')}
+            onPress={() => router.push(proScreen('vehicles'))}
           />
         ) : null}
         <Text variant="title" accessibilityRole="header" style={{ paddingVertical: 6 }}>

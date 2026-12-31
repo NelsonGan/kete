@@ -1,6 +1,6 @@
 import { FREE, formatKm, GARAGE_SEATS, PRO, WIDGETS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -11,6 +11,7 @@ import { track } from '@/lib/analytics'
 import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
+import { readFrom } from '@/lib/pro'
 import { buy, canSell, manageSubscription, offers, restore, useWaiting } from '@/lib/purchases'
 import { useTheme } from '@/theme'
 import {
@@ -36,6 +37,7 @@ import {
 export default function Pro() {
   const { t } = useTranslation()
   const router = useRouter()
+  const from = readFrom(useLocalSearchParams<{ from?: string }>().from)
   const toast = useToast()
   const { user } = useSession()
   const confirm = useConfirmPurchase()
@@ -73,8 +75,8 @@ export default function Pro() {
   useEffect(() => {
     if (!account || seen.current) return
     seen.current = true
-    track('Pro Viewed', { pro })
-  }, [account, pro])
+    track('Pro Viewed', { pro, from })
+  }, [account, pro, from])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -101,10 +103,10 @@ export default function Pro() {
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
-    const plan = pick.packageType
+    const about = { plan: pick.packageType, trial: Boolean(pick.trial), from }
     const ended = (outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed') =>
-      track('Purchase Finished', { plan, outcome })
-    track('Purchase Started', { plan })
+      track('Purchase Finished', { ...about, outcome })
+    track('Purchase Started', about)
     try {
       const bought = await buy(id, pick)
       if (bought !== 'bought') {
@@ -129,11 +131,20 @@ export default function Pro() {
   const bringBack = async () => {
     if (busy) return
     setBusy(true)
+    const ended = (outcome: 'done' | 'nothing' | 'unconfirmed' | 'failed') =>
+      track('Purchase Restored', { outcome })
     try {
       const found = await restore(id)
-      if (!found) toast({ title: t('pro.nothing') })
-      else if (await settle()) toast({ title: t('pro.restored') })
+      if (!found) {
+        ended('nothing')
+        toast({ title: t('pro.nothing') })
+        return
+      }
+      const on = await settle()
+      ended(on ? 'done' : 'unconfirmed')
+      if (on) toast({ title: t('pro.restored') })
     } catch (error) {
+      ended('failed')
       reportError(error, { where: 'restore' })
       toast({ title: t('pro.notRestored'), icon: 'warning-circle-fill' })
     } finally {

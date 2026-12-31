@@ -22,6 +22,7 @@ import { claimHtml } from '@/features/history/html'
 import { PersonSwitch } from '@/features/PersonSwitch'
 import { useThisVehicle } from '@/features/useThisVehicle'
 import { longDate, monthYear, shortDate } from '@/lib/dates'
+import { proScreen } from '@/lib/pro'
 import { sharePdf } from '@/lib/share'
 import {
   Button,
@@ -104,7 +105,7 @@ function Claims({ vehicle }: { vehicle: Vehicle }) {
   }
   const share = () => {
     if (!pro) {
-      router.push('/settings/pro')
+      router.push(proScreen('claims'))
       return
     }
     const html = claimHtml({

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AppState } from 'react-native'
 import { type Choices, setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
+import { track } from '@/lib/analytics'
 import { askToNotify, type NotifyState, notifyState } from '@/lib/notify'
 import { Button, Card, Empty, Row, Rows, Screen, Toggle, TopBar } from '@/ui'
 
@@ -19,7 +20,11 @@ export default function Reminders() {
   }, [])
   const allow = async () => {
     if (state === 'refused') await Linking.openSettings()
-    else setState((await askToNotify()) ? 'allowed' : 'refused')
+    else {
+      const allowed = await askToNotify()
+      track('Reminders Answered', { allowed, where: 'settings' })
+      setState(allowed ? 'allowed' : 'refused')
+    }
   }
   const row = (key: keyof Choices, title: string, detail: string | null) => (
     <Row

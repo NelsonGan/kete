@@ -13,6 +13,7 @@ import { useCurrentVehicle, useHasBudi, usePriceWeek, useReference } from '@/dat
 import { FillAdviceNotice } from '@/features/insights/Insights'
 import { setChoice, useChoices } from '@/features/reminders/choices'
 import { watchPrices } from '@/features/reminders/prices'
+import { track } from '@/lib/analytics'
 import { monthName, shortDate, today } from '@/lib/dates'
 import { askToNotify } from '@/lib/notify'
 import {
@@ -72,9 +73,13 @@ export default function Prices() {
       : t(by > 0 ? 'prices.up' : 'prices.down', { sen: Math.abs(by) })
   }
   const tell = async (on: boolean) => {
-    if (on && !(await askToNotify())) {
-      toast({ title: t('reminders.refused'), icon: 'bell-fill' })
-      return
+    if (on) {
+      const allowed = await askToNotify()
+      track('Reminders Answered', { allowed, where: 'prices' })
+      if (!allowed) {
+        toast({ title: t('reminders.refused'), icon: 'bell-fill' })
+        return
+      }
     }
     setChoice('prices', on)
     await watchPrices(on)
