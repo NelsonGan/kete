@@ -216,10 +216,12 @@ export async function mutate(
       refuse('invalid', 'cancelDelete')
       continue
     }
+    /** Deleted and put back before this server heard of it at all. */
+    const restoreNew = !!cancel && raw.baseRev === 0
     // A look is Pro, for anybody in a garage that has it. Without, it can only be taken off,
     // and the rest of the change is still made. A new row takes every value it came with,
-    // listed as a change or not. Undo puts back a vehicle that was deleted, as it was.
-    if (table === 'vehicle' && !undo) {
+    // listed as a change or not. Undo puts back a vehicle that was deleted here, as it was.
+    if (table === 'vehicle' && (!undo || restoreNew)) {
       const vehicle = row as Rows['vehicle']
       if (vehicle.custom && (await pro()).size === 0) {
         vehicle.custom = null
@@ -241,7 +243,7 @@ export async function mutate(
             fields,
             undo,
             partial: !!mask,
-            restoreNew: !!cancel && raw.baseRev === 0,
+            restoreNew,
           },
           limit,
         ),

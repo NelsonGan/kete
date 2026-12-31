@@ -66,6 +66,16 @@ test('a look is kept with Pro, and without it can only be taken off', async (t) 
   const rows = (await aina.sync()).body.rows.vehicle as { id: string; custom: unknown }[]
   assert.equal(rows.find((v) => v.id === second.id)?.custom, null)
   await aina.mutate(del('vehicle', second.id, aina.garage))
+  // Nor on one that is put back without ever having been here.
+  const third = vehicle(aina.garage, { plate: 'KTE 151' })
+  const back = { ...put('vehicle', { ...third, custom }), undo: true, baseRev: 0 }
+  assert.deepEqual(codes(await aina.mutate(back)), ['conflict'])
+  assert.deepEqual(codes(await aina.mutate({ ...back, op: newId(), cancelDelete: newId() })), [
+    'ok',
+  ])
+  const after = (await aina.sync()).body.rows.vehicle as { id: string; custom: unknown }[]
+  assert.equal(after.find((v) => v.id === third.id)?.custom, null)
+  await aina.mutate(del('vehicle', third.id, aina.garage))
 
   subscribe(app, aina.userId)
   await aina.mutate(put('vehicle', { ...myvi, custom }))
