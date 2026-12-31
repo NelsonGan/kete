@@ -1,3 +1,6 @@
+import { DOCUMENTS } from './legal/names.ts'
+import { LANGUAGES } from './site.ts'
+
 /** What is counted on kete.my beside the pages, and what Google Analytics calls it. */
 export const NAMES = {
   'Vehicle Tried': 'kete_vehicle_tried',
@@ -9,6 +12,8 @@ interface Asked {
   doNotTrack?: string | null
   globalPrivacyControl?: boolean
   webdriver?: boolean
+  /** The Worker saw the same wish in the request, where some browsers only say it. */
+  quiet?: boolean
   userAgent?: string
 }
 
@@ -18,13 +23,20 @@ export const mayMeasure = (host: string, browser: Asked): boolean =>
   browser.doNotTrack !== '1' &&
   browser.globalPrivacyControl !== true &&
   !browser.webdriver &&
+  !browser.quiet &&
   !/bot|crawl|spider|headless|lighthouse|preview/i.test(browser.userAgent ?? '')
 
-/** Where somebody came from: the page if it is ours, and only the site if it is not. */
+const OURS = new Set(
+  LANGUAGES.flatMap((l) =>
+    ['', 'contact/', ...DOCUMENTS.map((d) => `${d}/`)].map((p) => `/${l}/${p}`),
+  ),
+)
+
+/** Where somebody came from: the page if it is one of ours, and otherwise only the site. */
 export function sourceOf(referrer: string): string | undefined {
   try {
     const { hostname, origin, pathname } = new URL(referrer)
-    return hostname === 'kete.my' ? origin + pathname : origin
+    return hostname === 'kete.my' && OURS.has(pathname) ? origin + pathname : origin
   } catch {
     return undefined
   }

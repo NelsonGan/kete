@@ -191,3 +191,29 @@ test('messages are limited by network, an IPv6 one by its /64', async () => {
     )
   assert.deepEqual(keys, ['2001:db8:1:2::/64', '2001:db8:1:2::/64'])
 })
+
+test('a page is marked for a browser that asks not to be tracked only in its request', async () => {
+  for (const [headers, marked] of [
+    [{}, false],
+    [{ dnt: '0' }, false],
+    [{ dnt: '1' }, true],
+    [{ 'sec-gpc': '1', 'if-none-match': '"old"' }, true],
+  ] as const) {
+    const { it } = env(() => new Response())
+    let asked: Request | undefined
+    it.ASSETS = {
+      fetch: async (request) => {
+        asked = request
+        return new Response('<!doctype html>\n<html lang="en"><p>Kete</p>', {
+          headers: { 'content-type': 'text/html; charset=utf-8', etag: '"new"' },
+        })
+      },
+    }
+    const reply = await worker.fetch(get('/en/', headers), it)
+    assert.equal((await reply.text()).includes('<html data-quiet lang="en">'), marked)
+    // Kept, it would outlast the wish. Asked about by its old tag, it would come unmarked.
+    assert.equal(reply.headers.get('cache-control') === 'no-store', marked)
+    assert.equal(reply.headers.has('etag'), !marked)
+    if (marked) assert.equal(asked?.headers.has('if-none-match'), false)
+  }
+})

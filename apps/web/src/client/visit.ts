@@ -35,23 +35,39 @@ const here = () => location.origin + location.pathname
 
 let measured = false
 quietly(() => {
-  measured = mayMeasure(location.hostname, navigator)
+  measured = mayMeasure(location.hostname, {
+    doNotTrack: navigator.doNotTrack,
+    globalPrivacyControl: (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl,
+    webdriver: navigator.webdriver,
+    userAgent: navigator.userAgent,
+    quiet: document.documentElement.hasAttribute('data-quiet'),
+  })
 })
 
 let visit: Visit | null = null
-/** Kept in the browser if it lets us, and otherwise for this page alone. */
+/** Whether the browser keeps what it is given. If not, a visit lasts as long as the page. */
+let kept = true
 function current(): Visit {
   let stored = visit && JSON.stringify(visit)
-  quietly(() => {
-    stored = localStorage.getItem(KEY) ?? stored
-  })
+  // Nothing there means it was cleared, and what was cleared does not come back.
+  if (kept) {
+    try {
+      stored = localStorage.getItem(KEY)
+    } catch {
+      kept = false
+    }
+  }
   visit = visitOf(stored)
-  quietly(() => localStorage.setItem(KEY, JSON.stringify(visit)))
+  try {
+    if (kept) localStorage.setItem(KEY, JSON.stringify(visit))
+  } catch {
+    kept = false
+  }
   return visit
 }
 
-function post(event: string, more: Record<string, unknown> = {}): void {
-  const { visitor, session } = current()
+function post(event: string, of = current(), more: Record<string, unknown> = {}): Visit {
+  const { visitor, session } = of
   const from = sourceOf(document.referrer)
   const campaign = Object.entries(campaignOf(location.search))
   void fetch('https://us.i.posthog.com/i/v0/e/', {
@@ -81,6 +97,7 @@ function post(event: string, more: Record<string, unknown> = {}): void {
     keepalive: true,
     credentials: 'omit',
   }).catch(() => {})
+  return of
 }
 
 const layer: unknown[] = []
@@ -114,43 +131,53 @@ function startGoogle(): void {
     cookie_flags: 'SameSite=Lax;Secure',
   })
   // About 150 KB, so it waits until the page has settled.
-  const load = () => {
-    const script = document.createElement('script')
-    script.async = true
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE}`
-    document.head.append(script)
+  const load = () =>
+    quietly(() => {
+      const script = document.createElement('script')
+      script.async = true
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE}`
+      document.head.append(script)
+    })
+  const settled = () => {
+    try {
+      requestIdleCallback(load, { timeout: 3_000 })
+    } catch {
+      // Older Safari has none.
+      setTimeout(load, 1_000)
+    }
   }
-  const settled = () =>
-    'requestIdleCallback' in window
-      ? requestIdleCallback(load, { timeout: 3_000 })
-      : setTimeout(load, 1_000)
   if (document.readyState === 'complete') settled()
   else addEventListener('load', settled, { once: true })
 }
 
 export function count(event: Event): void {
   if (!measured) return
-  quietly(() => post(event))
+  quietly(() => {
+    post(event)
+  })
   quietly(() => gtag('event', NAMES[event]))
 }
 
 if (measured) {
   quietly(() => {
     let since = Date.now()
-    post('$pageview')
+    let seen = post('$pageview')
     // Going back can bring the page as it was left, which is another look at it.
     addEventListener('pageshow', (shown) => {
       if (!shown.persisted) return
       since = Date.now()
-      quietly(() => post('$pageview'))
+      quietly(() => {
+        seen = post('$pageview')
+      })
     })
+    // It ends the look it began with, however long ago: another tab may be on a newer visit.
     addEventListener('pagehide', () =>
-      quietly(() =>
-        post('$pageleave', {
+      quietly(() => {
+        post('$pageleave', seen, {
           $prev_pageview_pathname: location.pathname,
           $prev_pageview_duration: (Date.now() - since) / 1000,
-        }),
-      ),
+        })
+      }),
     )
   })
   quietly(startGoogle)

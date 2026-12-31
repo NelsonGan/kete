@@ -41,7 +41,7 @@ export const zh: Documents = {
       ],
       [
         '本网站',
-        '<p>PostHog 和 Google Analytics 统计 kete.my 的访问：浏览的页面、您从哪个网站或推广活动过来、您的浏览器和设备、您所在的国家或大概地区、是否试用了车辆，以及是否给我们留言。Google 会为此设置 cookie，PostHog 会在您的浏览器里保存一个随机编号。两者都不会收到您的名字或留言内容。您在这里试用的车辆和车牌只保存在您的浏览器里。</p><p>Google 最多保留这些记录 14 个月。PostHog 的记录没有固定的删除日期。我们不会用它们做广告。如果您的浏览器发出 Do Not Track 或 Global Privacy Control，两者都不会加载。</p>',
+        '<p>PostHog 和 Google Analytics 统计 kete.my 的访问：浏览的页面、您从哪个网站或推广活动过来、您的浏览器和设备、您所在的国家或大概地区、是否试用了车辆，以及是否给我们留言。Google 会为此设置 cookie，PostHog 会在您的浏览器里保存一个随机编号。两者都不会收到您的名字、留言内容，或您在这里试用的车辆和车牌。车牌也不会传给我们，只保存在您的浏览器里。</p><p>Google 最多保留这些记录 14 个月。PostHog 的记录没有固定的删除日期。我们不会用它们做广告。如果您的浏览器发出 Do Not Track 或 Global Privacy Control，两者都不会加载。</p>',
       ],
       [
         '保存和删除',

@@ -9,12 +9,14 @@ test('only kete.my counts visits, and not for a program or a browser that asks i
   assert.equal(mayMeasure('kete.my', { doNotTrack: '1' }), false)
   assert.equal(mayMeasure('kete.my', { globalPrivacyControl: true }), false)
   assert.equal(mayMeasure('kete.my', { webdriver: true }), false)
+  assert.equal(mayMeasure('kete.my', { quiet: true }), false)
   assert.equal(mayMeasure('kete.my', { userAgent: 'Googlebot/2.1' }), false)
 })
 
 test('another site is named without its page, and ours without what follows', () => {
   assert.equal(sourceOf('https://google.com/search?q=private'), 'https://google.com')
   assert.equal(sourceOf('https://kete.my/ms/?a=1#b'), 'https://kete.my/ms/')
+  assert.equal(sourceOf('https://kete.my/invite/aina@example.com'), 'https://kete.my')
   assert.equal(sourceOf(''), undefined)
 })
 

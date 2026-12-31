@@ -340,13 +340,15 @@ picks, and a receipt of what a month costs that ends where only they know the re
 - `pnpm --filter @kete/web art [screenshots]` draws the pictures in `public/`, which
   are committed. It needs Chrome and `.car-models/`. `scripts/fonts.py` cuts the fonts.
 - The vehicle, its year, engine and paint, and a typed plate stay in the browser's
-  `localStorage` (`src/client/saved.ts`) and are there on the next visit. They are never
-  sent. The car's figures and its last drawing are kept beside them, so a reload begins with
-  that car: `src/page/hold.ts` holds the first paint, for that visitor only, until the
-  script has put it there. Until a plate is typed the page shows a made-up one, `KETE 0` and two digits:
-  JPJ issues no number that begins with a nought, so it is never somebody's.
+  `localStorage` (`src/client/saved.ts`) and are there on the next visit. The plate is never
+  sent, and of the vehicle only its drawing is asked for, by model. The car's figures and its
+  last drawing are kept beside them, so a reload begins with that car: `src/page/hold.ts`
+  holds the first paint, for that visitor only, until the script has put it there. Until a
+  plate is typed the page shows a made-up one, `KETE 0` and two digits: JPJ issues no number
+  that begins with a nought, so it is never somebody's.
 - PostHog and Google Analytics count visits (`src/client/visit.ts`), on kete.my itself only and
-  not for a browser that sends Do Not Track or Global Privacy Control. See
+  not for a browser that sends Do Not Track or Global Privacy Control. The Worker marks the
+  page for one that says so only in the request. See
   [Analytics](#analytics). Nothing else is loaded from another address: the policy in
   `scripts/build.ts` names the ones allowed. A configuration rule on the zone keeps
   Cloudflare from adding its own analytics script.
