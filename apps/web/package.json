@@ -14,8 +14,7 @@
   },
   "dependencies": {
     "@kete/data": "workspace:*",
-    "@kete/shared": "workspace:*",
-    "posthog-js": "^1.468.0"
+    "@kete/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.1.2",

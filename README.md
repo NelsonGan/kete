@@ -598,8 +598,10 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 ### On kete.my
 
 The same PostHog project, and the Google Analytics property “Kete”. Visitors are never
-identified. Addresses are sent without what follows `?`, apart from `utm_` campaign tags,
-and another site's address is cut down to its name. No event says which vehicle or plate.
+identified. PostHog gets the fields written in `visit.ts` and has no library on the page.
+Addresses are sent without what follows `?`, apart from `utm_source`, `medium`, `campaign`
+and `content` when they are plain tags like `launch-2027`, starting with a letter. Another
+site's address is cut down to its name. No event says which vehicle or plate.
 `src/legal/` tells visitors all of this, so change the two together.
 
 | On the website | When |

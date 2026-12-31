@@ -41,7 +41,7 @@ export const en: Documents = {
       ],
       [
         'This website',
-        '<p>PostHog and Google Analytics count visits to kete.my: the page, the site or campaign you came from, your browser and device, your country or rough area, whether you tried a vehicle, and whether you sent us a message. Google sets cookies for this, and PostHog keeps a random number in your browser. Neither gets your name, your message, or the vehicle and plate you try here, which stay in your browser.</p><p>Google keeps these records for up to 14 months. PostHog’s have no set end date. We do not use them for advertising. If your browser sends Do Not Track or Global Privacy Control, neither one loads.</p>',
+        '<p>PostHog and Google Analytics count visits to kete.my: the page, the site or campaign you came from, your browser and device, your country or rough area, whether you tried a vehicle, and whether you sent us a message. Google sets cookies for this, and PostHog keeps a random number in your browser. Neither gets your name or what you write to us. The vehicle and plate you try here stay in your browser.</p><p>Google keeps these records for up to 14 months. PostHog’s have no set end date. We do not use them for advertising. If your browser sends Do Not Track or Global Privacy Control, neither one loads.</p>',
       ],
       [
         'Keeping and deleting',

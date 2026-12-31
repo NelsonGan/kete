@@ -41,7 +41,7 @@ export const ms: Documents = {
       ],
       [
         'Laman web ini',
-        '<p>PostHog dan Google Analytics mengira lawatan ke kete.my: halaman, laman atau kempen yang membawa anda ke sini, pelayar dan peranti anda, negara atau kawasan anggaran anda, sama ada anda mencuba kenderaan, dan sama ada anda menghantar mesej kepada kami. Google menetapkan kuki untuk ini, dan PostHog menyimpan nombor rawak dalam pelayar anda. Kedua-duanya tidak menerima nama anda, mesej anda, atau kenderaan dan nombor plat yang anda cuba di sini, yang kekal dalam pelayar anda.</p><p>Google menyimpan rekod ini sehingga 14 bulan. Rekod PostHog tiada tarikh akhir yang ditetapkan. Kami tidak menggunakannya untuk pengiklanan. Jika pelayar anda menghantar Do Not Track atau Global Privacy Control, kedua-duanya tidak dimuatkan.</p>',
+        '<p>PostHog dan Google Analytics mengira lawatan ke kete.my: halaman, laman atau kempen yang membawa anda ke sini, pelayar dan peranti anda, negara atau kawasan anggaran anda, sama ada anda mencuba kenderaan, dan sama ada anda menghantar mesej kepada kami. Google menetapkan kuki untuk ini, dan PostHog menyimpan nombor rawak dalam pelayar anda. Kedua-duanya tidak menerima nama atau kandungan mesej anda. Kenderaan dan nombor plat yang anda cuba di sini hanya disimpan dalam pelayar anda.</p><p>Google menyimpan rekod ini sehingga 14 bulan. Rekod PostHog tiada tarikh akhir yang ditetapkan. Kami tidak menggunakannya untuk pengiklanan. Jika pelayar anda menghantar Do Not Track atau Global Privacy Control, kedua-duanya tidak dimuatkan.</p>',
       ],
       [
         'Simpan dan padam',
