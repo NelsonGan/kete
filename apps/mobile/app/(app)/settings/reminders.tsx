@@ -19,7 +19,9 @@ export default function Reminders() {
   }, [])
   const allow = async () => {
     if (state === 'refused') await Linking.openSettings()
-    else setState((await askToNotify()) ? 'allowed' : 'refused')
+    else {
+      setState((await askToNotify('settings')) ? 'allowed' : 'refused')
+    }
   }
   const row = (key: keyof Choices, title: string, detail: string | null) => (
     <Row

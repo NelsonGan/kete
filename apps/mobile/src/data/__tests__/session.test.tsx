@@ -158,3 +158,23 @@ test('an explicit sign-out still erases private files if a 401 gets there first'
   await act(() => account.current.signIn(signedIn('ali')))
   expect(unsentMedia()).toBe(0)
 })
+
+test('an account deleted late is cleared without touching whoever signed in since', async () => {
+  mockOnline = false
+  const account = await session('siti')
+  const hers = await keepMedia('siti.pdf', true)
+  sendMedia(newId(), [hers])
+  // What the delete screen was drawn with, before the server signed her out.
+  const { erase } = account.current
+  await act(() => mockExpired())
+  await act(() => account.current.signIn(signedIn('ravi')))
+  const his = await keepMedia('ravi.pdf', true)
+  sendMedia(newId(), [his])
+  expect(account.current.kept?.id).toBe('siti')
+  await act(() => erase('siti'))
+  expect(account.current.kept).toBeNull()
+  expect(account.current.user?.id).toBe('ravi')
+  expect([...mockFiles].some((path) => path.endsWith(`/${hers}`))).toBe(false)
+  expect([...mockFiles].some((path) => path.endsWith(`/${his}`))).toBe(true)
+  expect(unsentMedia()).toBe(1)
+})

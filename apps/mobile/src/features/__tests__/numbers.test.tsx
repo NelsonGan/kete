@@ -1,29 +1,40 @@
 import { act, type ReactElement } from 'react'
 import { createRoot } from 'test-renderer'
+import { track } from '@/lib/analytics'
 import Pro from '../../../app/(app)/settings/pro'
 import Loan from '../../../app/(app)/tools/loan'
 import AddVehicle from '../../../app/(app)/vehicle/add'
 
 const mockAdd = jest.fn()
-const mockAccount = { pro: true, personalPro: false }
-jest.mock('expo-router', () => ({ useRouter: () => ({ dismissTo: jest.fn() }) }))
+let mockAccount: object | undefined = { pro: true, personalPro: false }
+let mockFrom = 'scan'
+let mockGarage: object | null = { id: '000000001w2betk59kc3x6', pro: false }
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ dismissTo: jest.fn() }),
+  useLocalSearchParams: () => ({ from: mockFrom }),
+}))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))
 jest.mock('@/lib/phrases', () => ({ joinPhrases: (...parts: string[]) => parts.join(', ') }))
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn() } }))
 let mockWaits = false
-jest.mock('@/lib/purchases', () => ({ canSell: true, useWaiting: () => mockWaits }))
+jest.mock('@/lib/purchases', () => ({
+  canSell: true,
+  useWaiting: () => mockWaits,
+  restore: async () => false,
+}))
 jest.mock('@/features/purchase', () => ({ useConfirmPurchase: () => jest.fn() }))
 jest.mock('@/lib/analytics', () => ({ track: jest.fn() }))
 jest.mock('@/lib/errors', () => ({}))
 jest.mock('@/lib/env', () => ({ env: {} }))
-jest.mock('@/data/api', () => ({}))
+let mockStill = true
+jest.mock('@/data/api', () => ({ sessionGuard: () => () => mockStill }))
 jest.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: [{ identifier: 'plan', packageType: 'ANNUAL', product: {} }] }),
 }))
 jest.mock('@/data', () => ({
-  useOwnGarage: () => ({ id: '000000001w2betk59kc3x6', pro: false }),
+  useOwnGarage: () => mockGarage,
   useVehicles: () => [],
   usePeople: () => [],
   useSession: () => ({ user: { id: 'member' } }),
@@ -98,6 +109,46 @@ test('a shared allowance leaves buy and restore available', async () => {
   const get = await screen(<Pro />)
   expect(get('Button').title).toBe('pro.buy')
   expect(get('Restore').children).toBe('pro.restore')
+})
+
+test('the Pro screen is counted before the account answers, by what opened it', async () => {
+  const account = mockAccount
+  mockAccount = undefined
+  jest.mocked(track).mockClear()
+  const root = createRoot()
+  await act(async () => root.render(<Pro />))
+  mockAccount = account
+  mockFrom = 'family'
+  await act(async () => root.render(<Pro />))
+  expect(jest.mocked(track).mock.calls).toEqual([['Pro Viewed', { pro: false, from: 'scan' }]])
+  mockFrom = 'scan'
+})
+
+test('the Pro screen does not call somebody free before it knows', async () => {
+  const [account, garage] = [mockAccount, mockGarage]
+  mockAccount = undefined
+  mockGarage = null
+  jest.mocked(track).mockClear()
+  await screen(<Pro />)
+  mockAccount = account
+  mockGarage = garage
+  expect(jest.mocked(track).mock.calls).toEqual([['Pro Viewed', { from: 'scan' }]])
+})
+
+test.each([
+  [true, [['Purchase Restored', { outcome: 'nothing' }]]],
+  [false, []],
+])('a restore is counted only for who asked for it: %s', async (still, calls) => {
+  const root = createRoot()
+  await act(async () => root.render(<Pro />))
+  jest.mocked(track).mockClear()
+  mockStill = still
+  const [row] = root.container.queryAll((n) => n.props.children === 'pro.restore')
+  const press = row?.parent
+  if (!press) throw new Error('Missing restore')
+  await act(async () => (press.props.onPress as () => void)())
+  mockStill = true
+  expect(jest.mocked(track).mock.calls).toEqual(calls)
 })
 
 test('a payment still to be made stays on the screen', async () => {

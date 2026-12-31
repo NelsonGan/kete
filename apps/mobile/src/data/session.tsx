@@ -14,7 +14,7 @@ import { forgetWho, identify } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { createJsonStore } from '@/lib/store'
 import { api, setToken, whenSignedOut } from './api'
-import { closeGarage, forgetGarage, forgetSetup, unsentChanges } from './garage'
+import { closeGarage, eraseGarage, forgetGarage, forgetSetup, unsentChanges } from './garage'
 import { forgetMedia, selectMediaAccount, unsentMedia } from './media'
 
 export interface SignedIn {
@@ -73,14 +73,33 @@ const keptStore = createJsonStore<Kept | null>('kete-kept', (v) =>
 )
 const KEPT = 'kept'
 
+/** Whether anybody has ever signed in on this phone. */
+const hadStore = createJsonStore<boolean>('kete-had-account', (v) => v === true)
+const HAD = 'had'
+/** The last day it was opened signed in, from before the line above was kept. */
+const activeStore = createJsonStore<string | null>('kete-active', (v) =>
+  typeof v === 'string' ? v : null,
+)
+function rememberAccount(): void {
+  try {
+    if (!hadStore.get(HAD)) hadStore.set(HAD, true)
+  } catch {
+    // No room on the phone. Signing in matters more.
+  }
+}
+
 interface Session {
   user: SignedIn | null
   signIn: (answer: { token: string; user: SignedIn }) => void
   signOut: () => Promise<void>
+  /** Clears a deleted account off the phone once somebody else has signed in. */
+  erase: (userId: string) => void
   /** The server ended it: signed out elsewhere, or the account is gone. */
   ended: boolean
   /** What is still on this phone for somebody who was signed out, until they are back. */
   kept: Kept | null
+  /** Somebody has signed in on this phone before, so whoever is here is not new to Kete. */
+  returning: boolean
   rename: (name: string) => void
 }
 
@@ -99,10 +118,12 @@ export function SessionProvider({
     setToken(value?.token ?? null)
     selectMediaAccount(value?.user.id ?? null)
     if (value) identify(value.user.id)
+    if (value || activeStore.get('day')) rememberAccount()
     return value
   })
   const [ended, setEnded] = useState(false)
   const kept = keptStore.useValue(KEPT)
+  const returning = hadStore.useValue(HAD)
   const queries = useQueryClient()
 
   const leave = useCallback(
@@ -144,6 +165,7 @@ export function SessionProvider({
       user: stored?.user ?? null,
       ended,
       kept,
+      returning,
       signIn: ({ token, user }) => {
         if (kept?.id === user.id) keptStore.remove(KEPT)
         selectMediaAccount(user.id)
@@ -152,6 +174,7 @@ export function SessionProvider({
         writeStored(next)
         setEnded(false)
         identify(user.id)
+        rememberAccount()
         setStored(next)
       },
       signOut: async () => {
@@ -161,6 +184,11 @@ export function SessionProvider({
         )
         leave(stored?.user, false)
       },
+      erase: (userId) => {
+        eraseGarage(userId)
+        forgetMedia(userId)
+        if (keptStore.get(KEPT)?.id === userId) keptStore.remove(KEPT)
+      },
       rename: (name) => {
         if (!stored) return
         const next = { ...stored, user: { ...stored.user, name } }
@@ -168,7 +196,7 @@ export function SessionProvider({
         setStored(next)
       },
     }),
-    [stored, ended, kept, leave],
+    [stored, ended, kept, returning, leave],
   )
   return <SessionContext value={session}>{children}</SessionContext>
 }

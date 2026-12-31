@@ -7,6 +7,7 @@ import { ApiError, useGarages, useSession, useSync } from '@/data'
 import { api } from '@/data/api'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
+import { proScreen } from '@/lib/pro'
 import {
   Avatar,
   Button,
@@ -55,7 +56,7 @@ export default function Family() {
       track('Shared', { what: 'invite' })
       await Share.share({ message: t('family.inviteText', { url }) })
     } catch (error) {
-      if (error instanceof ApiError && error.status === 402) router.push('/settings/pro')
+      if (error instanceof ApiError && error.status === 402) router.push(proScreen('family'))
       else failed(error)
     } finally {
       setBusy(false)
@@ -90,7 +91,7 @@ export default function Family() {
             <Button
               title={t('pro.buy')}
               icon="crown-simple-fill"
-              onPress={() => router.push('/settings/pro')}
+              onPress={() => router.push(proScreen('family'))}
             />
           )
         ) : undefined

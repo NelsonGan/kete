@@ -38,12 +38,7 @@ async function lookForPrices(): Promise<void> {
         }),
         body: i18next.t('push.priceBody', { from: formatRm(news.from), to: formatRm(news.to) }),
       }
-  const told = await notifyAt({
-    id: 'prices',
-    at: 0,
-    ...message,
-    url: '/prices',
-  })
+  const told = await notifyAt({ id: 'prices', at: 0, ...message, url: '/prices' }, 'prices')
   if (told) store.set(TOLD, news.date)
 }
 

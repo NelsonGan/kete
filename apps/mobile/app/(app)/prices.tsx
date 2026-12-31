@@ -72,7 +72,7 @@ export default function Prices() {
       : t(by > 0 ? 'prices.up' : 'prices.down', { sen: Math.abs(by) })
   }
   const tell = async (on: boolean) => {
-    if (on && !(await askToNotify())) {
+    if (on && !(await askToNotify('prices'))) {
       toast({ title: t('reminders.refused'), icon: 'bell-fill' })
       return
     }

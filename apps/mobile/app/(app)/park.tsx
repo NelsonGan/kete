@@ -51,13 +51,16 @@ function useWarn(vehicle: Vehicle) {
   return (until: number | null, where: string | null) => {
     void cancelNotice(PARK_NOTICE)
     if (until === null) return
-    void notifyAt({
-      id: PARK_NOTICE,
-      at: until - WARN_MINUTES * 60_000,
-      title: t('park.warn', { count: WARN_MINUTES }),
-      body: t('park.warnBody', { plate: vehicle.plate, where: where ? `, ${where}` : '' }),
-      url: '/park',
-    })
+    void notifyAt(
+      {
+        id: PARK_NOTICE,
+        at: until - WARN_MINUTES * 60_000,
+        title: t('park.warn', { count: WARN_MINUTES }),
+        body: t('park.warnBody', { plate: vehicle.plate, where: where ? `, ${where}` : '' }),
+        url: '/park',
+      },
+      'parking',
+    )
   }
 }
 

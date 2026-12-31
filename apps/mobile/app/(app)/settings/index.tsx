@@ -10,6 +10,7 @@ import { appVersion } from '@/lib/app'
 import { today } from '@/lib/dates'
 import { restartToApplyUpdate } from '@/lib/ota'
 import { useOtaStatus } from '@/lib/ota-status'
+import { proScreen } from '@/lib/pro'
 import { shareText } from '@/lib/share'
 import { useTheme } from '@/theme'
 import { Button, Card, type IconName, Notice, Row, Rows, Screen, Section, Tile, TopBar } from '@/ui'
@@ -31,7 +32,7 @@ export default function Settings() {
 
   const exportAll = () => {
     if (!pro) {
-      router.push('/settings/pro')
+      router.push(proScreen('export'))
       return
     }
     const vehicles = new Map([...active, ...sold].map((v) => [v.id, v]))
@@ -82,7 +83,7 @@ export default function Settings() {
             'crown-simple-fill',
             t('settings.pro'),
             t(pro ? 'settings.proOn' : 'settings.proOff'),
-            () => router.push('/settings/pro'),
+            () => router.push(proScreen('settings')),
           )}
         </Rows>
       </Card>

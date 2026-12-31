@@ -49,7 +49,7 @@ async function arrive(state: Partial<typeof mock> = {}, user = `user ${++account
 
 test('a new account is shown Kete Pro once', async () => {
   await arrive()
-  expect(mockPush.mock.calls).toEqual([['/settings/pro']])
+  expect(mockPush.mock.calls).toEqual([['/settings/pro?from=first']])
 })
 
 test('signing in again with no vehicle does not show it again', async () => {

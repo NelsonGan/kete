@@ -76,6 +76,11 @@ export const unsentChanges = (userId: string): number => load(userId).queue.leng
 
 export function forgetGarage(userId: string): void {
   closeGarage()
+  eraseGarage(userId)
+}
+
+/** What is stored for an account, when it is another one's garage that is open. */
+export function eraseGarage(userId: string): void {
   storage.remove(`${userId}:queue`)
   storage.remove(`${userId}:state`)
   if (!storage.length) wipe(storage)

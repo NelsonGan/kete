@@ -4,6 +4,7 @@ import { useGarages, useSyncStatus } from '@/data'
 import { useTablesNow } from '@/data/garage'
 import { reportError } from '@/lib/errors'
 import { cameByInvite, forgetInvited } from '@/lib/pending-join'
+import { proScreen } from '@/lib/pro'
 import { createJsonStore } from '@/lib/store'
 
 /** The accounts this phone has already decided about, so signing in again does not ask again. */
@@ -39,6 +40,6 @@ export function useFirstPaywall(userId: string): void {
     }
     const known = garages.length > 1 || garages.some((g) => g.pro)
     if (known || invited || Object.keys(tables().vehicle).length > 0) return
-    router.push('/settings/pro')
+    router.push(proScreen('first'))
   }, [ready, garages, tables, router, userId])
 }

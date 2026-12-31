@@ -24,6 +24,7 @@ import { EntryRow } from '@/features/logbook/EntryRow'
 import { GroupCard } from '@/features/logbook/GroupCard'
 import { useWords } from '@/features/words'
 import { monthName, today } from '@/lib/dates'
+import { proScreen } from '@/lib/pro'
 import { shareText } from '@/lib/share'
 import { useTheme } from '@/theme'
 import {
@@ -165,7 +166,7 @@ function Book({ vehicle }: { vehicle: Vehicle }) {
   )
   const share = () => {
     if (!pro) {
-      router.push('/settings/pro')
+      router.push(proScreen('logbook'))
       return
     }
     const csv = entriesCsv(

@@ -7,6 +7,7 @@ import { useCurrentVehicle, useSummary } from '@/data'
 import { CareCard } from '@/features/care/CareCard'
 import { CoverCard, PriceCard } from '@/features/dash/cards'
 import { DialPanel } from '@/features/dash/DialPanel'
+import { useSetupStep } from '@/features/setup/useSetupStep'
 import { useTracks } from '@/features/tracks/choices'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
@@ -15,6 +16,7 @@ import { Button, Plate, Screen, Text, TopBar } from '@/ui'
 /** Their own dash with what they just said in it, before anything is asked for. */
 export default function SetupReady() {
   const [vehicle] = useCurrentVehicle()
+  useSetupStep('ready', Boolean(vehicle))
   return vehicle ? <Ready vehicle={vehicle} /> : <Screen bar={<TopBar />} />
 }
 
