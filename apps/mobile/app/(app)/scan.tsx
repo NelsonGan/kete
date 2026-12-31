@@ -9,13 +9,14 @@ import { useTranslation } from 'react-i18next'
 import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
-import { authHeader } from '@/data/api'
+import { authHeader, sessionGuard } from '@/data/api'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { track } from '@/lib/analytics'
 import { shortDate } from '@/lib/dates'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
+import { proScreen } from '@/lib/pro'
 import { useTheme, YELLOW } from '@/theme'
 import {
   Button,
@@ -87,12 +88,17 @@ export default function Scan() {
     setPhoto(uri)
     setProblem(null)
     setRead(null)
+    // An answer can come after somebody else has signed in, and is not theirs.
+    const still = sessionGuard()
+    const outcome = (what: 'read' | 'unclear' | 'offline' | 'limit' | 'failed') => {
+      if (still()) track('Photo Read', { outcome: what })
+    }
     try {
       const bytes = await photoForReading(uri)
       // Closed or signed out while the photo was made smaller.
       if (!open.current || !authHeader().authorization) return
       const { result } = await scan.mutateAsync(bytes)
-      track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
+      outcome(result.kind === 'unclear' ? 'unclear' : 'read')
       if (!open.current) return
       if (result.kind === 'unclear') {
         haptic.warn()
@@ -102,11 +108,12 @@ export default function Scan() {
         setRead(result)
       }
     } catch (error) {
-      if (!open.current) return
-      haptic.warn()
       const api = error instanceof ApiError ? error : null
       const why = api?.offline ? 'offline' : api?.status === 402 ? 'limit' : 'failed'
-      track('Photo Read', { outcome: why })
+      // Before asking whether it is still open: closing it is what people do with a slow one.
+      outcome(why)
+      if (!open.current) return
+      haptic.warn()
       if (api?.offline) setProblem('offline')
       else if (api?.status === 402) setProblem('limit')
       else {
@@ -365,7 +372,7 @@ function Answer({
             )}
           />
           {problem === 'limit' && pro ? null : problem === 'limit' ? (
-            <Button title={t('pro.buy')} onPress={() => router.replace('/settings/pro')} />
+            <Button title={t('pro.buy')} onPress={() => router.replace(proScreen('scan'))} />
           ) : (
             <Button title={t('scan.again')} onPress={onAgain} />
           )}

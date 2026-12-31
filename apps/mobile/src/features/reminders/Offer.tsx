@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
+import { track } from '@/lib/analytics'
+import { reportError } from '@/lib/errors'
 import { askToNotify } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
 import { Button, Card, Row, Tile } from '@/ui'
@@ -24,10 +26,20 @@ export function ReminderOffer() {
   if (answered) return null
   const yes = async () => {
     setBusy(true)
-    if (await askToNotify()) {
-      setChoice('prices', true)
-      await watchPrices(true)
+    try {
+      if (await askToNotify('offer')) {
+        setChoice('prices', true)
+        await watchPrices(true)
+      }
+      store.set(KEY, true)
+    } catch (error) {
+      reportError(error, { where: 'reminder offer' })
+    } finally {
+      setBusy(false)
     }
+  }
+  const no = () => {
+    track('Reminders Answered', { allowed: false, where: 'offer' })
     store.set(KEY, true)
   }
   return (
@@ -41,12 +53,7 @@ export function ReminderOffer() {
       />
       <View className="flex-row gap-2.5">
         <View className="flex-1">
-          <Button
-            look="quiet"
-            size="md"
-            title={t('offer.no')}
-            onPress={() => store.set(KEY, true)}
-          />
+          <Button look="quiet" size="md" title={t('offer.no')} disabled={busy} onPress={no} />
         </View>
         <View className="flex-1">
           <Button size="md" busy={busy} title={t('offer.yes')} onPress={() => void yes()} />

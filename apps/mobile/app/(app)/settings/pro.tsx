@@ -1,16 +1,18 @@
 import { FREE, formatKm, GARAGE_SEATS, PRO, WIDGETS } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useOwnGarage, useSession } from '@/data'
+import { sessionGuard } from '@/data/api'
 import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
 import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
+import { readFrom } from '@/lib/pro'
 import { buy, canSell, manageSubscription, offers, restore, useWaiting } from '@/lib/purchases'
 import { useTheme } from '@/theme'
 import {
@@ -36,6 +38,9 @@ import {
 export default function Pro() {
   const { t } = useTranslation()
   const router = useRouter()
+  const params = useLocalSearchParams<{ from?: string }>()
+  // What opened it, whatever link arrives while it is open.
+  const [from] = useState(() => readFrom(params.from))
   const toast = useToast()
   const { user } = useSession()
   const confirm = useConfirmPurchase()
@@ -64,17 +69,18 @@ export default function Pro() {
     meta: { persist: false },
   })
   const own = useOwnGarage()
-  const pro = account?.personalPro ?? own?.pro ?? false
+  const known = account?.personalPro ?? own?.pro
+  const pro = known ?? false
   // Bought once, or a gift: there is nothing at the store to manage.
   const manageable =
     typeof account?.subscription?.expires_at === 'number' &&
     account.subscription.store !== 'promotional'
   const seen = useRef(false)
   useEffect(() => {
-    if (!account || seen.current) return
+    if (seen.current) return
     seen.current = true
-    track('Pro Viewed', { pro })
-  }, [account, pro])
+    track('Pro Viewed', { ...(known === undefined ? {} : { pro: known }), from })
+  }, [known, from])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -101,22 +107,27 @@ export default function Pro() {
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
-    const plan = pick.packageType
+    // The store can take minutes, and somebody else can be signed in by then.
+    const still = sessionGuard()
+    const about = { plan: pick.packageType, trial_offered: Boolean(pick.trial), from }
     const ended = (outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed') =>
-      track('Purchase Finished', { plan, outcome })
-    track('Purchase Started', { plan })
+      track('Purchase Finished', { ...about, outcome })
+    track('Purchase Started', about)
     try {
       const bought = await buy(id, pick)
+      if (!still()) return
       if (bought !== 'bought') {
         ended(bought)
         return
       }
       const on = await settle()
+      if (!still()) return
       ended(on ? 'done' : 'unconfirmed')
       if (on) celebrate()
     } catch (error) {
-      ended('failed')
       reportError(error, { where: 'purchase' })
+      if (!still()) return
+      ended('failed')
       toast({
         title: t('pro.failed'),
         icon: 'warning-circle-fill',
@@ -129,12 +140,25 @@ export default function Pro() {
   const bringBack = async () => {
     if (busy) return
     setBusy(true)
+    const still = sessionGuard()
+    const ended = (outcome: 'done' | 'nothing' | 'unconfirmed' | 'failed') =>
+      track('Purchase Restored', { outcome })
     try {
       const found = await restore(id)
-      if (!found) toast({ title: t('pro.nothing') })
-      else if (await settle()) toast({ title: t('pro.restored') })
+      if (!still()) return
+      if (!found) {
+        ended('nothing')
+        toast({ title: t('pro.nothing') })
+        return
+      }
+      const on = await settle()
+      if (!still()) return
+      ended(on ? 'done' : 'unconfirmed')
+      if (on) toast({ title: t('pro.restored') })
     } catch (error) {
       reportError(error, { where: 'restore' })
+      if (!still()) return
+      ended('failed')
       toast({ title: t('pro.notRestored'), icon: 'warning-circle-fill' })
     } finally {
       setBusy(false)

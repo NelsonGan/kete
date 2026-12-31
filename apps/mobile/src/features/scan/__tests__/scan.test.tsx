@@ -1,5 +1,6 @@
 import { act } from 'react'
 import { createRoot } from 'test-renderer'
+import { track } from '@/lib/analytics'
 import Scan from '../../../../app/(app)/scan'
 
 const mockSend = jest.fn(async () => ({ result: { kind: 'unclear' } }))
@@ -43,6 +44,7 @@ jest.mock('@/theme', () => ({
 }))
 jest.mock('@/data/api', () => ({
   authHeader: () => (mockToken ? { authorization: 'Bearer t' } : {}),
+  sessionGuard: () => () => mockToken,
 }))
 jest.mock('@/data', () => ({
   ApiError: class extends Error {},
@@ -71,6 +73,7 @@ beforeEach(() => {
   mockShrink = async () => {}
   mockSend.mockClear()
   mockWarn.mockClear()
+  jest.mocked(track).mockClear()
 })
 
 test('a photo shared from another app is read at once', async () => {
@@ -98,4 +101,23 @@ test('an answer that comes after the scanner was closed is not felt', async () =
   mockRemove()
   await act(async () => answer({ result: { kind: 'unclear' } }))
   expect(mockWarn).not.toHaveBeenCalled()
+})
+
+test('a failure after the scanner was closed is counted and not felt', async () => {
+  let fail = (_: Error) => {}
+  mockSend.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+  await open()
+  mockRemove()
+  await act(async () => fail(new Error('slow')))
+  expect(track).toHaveBeenCalledWith('Photo Read', { outcome: 'failed' })
+  expect(mockWarn).not.toHaveBeenCalled()
+})
+
+test('a failure after signing out is nobody’s', async () => {
+  let fail = (_: Error) => {}
+  mockSend.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+  await open()
+  mockToken = false
+  await act(async () => fail(new Error('signed out')))
+  expect(track).not.toHaveBeenCalled()
 })

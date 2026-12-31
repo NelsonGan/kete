@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { Progress, Screen, Text, TopBar } from '@/ui'
 import { along, type SetupStep } from './steps'
+import { useSetupStep } from './useSetupStep'
 
 /** One question of the setup: how far along it is, what is asked, and the answers. */
 export function Step({
@@ -17,6 +18,7 @@ export function Step({
   footer: ReactNode
   children: ReactNode
 }) {
+  useSetupStep(step)
   return (
     <Screen
       className="gap-4"

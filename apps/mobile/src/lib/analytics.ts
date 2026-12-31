@@ -1,4 +1,9 @@
 import type { DocumentType, EntryKind, PoiKind } from '@kete/shared'
+import type { SetupStep } from '@/features/setup/steps'
+import type { ProFrom } from './pro'
+
+/** Where notifications were offered. */
+export type AskedAt = 'setup' | 'offer' | 'settings' | 'prices' | 'parking' | 'cover' | 'charging'
 
 /**
  * Everything Kete measures, and nothing else: `track` takes no other name.
@@ -18,6 +23,7 @@ interface Events {
     language: string
   }
   'Signed In': { method: 'apple' | 'google' | 'email' }
+  'Setup Step': { step: SetupStep | 'welcome' }
   'Setup Finished': { vehicles: number; tracks: string }
   'Vehicle Added': { kind: 'car' | 'motorcycle'; power: string; from_list: boolean; nth: number }
   'Entry Logged': {
@@ -29,12 +35,18 @@ interface Events {
   'Paper Added': { type: DocumentType }
   'Place Opened': { kind: PoiKind }
   Shared: { what: 'picture' | 'pdf' | 'spreadsheet' | 'invite' }
-  'Pro Viewed': { pro: boolean }
-  'Purchase Started': { plan: string }
+  'Reminders Answered': { allowed: boolean; where: AskedAt }
+  /** Without `pro` when neither the account nor the garage has arrived yet. */
+  'Pro Viewed': { pro?: boolean; from: ProFrom }
+  'Purchase Started': { plan: string; trial_offered: boolean; from: ProFrom }
   'Purchase Finished': {
     plan: string
+    trial_offered: boolean
+    from: ProFrom
     outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed'
   }
+  'Purchase Restored': { outcome: 'done' | 'nothing' | 'unconfirmed' | 'failed' }
+  'Account Deleted': Record<string, never>
 }
 
 interface Sink {

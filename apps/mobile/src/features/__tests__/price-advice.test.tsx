@@ -77,6 +77,7 @@ test('the evening alert explains why waiting saves money even when RON95 goes up
       title: 'Your quota resets tomorrow',
       body: 'Waiting saves about RM41.40 on a full tank',
     }),
+    'prices',
   )
 })
 
@@ -89,6 +90,7 @@ test('the general price alert still shows both prices without personal advice', 
       title: 'RON95 goes up 13 sen at midnight',
       body: 'From RM3.37 to RM3.50 a litre.',
     }),
+    'prices',
   )
 })
 

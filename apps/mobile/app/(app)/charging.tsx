@@ -144,13 +144,16 @@ function Running({
   const size = Math.min(window.width - 60, 330)
 
   const tell = async () => {
-    const ok = await notifyAt({
-      id: NOTICE,
-      at: now + left * 60_000,
-      title: t('push.chargeReady', { percent: session.target }),
-      body: t('push.chargeReadyBody', { plate: vehicle.plate }),
-      url: `/charging?vehicle=${vehicle.id}`,
-    })
+    const ok = await notifyAt(
+      {
+        id: NOTICE,
+        at: now + left * 60_000,
+        title: t('push.chargeReady', { percent: session.target }),
+        body: t('push.chargeReadyBody', { plate: vehicle.plate }),
+        url: `/charging?vehicle=${vehicle.id}`,
+      },
+      'charging',
+    )
     toast({
       title: ok ? t('charging.telling', { percent: session.target }) : t('reminders.refused'),
       icon: 'bell-ringing-fill',

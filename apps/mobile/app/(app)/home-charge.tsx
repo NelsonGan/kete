@@ -105,13 +105,16 @@ function HomeCharge({ vehicle, battery }: { vehicle: Vehicle; battery: number })
   const width = Math.min(window.width, MAX_WIDTH) - 36
   const { hour: nowHour } = clockOf(now)
   const remind = async () => {
-    const ok = await notifyAt({
-      id: `home:${vehicle.id}`,
-      at: plan.startAt,
-      title: t('push.chargeStart'),
-      body: t('push.chargeStartBody', { plate: vehicle.plate }),
-      url: `/home-charge?vehicle=${vehicle.id}`,
-    })
+    const ok = await notifyAt(
+      {
+        id: `home:${vehicle.id}`,
+        at: plan.startAt,
+        title: t('push.chargeStart'),
+        body: t('push.chargeStartBody', { plate: vehicle.plate }),
+        url: `/home-charge?vehicle=${vehicle.id}`,
+      },
+      'charging',
+    )
     toast({
       title: ok ? t('home.reminding', { time: sayClock(plan.startAt) }) : t('reminders.refused'),
       icon: 'bell-fill',

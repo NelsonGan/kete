@@ -24,6 +24,7 @@ import { setWidget, useWidgetPrefs } from '@/features/widgets/prefs'
 import { useWidgetDocument, useWidgetsPro } from '@/features/widgets/useWidgets'
 import { useWords } from '@/features/words'
 import { reportError } from '@/lib/errors'
+import { proScreen } from '@/lib/pro'
 import { faceSwatch, INK, useTheme } from '@/theme'
 import {
   Button,
@@ -84,7 +85,7 @@ function WidgetPage({ kind }: { kind: WidgetKind }) {
             look="yellow"
             icon="lock-simple-fill"
             title={t('widgets.pro')}
-            onPress={() => router.push('/settings/pro')}
+            onPress={() => router.push(proScreen('widgets'))}
           />
         ) : canPin ? (
           <Button icon="plus-bold" title={t('widgets.add')} onPress={() => void pin()} />

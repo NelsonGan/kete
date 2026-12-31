@@ -33,6 +33,7 @@ import { arrange } from '@/features/vehicle/arrange'
 import { useWords } from '@/features/words'
 import { monthName } from '@/lib/dates'
 import { useOnline } from '@/lib/online'
+import { proScreen } from '@/lib/pro'
 import {
   Button,
   Dial,
@@ -154,7 +155,7 @@ function Unsent() {
       {car ? (
         <>
           {canBuy ? (
-            <Button size="md" title={t('pro.buy')} onPress={() => router.push('/settings/pro')} />
+            <Button size="md" title={t('pro.buy')} onPress={() => router.push(proScreen('dash'))} />
           ) : null}
           {others.length ? (
             <Button look="quiet" size="md" title={t('sync.archive')} onPress={() => choose(true)} />
