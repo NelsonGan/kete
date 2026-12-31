@@ -904,7 +904,7 @@ export const more = {
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
     trial: '您的免费试用{{when}}结束',
-    trialBody: '如果没有至少提前一天取消，Kete Pro 会在{{date}}续费。',
+    trialBody: '如果您还没取消，Kete Pro 会在{{date}}续费。至少提前一天取消就不用付款。',
     care: '{{job}}{{when}}到期',
     careBody: '{{plate}}。完成后点一下。',
     coverRenew: '{{plate}} 可以更新路税或保险了',

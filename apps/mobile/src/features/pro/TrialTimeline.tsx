@@ -1,7 +1,7 @@
 import { type TrialLength, trialDates } from '@kete/shared'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
+import { useNow } from '@/data/summary'
 import { longDate } from '@/lib/dates'
 import { INK, useTheme, YELLOW } from '@/theme'
 import { Card, Icon, type IconName, Section, Text } from '@/ui'
@@ -15,9 +15,7 @@ const DOT = 40
 export function TrialTimeline({ trial, price }: { trial: TrialLength; price: string }) {
   const { t } = useTranslation()
   const { color } = useTheme()
-  // They stay the same while the screen is open, over midnight too.
-  const [now] = useState(Date.now)
-  const { endsOn, noticeOn } = trialDates(trial, now)
+  const { endsOn, noticeOn } = trialDates(trial, useNow())
   const steps: { icon: IconName; title: string; detail: string }[] = [
     { icon: 'crown-simple-fill', title: t('today'), detail: t('trial.todayDetail') },
     ...(noticeOn

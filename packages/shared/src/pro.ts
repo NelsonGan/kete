@@ -40,7 +40,7 @@ export function trialDates(
   const today = dateOf(now)
   const endsOn = unit === 'days' ? addDays(today, count) : addMonths(today, count)
   const at = noticeAt(endsOn)
-  return { endsOn, noticeOn: at > now && dateOf(at) > today ? dateOf(at) : null }
+  return { endsOn, noticeOn: at > now ? dateOf(at) : null }
 }
 
 /** When to remind somebody that their trial turns into a payment, or null when it will not. */

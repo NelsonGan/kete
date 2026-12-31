@@ -936,7 +936,8 @@ export const more = {
   /** What a notification says. Read on a lock screen, with no app around it. */
   push: {
     trial: 'Your free trial ends {{when}}',
-    trialBody: 'Kete Pro renews on {{date}} unless you cancel at least a day before.',
+    trialBody:
+      'Kete Pro renews on {{date}} if you have not cancelled. Cancel at least a day before to pay nothing.',
     care: '{{job}} is due {{when}}',
     careBody: '{{plate}}. Tap when it is done.',
     coverRenew: '{{plate}} can be renewed from today',

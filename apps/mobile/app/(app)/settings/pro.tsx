@@ -3,11 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useWindowDimensions, View } from 'react-native'
+import { AppState, useWindowDimensions, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useCurrentVehicle, useOwnGarage, useSession, useVehicle } from '@/data'
 import { sessionGuard } from '@/data/api'
-import { offerNotice } from '@/features/pro/offerNotice'
 import { PlanTable } from '@/features/pro/PlanTable'
 import { TrialTimeline } from '@/features/pro/TrialTimeline'
 import { useConfirmPurchase } from '@/features/purchase'
@@ -108,6 +107,16 @@ export default function Pro() {
     toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
     if (here.current) router.back()
   }
+  // Back from the store, where it may have been cancelled: the server asks what is true now.
+  const managing = useRef(false)
+  useEffect(() => {
+    const front = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !managing.current) return
+      managing.current = false
+      void confirm()
+    })
+    return () => front.remove()
+  }, [confirm])
   const askAgain = async () => {
     if (busy) return
     setBusy(true)
@@ -133,9 +142,7 @@ export default function Pro() {
       const on = await settle()
       if (!still()) return
       ended(on ? 'done' : 'unconfirmed')
-      if (!on) return
-      celebrate()
-      if (pick.trial) void offerNotice(t)
+      if (on) celebrate()
     } catch (error) {
       reportError(error, { where: 'purchase' })
       if (!still()) return
@@ -230,7 +237,10 @@ export default function Pro() {
             <Button
               look="quiet"
               title={t('pro.manage')}
-              onPress={() => void manageSubscription(account?.subscription?.store)}
+              onPress={() => {
+                managing.current = true
+                void manageSubscription(account?.subscription?.store)
+              }}
             />
           ) : undefined
         ) : unconfirmed ? (

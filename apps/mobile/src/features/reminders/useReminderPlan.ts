@@ -13,13 +13,13 @@ import {
   wholeDriver,
   withOwnBudi,
 } from '@kete/shared'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount, useOwnGarage, useReference, useTable, useVehicles } from '@/data'
 import { claimed, useNow } from '@/data/summary'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
-import { type Message, replacePlan } from '@/lib/notify'
+import { type Message, onAllowed, replacePlan } from '@/lib/notify'
 import { proScreen } from '@/lib/pro'
 import { fillContextOf, saveFillContexts } from '../insights/fill'
 import { useChoices } from './choices'
@@ -44,8 +44,14 @@ export function useReminderPlan(): void {
   const since = useNow()
 
   const recap = useRecap()
-  const subscription = useAccount().data?.subscription
+  const { data: account } = useAccount()
+  const known = account !== undefined
+  const subscription = account?.subscription
+  // Allowed just now: what was planned before could not be booked.
+  const [allowed, setAllowed] = useState(0)
+  useEffect(() => onAllowed(() => setAllowed((n) => n + 1)), [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `allowed` counts the times to plan again.
   useEffect(() => {
     const timer = setTimeout(() => {
       const now = Math.max(since, Date.now())
@@ -183,7 +189,8 @@ export function useReminderPlan(): void {
           url: proScreen('trial'),
         })
       }
-      void replacePlan(messages)
+      // With no answer about the account yet, one that is booked may still be right.
+      void replacePlan(messages, known ? [] : ['trial'])
     }, 4_000)
     return () => clearTimeout(timer)
   }, [
@@ -198,6 +205,8 @@ export function useReminderPlan(): void {
     words,
     recap,
     own,
+    known,
     subscription,
+    allowed,
   ])
 }

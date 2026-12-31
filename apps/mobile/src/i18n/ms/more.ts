@@ -918,7 +918,7 @@ export const more: Words<typeof English> = {
   push: {
     trial: 'Percubaan percuma anda tamat {{when}}',
     trialBody:
-      'Kete Pro dibaharui pada {{date}} melainkan anda batal sekurang-kurangnya sehari sebelum itu.',
+      'Kete Pro dibaharui pada {{date}} jika anda belum batalkan. Batal sekurang-kurangnya sehari sebelum itu untuk tidak bayar apa-apa.',
     care: '{{job}} tiba masanya {{when}}',
     careBody: '{{plate}}. Ketik bila sudah siap.',
     coverRenew: '{{plate}} boleh dibaharui mulai hari ini',

@@ -16,8 +16,7 @@ jest.mock('expo-router', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))
-const mockOfferNotice = jest.fn()
-jest.mock('@/features/pro/offerNotice', () => ({ offerNotice: () => mockOfferNotice() }))
+jest.mock('@/data/summary', () => ({ useNow: () => 0 }))
 jest.mock('@/lib/phrases', () => ({ joinPhrases: (...parts: string[]) => parts.join(', ') }))
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn() } }))
 let mockWaits = false
