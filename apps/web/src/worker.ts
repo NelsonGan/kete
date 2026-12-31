@@ -132,6 +132,24 @@ async function missing(url: URL, env: Env): Promise<Response> {
   return new Response(page.ok ? page.body : 'Not found', { status: 404, headers })
 }
 
+/**
+ * A page for a browser that asks not to be tracked. Some say so only in the request, where
+ * the page's script cannot see it, so the page is marked. It is never kept, and is asked for
+ * afresh, or the browser could go on with the one from before it asked.
+ */
+async function quiet(url: URL, env: Env): Promise<Response> {
+  // An address without its last slash is sent on, as it is for everybody.
+  const page = await env.ASSETS.fetch(new Request(url, { redirect: 'manual' }))
+  if (page.status === 404) return missing(url, env)
+  if (!page.headers.get('content-type')?.startsWith('text/html')) return page
+  const headers = new Headers(page.headers)
+  headers.set('cache-control', 'no-store')
+  headers.delete('etag')
+  headers.delete('content-length')
+  const html = (await page.text()).replace('<html ', '<html data-quiet ')
+  return new Response(html, { status: page.status, headers })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
@@ -145,7 +163,7 @@ export default {
       return new Response(null, {
         status: 302,
         headers: {
-          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}`,
+          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}${url.search}`,
           vary: 'accept-language',
           'cache-control': 'private, no-store',
         },
@@ -154,6 +172,12 @@ export default {
     // The 3D drawings are the API Worker's, and stay in one place.
     if (/^\/cars\/[^/]+$/.test(url.pathname))
       return env.API.fetch(new Request(url, { method: request.method }))
+    const { headers } = request
+    if (
+      /^\/(?:en|ms|zh)\//.test(url.pathname) &&
+      [headers.get('dnt'), headers.get('sec-gpc')].includes('1')
+    )
+      return quiet(url, env)
     const file = await env.ASSETS.fetch(request)
     return file.status === 404 ? missing(url, env) : file
   },

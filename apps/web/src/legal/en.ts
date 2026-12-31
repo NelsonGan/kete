@@ -1,7 +1,7 @@
 import type { Documents } from './index.ts'
 
 export const en: Documents = {
-  changed: 'Last changed 30 December 2026',
+  changed: 'Last changed 31 December 2026',
   privacy: {
     title: 'Privacy policy',
     description:
@@ -33,7 +33,7 @@ export const en: Documents = {
       ],
       [
         'Who else handles it',
-        '<p>People you invite to your garage see everything in it. These companies handle data for us:</p><ul><li><b>Cloudflare:</b> servers, storage, email, and reading photos.</li><li><b>OpenRouter and Anthropic:</b> reading photos.</li><li><b>RevenueCat:</b> subscriptions.</li><li><b>PostHog:</b> how the app is used, and crashes, under your account number and a number for the phone, with no plates, places or amounts.</li></ul><p>They may use it only to do this work for us, and must protect it at least as well as this policy says. Their servers may be outside Malaysia, including in the United States. We also give out data if the law requires it. We do not sell data and there are no advertising trackers.</p>',
+        '<p>People you invite to your garage see everything in it. These companies handle data for us:</p><ul><li><b>Cloudflare:</b> servers, storage, email, and reading photos.</li><li><b>OpenRouter and Anthropic:</b> reading photos.</li><li><b>RevenueCat:</b> subscriptions.</li><li><b>PostHog:</b> how the app is used, and crashes, under your account number and a number for the phone, with no plates, places or amounts. Also visits to kete.my.</li><li><b>Google Analytics:</b> visits to kete.my only, not the app.</li></ul><p>They may use it only to do this work for us, and must protect it at least as well as this policy says. Their servers may be outside Malaysia, including in the United States. We also give out data if the law requires it. We do not sell data and there are no advertising trackers.</p>',
       ],
       [
         'Keeping it safe',
@@ -41,7 +41,7 @@ export const en: Documents = {
       ],
       [
         'This website',
-        '<p>kete.my sets no cookies and has no analytics. The vehicle and plate you try here stay in your browser and are never sent to us.</p>',
+        '<p>PostHog and Google Analytics count visits to kete.my: the page, the site or campaign you came from, your browser and device, your country or rough area, whether you tried a vehicle, and whether you sent us a message. Google sets cookies for this, and PostHog keeps a random number in your browser. Neither gets your name, what you write to us, or the vehicle and plate you try here. We never get the plate either: it stays in your browser.</p><p>Google keeps these records for up to 14 months. PostHog’s have no set end date. We do not use them for advertising. If your browser sends Do Not Track or Global Privacy Control, neither one loads.</p>',
       ],
       [
         'Keeping and deleting',
