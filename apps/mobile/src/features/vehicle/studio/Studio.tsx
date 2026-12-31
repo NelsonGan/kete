@@ -46,6 +46,8 @@ import {
   against,
   BIKE_LOOKS,
   BRAKE_COLOURS,
+  type Coat,
+  changesOf,
   LOOKS,
   lookOf,
   only,
@@ -59,7 +61,6 @@ import {
   shuffle,
 } from './choices'
 
-type Coat = Pick<Vehicle, 'paint' | 'custom'>
 type Change = { [K in keyof Custom]?: string | null }
 interface Choice {
   key: string
@@ -76,9 +77,14 @@ interface Choice {
  */
 export function Studio({
   vehicle,
+  pro,
+  onPro,
   onSave,
 }: {
   vehicle: Vehicle
+  /** Without it every choice can be tried. Only the paint, or taking a look off, can be kept. */
+  pro: boolean
+  onPro: () => void
   /** Given only what was changed here: somebody else may have changed the rest meanwhile. */
   onSave: (change: { paint?: string; custom?: ReturnType<typeof customChange> }) => void
 }) {
@@ -121,7 +127,12 @@ export function Studio({
   const parts = car ? partsOf(vehicle.kind) : (['paint'] as const)
   const shown = car ? part : 'paint'
   const now = customKey(custom)
-  const same = saved.paint === paint && customKey(saved.custom) === now
+  const { repainted, restyled, locked } = changesOf(saved, coat, pro)
+  const keep = (what: { paint: boolean; custom: boolean }) =>
+    onSave({
+      ...(what.paint ? { paint } : {}),
+      ...(what.custom ? { custom: customChange(saved.custom, custom) } : {}),
+    })
 
   return (
     <View className="flex-1 bg-canvas">
@@ -196,6 +207,7 @@ export function Studio({
                   key={choice.key}
                   title={choice.title}
                   picture={pictures[i] ?? null}
+                  locked={!pro && choice.key !== 'original'}
                   waiting={vehicle.kind === 'car' ? 'car-profile-fill' : 'motorcycle-fill'}
                   on={customKey(choice.custom) === now}
                   onPress={() => {
@@ -267,20 +279,33 @@ export function Studio({
               }}
             />
           ) : null}
-          <Button
-            className="flex-1"
-            title={t('save')}
-            disabled={same}
-            onPress={() =>
-              onSave({
-                ...(paint === saved.paint ? {} : { paint }),
-                ...(customKey(saved.custom) === now
-                  ? {}
-                  : { custom: customChange(saved.custom, custom) }),
-              })
-            }
-          />
+          {locked ? (
+            <Button
+              className="flex-1"
+              look="yellow"
+              icon="lock-simple-fill"
+              title={t('widgets.pro')}
+              onPress={onPro}
+            />
+          ) : (
+            <Button
+              className="flex-1"
+              title={t('save')}
+              disabled={!repainted && !restyled}
+              onPress={() => keep({ paint: repainted, custom: restyled })}
+            />
+          )}
         </Column>
+        {locked && repainted ? (
+          <Column className="px-gutter pt-2.5">
+            <Button
+              look="quiet"
+              size="md"
+              title={t('studio.paintOnly')}
+              onPress={() => keep({ paint: true, custom: false })}
+            />
+          </Column>
+        ) : null}
       </View>
     </View>
   )

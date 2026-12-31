@@ -299,9 +299,11 @@ under a cover. The gallery and the app preview it in full.
 
 Logging by hand, reminders and every calculator are free. Pro adds unlimited photo
 logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, seven of the
-nine widgets, and exports. The allowances are `FREE` and `PRO` in
+nine widgets, customising a vehicle beyond its colour, and exports. The allowances are `FREE` and `PRO` in
 `packages/shared/src/reference.ts`. The API enforces them; the app only explains them.
-Widgets are drawn on the phone, so there the app decides. Prices are set in the stores and
+Widgets are drawn on the phone, so there the app decides. In the studio everything can be
+tried without Pro and the colour saved. A look that is already on stays when Pro ends, and
+can be taken off: the API leaves any other change to it out and makes the rest. Prices are set in the stores and
 read from RevenueCat, and never written here. Joining a Pro garage shares the allowance
 (`pro`). Only the owner's own entitlement (`personalPro`) raises their garage's vehicle
 limit and confirms a purchase or restore.

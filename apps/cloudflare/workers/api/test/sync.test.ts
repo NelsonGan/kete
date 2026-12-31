@@ -41,9 +41,42 @@ test('what is saved comes back the same, and only once', async (t) => {
   assert.deepEqual(quiet.body.rows.vehicle, [])
 })
 
-test('an app from before the studio never undoes what was changed in it', async (t) => {
-  const { signIn } = world(t)
+const subscribe = (app: ReturnType<typeof world>['app'], userId: string) =>
+  app
+    .prepare('INSERT INTO subscription (user_id, is_pro, checked_at) VALUES (?, 1, ?)')
+    .run(userId, Date.now())
+
+test('a look is kept with Pro, and without it can only be taken off', async (t) => {
+  const { signIn, app } = world(t)
   const aina = await signIn()
+  const custom = { wheel: 'mesh' }
+  const saved = async () => (await aina.sync()).body.rows.vehicle[0]
+  // The rest of the change is made: a free account can still change the colour.
+  const myvi = vehicle(aina.garage)
+  assert.deepEqual(codes(await aina.mutate(put('vehicle', { ...myvi, custom }))), ['ok'])
+  assert.equal((await saved()).custom, null)
+  await aina.mutate(put('vehicle', { ...myvi, custom, paint: '#C8202A' }))
+  assert.deepEqual([(await saved()).custom, (await saved()).paint], [null, '#C8202A'])
+
+  subscribe(app, aina.userId)
+  await aina.mutate(put('vehicle', { ...myvi, custom }))
+  assert.deepEqual((await saved()).custom, custom)
+
+  app.prepare('UPDATE subscription SET is_pro = 0').run()
+  await aina.mutate(put('vehicle', { ...myvi, custom: { wheel: 'five' }, name: 'Kecil' }))
+  assert.deepEqual([(await saved()).custom, (await saved()).name], [custom, 'Kecil'])
+  // Deleted by mistake and put back, it is as it was.
+  await aina.mutate(del('vehicle', myvi.id, aina.garage))
+  await aina.mutate({ ...put('vehicle', { ...myvi, custom }), undo: true })
+  assert.deepEqual((await saved()).custom, custom)
+  await aina.mutate(put('vehicle', { ...myvi, custom: null }))
+  assert.equal((await saved()).custom, null)
+})
+
+test('an app from before the studio never undoes what was changed in it', async (t) => {
+  const { signIn, app } = world(t)
+  const aina = await signIn()
+  subscribe(app, aina.userId)
   const custom = { wheel: 'mesh', rim: '#C8A24A' }
   const myvi = vehicle(aina.garage, { custom })
   await aina.mutate(put('vehicle', myvi))

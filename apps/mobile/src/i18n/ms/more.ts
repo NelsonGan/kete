@@ -796,6 +796,8 @@ export const more: Words<typeof English> = {
     familyDetail: 'Sehingga {{count}} orang, satu langganan',
     export: 'Eksport semuanya',
     widgetsDetail: 'Kesemua {{n}} widget skrin utama. Dua daripadanya percuma.',
+    studio: 'Ubah suai kenderaan anda',
+    studioDetail: 'Rim, cat, jalur dan aksesori. Semuanya boleh dicuba percuma.',
     exportDetail: 'Untuk tuntutan, cukai atau pembeli',
     buy: 'Dapatkan Kete Pro',
     trial: 'Cuba percuma {{days}}',

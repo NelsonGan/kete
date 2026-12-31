@@ -2,6 +2,7 @@ import {
   BIKE_CARRIERS,
   CARRIERS,
   type Custom,
+  customKey,
   FINISHES,
   SPOILERS,
   STANCES,
@@ -181,6 +182,21 @@ export function shuffle(
     ...(some(0.6) ? { stance: any(STANCES, random) } : {}),
     ...(some(0.4) ? { spoiler: any(SPOILERS, random) } : {}),
     ...(some(0.2) ? { carrier: any(CARRIERS, random) } : {}),
+  }
+}
+
+export type Coat = Pick<Vehicle, 'paint' | 'custom'>
+
+/**
+ * What there is to save. The colour is free, and so is taking a look off. Any other look can
+ * be tried by everybody and is kept with Pro, which the API holds to as well.
+ */
+export function changesOf(saved: Coat, now: Coat, pro: boolean) {
+  const restyled = customKey(saved.custom) !== customKey(now.custom)
+  return {
+    repainted: saved.paint !== now.paint,
+    restyled,
+    locked: restyled && now.custom !== null && !pro,
   }
 }
 

@@ -263,6 +263,7 @@ export const core = {
     rim: 'Wheel colour',
     brake: 'Brake colour',
     stripeColour: 'Stripe colour',
+    paintOnly: 'Save the colour only',
     parts: {
       looks: 'Looks',
       paint: 'Paint',

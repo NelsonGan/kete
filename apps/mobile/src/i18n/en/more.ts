@@ -816,6 +816,8 @@ export const more = {
     familyDetail: 'Up to {{count}} people, one subscription',
     export: 'Export everything',
     widgetsDetail: 'All {{n}} home screen widgets. Two are free.',
+    studio: 'Customise your vehicle',
+    studioDetail: 'Wheels, finishes, stripes and extras. Try them all for free.',
     exportDetail: 'For claims, tax or a buyer',
     buy: 'Get Kete Pro',
     trial: 'Try it free for {{days}}',

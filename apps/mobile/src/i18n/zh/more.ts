@@ -784,6 +784,8 @@ export const more = {
     familyDetail: '最多 {{count}} 人，一份订阅',
     export: '导出全部',
     widgetsDetail: '全部 {{n}} 个主屏幕小组件，其中两个免费。',
+    studio: '改装您的车辆外观',
+    studioDetail: '轮圈、车漆、拉花和配件，全部可以免费试看。',
     exportDetail: '用来报销、报税或给买家看',
     buy: '购买 Kete Pro',
     trial: '免费试用 {{days}}',

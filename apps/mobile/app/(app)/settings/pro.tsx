@@ -196,6 +196,11 @@ export default function Pro() {
       title: t('widgets.title'),
       detail: t('pro.widgetsDetail', { n: WIDGETS.length }),
     },
+    {
+      icon: 'paint-brush-broad-fill',
+      title: t('pro.studio'),
+      detail: t('pro.studioDetail'),
+    },
     { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
   ]
   const trial = pick?.trial ?? null

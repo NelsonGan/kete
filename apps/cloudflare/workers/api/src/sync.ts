@@ -136,7 +136,16 @@ export async function mutate(
     throw new HttpError(400, 'bad_ops')
   }
   const garages = new Map(memberships.map((m) => [m.garage_id, m]))
-  const limitOf = vehicleLimits(env, memberships)
+  let asked: Promise<Set<string>> | null = null
+  /** Which owners have Pro, asked once and only when a change depends on it. */
+  const pro = () => {
+    asked ??= proUsers(
+      env,
+      memberships.map((m) => m.owner_id),
+    )
+    return asked
+  }
+  const limitOf = vehicleLimits(memberships, pro)
   const now = Date.now()
   const results = new Map<string, MutationResult>()
   const prepared: Prepared[] = []
@@ -196,6 +205,15 @@ export async function mutate(
       continue
     }
     const fields = new Set(supplied.filter((key) => !mask || mask.includes(key)))
+    // A look is Pro, for anybody in a garage that has it. Without, it can only be taken off,
+    // and the rest of the change is still made. Undo puts a vehicle back as it was.
+    if (table === 'vehicle' && fields.has('custom') && !(raw as { undo?: unknown }).undo) {
+      const vehicle = row as Rows['vehicle']
+      if (vehicle.custom && (await pro()).size === 0) {
+        vehicle.custom = null
+        fields.delete('custom')
+      }
+    }
     // The kind determines the schema of the detail.
     if (table === 'entry' && (fields.has('kind') || fields.has('detail'))) {
       fields.add('kind')
@@ -295,14 +313,9 @@ export async function mutate(
  * Only a vehicle becoming active is refused. When Pro lapses, everything already
  * there stays, and can still be logged: a driver's history is never held back.
  */
-function vehicleLimits(env: Env, memberships: readonly Membership[]) {
-  let pro: Promise<Set<string>> | null = null
+function vehicleLimits(memberships: readonly Membership[], pro: () => Promise<Set<string>>) {
   return async (garage: string): Promise<number> => {
-    pro ??= proUsers(
-      env,
-      memberships.map((m) => m.owner_id),
-    )
     const owner = memberships.find((m) => m.garage_id === garage)?.owner_id
-    return (owner && (await pro).has(owner) ? PRO : FREE).vehicles
+    return (owner && (await pro()).has(owner) ? PRO : FREE).vehicles
   }
 }

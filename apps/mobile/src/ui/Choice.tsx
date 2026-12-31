@@ -253,6 +253,7 @@ export function PictureTile({
   title,
   picture,
   waiting,
+  locked,
   on,
   onPress,
 }: {
@@ -261,6 +262,8 @@ export function PictureTile({
   picture: string | null
   /** Stands in for it until then. */
   waiting: IconName
+  /** Can be tried and not kept, without Pro. */
+  locked?: boolean
   on: boolean
   onPress: () => void
 }) {
@@ -270,7 +273,7 @@ export function PictureTile({
       feel="tick"
       onPress={onPress}
       accessibilityState={{ selected: on }}
-      accessibilityLabel={title}
+      accessibilityLabel={locked ? `${title}, Pro` : title}
       className="overflow-hidden rounded-[20px] bg-card"
       style={{ borderWidth: 3, borderColor: on ? color.ink : color.card }}
     >
@@ -291,16 +294,18 @@ export function PictureTile({
           <Icon name={waiting} size={40} color={color.ink4} />
         )}
       </View>
-      <Text
-        variant="caption"
-        color={on ? color.ink : color.ink2}
-        center
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.15}
-        style={{ paddingHorizontal: 4, paddingTop: 3, paddingBottom: 7 }}
-      >
-        {title}
-      </Text>
+      <View className="flex-row items-center justify-center gap-1 px-1 pt-[3px] pb-[7px]">
+        <Text
+          variant="caption"
+          color={on ? color.ink : color.ink2}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.15}
+          style={{ flexShrink: 1 }}
+        >
+          {title}
+        </Text>
+        {locked ? <Icon name="lock-simple-fill" size={11} tone="ink3" /> : null}
+      </View>
     </Press>
   )
 }
