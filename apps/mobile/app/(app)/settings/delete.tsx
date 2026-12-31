@@ -10,7 +10,7 @@ import { Button, Notice, Screen, Text, TopBar, useLeave } from '@/ui'
 export default function DeleteAccount() {
   const { t } = useTranslation()
   const leave = useLeave()
-  const { signOut } = useSession()
+  const { user, signOut, erase } = useSession()
   const garage = useOwnGarage()
   const { data: account, refetch } = useAccount()
   // What is kept on the phone can be from before they subscribed, or before they cancelled.
@@ -25,7 +25,10 @@ export default function DeleteAccount() {
       await api('/v1/account', { method: 'DELETE', json: {}, timeoutMs: 40_000 })
       if (still()) track('Account Deleted', {})
       // Signed out while it was being deleted, and somebody else is in by now.
-      else if (authHeader().authorization) return
+      else if (authHeader().authorization) {
+        if (user) erase(user.id)
+        return
+      }
       await signOut()
     } catch (error) {
       if (!(error instanceof ApiError && error.offline))

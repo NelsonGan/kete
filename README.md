@@ -566,7 +566,8 @@ Set both, or neither.
 PostHog, in a Kete organisation of its own, under the account's id and nothing else
 about the person. No event carries a plate, a place, an amount or a name, and the app
 tells PostHog not to work out a place from the network address. Native crashes cannot carry
-that request, so the project's GeoIP transformation has to be off as well. A
+that request, so the project's own GeoIP transformation is cut down to the country: put
+back as PostHog ships it, it adds a town and coordinates. A
 development build sends nothing unless `EXPO_PUBLIC_POSTHOG_DEV=1`.
 
 This is the whole list. `src/lib/analytics.ts` has the properties, and
