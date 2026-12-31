@@ -28,9 +28,10 @@ export async function notifyState(): Promise<NotifyState> {
 
 export async function askToNotify(where: AskedAt): Promise<boolean> {
   await channel()
-  const already = (await notifyState()) === 'allowed'
+  // A phone that was refused for good answers at once, and nobody was asked.
+  const asks = (await notifyState()) === 'ask'
   const allowed = (await Notifications.requestPermissionsAsync()).granted
-  if (!already) track('Reminders Answered', { allowed, where })
+  if (asks) track('Reminders Answered', { allowed, where })
   return allowed
 }
 

@@ -44,6 +44,7 @@ jest.mock('@/theme', () => ({
 }))
 jest.mock('@/data/api', () => ({
   authHeader: () => (mockToken ? { authorization: 'Bearer t' } : {}),
+  sessionGuard: () => () => mockToken,
 }))
 jest.mock('@/data', () => ({
   ApiError: class extends Error {},

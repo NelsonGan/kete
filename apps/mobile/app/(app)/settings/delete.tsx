@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, useAccount, useOwnGarage, useSession } from '@/data'
-import { api } from '@/data/api'
+import { api, authHeader, sessionGuard } from '@/data/api'
 import { track } from '@/lib/analytics'
 import { reportError } from '@/lib/errors'
 import { manageSubscription } from '@/lib/purchases'
@@ -20,9 +20,12 @@ export default function DeleteAccount() {
   const remove = async () => {
     setBusy(true)
     setProblem(null)
+    const still = sessionGuard()
     try {
       await api('/v1/account', { method: 'DELETE', json: {}, timeoutMs: 40_000 })
-      track('Account Deleted', {})
+      if (still()) track('Account Deleted', {})
+      // Signed out while it was being deleted, and somebody else is in by now.
+      else if (authHeader().authorization) return
       await signOut()
     } catch (error) {
       if (!(error instanceof ApiError && error.offline))

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { track } from '@/lib/analytics'
+import { reportError } from '@/lib/errors'
 import { askToNotify } from '@/lib/notify'
 import { createJsonStore } from '@/lib/store'
 import { Button, Card, Row, Tile } from '@/ui'
@@ -25,11 +26,17 @@ export function ReminderOffer() {
   if (answered) return null
   const yes = async () => {
     setBusy(true)
-    if (await askToNotify('offer')) {
-      setChoice('prices', true)
-      await watchPrices(true)
+    try {
+      if (await askToNotify('offer')) {
+        setChoice('prices', true)
+        await watchPrices(true)
+      }
+      store.set(KEY, true)
+    } catch (error) {
+      reportError(error, { where: 'reminder offer' })
+    } finally {
+      setBusy(false)
     }
-    store.set(KEY, true)
   }
   const no = () => {
     track('Reminders Answered', { allowed: false, where: 'offer' })

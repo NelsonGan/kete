@@ -36,7 +36,8 @@ interface Events {
   'Place Opened': { kind: PoiKind }
   Shared: { what: 'picture' | 'pdf' | 'spreadsheet' | 'invite' }
   'Reminders Answered': { allowed: boolean; where: AskedAt }
-  'Pro Viewed': { pro: boolean; from: ProFrom }
+  /** Without `pro` when neither the account nor the garage has arrived yet. */
+  'Pro Viewed': { pro?: boolean; from: ProFrom }
   'Purchase Started': { plan: string; trial_offered: boolean; from: ProFrom }
   'Purchase Finished': {
     plan: string

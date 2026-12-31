@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
 import { useAccount, useOwnGarage, useSession } from '@/data'
+import { sessionGuard } from '@/data/api'
 import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
 import { openDocument } from '@/lib/documents'
@@ -68,7 +69,8 @@ export default function Pro() {
     meta: { persist: false },
   })
   const own = useOwnGarage()
-  const pro = account?.personalPro ?? own?.pro ?? false
+  const known = account?.personalPro ?? own?.pro
+  const pro = known ?? false
   // Bought once, or a gift: there is nothing at the store to manage.
   const manageable =
     typeof account?.subscription?.expires_at === 'number' &&
@@ -77,8 +79,8 @@ export default function Pro() {
   useEffect(() => {
     if (seen.current) return
     seen.current = true
-    track('Pro Viewed', { pro, from })
-  }, [pro, from])
+    track('Pro Viewed', { ...(known === undefined ? {} : { pro: known }), from })
+  }, [known, from])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -105,22 +107,27 @@ export default function Pro() {
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
+    // The store can take minutes, and somebody else can be signed in by then.
+    const still = sessionGuard()
     const about = { plan: pick.packageType, trial_offered: Boolean(pick.trial), from }
     const ended = (outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed') =>
       track('Purchase Finished', { ...about, outcome })
     track('Purchase Started', about)
     try {
       const bought = await buy(id, pick)
+      if (!still()) return
       if (bought !== 'bought') {
         ended(bought)
         return
       }
       const on = await settle()
+      if (!still()) return
       ended(on ? 'done' : 'unconfirmed')
       if (on) celebrate()
     } catch (error) {
-      ended('failed')
       reportError(error, { where: 'purchase' })
+      if (!still()) return
+      ended('failed')
       toast({
         title: t('pro.failed'),
         icon: 'warning-circle-fill',
@@ -133,21 +140,25 @@ export default function Pro() {
   const bringBack = async () => {
     if (busy) return
     setBusy(true)
+    const still = sessionGuard()
     const ended = (outcome: 'done' | 'nothing' | 'unconfirmed' | 'failed') =>
       track('Purchase Restored', { outcome })
     try {
       const found = await restore(id)
+      if (!still()) return
       if (!found) {
         ended('nothing')
         toast({ title: t('pro.nothing') })
         return
       }
       const on = await settle()
+      if (!still()) return
       ended(on ? 'done' : 'unconfirmed')
       if (on) toast({ title: t('pro.restored') })
     } catch (error) {
-      ended('failed')
       reportError(error, { where: 'restore' })
+      if (!still()) return
+      ended('failed')
       toast({ title: t('pro.notRestored'), icon: 'warning-circle-fill' })
     } finally {
       setBusy(false)

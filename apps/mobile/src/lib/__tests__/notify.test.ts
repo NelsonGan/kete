@@ -2,12 +2,17 @@ import { track } from '../analytics'
 import { askToNotify, notifyAt } from '../notify'
 
 let mockGranted = false
+let mockBlocked = false
 let mockAnswer = true
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   scheduleNotificationAsync: jest.fn(),
-  getPermissionsAsync: async () => ({ granted: mockGranted, status: 'undetermined' }),
+  getPermissionsAsync: async () => ({
+    granted: mockGranted,
+    status: mockBlocked ? 'denied' : 'undetermined',
+    canAskAgain: !mockBlocked,
+  }),
   requestPermissionsAsync: async () => ({ granted: mockAnswer }),
   AndroidImportance: {},
   SchedulableTriggerInputTypes: {},
@@ -23,6 +28,14 @@ test('an answer is counted with where it was asked, and nothing of the message',
   expect(jest.mocked(track).mock.calls).toEqual([
     ['Reminders Answered', { allowed: false, where: 'parking' }],
   ])
+})
+
+test('a phone that was refused for good is not asked again, or counted', async () => {
+  mockBlocked = true
+  mockAnswer = false
+  expect(await notifyAt(message, 'parking')).toBe(false)
+  expect(track).not.toHaveBeenCalled()
+  mockBlocked = false
 })
 
 test('nothing is counted when it was allowed already', async () => {

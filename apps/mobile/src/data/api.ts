@@ -78,3 +78,9 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const response = await request(path, options)
   return (await response.json()) as T
 }
+
+/** Asked later, says whether whoever is signed in now is still signed in then. */
+export function sessionGuard(): () => boolean {
+  const who = authHeader().authorization
+  return () => who !== undefined && who === authHeader().authorization
+}

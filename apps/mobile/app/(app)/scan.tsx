@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ApiError, photoForReading, useAccount, useCurrentVehicle, useScan } from '@/data'
-import { authHeader } from '@/data/api'
+import { authHeader, sessionGuard } from '@/data/api'
 import { draftFromScan, formFor, leaveDraft } from '@/features/log/draft'
 import { takeShared } from '@/features/share-in/useSharedIn'
 import { track } from '@/lib/analytics'
@@ -89,9 +89,9 @@ export default function Scan() {
     setProblem(null)
     setRead(null)
     // An answer can come after somebody else has signed in, and is not theirs.
-    const who = authHeader().authorization
+    const still = sessionGuard()
     const outcome = (what: 'read' | 'unclear' | 'offline' | 'limit' | 'failed') => {
-      if (who && who === authHeader().authorization) track('Photo Read', { outcome: what })
+      if (still()) track('Photo Read', { outcome: what })
     }
     try {
       const bytes = await photoForReading(uri)
