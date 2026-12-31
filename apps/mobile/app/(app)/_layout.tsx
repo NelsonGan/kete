@@ -6,6 +6,7 @@ import { useKeepCurrent } from '@/data/current'
 import { GarageProvider } from '@/data/garage'
 import { sendUploads, sweepStaged } from '@/data/media'
 import { useSetupArrival } from '@/data/setup'
+import { useTrialNotice } from '@/features/pro/useTrialNotice'
 import { useWaitingPurchase } from '@/features/purchase'
 import { useReminderPlan } from '@/features/reminders/useReminderPlan'
 import { useFirstPaywall } from '@/features/setup/useFirstPaywall'
@@ -56,6 +57,7 @@ function Behind({ userId }: { userId: string }) {
   useWidgets()
   useDailyActive()
   useWaitingPurchase(userId)
+  useTrialNotice(userId)
   useEffect(() => sweepStaged(), [])
   useEffect(() => {
     if (online) void sendUploads()

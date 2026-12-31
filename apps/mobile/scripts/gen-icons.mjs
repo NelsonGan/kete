@@ -15,11 +15,13 @@ gauge gear-six hand-soap house-simple identification-badge identification-card i
 letter-circle-p lightbulb lightning lock-simple map-pin microphone moon-stars mosque motorcycle
 navigation-arrow path pause pencil-simple percent phone piggy-bank play plug-charging
 question receipt road-horizon scan seal-check share-network shield-check shower sign-out
-sparkle squares-four star steering-wheel storefront sun tag tire toilet trash users van warning
-warning-circle warning-octagon whatsapp-logo wind wrench hand-tap`.split(/\s+/)
+package paint-brush-broad arrows-vertical magic-wand shuffle sparkle squares-four star
+steering-wheel storefront sun tag tire toilet trash users van warning warning-circle warning-octagon whatsapp-logo wind wrench hand-tap`.split(
+  /\s+/,
+)
 const BOLD = `arrow-left arrow-up arrow-up-right arrows-clockwise caret-down caret-left caret-right
 caret-up check crosshair-simple dots-six-vertical export gauge garage keyboard link
-magnifying-glass map-pin plus receipt x`.split(/\s+/)
+magnifying-glass map-pin plus receipt x arrow-counter-clockwise`.split(/\s+/)
 /** Drawn for the design board to match: Phosphor has no windscreen wiper. */
 const OWN = {
   'wiper-fill': readFileSync(new URL('../../../design/index.html', import.meta.url), 'utf8').match(

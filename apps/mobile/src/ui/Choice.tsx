@@ -1,3 +1,4 @@
+import { Image } from 'expo-image'
 import { Children, type ComponentRef, type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useTheme } from '@/theme'
@@ -242,6 +243,68 @@ export function OptionTile({
             {detail}
           </Text>
         ) : null}
+      </View>
+    </Press>
+  )
+}
+
+/** A choice shown as a picture of what it does, with its name under it. */
+export function PictureTile({
+  title,
+  picture,
+  waiting,
+  locked,
+  on,
+  onPress,
+}: {
+  title: string
+  /** Null while it is being drawn. */
+  picture: string | null
+  /** Stands in for it until then. */
+  waiting: IconName
+  /** Can be tried and not kept, without Pro. */
+  locked?: boolean
+  on: boolean
+  onPress: () => void
+}) {
+  const { color } = useTheme()
+  return (
+    <Press
+      feel="tick"
+      onPress={onPress}
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={locked ? `${title}, Pro` : title}
+      className="overflow-hidden rounded-[20px] bg-card"
+      style={{ borderWidth: 3, borderColor: on ? color.ink : color.card }}
+    >
+      {/* Lighter than the tile at night, or black on a vehicle would not show. */}
+      <View
+        className="items-center justify-center"
+        style={{ width: '100%', aspectRatio: 1.6, backgroundColor: color.raised }}
+      >
+        {picture ? (
+          <Image
+            source={{ uri: picture }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            transition={120}
+            accessible={false}
+          />
+        ) : (
+          <Icon name={waiting} size={40} color={color.ink4} />
+        )}
+      </View>
+      <View className="flex-row items-center justify-center gap-1 px-1 pt-[3px] pb-[7px]">
+        <Text
+          variant="caption"
+          color={on ? color.ink : color.ink2}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.15}
+          style={{ flexShrink: 1 }}
+        >
+          {title}
+        </Text>
+        {locked ? <Icon name="lock-simple-fill" size={11} tone="ink3" /> : null}
       </View>
     </Press>
   )

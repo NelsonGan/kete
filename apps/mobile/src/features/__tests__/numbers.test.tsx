@@ -16,6 +16,7 @@ jest.mock('expo-router', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
 jest.mock('@/lib/dates', () => ({ today: () => '2026-12-29', longDate: String }))
+jest.mock('@/data/summary', () => ({ useNow: () => 0 }))
 jest.mock('@/lib/phrases', () => ({ joinPhrases: (...parts: string[]) => parts.join(', ') }))
 jest.mock('@/lib/haptics', () => ({ haptic: { warn: jest.fn() } }))
 let mockWaits = false
@@ -36,6 +37,7 @@ jest.mock('@tanstack/react-query', () => ({
 jest.mock('@/data', () => ({
   useOwnGarage: () => mockGarage,
   useVehicles: () => [],
+  useVehicle: () => null,
   usePeople: () => [],
   useSession: () => ({ user: { id: 'member' } }),
   useSync: () => jest.fn(),
@@ -60,7 +62,7 @@ jest.mock('@/ui', () => ({
   plateFont: jest.fn(),
   useToast: () => jest.fn(),
   ...Object.fromEntries(
-    'Button Card Chip ChipScroll Dial Field Icon Money Notice PickField PlateBlank Press Progress Radio Row Rows Ruler Screen Section Segmented Text Ticks Tile TopBar VehicleArt'
+    'Button Card Chip ChipScroll Dial Divider Field Icon Money Notice PickField PlateBlank Press Progress Radio Row Rows Ruler Screen Section Segmented SpinArt Text Ticks Tile TopBar VehicleArt'
       .split(' ')
       .map((name) => [name, name]),
   ),

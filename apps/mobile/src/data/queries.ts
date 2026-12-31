@@ -170,7 +170,8 @@ export function useAccount() {
     queryKey: keys.account(user?.id ?? ''),
     queryFn: () => api<Account>('/v1/account'),
     enabled: Boolean(user),
-    staleTime: 5 * 60_000,
+    // A trial is cancelled in the store, and the reminder of its payment goes with it.
+    staleTime: (query) => (query.state.data?.subscription?.trial ? 30_000 : 5 * 60_000),
   })
 }
 export const usePro = (): boolean => useAccount().data?.pro ?? false

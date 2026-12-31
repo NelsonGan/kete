@@ -153,7 +153,7 @@ export const en = {
     list: [
       [
         'What does it cost?',
-        'Logging, reminders and calculators are free. Kete Pro is a subscription for more photo reading, vehicles, sharing and exports.',
+        'Logging, reminders and calculators are free. Kete Pro is a subscription for more photo reading, vehicles, customising how yours looks, sharing and exports.',
       ],
       ['Can it read a receipt?', 'Yes, from a photo of the receipt, the pump or the odometer.'],
       [

@@ -29,6 +29,7 @@ export const myvi: Vehicle = {
   grade: '95',
   look: 'perodua-myvi-3',
   paint: '#F4F4F2',
+  custom: null,
   face: 'kuning',
   region: 'peninsular',
   saloon: null,

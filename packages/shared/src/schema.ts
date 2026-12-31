@@ -11,6 +11,8 @@
  * stop adding up.
  */
 
+import { type Custom, checkCustom } from './custom.ts'
+
 export const VEHICLE_KINDS = ['car', 'motorcycle'] as const
 export const POWERS = ['petrol', 'diesel', 'hybrid', 'phev', 'ev'] as const
 export const BODIES = [
@@ -148,6 +150,8 @@ export interface Vehicle {
   look: string | null
   /** The colour itself, `#RRGGBB`. */
   paint: string
+  /** What its owner changed on the drawing beyond the paint. Null: nothing. */
+  custom: Custom | null
   face: Face
   region: Region
   /**
@@ -561,6 +565,7 @@ export const SPECS: Specs = {
     grade: oneOfOpt(GRADES),
     look: textOpt(80),
     paint: { t: 'color' },
+    custom: { t: 'json', check: checkCustom, opt: true },
     face: oneOf(FACES),
     region: oneOf(REGIONS),
     saloon: boolOpt,

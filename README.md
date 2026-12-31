@@ -239,6 +239,29 @@ zero leaves that end bare. A look with no description yet falls back to the near
 the same model, then to a drawing of its body type. An engine in `generations.json` can
 name a `look` of its own, for a car sold with two roofs, such as the MX-5.
 
+**The studio** (`src/features/vehicle/studio`) is where an owner changes more than the
+paint: a finish, wheels, rims, brakes, a roof, stripes, tint, ride height and what is
+bolted on. The choices are one field, `vehicle.custom`, words from the lists in
+`packages/shared/src/custom.ts`. A word this version does not know is not
+drawn, and is kept until another choice takes its place. Two phones that save a look at the
+same time do not mix them: the last one stays.
+
+- **No model file knows about any of it.** `src/ui/car/custom.ts` adds to the shader, which
+  works from where on the vehicle a pixel is, so it fits every drawing, and
+  `src/ui/car/parts.ts` measures the mesh to place spoilers, roof boxes and baskets. A stock
+  vehicle runs the plain shader, and the website is given neither file.
+- **A design is numbers, not a branch.** Wheels and stripes are rows of a table fed to the
+  same few lines of shader, and a car's wheels have a shader to themselves. A shader full of
+  branches takes a phone seconds to put together the first time.
+- Expo's GL writes a uniform that a shader has not got over its first one, where a browser
+  ignores it. So look at a change on a phone, not only in Chrome. The iOS simulator draws
+  without a GPU: the first frame of a customised car takes it some seconds.
+- A change to how a choice is drawn needs `DRAWN` in the shared file raised, or phones keep
+  the pictures they have.
+- Each tile is the owner's own vehicle with that choice on, drawn when its part is opened.
+- To add a choice: its word in the shared list, its drawing in `custom.ts`, its name in the
+  three languages. Then look at it on a hatch, a saloon, a van, a pickup and a kapcai.
+
 The other drawings are made by scripts too, and only need running after a change to one:
 `scripts/vehicle-art/build.py` for the body types, the car from above and the one in
 foam, all rendered from the same descriptions, `scripts/app-icons/build.mjs` for the
@@ -278,9 +301,11 @@ under a cover. The gallery and the app preview it in full.
 
 Logging by hand, reminders and every calculator are free. Pro adds unlimited photo
 logging (fair use is `PRO.scansPerMonth`), more vehicles, sharing a garage, seven of the
-nine widgets, and exports. The allowances are `FREE` and `PRO` in
+nine widgets, customising a vehicle beyond its colour, and exports. The allowances are `FREE` and `PRO` in
 `packages/shared/src/reference.ts`. The API enforces them; the app only explains them.
-Widgets are drawn on the phone, so there the app decides. Prices are set in the stores and
+Widgets are drawn on the phone, so there the app decides. In the studio everything can be
+tried without Pro and the colour saved. A look that is already on stays when Pro ends, and
+can be taken off: the API leaves any other change to it out and makes the rest. Prices are set in the stores and
 read from RevenueCat, and never written here. Joining a Pro garage shares the allowance
 (`pro`). Only the owner's own entitlement (`personalPro`) raises their garage's vehicle
 limit and confirms a purchase or restore.
@@ -288,6 +313,11 @@ limit and confirms a purchase or restore.
 A new account is shown Kete Pro once, over its dash, and can close it
 (`src/features/setup/useFirstPaywall.ts`). An account that already has a vehicle or Pro is
 not, and neither is somebody who came by an invite.
+
+A free trial needs nothing here: set one in the stores, and the Pro screen offers it to those
+the store gives it to, with a timeline of what happens on which day. The reminder two days
+before the first payment (`TRIAL_NOTICE_DAYS`) is booked with the others in
+`useReminderPlan`, and dropped once the trial is cancelled.
 
 A payment can be made later: cash at a shop for Google Play, a parent's approval for
 Apple. The Pro screen says so, and the phone remembers it for 14 days: RevenueCat hears of

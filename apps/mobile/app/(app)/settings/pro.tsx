@@ -1,46 +1,55 @@
-import { FREE, formatKm, GARAGE_SEATS, PRO, WIDGETS } from '@kete/shared'
+import { dateOf, yearlySaving } from '@kete/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { AppState, useWindowDimensions, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
-import { useAccount, useOwnGarage, useSession } from '@/data'
+import { useAccount, useCurrentVehicle, useOwnGarage, useSession, useVehicle } from '@/data'
 import { sessionGuard } from '@/data/api'
+import { PlanTable } from '@/features/pro/PlanTable'
+import { TrialTimeline } from '@/features/pro/TrialTimeline'
 import { useConfirmPurchase } from '@/features/purchase'
 import { track } from '@/lib/analytics'
+import { longDate } from '@/lib/dates'
 import { openDocument } from '@/lib/documents'
 import { reportError } from '@/lib/errors'
 import { haptic } from '@/lib/haptics'
-import { readFrom } from '@/lib/pro'
+import { readFrom, readTried } from '@/lib/pro'
 import { buy, canSell, manageSubscription, offers, restore, useWaiting } from '@/lib/purchases'
-import { useTheme } from '@/theme'
+import { INK, useTheme, YELLOW } from '@/theme'
 import {
   Button,
-  Card,
   Dial,
-  Icon,
-  type IconName,
   Loader,
   Notice,
   Press,
   Radio,
-  Row,
-  Rows,
   Screen,
+  SpinArt,
   Text,
-  Tile,
   TopBar,
   useToast,
   VehicleArt,
 } from '@/ui'
 
+/** For somebody with no vehicle yet. */
+const STOCK = { body: 'hatch', paint: '#FFC21A' } as const
+const TURNED = { turn: 34, pitch: 7 }
+
 export default function Pro() {
   const { t } = useTranslation()
   const router = useRouter()
-  const params = useLocalSearchParams<{ from?: string }>()
+  const params = useLocalSearchParams<Record<string, string>>()
   // What opened it, whatever link arrives while it is open.
   const [from] = useState(() => readFrom(params.from))
+  const [current] = useCurrentVehicle()
+  const { width } = useWindowDimensions()
+  // Their own vehicle, wearing what they were trying when they came from the studio.
+  const [tried] = useState(() => readTried(params))
+  const dressed = useVehicle(tried?.id ?? '')
+  const trying = Boolean(tried && dressed)
+  const shown = tried && dressed ? { ...dressed, ...tried.coat } : (current ?? STOCK)
   const toast = useToast()
   const { user } = useSession()
   const confirm = useConfirmPurchase()
@@ -98,6 +107,16 @@ export default function Pro() {
     toast({ title: t('pro.done'), icon: 'crown-simple-fill' })
     if (here.current) router.back()
   }
+  // Back from the store, where it may have been cancelled: the server asks what is true now.
+  const managing = useRef(false)
+  useEffect(() => {
+    const front = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !managing.current) return
+      managing.current = false
+      void confirm()
+    })
+    return () => front.remove()
+  }, [confirm])
   const askAgain = async () => {
     if (busy) return
     setBusy(true)
@@ -172,33 +191,19 @@ export default function Pro() {
       latest.current = null
     }
   })
-  const features: { icon: IconName; title: string; detail: string }[] = [
-    {
-      icon: 'scan-fill',
-      title: t('pro.scans'),
-      detail: t('pro.scansDetail', {
-        count: FREE.scansPerMonth,
-        most: formatKm(PRO.scansPerMonth),
-      }),
-    },
-    {
-      icon: 'garage-fill',
-      title: t('pro.vehicles'),
-      detail: t('pro.vehiclesDetail', { count: FREE.vehicles }),
-    },
-    {
-      icon: 'users-fill',
-      title: t('pro.family'),
-      detail: t('pro.familyDetail', { count: GARAGE_SEATS }),
-    },
-    {
-      icon: 'squares-four-fill',
-      title: t('widgets.title'),
-      detail: t('pro.widgetsDetail', { n: WIDGETS.length }),
-    },
-    { icon: 'export-bold', title: t('pro.export'), detail: t('pro.exportDetail') },
-  ]
+  const dial = Math.min(250, width * 0.6)
+  const saving = yearlySaving(
+    list.find((p) => p.packageType === 'ANNUAL')?.product,
+    list.find((p) => p.packageType === 'MONTHLY')?.product,
+  )
   const trial = pick?.trial ?? null
+  const running = account?.subscription
+  const freeUntil =
+    running?.trial && running.expires_at !== null
+      ? t(running.renews ? 'trial.untilRenews' : 'trial.until', {
+          date: longDate(dateOf(running.expires_at)),
+        })
+      : null
   const recurring = pick && pick.packageType !== 'LIFETIME'
   const period = pick?.packageType === 'MONTHLY' ? t('pro.perMonthWord') : t('pro.perYearWord')
   return (
@@ -206,12 +211,23 @@ export default function Pro() {
       face="malam"
       bar={<TopBar close />}
       hero={
-        <View className="items-center gap-2 px-6 pb-8">
-          <Dial needle={false} value={1} width={250}>
-            <VehicleArt vehicle={{ body: 'hatch', paint: '#FFC21A' }} width={200} dark />
+        <View className="items-center gap-2 px-6 pb-6">
+          <Dial needle={false} value={1} width={dial}>
+            {/* Turned a little when it wears a look, or half of that would not show. */}
+            {trying ? (
+              <SpinArt
+                vehicle={shown}
+                // A motorcycle is nearly as tall as it is long.
+                width={dial * (dressed?.kind === 'motorcycle' ? 0.74 : 0.92)}
+                dark
+                shot={TURNED}
+              />
+            ) : (
+              <VehicleArt vehicle={shown} width={dial * 0.8} dark />
+            )}
           </Dial>
-          <Text variant="title" center accessibilityRole="header" style={{ paddingTop: 12 }}>
-            {t('pro.heading')}
+          <Text variant="title" center accessibilityRole="header" style={{ paddingTop: 8 }}>
+            {t(trying && !pro ? 'pro.keepLook' : 'pro.heading')}
           </Text>
         </View>
       }
@@ -221,7 +237,10 @@ export default function Pro() {
             <Button
               look="quiet"
               title={t('pro.manage')}
-              onPress={() => void manageSubscription(account?.subscription?.store)}
+              onPress={() => {
+                managing.current = true
+                void manageSubscription(account?.subscription?.store)
+              }}
             />
           ) : undefined
         ) : unconfirmed ? (
@@ -249,7 +268,7 @@ export default function Pro() {
         ) : undefined
       }
     >
-      {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} /> : null}
+      {pro ? <Notice icon="crown-simple-fill" title={t('pro.active')} detail={freeUntil} /> : null}
       {unconfirmed && !pro ? (
         <Notice
           look="warn"
@@ -261,25 +280,13 @@ export default function Pro() {
       {waits && !pro && !unconfirmed ? (
         <Notice icon="info-fill" title={t('pro.pending')} detail={t('pro.pendingDetail')} />
       ) : null}
-      <Card className="py-1.5">
-        <Rows>
-          {features.map((f) => (
-            <Row
-              key={f.title}
-              start={<Tile icon={f.icon} />}
-              title={f.title}
-              detail={f.detail}
-              titleLines={2}
-            />
-          ))}
-        </Rows>
-      </Card>
       {pro || unconfirmed ? null : list.length ? (
         <View className="gap-2.5" accessibilityRole="radiogroup">
           {list.map((p) => (
             <Plan
               key={p.identifier}
               item={p}
+              saving={p.packageType === 'ANNUAL' ? saving : null}
               on={p.identifier === pick?.identifier}
               onPress={() => setChosen(p.identifier)}
             />
@@ -306,6 +313,10 @@ export default function Pro() {
           }
         />
       )}
+      {pick && trial && !pro && !unconfirmed ? (
+        <TrialTimeline trial={trial} price={pick.product.priceString} />
+      ) : null}
+      <PlanTable />
       <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
         {canSell && !pro && !unconfirmed ? (
           <Small title={t('pro.restore')} disabled={busy} onPress={() => void bringBack()} />
@@ -333,7 +344,18 @@ const Small = ({
   </Press>
 )
 
-function Plan({ item, on, onPress }: { item: PurchasesPackage; on: boolean; onPress: () => void }) {
+function Plan({
+  item,
+  saving,
+  on,
+  onPress,
+}: {
+  item: PurchasesPackage
+  /** Percent less than paying by the month for a year. */
+  saving: number | null
+  on: boolean
+  onPress: () => void
+}) {
   const { t } = useTranslation()
   const { color } = useTheme()
   const { product } = item
@@ -345,13 +367,24 @@ function Plan({ item, on, onPress }: { item: PurchasesPackage; on: boolean; onPr
         : item.packageType === 'LIFETIME'
           ? t('pro.lifetime')
           : product.title
+  const monthly =
+    item.packageType === 'ANNUAL' && product.pricePerMonthString
+      ? t('pro.perMonth', { price: product.pricePerMonthString })
+      : null
   return (
     <Press
       feel="tick"
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={`${title}, ${product.priceString}`}
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={[
+        title,
+        product.priceString,
+        monthly,
+        saving && t('pro.saves', { n: saving }),
+      ]
+        .filter(Boolean)
+        .join(', ')}
       className="min-h-[68px] flex-row items-center gap-3.5 rounded-card px-4 py-3"
       style={{
         backgroundColor: color.card,
@@ -360,16 +393,27 @@ function Plan({ item, on, onPress }: { item: PurchasesPackage; on: boolean; onPr
       }}
     >
       <Radio on={on} />
-      <View className="flex-1">
-        <Text variant="label">{title}</Text>
-        {item.packageType === 'ANNUAL' && product.pricePerMonthString ? (
+      <View className="min-w-0 flex-1">
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+          <Text variant="label">{title}</Text>
+          {saving ? (
+            <View
+              className="justify-center rounded-full px-2 py-0.5"
+              style={{ minHeight: 22, backgroundColor: YELLOW }}
+            >
+              <Text variant="caption" color={INK} maxFontSizeMultiplier={1.15}>
+                {t('pro.saves', { n: saving })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {monthly ? (
           <Text variant="support" tone="ink2">
-            {t('pro.perMonth', { price: product.pricePerMonthString })}
+            {monthly}
           </Text>
         ) : null}
       </View>
       <Text variant="label">{product.priceString}</Text>
-      {on ? <Icon name="check-circle-fill" size={22} /> : null}
     </Press>
   )
 }

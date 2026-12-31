@@ -215,6 +215,7 @@ export const vehicle = (garage: string, extra: Partial<Rows['vehicle']> = {}): R
   grade: '95',
   look: 'perodua-myvi-3',
   paint: '#F4F4F2',
+  custom: null,
   face: 'kuning',
   region: 'peninsular',
   saloon: null,

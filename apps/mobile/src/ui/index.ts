@@ -6,6 +6,7 @@ export {
   ChipScroll,
   ChipWrap,
   OptionTile,
+  PictureTile,
   Radio,
   Segmented,
   Swatch,

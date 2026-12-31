@@ -8,16 +8,19 @@ import {
   planReminders,
   quotaState,
   summarise,
+  TRIAL_NOTICE_DAYS,
+  trialNotice,
   wholeDriver,
   withOwnBudi,
 } from '@kete/shared'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useOwnGarage, useReference, useTable, useVehicles } from '@/data'
+import { useAccount, useOwnGarage, useReference, useTable, useVehicles } from '@/data'
 import { claimed, useNow } from '@/data/summary'
 import { useWords } from '@/features/words'
 import { longDate } from '@/lib/dates'
-import { type Message, replacePlan } from '@/lib/notify'
+import { type Message, onAllowed, replacePlan } from '@/lib/notify'
+import { proScreen } from '@/lib/pro'
 import { fillContextOf, saveFillContexts } from '../insights/fill'
 import { useChoices } from './choices'
 import { useRecap } from './useRecap'
@@ -41,7 +44,14 @@ export function useReminderPlan(): void {
   const since = useNow()
 
   const recap = useRecap()
+  const { data: account } = useAccount()
+  const known = account !== undefined
+  const subscription = account?.subscription
+  // Allowed just now: what was planned before could not be booked.
+  const [allowed, setAllowed] = useState(0)
+  useEffect(() => onAllowed(() => setAllowed((n) => n + 1)), [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `allowed` counts the times to plan again.
   useEffect(() => {
     const timer = setTimeout(() => {
       const now = Math.max(since, Date.now())
@@ -169,8 +179,34 @@ export function useReminderPlan(): void {
             ]
         }
       })
-      void replacePlan(messages)
+      const trial = trialNotice(subscription, now)
+      if (trial) {
+        messages.unshift({
+          id: 'trial',
+          at: trial.at,
+          title: t('push.trial', { when: words.inDays(TRIAL_NOTICE_DAYS) }),
+          body: t('push.trialBody', { date: longDate(trial.endsOn) }),
+          url: proScreen('trial'),
+        })
+      }
+      // With no answer about the account yet, one that is booked may still be right.
+      void replacePlan(messages, known ? [] : ['trial'])
     }, 4_000)
     return () => clearTimeout(timer)
-  }, [vehicles, entries, reminders, people, reference, choices, since, t, words, recap, own])
+  }, [
+    vehicles,
+    entries,
+    reminders,
+    people,
+    reference,
+    choices,
+    since,
+    t,
+    words,
+    recap,
+    own,
+    known,
+    subscription,
+    allowed,
+  ])
 }

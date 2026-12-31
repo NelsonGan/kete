@@ -3,7 +3,8 @@ import type { SetupStep } from '@/features/setup/steps'
 import type { ProFrom } from './pro'
 
 /** Where notifications were offered. */
-export type AskedAt = 'setup' | 'offer' | 'settings' | 'prices' | 'parking' | 'cover' | 'charging'
+export type AskedAt =
+  'setup' | 'offer' | 'settings' | 'prices' | 'parking' | 'cover' | 'charging' | 'trial'
 
 /**
  * Everything Kete measures, and nothing else: `track` takes no other name.

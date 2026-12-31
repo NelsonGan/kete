@@ -26,12 +26,20 @@ export async function notifyState(): Promise<NotifyState> {
   return status === 'undetermined' || canAskAgain ? 'ask' : 'refused'
 }
 
+const waitingForYes = new Set<() => void>()
+/** Calls back when notifications are allowed, for what could not be booked before. */
+export function onAllowed(then: () => void): () => void {
+  waitingForYes.add(then)
+  return () => void waitingForYes.delete(then)
+}
+
 export async function askToNotify(where: AskedAt): Promise<boolean> {
   await channel()
   // A phone that was refused for good answers at once, and nobody was asked.
   const asks = (await notifyState()) === 'ask'
   const allowed = (await Notifications.requestPermissionsAsync()).granted
   if (asks) track('Reminders Answered', { allowed, where })
+  if (allowed) for (const then of waitingForYes) then()
   return allowed
 }
 
@@ -55,6 +63,8 @@ export interface Message {
 }
 
 const PLANNED = 'plan:'
+/** An iPhone keeps 64 and drops the rest without a word. */
+const MOST = 64
 
 async function schedule(message: Message): Promise<void> {
   await Notifications.scheduleNotificationAsync({
@@ -91,8 +101,15 @@ export const cancelNotice = (id: string) =>
 
 let queue: Promise<void> = Promise.resolve()
 
-/** Replaces the whole plan, leaving alone what the driver asked for by hand. */
-export function replacePlan(messages: readonly Message[]): Promise<void> {
+/**
+ * Replaces the whole plan, leaving alone what the driver asked for by hand, and whatever is
+ * in `keep` because it is not known now whether it still holds. The first ones matter most.
+ */
+export function replacePlan(
+  messages: readonly Message[],
+  keep: readonly string[] = [],
+): Promise<void> {
+  const ours = (id: string) => id.startsWith(PLANNED) && !keep.includes(id.slice(PLANNED.length))
   queue = queue.then(async () => {
     try {
       if ((await notifyState()) !== 'allowed') return
@@ -100,10 +117,12 @@ export function replacePlan(messages: readonly Message[]): Promise<void> {
       const waiting = await Notifications.getAllScheduledNotificationsAsync()
       await Promise.all(
         waiting
-          .filter((n) => n.identifier.startsWith(PLANNED))
+          .filter((n) => ours(n.identifier))
           .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
       )
-      for (const message of messages) await schedule({ ...message, id: PLANNED + message.id })
+      const room = MOST - waiting.filter((n) => !ours(n.identifier)).length
+      for (const message of messages.slice(0, Math.max(0, room)))
+        await schedule({ ...message, id: PLANNED + message.id })
     } catch (error) {
       reportError(error, { where: 'plan reminders' })
     }

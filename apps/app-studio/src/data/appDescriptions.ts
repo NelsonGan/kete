@@ -34,7 +34,7 @@ PETROL, EV AND MOTORCYCLE
 Keep more than one vehicle, and share them with your family. In English, Malay and Chinese.
 
 KETE PRO
-Logging by hand, reminders and calculators are free. Kete Pro adds up to 1,000 photo readings a month, more vehicles, sharing, more home screen widgets and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
+Logging by hand, reminders and calculators are free. Kete Pro adds up to 1,000 photo readings a month, more vehicles, wheels, paint and extras for how yours looks, sharing, more home screen widgets and exports. It is a monthly or yearly subscription, or one payment. A subscription renews until you cancel it in your store account, at least 24 hours before the period ends.
 Terms of use: https://kete.my/terms
 Privacy policy: https://kete.my/privacy
 
@@ -72,7 +72,7 @@ PETROL, EV DAN MOTOSIKAL
 Simpan lebih daripada satu kenderaan, dan kongsi dengan keluarga. Dalam bahasa Inggeris, Melayu dan Cina.
 
 KETE PRO
-Log secara manual, peringatan dan kalkulator adalah percuma. Kete Pro menambah sehingga 1,000 bacaan foto sebulan, lebih banyak kenderaan, perkongsian, lebih banyak widget skrin utama dan eksport. Pilih langganan bulanan atau tahunan, atau bayar sekali sahaja. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
+Log secara manual, peringatan dan kalkulator adalah percuma. Kete Pro menambah sehingga 1,000 bacaan foto sebulan, lebih banyak kenderaan, rim, cat dan aksesori untuk rupa kenderaan anda, perkongsian, lebih banyak widget skrin utama dan eksport. Pilih langganan bulanan atau tahunan, atau bayar sekali sahaja. Langganan dibaharui sehingga anda batalkan dalam akaun kedai aplikasi, sekurang-kurangnya 24 jam sebelum tempoh tamat.
 Terma penggunaan: https://kete.my/terms
 Dasar privasi: https://kete.my/privacy
 
@@ -110,7 +110,7 @@ BUDI95 配额
 可以放多辆车，也可以和家人共用。有中文、英文和马来文。
 
 Kete Pro
-自己记录、提醒和计算器免费。Kete Pro 每月最多可读取 1,000 张照片，也可以添加更多车辆、共用车库、使用更多主屏幕小组件和导出。可以按月或按年订阅，或一次付清。订阅会自动续费。如要取消，请最迟在到期前 24 小时到商店账号里取消。
+自己记录、提醒和计算器免费。Kete Pro 每月最多可读取 1,000 张照片，也可以添加更多车辆、改装车辆外观、共用车库、使用更多主屏幕小组件和导出。可以按月或按年订阅，或一次付清。订阅会自动续费。如要取消，请最迟在到期前 24 小时到商店账号里取消。
 使用条款：https://kete.my/terms
 隐私政策：https://kete.my/privacy
 
