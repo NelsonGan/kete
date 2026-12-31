@@ -44,7 +44,7 @@ const url = (path: string, made?: string | Uint8Array): string => {
 }
 
 const { metafile } = await build({
-  entryPoints: ['main', 'contact'].map((name) => join(root, `src/client/${name}.ts`)),
+  entryPoints: ['main', 'contact', 'visit'].map((name) => join(root, `src/client/${name}.ts`)),
   bundle: true,
   splitting: true,
   minify: true,
@@ -108,7 +108,10 @@ for (const language of LANGUAGES) {
   put(`${language}/index.html`, page(language, copy, assets))
   put(`${language}/contact/index.html`, contactPage(language, copy, assets, scriptOf('contact')))
   for (const name of DOCUMENTS)
-    put(`${language}/${name}/index.html`, legalPage(language, copy, assets, name))
+    put(
+      `${language}/${name}/index.html`,
+      legalPage(language, copy, assets, name, scriptOf('visit')),
+    )
 }
 put('404.html', lost(assets))
 // The API Worker's own pages ask for it by this name.
@@ -136,11 +139,14 @@ put(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.join('')}</urlset>\n`,
 )
+/** Where Google Analytics sends a visit. */
+const GOOGLE =
+  'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com'
 const held = createHash('sha256').update(hold(assets.script)).digest('base64')
 put(
   '_headers',
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${held}'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${held}' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' data: ${GOOGLE}; font-src 'self'; connect-src 'self' https://us.i.posthog.com ${GOOGLE}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), geolocation=(), microphone=()

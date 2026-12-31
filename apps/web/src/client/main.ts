@@ -19,6 +19,7 @@ import type { Car, Model } from './car.ts'
 import { drawingChanges } from './drawn.ts'
 import { fetchList, type List, openPicker, type Words } from './picker.ts'
 import { type Drawn, keep, keepShown, recall, recallShown, type SavedCar } from './saved.ts'
+import { count } from './visit.ts'
 
 /** `still` is a picture of this very model. Without one its shape stands in. */
 type Shown = Ride & { still?: Picture }
@@ -449,8 +450,12 @@ function awaitCar(on: boolean) {
   if (!canvas.hidden) return
   for (const img of [picture, ...echoes]) img.style.visibility = on ? 'hidden' : ''
 }
+let tried = false
 /** What the visitor chose, for the next time. It also outranks a kept one still to come. */
 function keepCar() {
+  // That one was tried, once each time the page is opened. Never which.
+  if (!tried) count('Vehicle Tried')
+  tried = true
   if (returning) {
     returning = false
     // Nothing else would fill the space after a year of the same shape.

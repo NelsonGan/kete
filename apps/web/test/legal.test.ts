@@ -17,7 +17,7 @@ const assets = {
 test('each document names the company, answers by email and has its two sisters', () => {
   for (const language of LANGUAGES)
     for (const name of DOCUMENTS) {
-      const html = legalPage(language, copies[language], assets, name)
+      const html = legalPage(language, copies[language], assets, name, '/_a/visit.js')
       const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
       assert.ok(html.includes(`rel="canonical" href="https://kete.my/${language}/${name}/"`))
       for (const l of LANGUAGES) assert.ok(html.includes(`href="/${l}/${name}/"`), l)
@@ -44,7 +44,14 @@ test('what the stores look for is there', () => {
     const text = (name: (typeof DOCUMENTS)[number]) =>
       documents[language][name].sections.map(([, html]) => html).join('')
     // Everybody who handles data, the AI that reads photos among them.
-    for (const who of ['Cloudflare', 'OpenRouter', 'Anthropic', 'RevenueCat', 'PostHog'])
+    for (const who of [
+      'Cloudflare',
+      'OpenRouter',
+      'Anthropic',
+      'RevenueCat',
+      'PostHog',
+      'Google Analytics',
+    ])
       assert.ok(text('privacy').includes(who), who)
     assert.match(text('privacy'), /delete-account/)
     assert.match(text('terms'), /24[\s\S]*apple\.com\/legal/)

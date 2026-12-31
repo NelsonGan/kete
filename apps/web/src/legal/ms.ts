@@ -1,7 +1,7 @@
 import type { Documents } from './index.ts'
 
 export const ms: Documents = {
-  changed: 'Terakhir diubah 30 Disember 2026',
+  changed: 'Terakhir diubah 31 Disember 2026',
   privacy: {
     title: 'Dasar privasi',
     description:
@@ -33,7 +33,7 @@ export const ms: Documents = {
       ],
       [
         'Siapa lagi yang mengendalikannya',
-        '<p>Orang yang anda jemput ke garaj anda melihat semua isinya. Syarikat berikut mengendalikan data untuk kami:</p><ul><li><b>Cloudflare:</b> pelayan, simpanan, e-mel, dan membaca foto.</li><li><b>OpenRouter dan Anthropic:</b> membaca foto.</li><li><b>RevenueCat:</b> langganan.</li><li><b>PostHog:</b> cara aplikasi digunakan dan laporan ranap, di bawah nombor akaun dan nombor untuk telefon itu, tanpa nombor plat, tempat atau jumlah.</li></ul><p>Mereka hanya boleh menggunakannya untuk melakukan kerja ini bagi kami, dan mesti melindunginya sekurang-kurangnya sebaik yang dinyatakan dalam dasar ini. Pelayan mereka mungkin berada di luar Malaysia, termasuk di Amerika Syarikat. Kami juga memberikan data jika undang-undang menghendakinya. Kami tidak menjual data dan tiada penjejak iklan.</p>',
+        '<p>Orang yang anda jemput ke garaj anda melihat semua isinya. Syarikat berikut mengendalikan data untuk kami:</p><ul><li><b>Cloudflare:</b> pelayan, simpanan, e-mel, dan membaca foto.</li><li><b>OpenRouter dan Anthropic:</b> membaca foto.</li><li><b>RevenueCat:</b> langganan.</li><li><b>PostHog:</b> cara aplikasi digunakan dan laporan ranap, di bawah nombor akaun dan nombor untuk telefon itu, tanpa nombor plat, tempat atau jumlah. Juga lawatan ke kete.my.</li><li><b>Google Analytics:</b> lawatan ke kete.my sahaja, bukan aplikasi.</li></ul><p>Mereka hanya boleh menggunakannya untuk melakukan kerja ini bagi kami, dan mesti melindunginya sekurang-kurangnya sebaik yang dinyatakan dalam dasar ini. Pelayan mereka mungkin berada di luar Malaysia, termasuk di Amerika Syarikat. Kami juga memberikan data jika undang-undang menghendakinya. Kami tidak menjual data dan tiada penjejak iklan.</p>',
       ],
       [
         'Keselamatan data',
@@ -41,7 +41,7 @@ export const ms: Documents = {
       ],
       [
         'Laman web ini',
-        '<p>kete.my tidak menggunakan kuki dan tiada analitik. Kenderaan dan nombor plat yang anda cuba di sini kekal dalam pelayar anda dan tidak dihantar kepada kami.</p>',
+        '<p>PostHog dan Google Analytics mengira lawatan ke kete.my: halaman, laman atau kempen yang membawa anda ke sini, pelayar dan peranti anda, negara atau kawasan anggaran anda, sama ada anda mencuba kenderaan, dan sama ada anda menghantar mesej kepada kami. Google menetapkan kuki untuk ini, dan PostHog menyimpan nombor rawak dalam pelayar anda. Kedua-duanya tidak menerima nama anda, mesej anda, atau kenderaan dan nombor plat yang anda cuba di sini, yang kekal dalam pelayar anda.</p><p>Google menyimpan rekod ini sehingga 14 bulan. Rekod PostHog tiada tarikh akhir yang ditetapkan. Kami tidak menggunakannya untuk pengiklanan. Jika pelayar anda menghantar Do Not Track atau Global Privacy Control, kedua-duanya tidak dimuatkan.</p>',
       ],
       [
         'Simpan dan padam',

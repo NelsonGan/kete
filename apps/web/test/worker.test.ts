@@ -51,6 +51,8 @@ test('/ sends a visitor to their language and is never kept', async () => {
   const reply = await worker.fetch(get('/', { 'accept-language': 'ms' }), it)
   assert.equal(reply.status, 302)
   assert.equal(reply.headers.get('location'), '/ms/')
+  const tagged = await worker.fetch(get('/?utm_source=tiktok', { 'accept-language': 'ms' }), it)
+  assert.equal(tagged.headers.get('location'), '/ms/?utm_source=tiktok')
   assert.match(reply.headers.get('cache-control') ?? '', /no-store/)
 })
 

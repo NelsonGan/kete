@@ -345,8 +345,11 @@ picks, and a receipt of what a month costs that ends where only they know the re
   that car: `src/page/hold.ts` holds the first paint, for that visitor only, until the
   script has put it there. Until a plate is typed the page shows a made-up one, `KETE 0` and two digits:
   JPJ issues no number that begins with a nought, so it is never somebody's.
-- No cookies, no analytics, and nothing loaded from another address. A configuration
-  rule on the zone keeps Cloudflare from adding its own analytics script.
+- PostHog and Google Analytics count visits (`src/client/visit.ts`), on kete.my itself only and
+  not for a browser that sends Do Not Track or Global Privacy Control. See
+  [Analytics](#analytics). Nothing else is loaded from another address: the policy in
+  `scripts/build.ts` names the ones allowed. A configuration rule on the zone keeps
+  Cloudflare from adding its own analytics script.
 
 ## The App Studio
 
@@ -591,6 +594,19 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | `Purchase Finished` | It closed, and how. RevenueCat knows what was paid |
 | `Purchase Restored` | An earlier purchase was looked for, and what came of it |
 | `Account Deleted` | Somebody deleted their account |
+
+### On kete.my
+
+The same PostHog project, and the Google Analytics property “Kete”. Visitors are never
+identified. Addresses are sent without what follows `?`, apart from `utm_` campaign tags,
+and another site's address is cut down to its name. No event says which vehicle or plate.
+`src/legal/` tells visitors all of this, so change the two together.
+
+| On the website | When |
+| --- | --- |
+| `$pageview`, `$pageleave` | A page was opened, and left. Google's own is `page_view` |
+| `Vehicle Tried` | The visitor changed the vehicle on the dial, once each time the page is opened |
+| `Contact Sent` | A message was sent with the contact form |
 
 ## Where the numbers come from
 

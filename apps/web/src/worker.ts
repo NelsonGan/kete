@@ -145,7 +145,7 @@ export default {
       return new Response(null, {
         status: 302,
         headers: {
-          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}`,
+          location: `/${languageOf(request.headers.get('accept-language'))}/${name && `${name}/`}${url.search}`,
           vary: 'accept-language',
           'cache-control': 'private, no-store',
         },

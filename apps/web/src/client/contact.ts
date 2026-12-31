@@ -1,3 +1,5 @@
+import { count } from './visit.ts'
+
 const form = document.querySelector<HTMLFormElement>('.write form')
 const button = form?.querySelector('button')
 const told = form?.querySelector<HTMLElement>('.told')
@@ -34,6 +36,7 @@ if (form && button && told) {
       if (!reply.ok) throw new Error(String(reply.status))
       form.reset()
       tell('sent')
+      count('Contact Sent')
     } catch {
       // What was typed stays, to send again.
       tell('failed')

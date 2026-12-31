@@ -1,7 +1,7 @@
 import type { Documents } from './index.ts'
 
 export const zh: Documents = {
-  changed: '最后修改：2026 年 12 月 30 日',
+  changed: '最后修改：2026 年 12 月 31 日',
   privacy: {
     title: '隐私政策',
     description:
@@ -33,7 +33,7 @@ export const zh: Documents = {
       ],
       [
         '还有谁处理',
-        '<p>您邀请进车库的人能看到里面的一切。以下公司替我们处理资料：</p><ul><li><b>Cloudflare：</b>服务器、储存、电邮和读取照片。</li><li><b>OpenRouter 和 Anthropic：</b>读取照片。</li><li><b>RevenueCat：</b>订阅。</li><li><b>PostHog：</b>应用的使用情况和故障，以账号编号和手机编号记录，不含车牌、地点或金额。</li></ul><p>他们只能为我们做这些工作而使用资料，而且保护程度至少要达到本政策所说的水平。他们的服务器可能在马来西亚以外，包括美国。法律要求时，我们也会提供资料。我们不出售资料，也没有广告追踪。</p>',
+        '<p>您邀请进车库的人能看到里面的一切。以下公司替我们处理资料：</p><ul><li><b>Cloudflare：</b>服务器、储存、电邮和读取照片。</li><li><b>OpenRouter 和 Anthropic：</b>读取照片。</li><li><b>RevenueCat：</b>订阅。</li><li><b>PostHog：</b>应用的使用情况和故障，以账号编号和手机编号记录，不含车牌、地点或金额。也记录 kete.my 的访问。</li><li><b>Google Analytics：</b>只记录 kete.my 的访问，不包括应用。</li></ul><p>他们只能为我们做这些工作而使用资料，而且保护程度至少要达到本政策所说的水平。他们的服务器可能在马来西亚以外，包括美国。法律要求时，我们也会提供资料。我们不出售资料，也没有广告追踪。</p>',
       ],
       [
         '资料安全',
@@ -41,7 +41,7 @@ export const zh: Documents = {
       ],
       [
         '本网站',
-        '<p>kete.my 不使用 cookie，也没有分析工具。您在这里试用的车辆和车牌只留在您的浏览器里，不会传给我们。</p>',
+        '<p>PostHog 和 Google Analytics 统计 kete.my 的访问：浏览的页面、您从哪个网站或推广活动过来、您的浏览器和设备、您所在的国家或大概地区、是否试用了车辆，以及是否给我们发了信息。Google 会为此设置 cookie，PostHog 会在您的浏览器里保存一个随机编号。两者都不会收到您的名字、信息内容，或您在这里试用的车辆和车牌，这些只留在您的浏览器里。</p><p>Google 最多保留这些记录 14 个月。PostHog 的记录没有固定的删除日期。我们不会用它们做广告。如果您的浏览器发出 Do Not Track 或 Global Privacy Control，两者都不会加载。</p>',
       ],
       [
         '保存和删除',
