@@ -299,7 +299,7 @@ test('Claude is asked through Anthropic alone, with the shared prompt cached and
   const w = world(t, { OPENROUTER_API_KEY: 'key', OPENROUTER_MODEL: 'anthropic/claude-haiku-5.5' })
   const aina = await w.signIn()
   type Part = { text: string; cache_control?: unknown }
-  let sent: { provider?: unknown; messages: { content: Part[] }[] } = { messages: [] }
+  let sent: { provider?: unknown; messages: { role: string; content: Part[] }[] } = { messages: [] }
   globalThis.fetch = async (_url, init) => {
     sent = JSON.parse(String(init?.body))
     return Response.json({ choices: [{ message: { content: '{"kind":"unclear"}' } }] })
@@ -307,6 +307,10 @@ test('Claude is asked through Anthropic alone, with the shared prompt cached and
   assert.equal((await w.call('POST', '/v1/scan', { token: aina.token, body: JPEG })).status, 200)
   assert.deepEqual(sent.provider, { only: ['anthropic'], allow_fallbacks: false })
   assert.equal('temperature' in sent, false)
+  assert.deepEqual(
+    sent.messages.map((message) => message.role),
+    ['system', 'user'],
+  )
   const [system, user] = sent.messages.map((message) => message.content[0])
   assert.deepEqual(system?.cache_control, { type: 'ephemeral', ttl: '1h' })
   // Anything that changes from day to day or person to person would spoil the cache.

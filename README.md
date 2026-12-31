@@ -480,8 +480,8 @@ That workspace holds an Anthropic key from Kete's own Claude Console workspace, 
 line and with OpenRouter's Anthropic capacity turned off, so Anthropic bills Kete directly.
 Give both keys no expiry (the Claude Console offers 30 days) and both workspaces a spend
 limit. If either key stops working, Workers AI reads the photos and the Worker logs
-`photo reader failed`. The scan prompt is the same for everybody and is cached for an hour:
-keep dates and anything about a person out of it.
+`photo reader failed`. The scan prompt is the same for everybody, and each scan asks for
+it to be cached for an hour: keep dates and anything about a person out of it.
 
 The GitHub environment `ota-soak` holds no secrets. Its wait timer is the hour an
 update spends on beta.
