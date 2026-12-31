@@ -88,12 +88,17 @@ export default function Scan() {
     setPhoto(uri)
     setProblem(null)
     setRead(null)
+    // An answer can come after somebody else has signed in, and is not theirs.
+    const who = authHeader().authorization
+    const outcome = (what: 'read' | 'unclear' | 'offline' | 'limit' | 'failed') => {
+      if (who && who === authHeader().authorization) track('Photo Read', { outcome: what })
+    }
     try {
       const bytes = await photoForReading(uri)
       // Closed or signed out while the photo was made smaller.
       if (!open.current || !authHeader().authorization) return
       const { result } = await scan.mutateAsync(bytes)
-      track('Photo Read', { outcome: result.kind === 'unclear' ? 'unclear' : 'read' })
+      outcome(result.kind === 'unclear' ? 'unclear' : 'read')
       if (!open.current) return
       if (result.kind === 'unclear') {
         haptic.warn()
@@ -106,7 +111,7 @@ export default function Scan() {
       const api = error instanceof ApiError ? error : null
       const why = api?.offline ? 'offline' : api?.status === 402 ? 'limit' : 'failed'
       // Before asking whether it is still open: closing it is what people do with a slow one.
-      track('Photo Read', { outcome: why })
+      outcome(why)
       if (!open.current) return
       haptic.warn()
       if (api?.offline) setProblem('offline')

@@ -2,6 +2,9 @@ import type { DocumentType, EntryKind, PoiKind } from '@kete/shared'
 import type { SetupStep } from '@/features/setup/steps'
 import type { ProFrom } from './pro'
 
+/** Where notifications were offered. */
+export type AskedAt = 'setup' | 'offer' | 'settings' | 'prices' | 'parking' | 'cover' | 'charging'
+
 /**
  * Everything Kete measures, and nothing else: `track` takes no other name.
  *
@@ -32,12 +35,12 @@ interface Events {
   'Paper Added': { type: DocumentType }
   'Place Opened': { kind: PoiKind }
   Shared: { what: 'picture' | 'pdf' | 'spreadsheet' | 'invite' }
-  'Reminders Answered': { allowed: boolean; where: 'setup' | 'offer' | 'settings' | 'prices' }
+  'Reminders Answered': { allowed: boolean; where: AskedAt }
   'Pro Viewed': { pro: boolean; from: ProFrom }
-  'Purchase Started': { plan: string; trial: boolean; from: ProFrom }
+  'Purchase Started': { plan: string; trial_offered: boolean; from: ProFrom }
   'Purchase Finished': {
     plan: string
-    trial: boolean
+    trial_offered: boolean
     from: ProFrom
     outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed'
   }

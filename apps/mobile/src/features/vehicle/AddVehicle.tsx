@@ -48,9 +48,12 @@ import { type Styled, StyleEditor } from './StyleEditor'
 /** Plate, model, paint. That is the whole setup, and everything after the plate can be left as it is. */
 export function AddVehicle({
   onDone,
+  onStyle,
   along = { about: 0.35, style: 1 },
 }: {
   onDone: () => void
+  /** The second step was reached. */
+  onStyle?: () => void
   /** How far through each of the two steps is, when they are part of something longer. */
   along?: Record<'about' | 'style', number>
 }) {
@@ -83,7 +86,15 @@ export function AddVehicle({
     )
   }
   return garage ? (
-    <Adding id={id} garageId={garage.id} count={others} full={full} along={along} onDone={onDone} />
+    <Adding
+      id={id}
+      garageId={garage.id}
+      count={others}
+      full={full}
+      along={along}
+      onStyle={onStyle}
+      onDone={onDone}
+    />
   ) : (
     <Screen bar={<TopBar close />}>
       <GarageLoading />
@@ -99,6 +110,7 @@ function Adding({
   count,
   full,
   along,
+  onStyle,
   onDone,
 }: {
   id: string
@@ -106,6 +118,7 @@ function Adding({
   count: number
   full: boolean
   along: Record<'about' | 'style', number>
+  onStyle?: () => void
   onDone: () => void
 }) {
   const { t } = useTranslation()
@@ -183,7 +196,9 @@ function Adding({
       setMissing(true)
       return
     }
-    if (checked.ok) setStep('style')
+    if (!checked.ok) return
+    setStep('style')
+    onStyle?.()
   }
   const done = () => {
     if (!checked.ok) {

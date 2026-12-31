@@ -123,13 +123,16 @@ function Cover({ vehicle }: { vehicle: Vehicle }) {
   const canSoon = !state.canRenew && state.daysLeft > 0
 
   const remind = async () => {
-    const ok = await notifyAt({
-      id: `cover:${vehicle.id}`,
-      at: startOfDate(state.renewFrom) + 10 * 3_600_000,
-      title: t('push.coverRenew', { plate: vehicle.plate }),
-      body: t('push.coverRenewBody', { what: t('log.insurance'), date: longDate(until) }),
-      url: `/cover?vehicle=${vehicle.id}`,
-    })
+    const ok = await notifyAt(
+      {
+        id: `cover:${vehicle.id}`,
+        at: startOfDate(state.renewFrom) + 10 * 3_600_000,
+        title: t('push.coverRenew', { plate: vehicle.plate }),
+        body: t('push.coverRenewBody', { what: t('log.insurance'), date: longDate(until) }),
+        url: `/cover?vehicle=${vehicle.id}`,
+      },
+      'cover',
+    )
     toast(
       ok
         ? {

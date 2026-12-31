@@ -564,8 +564,9 @@ Set both, or neither.
 ## Analytics
 
 PostHog, in a Kete organisation of its own, under the account's id and nothing else
-about the person. No event carries a plate, a place, an amount or a name, and PostHog is
-told not to work out a place from the network address. A
+about the person. No event carries a plate, a place, an amount or a name, and the app
+tells PostHog not to work out a place from the network address. Native crashes cannot carry
+that request, so the project's GeoIP transformation has to be off as well. A
 development build sends nothing unless `EXPO_PUBLIC_POSTHOG_DEV=1`.
 
 This is the whole list. `src/lib/analytics.ts` has the properties, and
@@ -575,7 +576,7 @@ This is the whole list. `src/lib/analytics.ts` has the properties, and
 | --- | --- |
 | `App Active` | Once a day, with how many vehicles of which sort |
 | `Signed In` | A sign-in worked |
-| `Setup Step` | A step of the setup was reached, from the welcome screen on, before signing in |
+| `Setup Step` | A step of the setup was reached, from the welcome screen on, before signing in. Not the welcome screen on a phone that has had an account |
 | `Setup Finished` | What was set up before signing in reached the account: how many vehicles, and what is tracked |
 | `Vehicle Added` | A vehicle was added, before signing in or after |
 | `Entry Logged` | Something new was logged, and how: a form, a photo, a sentence, or one tap |

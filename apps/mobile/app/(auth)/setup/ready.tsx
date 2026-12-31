@@ -16,7 +16,7 @@ import { Button, Plate, Screen, Text, TopBar } from '@/ui'
 /** Their own dash with what they just said in it, before anything is asked for. */
 export default function SetupReady() {
   const [vehicle] = useCurrentVehicle()
-  useSetupStep('ready')
+  useSetupStep('ready', Boolean(vehicle))
   return vehicle ? <Ready vehicle={vehicle} /> : <Screen bar={<TopBar />} />
 }
 

@@ -33,11 +33,12 @@ export default function SetupReminders() {
     setBusy(true)
     let allowed = false
     try {
-      allowed = yes && (await askToNotify())
+      allowed = yes && (await askToNotify('setup'))
     } catch (error) {
       reportError(error, { where: 'setup reminders' })
     }
-    track('Reminders Answered', { allowed, where: 'setup' })
+    // The phone's own answer is recorded where it is asked.
+    if (!yes) track('Reminders Answered', { allowed: false, where: 'setup' })
     setChoice('care', on.care)
     setChoice('cover', on.cover)
     setChoice('prices', allowed && petrol && on.prices)

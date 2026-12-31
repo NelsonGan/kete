@@ -37,7 +37,9 @@ import {
 export default function Pro() {
   const { t } = useTranslation()
   const router = useRouter()
-  const from = readFrom(useLocalSearchParams<{ from?: string }>().from)
+  const params = useLocalSearchParams<{ from?: string }>()
+  // What opened it, whatever link arrives while it is open.
+  const [from] = useState(() => readFrom(params.from))
   const toast = useToast()
   const { user } = useSession()
   const confirm = useConfirmPurchase()
@@ -73,10 +75,10 @@ export default function Pro() {
     account.subscription.store !== 'promotional'
   const seen = useRef(false)
   useEffect(() => {
-    if (!account || seen.current) return
+    if (seen.current) return
     seen.current = true
     track('Pro Viewed', { pro, from })
-  }, [account, pro, from])
+  }, [pro, from])
   const list = plans.data ?? []
   const pick =
     list.find((p) => p.identifier === chosen) ??
@@ -103,7 +105,7 @@ export default function Pro() {
   const purchase = async () => {
     if (!pick || busy) return
     setBusy(true)
-    const about = { plan: pick.packageType, trial: Boolean(pick.trial), from }
+    const about = { plan: pick.packageType, trial_offered: Boolean(pick.trial), from }
     const ended = (outcome: 'done' | 'cancelled' | 'pending' | 'unconfirmed' | 'failed') =>
       track('Purchase Finished', { ...about, outcome })
     track('Purchase Started', about)

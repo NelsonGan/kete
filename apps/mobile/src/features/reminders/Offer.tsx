@@ -25,9 +25,7 @@ export function ReminderOffer() {
   if (answered) return null
   const yes = async () => {
     setBusy(true)
-    const allowed = await askToNotify()
-    track('Reminders Answered', { allowed, where: 'offer' })
-    if (allowed) {
+    if (await askToNotify('offer')) {
       setChoice('prices', true)
       await watchPrices(true)
     }
@@ -48,7 +46,7 @@ export function ReminderOffer() {
       />
       <View className="flex-row gap-2.5">
         <View className="flex-1">
-          <Button look="quiet" size="md" title={t('offer.no')} onPress={no} />
+          <Button look="quiet" size="md" title={t('offer.no')} disabled={busy} onPress={no} />
         </View>
         <View className="flex-1">
           <Button size="md" busy={busy} title={t('offer.yes')} onPress={() => void yes()} />

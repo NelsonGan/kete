@@ -1,14 +1,16 @@
 import { act, type ReactElement } from 'react'
 import { createRoot } from 'test-renderer'
+import { track } from '@/lib/analytics'
 import Pro from '../../../app/(app)/settings/pro'
 import Loan from '../../../app/(app)/tools/loan'
 import AddVehicle from '../../../app/(app)/vehicle/add'
 
 const mockAdd = jest.fn()
-const mockAccount = { pro: true, personalPro: false }
+let mockAccount: object | undefined = { pro: true, personalPro: false }
+let mockFrom = 'scan'
 jest.mock('expo-router', () => ({
   useRouter: () => ({ dismissTo: jest.fn() }),
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => ({ from: mockFrom }),
 }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@/theme', () => ({ useTheme: () => ({ color: {} }) }))
@@ -101,6 +103,19 @@ test('a shared allowance leaves buy and restore available', async () => {
   const get = await screen(<Pro />)
   expect(get('Button').title).toBe('pro.buy')
   expect(get('Restore').children).toBe('pro.restore')
+})
+
+test('the Pro screen is counted before the account answers, by what opened it', async () => {
+  const account = mockAccount
+  mockAccount = undefined
+  jest.mocked(track).mockClear()
+  const root = createRoot()
+  await act(async () => root.render(<Pro />))
+  mockAccount = account
+  mockFrom = 'family'
+  await act(async () => root.render(<Pro />))
+  expect(jest.mocked(track).mock.calls).toEqual([['Pro Viewed', { pro: false, from: 'scan' }]])
+  mockFrom = 'scan'
 })
 
 test('a payment still to be made stays on the screen', async () => {

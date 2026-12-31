@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
+import { type AskedAt, track } from './analytics'
 import { reportError } from './errors'
 
 /**
@@ -25,9 +26,12 @@ export async function notifyState(): Promise<NotifyState> {
   return status === 'undetermined' || canAskAgain ? 'ask' : 'refused'
 }
 
-export async function askToNotify(): Promise<boolean> {
+export async function askToNotify(where: AskedAt): Promise<boolean> {
   await channel()
-  return (await Notifications.requestPermissionsAsync()).granted
+  const already = (await notifyState()) === 'allowed'
+  const allowed = (await Notifications.requestPermissionsAsync()).granted
+  if (!already) track('Reminders Answered', { allowed, where })
+  return allowed
 }
 
 /** Android files every notification under a channel, and asks nothing until there is one. */
@@ -69,9 +73,9 @@ async function schedule(message: Message): Promise<void> {
 }
 
 /** One message, now or at a moment, for something the driver just asked for. */
-export async function notifyAt(message: Message): Promise<boolean> {
+export async function notifyAt(message: Message, where: AskedAt): Promise<boolean> {
   try {
-    if ((await notifyState()) !== 'allowed' && !(await askToNotify())) return false
+    if ((await notifyState()) !== 'allowed' && !(await askToNotify(where))) return false
     await channel()
     await schedule(message)
     return true

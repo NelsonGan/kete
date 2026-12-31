@@ -30,14 +30,14 @@ export default function Welcome() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
-  const { ended, kept } = useSession()
+  const { ended, kept, returning } = useSession()
   const { scheme } = useTheme()
   useStatusBar(scheme === 'dark')
   const language = useLanguage()
   const begun = useVehicles().length > 0
   const back = ended || kept !== null
-  // Somebody signed out is not setting up.
-  useSetupStep('welcome', !back)
+  // Somebody who has signed out is not new, and would count as one more who left.
+  useSetupStep('welcome', !back && !returning)
   const signIn = () => router.push('/sign-in')
   const start = () =>
     // Somebody invited to a garage already has their vehicles in it.
