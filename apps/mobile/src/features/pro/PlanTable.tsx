@@ -8,7 +8,7 @@ import { Card, Divider, Icon, Section, Text } from '@/ui'
 /** A few words, with how they are read out where that differs, or whether it is there at all. */
 type Cell = string | boolean | { short: string; spoken: string }
 /** Wide enough for "Unlimited" on one line. */
-const COLUMN = 84
+const COLUMN = 88
 
 /**
  * What is free and what Pro adds, side by side. What everybody has comes first, so that
@@ -60,7 +60,12 @@ export function PlanTable() {
               backgroundColor: color['yellow-tint'],
             }}
           />
-          <View className="flex-row items-center pr-1 pl-[18px]" accessible={false}>
+          <View
+            className="flex-row items-center pr-1 pl-[18px]"
+            // Every row says which is which.
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             <View className="flex-1" />
             <Heading title={t('pro.table.free')} />
             <Heading title="Pro" sold />

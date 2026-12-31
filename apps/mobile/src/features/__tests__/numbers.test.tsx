@@ -36,6 +36,7 @@ jest.mock('@tanstack/react-query', () => ({
 jest.mock('@/data', () => ({
   useOwnGarage: () => mockGarage,
   useVehicles: () => [],
+  useVehicle: () => null,
   usePeople: () => [],
   useSession: () => ({ user: { id: 'member' } }),
   useSync: () => jest.fn(),

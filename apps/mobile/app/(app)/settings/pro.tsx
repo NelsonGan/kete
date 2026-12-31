@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import type { PurchasesPackage } from 'react-native-purchases'
-import { useAccount, useCurrentVehicle, useOwnGarage, useSession, useVehicles } from '@/data'
+import { useAccount, useCurrentVehicle, useOwnGarage, useSession, useVehicle } from '@/data'
 import { sessionGuard } from '@/data/api'
 import { PlanTable } from '@/features/pro/PlanTable'
 import { useConfirmPurchase } from '@/features/purchase'
@@ -41,12 +41,11 @@ export default function Pro() {
   const params = useLocalSearchParams<Record<string, string>>()
   // What opened it, whatever link arrives while it is open.
   const [from] = useState(() => readFrom(params.from))
-  const vehicles = useVehicles()
   const [current] = useCurrentVehicle()
   const { width } = useWindowDimensions()
   // Their own vehicle, wearing what they were trying when they came from the studio.
   const [tried] = useState(() => readTried(params))
-  const dressed = vehicles.find((v) => v.id === tried?.id)
+  const dressed = useVehicle(tried?.id ?? '')
   const trying = Boolean(tried && dressed)
   const shown = tried && dressed ? { ...dressed, ...tried.coat } : (current ?? STOCK)
   const toast = useToast()
@@ -197,13 +196,19 @@ export default function Pro() {
           <Dial needle={false} value={1} width={dial}>
             {/* Turned a little when it wears a look, or half of that would not show. */}
             {trying ? (
-              <SpinArt vehicle={shown} width={dial * 0.92} dark shot={TURNED} />
+              <SpinArt
+                vehicle={shown}
+                // A motorcycle is nearly as tall as it is long.
+                width={dial * (dressed?.kind === 'motorcycle' ? 0.74 : 0.92)}
+                dark
+                shot={TURNED}
+              />
             ) : (
               <VehicleArt vehicle={shown} width={dial * 0.8} dark />
             )}
           </Dial>
           <Text variant="title" center accessibilityRole="header" style={{ paddingTop: 8 }}>
-            {t(trying ? 'pro.keepLook' : 'pro.heading')}
+            {t(trying && !pro ? 'pro.keepLook' : 'pro.heading')}
           </Text>
         </View>
       }
@@ -337,13 +342,22 @@ function Plan({
         : item.packageType === 'LIFETIME'
           ? t('pro.lifetime')
           : product.title
+  const monthly =
+    item.packageType === 'ANNUAL' && product.pricePerMonthString
+      ? t('pro.perMonth', { price: product.pricePerMonthString })
+      : null
   return (
     <Press
       feel="tick"
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={[title, product.priceString, saving && t('pro.saves', { n: saving })]
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={[
+        title,
+        product.priceString,
+        monthly,
+        saving && t('pro.saves', { n: saving }),
+      ]
         .filter(Boolean)
         .join(', ')}
       className="min-h-[68px] flex-row items-center gap-3.5 rounded-card px-4 py-3"
@@ -354,13 +368,13 @@ function Plan({
       }}
     >
       <Radio on={on} />
-      <View className="flex-1">
-        <View className="flex-row items-center gap-2">
+      <View className="min-w-0 flex-1">
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
           <Text variant="label">{title}</Text>
           {saving ? (
             <View
-              className="justify-center rounded-full px-2"
-              style={{ height: 22, backgroundColor: YELLOW }}
+              className="justify-center rounded-full px-2 py-0.5"
+              style={{ minHeight: 22, backgroundColor: YELLOW }}
             >
               <Text variant="caption" color={INK} maxFontSizeMultiplier={1.15}>
                 {t('pro.saves', { n: saving })}
@@ -368,9 +382,9 @@ function Plan({
             </View>
           ) : null}
         </View>
-        {item.packageType === 'ANNUAL' && product.pricePerMonthString ? (
+        {monthly ? (
           <Text variant="support" tone="ink2">
-            {t('pro.perMonth', { price: product.pricePerMonthString })}
+            {monthly}
           </Text>
         ) : null}
       </View>

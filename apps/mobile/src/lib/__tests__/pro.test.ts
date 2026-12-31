@@ -17,6 +17,7 @@ test('what is being tried goes along to the Pro screen', () => {
     { ...params, paint: 'red' },
     { ...params, custom: '{' },
     { ...params, custom: '[]' },
+    { ...params, custom: '{}' },
     { ...params, custom: '{"wheel":5}' },
     { ...params, custom: ['{}'] },
   ])

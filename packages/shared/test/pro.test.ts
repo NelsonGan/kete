@@ -17,4 +17,6 @@ test('nothing is said without both prices, in two currencies or for next to noth
   assert.equal(yearlySaving(at(60), at(0)), null)
   assert.equal(yearlySaving(at(118), at(10)), null)
   assert.equal(yearlySaving(at(130), at(10)), null)
+  assert.equal(yearlySaving(at(0.01), at(1e9)), null)
+  assert.equal(yearlySaving(at(60), at(Number.POSITIVE_INFINITY)), null)
 })

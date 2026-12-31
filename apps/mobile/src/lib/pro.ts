@@ -37,10 +37,8 @@ export function readTried(
     return null
   if (!/^#[0-9A-F]{6}$/.test(paint)) return null
   try {
-    return {
-      id: vehicle,
-      coat: { paint, custom: checkCustom(JSON.parse(custom)) as Custom | null },
-    }
+    const look = checkCustom(JSON.parse(custom)) as Custom | null
+    return look && { id: vehicle, coat: { paint, custom: look } }
   } catch {
     return null
   }
