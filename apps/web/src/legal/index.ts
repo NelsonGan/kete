@@ -1,11 +1,10 @@
 import { COMPANY, type Language, SUPPORT } from '../site.ts'
 import { en } from './en.ts'
 import { ms } from './ms.ts'
+import { DOCUMENTS, type DocumentName } from './names.ts'
 import { zh } from './zh.ts'
 
-/** The documents both stores ask for, each at `/<language>/<name>/`. */
-export const DOCUMENTS = ['privacy', 'terms', 'delete-account'] as const
-export type DocumentName = (typeof DOCUMENTS)[number]
+export { DOCUMENTS, type DocumentName }
 
 export interface LegalDocument {
   title: string

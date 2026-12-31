@@ -4,12 +4,13 @@ import { type Language, NAMES } from '../site.ts'
 import { foot, head, top } from './frame.ts'
 import type { Assets } from './page.ts'
 
-/** One of the documents the stores ask for. Words only, so it has no script. */
+/** One of the documents the stores ask for. Words only: its script just counts the visit. */
 export function legalPage(
   language: Language,
   copy: Copy,
   assets: Assets,
   name: DocumentName,
+  script: string,
 ): string {
   const path = `${name}/`
   const { changed, [name]: doc } = documents[language]
@@ -17,6 +18,7 @@ export function legalPage(
 <html lang="${NAMES[language].tag}">
 <head>
 ${head(language, copy, assets, { title: `${doc.title} | Kete`, description: doc.description, path })}
+<script type="module" src="${script}"></script>
 </head>
 <body>
 <a class="skip" href="#main">${copy.skip}</a>
