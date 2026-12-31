@@ -186,8 +186,7 @@ export function shuffle(
 
 const FRONT: Shot = { turn: 34, pitch: 7 }
 
-/** Where to stand to see what is being changed. */
-export function shotOf(
+function standing(
   part: Part,
   model: Pick<Geometry, 'wheels' | 'width' | 'kind'>,
   word?: string,
@@ -199,14 +198,15 @@ export function shotOf(
         ? {
             turn: model.kind === 'cycle' ? 10 : 16,
             pitch: 2,
-            zoom: model.kind === 'cycle' ? 1.7 : 2.7,
-            at: [wheel.x, wheel.y, model.kind === 'cycle' ? 0 : model.width / 2],
+            zoom: model.kind === 'cycle' ? 1.7 : 2.4,
+            // From a little over it, which leaves it under the bar.
+            at: [wheel.x, wheel.y + 190, model.kind === 'cycle' ? 0 : model.width / 2],
           }
         : FRONT
     case 'roof':
-      return { turn: 38, pitch: 24 }
+      return { turn: 38, pitch: 19 }
     case 'stripes':
-      return word === 'twin' || word === 'offset' ? { turn: 56, pitch: 22 } : { turn: 22, pitch: 5 }
+      return word === 'twin' || word === 'offset' ? { turn: 48, pitch: 15 } : { turn: 22, pitch: 5 }
     case 'tint':
       return { turn: 30, pitch: 12 }
     case 'stance':
@@ -218,4 +218,11 @@ export function shotOf(
     default:
       return FRONT
   }
+}
+
+/** Where to stand to see what is being changed. */
+export function shotOf(...asked: Parameters<typeof standing>): Shot {
+  const shot = standing(...asked)
+  // A motorcycle is as tall as it is long, and its mirrors would be behind the bar.
+  return asked[1].kind === 'cycle' && !shot.zoom ? { ...shot, zoom: 0.86 } : shot
 }

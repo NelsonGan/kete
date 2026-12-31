@@ -120,13 +120,15 @@ export function SpinArt(props: {
   const car = useCar(vehicle.look, vehicle.body)
   const [ready, setReady] = useState(false)
   const show = useCallback(() => setReady(true), [])
-  if (!car) return <VehicleArt {...props} />
+  const [failed, setFailed] = useState(false)
+  if (!car || failed) return <VehicleArt {...props} />
   const { model } = car
   const size = stance(model, vehicle.custom)
   const height = props.height ?? Math.ceil((width * size.height) / size.length / 0.94)
   return (
     <View style={{ width, height }}>
-      {ready ? null : (
+      {/* It is side on. A stage that looks from elsewhere would show two vehicles. */}
+      {ready || shot ? null : (
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
           <VehicleArt {...props} />
         </View>
@@ -138,6 +140,7 @@ export function SpinArt(props: {
         custom={vehicle.custom}
         plate={vehicle.plate ? { text: vehicle.plate, ev: vehicle.ev_plate } : null}
         onReady={show}
+        onFail={() => setFailed(true)}
         turn={turn}
         onTurn={onTurn}
         shot={shot}

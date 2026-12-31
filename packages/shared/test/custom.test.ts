@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type Custom, checkCustom, customise, customKey, validateRow } from '../src/index.ts'
+import {
+  type Custom,
+  checkCustom,
+  customChange,
+  customise,
+  customKey,
+  validateRow,
+} from '../src/index.ts'
 import { myvi } from './helpers.ts'
 
 test('a vehicle keeps what was changed, and one from an older app has nothing changed', () => {
@@ -18,7 +25,12 @@ test('a choice from a newer app is kept, and what is no choice at all is refused
     wheel: 'hologram',
     neon: '#00FF88',
   })
-  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`k_${'a'.repeat(i)}`, 'x']))
+  const many = Object.fromEntries(
+    Array.from({ length: 40 }, (_, i) => [
+      `k${'ab'[i % 2]}${'c'.repeat(Math.min(i >> 1, 17))}`,
+      'x',
+    ]),
+  )
   for (const bad of [[], 'mesh', { wheel: 5 }, { wheel: '<b>' }, { 'a b': 'x' }, many]) {
     const result = validateRow('vehicle', { ...myvi, custom: bad })
     assert.equal(result.ok ? null : result.field, 'custom', JSON.stringify(bad))
@@ -31,6 +43,18 @@ test('putting everything back leaves nothing changed', () => {
   assert.deepEqual(customise(one, { wheel: null }), { roof: '#22262C' })
   assert.equal(customise(one, { wheel: null, roof: null }), null)
   assert.equal(checkCustom({}), null)
+  assert.deepEqual(checkCustom({ wheel: null, rim: '#22262C' }), { rim: '#22262C' })
+})
+
+test('two people can each change their own part', () => {
+  const opened = { wheel: 'five', roof: '#22262C' }
+  const change = customChange(opened, { wheel: 'five', tint: 'dark' })
+  assert.deepEqual(change, { roof: null, tint: 'dark' })
+  assert.deepEqual(customise({ wheel: 'mesh', roof: '#22262C' }, change), {
+    wheel: 'mesh',
+    tint: 'dark',
+  })
+  assert.deepEqual(customChange(null, null), {})
 })
 
 test('a picture is known by the choices and not by their order', () => {

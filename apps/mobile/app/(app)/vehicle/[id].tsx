@@ -124,7 +124,12 @@ function Editor({ vehicle }: { vehicle: Vehicle }) {
       <StyleEditor
         vehicle={{ ...draft, paint: vehicle.paint, custom: vehicle.custom }}
         onChange={set}
-        onCustomise={() => router.push(`/vehicle/studio/${vehicle.id}`)}
+        onCustomise={() =>
+          router.push({
+            pathname: '/vehicle/studio/[id]',
+            params: { id: vehicle.id, look: draft.look ?? '', body: draft.body },
+          })
+        }
       />
       <Field
         label={t('vehicle.name')}

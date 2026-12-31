@@ -84,7 +84,7 @@ void main(){
  }
  gl_Position=place(v);
 }`
-const fragment = (own?: typeof Shop.FRAGMENT) => `
+const fragment = (own?: typeof Shop.FRAGMENT, cycle?: boolean) => `
 precision highp float;
 varying vec3 n,p;
 varying vec2 st,weights;
@@ -146,7 +146,7 @@ void main(){
      if(kind>1.5){gl_FragColor=vec4(.036,.037,.043,1.);return;}
    }
  }
- ${own ? own.wheels + own.glass : ''}
+ ${own ? own.bolted + (cycle ? own.rims : own.glass) : ''}
  float fixedPart=clamp((tex.a-.251)*1.335,0.,1.);
  float tone=tex.g/.895;
  float facing=abs(N.z);
@@ -154,7 +154,7 @@ void main(){
  float strip=exp(-pow(abs(N.y-.29)*5.,2.));
  float rim=pow(1.-min(facing,1.),3.);
  vec3 hue=paint;
- ${own ? own.paint : ''}
+ ${own && !cycle ? own.paint : ''}
  vec3 base=mix(vec3(.035),vec3(1.),hue);
  float dark=1.-smoothstep(.04,.65,max(hue.r,max(hue.g,hue.b)));
  float gloss=dark*(.048*sky+.052*strip+.032*rim);
@@ -167,25 +167,39 @@ void main(){
  gl_FragColor=vec4(mix(coat,trim,fixedPart),1.);
 }`
 
+/** Where each part of a vertex goes, the same in every shader, so one can follow another. */
+const LAYOUT = ['position', 'normal', 'material', 'uv', 'blend']
+
 function link(gl: WebGLRenderingContext, vertexSource: string, fragmentSource: string) {
   const program = gl.createProgram()
   if (!program) throw new Error('GL program unavailable')
+  // A phone that refuses the shader is left with nothing of it.
+  const refuse = (why: string): never => {
+    gl.deleteProgram(program)
+    throw new Error(why)
+  }
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertexSource],
     [gl.FRAGMENT_SHADER, fragmentSource],
   ] as const) {
     const shader = gl.createShader(type)
-    if (!shader) throw new Error('GL shader unavailable')
+    if (!shader) return refuse('GL shader unavailable')
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader) ?? 'Shader compilation failed')
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const why = gl.getShaderInfoLog(shader) ?? 'Shader compilation failed'
+      gl.deleteShader(shader)
+      return refuse(why)
+    }
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
+  LAYOUT.forEach((name, i) => {
+    gl.bindAttribLocation(program, i, name)
+  })
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw Error(gl.getProgramInfoLog(program) ?? 'Link failed')
+    return refuse(gl.getProgramInfoLog(program) ?? 'Link failed')
   return program
 }
 
@@ -193,8 +207,12 @@ function link(gl: WebGLRenderingContext, vertexSource: string, fragmentSource: s
 export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Shop) {
   const { length: L, height: H, width: W, wheels } = model
   /** The shader for a stock vehicle, or the longer one for a customised one. */
-  function prepare(own?: typeof Shop) {
-    const program = link(gl, vertex(own?.VERTEX), fragment(own?.FRAGMENT))
+  function prepare(own?: typeof Shop, alone?: boolean) {
+    const program = link(
+      gl,
+      vertex(own?.VERTEX),
+      own && alone ? own.FRAGMENT.wheels : fragment(own?.FRAGMENT, model.kind === 'cycle'),
+    )
     // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
     gl.useProgram(program)
     const at = new Map<string, WebGLUniformLocation | null>()
@@ -210,24 +228,30 @@ export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Sh
       wheels[1]?.x ?? 0,
       (wheels[1]?.radius ?? 0) * (model.kind === 'cycle' ? -1 : 1),
     )
-    const attributes = ['position', 'normal', 'material', 'uv', 'blend'].map((name) =>
-      gl.getAttribLocation(program, name),
-    )
+    const attributes = LAYOUT.map((name) => gl.getAttribLocation(program, name))
     return { program, uniform, attributes }
   }
   let stock: ReturnType<typeof prepare> | null = null
   let own: ReturnType<typeof prepare> | null = null
+  let rolling: ReturnType<typeof prepare> | null = null
   const vertices = gl.createBuffer(),
     indices = gl.createBuffer(),
+    wheelIndices = gl.createBuffer(),
     quad = gl.createBuffer()
   let count = 0
-  let parts = ''
-  function fill(mesh: Pick<Geometry, 'vertices' | 'indices'>) {
+  /** Where the triangles of a car's wheels are, after all the others, once it is customised. */
+  let body = 0
+  let parts: string | null = null
+  function fill(mesh: Pick<Geometry, 'vertices' | 'indices'> & { body?: number }) {
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
     gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW)
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
     count = mesh.indices.length
+    body = mesh.body ?? count
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wheelIndices)
+    if (body < count)
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices.slice(body), gl.STATIC_DRAW)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices.slice(0, body), gl.STATIC_DRAW)
   }
   fill(model)
   gl.bindBuffer(gl.ARRAY_BUFFER, quad)
@@ -307,8 +331,9 @@ export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Sh
     const custom = shop && pose.custom && Object.keys(pose.custom).length ? pose.custom : null
     if (custom) own ??= prepare(shop)
     else stock ??= prepare()
-    const { program, uniform, attributes } = (custom ? own : stock) as ReturnType<typeof prepare>
-    const wanted = `${custom?.spoiler ?? ''} ${custom?.carrier ?? ''}`.trim()
+    const now = (custom ? own : stock) as ReturnType<typeof prepare>
+    const { program, uniform, attributes } = now
+    const wanted = custom ? `${custom.spoiler ?? ''} ${custom.carrier ?? ''}` : null
     if (shop && wanted !== parts) {
       parts = wanted
       fill(shop.dressed(model, custom))
@@ -359,14 +384,22 @@ export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Sh
       ((color >> 8) & 255) / 255,
       (color & 255) / 255,
     )
-    gl.uniform4f(uniform('camera'), c, s, d, u)
-    gl.uniform1f(uniform('drop'), drop)
-    if (shop && custom) {
-      gl.uniform1f(uniform('pixel'), 1 / (scale * zoom))
-      for (const [name, value] of Object.entries(shop.settings(custom, model)))
-        gl.uniform4f(uniform(name), ...value)
+    const place = ({ uniform }: ReturnType<typeof prepare>) => {
+      gl.uniform4f(uniform('camera'), c, s, d, u)
+      gl.uniform1f(uniform('drop'), drop)
+      gl.uniform3f(uniform('frame'), ...fit)
+      if (!shop || !custom) return
+      const pixel = uniform('pixel')
+      if (pixel) gl.uniform1f(pixel, 1 / (scale * zoom))
+      for (const [name, value] of Object.entries(
+        shop.settings(custom, model, 1 / (scale * zoom)),
+      )) {
+        // A browser ignores one the shader has not got. On a phone it lands on another.
+        const at = uniform(name)
+        if (at) gl.uniform4f(at, ...value)
+      }
     }
-    gl.uniform3f(uniform('frame'), ...fit)
+    place(now)
     if (shadow) {
       gl.disable(gl.DEPTH_TEST)
       gl.uniform1i(uniform('ground'), 1)
@@ -383,13 +416,22 @@ export function create(gl: WebGLRenderingContext, model: Model, shop?: typeof Sh
     attribute(attributes, 2, 1, gl.UNSIGNED_BYTE, false, 9)
     attribute(attributes, 3, 2, gl.UNSIGNED_SHORT, true, 10)
     attribute(attributes, 4, 2, gl.UNSIGNED_BYTE, true, 14)
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
+    gl.drawElements(gl.TRIANGLES, body, gl.UNSIGNED_SHORT, 0)
+    if (body < count) {
+      rolling ??= prepare(shop, true)
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL program binding
+      gl.useProgram(rolling.program)
+      place(rolling)
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wheelIndices)
+      gl.drawElements(gl.TRIANGLES, count - body, gl.UNSIGNED_SHORT, 0)
+    }
     drawPlates(attributes, [c, s, d, u], fit, drop)
   }
   function dispose() {
-    for (const b of [vertices, indices, quad]) gl.deleteBuffer(b)
+    for (const b of [vertices, indices, wheelIndices, quad]) gl.deleteBuffer(b)
     gl.deleteTexture(texture)
-    for (const made of [stock, own]) if (made) gl.deleteProgram(made.program)
+    for (const made of [stock, own, rolling]) if (made) gl.deleteProgram(made.program)
     if (worn) {
       gl.deleteBuffer(worn.buffer)
       gl.deleteProgram(worn.program)

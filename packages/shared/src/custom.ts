@@ -41,29 +41,35 @@ export const BIKE_CARRIERS = ['topbox', 'basket'] as const
 
 const KEY = /^[a-z_]{1,20}$/
 const VALUE = /^#?[A-Za-z0-9_-]{1,24}$/
-const MOST = 24
+const MOST = 32
 
 /** Keeps what it does not know. Null when nothing is changed. */
 export function checkCustom(value: unknown): Record<string, string> | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('custom')
   const all = Object.entries(value)
-  if (all.length > MOST) throw new Error('custom')
   const out: [string, string][] = []
   for (const [key, word] of all) {
     if (word === null || word === undefined) continue
     if (!KEY.test(key) || typeof word !== 'string' || !VALUE.test(word)) throw new Error('custom')
     out.push([key, word])
   }
+  if (out.length > MOST) throw new Error('custom')
   return out.length ? Object.fromEntries(out) : null
 }
 
+type Change = { [K in keyof Custom]?: string | null }
+
 /** With some of it changed. A value of null puts that back as the factory made it. */
-export function customise(
-  custom: Custom | null | undefined,
-  change: { [K in keyof Custom]?: string | null },
-): Custom | null {
-  const next = { ...custom, ...change }
-  return checkCustom(next) as Custom | null
+export function customise(custom: Custom | null | undefined, change: Change): Custom | null {
+  const next = Object.entries({ ...custom, ...change }).filter(([, word]) => word)
+  return next.length ? (Object.fromEntries(next) as Custom) : null
+}
+
+/** What to change in the one to get the other, so that two people can each change their part. */
+export function customChange(from: Custom | null | undefined, to: Custom | null): Change {
+  const [a, b] = [from ?? {}, to ?? {}] as Record<string, string | undefined>[]
+  const keys = Object.keys({ ...a, ...b }).filter((key) => a?.[key] !== b?.[key])
+  return Object.fromEntries(keys.map((key) => [key, b?.[key] ?? null]))
 }
 
 /** Raised when the drawing of a choice changes, so that pictures kept on a phone are made again. */

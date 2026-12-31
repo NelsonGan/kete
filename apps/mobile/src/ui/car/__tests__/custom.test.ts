@@ -24,6 +24,13 @@ test('a word or a colour this version does not know changes nothing', () => {
     length: 3900,
   })
 })
+test('nor does a word that every object has', () => {
+  for (const word of ['constructor', 'toString', '__proto__']) {
+    const custom = { wheel: word, finish: word, stripe: word, tint: word, spoiler: word }
+    expect(settings(custom, model('solid'))).toEqual(settings({}, model('solid')))
+    expect(stance(model('solid'), { ...custom, stance: word }).height).toBe(1500)
+  }
+})
 test('a new wheel is polished alloy until it is given a colour', () => {
   expect(settings({ wheel: 'mesh' }, model('solid')).rims[3]).toBe(1)
   expect(settings({ wheel: 'mesh', rim: '#FF0000' }, model('solid')).rims).toEqual([1, 0, 0, 1])
@@ -43,7 +50,7 @@ test('a motorcycle takes a rim colour and a finish, and nothing made for a car',
   )
   expect([bike.roofing[3], bike.striping[3], bike.glass[3], bike.style[0]]).toEqual([0, 0, 0, 0])
   expect(bike.rims).toEqual([0, 1, 0, 1])
-  expect(bike.style[1]).toBe(3)
+  expect(bike.finish).toEqual([0, 0, 1, 0])
   expect(stance(model('cycle'), { stance: 'high' }).drop).toBe(0)
 })
 test('only a raised body needs more room over it', () => {
@@ -55,5 +62,14 @@ test('only a raised body needs more room over it', () => {
 test('a part that does not fit leaves the vehicle as it was', () => {
   const bike = model('cycle')
   expect(fits(bike, 'wing')).toBe(false)
-  expect(dressed(bike, { spoiler: 'wing' })).toBe(bike)
+  expect(dressed(bike, { spoiler: 'wing' }).indices).toEqual(bike.indices)
+})
+test('the wheels of a car are drawn last, and nothing is lost', () => {
+  const vertices = new Uint8Array(9 * 16)
+  for (const i of [3, 4, 5]) vertices[i * 16 + 9] = 1
+  const car = { ...model('solid'), vertices, indices: new Uint16Array([0, 1, 2, 3, 4, 5, 6, 7, 8]) }
+  const { indices, body } = dressed(car, { wheel: 'five' })
+  expect([...indices]).toEqual([0, 1, 2, 6, 7, 8, 3, 4, 5])
+  expect(body).toBe(6)
+  expect(dressed(car, null)).toMatchObject({ indices: car.indices, body: 9 })
 })

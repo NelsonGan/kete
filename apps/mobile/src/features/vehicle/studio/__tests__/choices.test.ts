@@ -41,7 +41,7 @@ test('a motorcycle is never offered what only a car has', () => {
 test('the wheel being chosen is the one looked at', () => {
   const wheels = [-1, 1].map((x) => ({ x: x * 1250, y: 300, radius: 300, width: 180 }))
   const shot = shotOf('wheels', { kind: 'solid', width: 1735, wheels })
-  expect(shot.at).toEqual([1250, 300, 867.5])
+  expect(shot.at).toEqual([1250, 490, 867.5])
   expect(shot.zoom).toBeGreaterThan(2)
   expect(shotOf('extras', { kind: 'solid', width: 1735, wheels }, 'wing').turn).toBeLessThan(-90)
 })

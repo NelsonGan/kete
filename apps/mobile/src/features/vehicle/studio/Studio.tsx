@@ -2,6 +2,7 @@ import {
   BIKE_CARRIERS,
   CARRIERS,
   type Custom,
+  customChange,
   customise,
   customKey,
   FINISHES,
@@ -18,6 +19,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { useTheme } from '@/theme'
 import {
   Button,
@@ -71,15 +73,21 @@ interface Choice {
  * Where an owner changes how their vehicle looks. It stays on its stage, seen from
  * where the change shows best, and every choice is a picture of it with that on.
  */
-export function Studio({ vehicle, onSave }: { vehicle: Vehicle; onSave: (coat: Coat) => void }) {
+export function Studio({
+  vehicle,
+  onSave,
+}: {
+  vehicle: Vehicle
+  /** Given only what was changed here: somebody else may have changed the rest meanwhile. */
+  onSave: (change: { paint?: string; custom?: ReturnType<typeof customChange> }) => void
+}) {
   const { t } = useTranslation()
   const { scheme, face } = useTheme()
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
   useStatusBar(!face(vehicle.face).bright)
-  const [history, setHistory] = useState<Coat[]>([
-    { paint: vehicle.paint, custom: vehicle.custom ?? null },
-  ])
+  const [saved] = useState<Coat>({ paint: vehicle.paint, custom: vehicle.custom ?? null })
+  const [history, setHistory] = useState<Coat[]>([saved])
   const coat = history.at(-1) as Coat
   const { paint, custom } = coat
   const car = useCar(vehicle.look, vehicle.body)
@@ -112,36 +120,40 @@ export function Studio({ vehicle, onSave }: { vehicle: Vehicle; onSave: (coat: C
   const parts = car ? partsOf(vehicle.kind) : (['paint'] as const)
   const shown = car ? part : 'paint'
   const now = customKey(custom)
-  const saved = history[0] as Coat
   const same = saved.paint === paint && customKey(saved.custom) === now
 
   return (
     <View className="flex-1 bg-canvas">
       <FacePanel face={vehicle.face} className="overflow-hidden rounded-b-panel">
-        <Column className="px-[18px]">
-          <View style={{ height: insets.top + 4 }} />
-          <TopBar
-            title={t('studio.title')}
-            close
-            action={
-              history.length > 1
-                ? {
-                    icon: 'arrow-counter-clockwise-bold',
-                    label: t('undo'),
-                    onPress: () => setHistory((h) => h.slice(0, -1)),
-                  }
-                : null
-            }
-          />
-        </Column>
-        <View className="items-center pb-3" style={{ height: stage + 12 }}>
+        {/* Behind the bar too, so that close up it fills the panel and has no edge of its own. */}
+        {face(vehicle.face).bright ? null : <Glow />}
+        <View className="items-center">
           <SpinArt
             vehicle={{ ...vehicle, ...coat }}
             width={width}
-            height={stage}
+            height={insets.top + 52 + stage}
             dark={scheme === 'dark'}
             shot={shot}
           />
+        </View>
+        <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+          <Fade color={face(vehicle.face).panel} height={insets.top + 84} />
+          <Column className="px-[18px]">
+            <View pointerEvents="none" style={{ height: insets.top + 4 }} />
+            <TopBar
+              title={t('studio.title')}
+              close
+              action={
+                history.length > 1
+                  ? {
+                      icon: 'arrow-counter-clockwise-bold',
+                      label: t('undo'),
+                      onPress: () => setHistory((h) => h.slice(0, -1)),
+                    }
+                  : null
+              }
+            />
+          </Column>
         </View>
       </FacePanel>
       <Column className="px-gutter pt-3.5 pb-1">
@@ -177,12 +189,13 @@ export function Studio({ vehicle, onSave }: { vehicle: Vehicle; onSave: (coat: C
             </Section>
           ) : null}
           {choices.length ? (
-            <TileGrid>
+            <TileGrid columns={choices.length === 4 ? 4 : 3}>
               {choices.map((choice, i) => (
                 <PictureTile
                   key={choice.key}
                   title={choice.title}
                   picture={pictures[i] ?? null}
+                  waiting={vehicle.kind === 'car' ? 'car-profile-fill' : 'motorcycle-fill'}
                   on={customKey(choice.custom) === now}
                   onPress={() => {
                     setWord(choice.key)
@@ -254,10 +267,53 @@ export function Studio({ vehicle, onSave }: { vehicle: Vehicle; onSave: (coat: C
             className="flex-1"
             title={t('save')}
             disabled={same}
-            onPress={() => onSave(coat)}
+            onPress={() =>
+              onSave({
+                ...(paint === saved.paint ? {} : { paint }),
+                ...(customKey(saved.custom) === now
+                  ? {}
+                  : { custom: customChange(saved.custom, custom) }),
+              })
+            }
           />
         </Column>
       </View>
+    </View>
+  )
+}
+
+/** A light on the wall behind, so that a black part can be told from a dark panel. */
+function Glow() {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <RadialGradient id="glow" cx="50%" cy="56%" rx="62%" ry="52%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.34" />
+            <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0.17" />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#glow)" />
+      </Svg>
+    </View>
+  )
+}
+
+/** The panel's own colour, thinning out downwards, so the bar can be read over the vehicle. */
+function Fade({ color, height }: { color: string; height: number }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.45" stopColor={color} stopOpacity="1" />
+            <Stop offset="0.75" stopColor={color} stopOpacity="0.7" />
+            <Stop offset="1" stopColor={color} stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#fade)" />
+      </Svg>
     </View>
   )
 }

@@ -42,6 +42,8 @@ type Props = {
   style?: StyleProp<ViewStyle>
   /** The first frame is on screen, so whatever stood in for it can go. */
   onReady?: () => void
+  /** This phone cannot draw it, now or at all. */
+  onFail?: () => void
   /** Where it starts, and where it comes to rest, in degrees. */
   turn?: number
   onTurn?: (degrees: number) => void
@@ -55,12 +57,15 @@ export function CarView({
   plate,
   style,
   onReady,
+  onFail,
   turn: from = 0,
   onTurn,
   shot,
 }: Props) {
   const [gl, setGL] = useState<ExpoWebGLRenderingContext>()
   const renderer = useRef<ReturnType<typeof create> | null>(null)
+  const failed = useRef(onFail)
+  failed.current = onFail
   const yaw = useSharedValue((shot?.turn ?? from) * RAD)
   const pitch = useSharedValue((shot?.pitch ?? 0) * RAD)
   const zoom = useSharedValue(shot?.zoom ?? 1)
@@ -69,26 +74,36 @@ export function CarView({
   const width = useSharedValue(300)
   const reduced = useReducedMotion()
   const render = useCallback(
-    (angle: number) => {
-      if (!gl || !renderer.current) return
+    (angle: number, tilt = pitch.value, near = zoom.value) => {
+      if (!gl || !renderer.current) return false
       // A resize gives the view a new buffer and leaves the old one selected, so
       // every frame says which it is for.
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-      renderer.current.draw({
-        yaw: angle,
-        pitch: pitch.value,
-        zoom: zoom.value,
-        at: at.current,
-        paint,
-        custom,
-        width: gl.drawingBufferWidth,
-        height: gl.drawingBufferHeight,
-        shadow: true,
-      })
+      try {
+        renderer.current.draw({
+          yaw: angle,
+          pitch: tilt,
+          zoom: near,
+          at: at.current,
+          paint,
+          custom,
+          width: gl.drawingBufferWidth,
+          height: gl.drawingBufferHeight,
+          shadow: true,
+        })
+      } catch (error) {
+        // This phone cannot draw it. The still picture stays where it is.
+        renderer.current.dispose()
+        renderer.current = null
+        reportError(error, { where: 'car drawing' })
+        failed.current?.()
+        return false
+      }
       gl.endFrameEXP()
       // Waits for the frame. Without it a slow phone queues every angle of a drag
       // and shows them long after the finger has stopped.
       gl.getError()
+      return true
     },
     [gl, paint, custom, pitch, zoom],
   )
@@ -100,12 +115,14 @@ export function CarView({
     } catch (error) {
       // The phone took the context back. The still picture stays where it is.
       reportError(error, { where: 'car view' })
+      failed.current?.()
       return
     }
     renderer.current = car
     return () => {
+      // Null when it was let go of already, for a drawing that failed.
+      if (renderer.current === car) car.dispose()
       renderer.current = null
-      car.dispose()
     }
   }, [gl, model])
   const text = plate?.text ?? ''
@@ -116,34 +133,35 @@ export function CarView({
     if (renderer.current) render(yaw.value)
   }, [text, ev, gl, model])
   useEffect(() => {
-    if (!gl || !renderer.current) return
-    render(yaw.value)
+    if (!render(yaw.value)) return
     // One frame later it has reached the screen.
     const frame = requestAnimationFrame(() => onReady?.())
     return () => cancelAnimationFrame(frame)
-  }, [gl, render, yaw, onReady])
+  }, [render, yaw, onReady])
   // Only the newest angle is drawn. The ones passed on the way are skipped.
-  const latest = useRef({ angle: 0, asked: false, render, onTurn })
+  const latest = useRef({ angle: 0, pitch: 0, zoom: 1, asked: false, render, onTurn })
   latest.current.render = render
   latest.current.onTurn = onTurn
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(rest.current), [])
-  const turn = useCallback((angle: number) => {
+  const turn = useCallback((angle: number, tilt: number, near: number) => {
     const now = latest.current
     now.angle = angle
+    now.pitch = tilt
+    now.zoom = near
     clearTimeout(rest.current)
     if (now.onTurn) rest.current = setTimeout(() => now.onTurn?.((now.angle * 180) / Math.PI), REST)
     if (now.asked) return
     now.asked = true
     requestAnimationFrame(() => {
       now.asked = false
-      now.render(now.angle)
+      now.render(now.angle, now.pitch, now.zoom)
     })
   }, [])
   useAnimatedReaction(
     () => [yaw.value, pitch.value, zoom.value] as const,
     (next, prev) => {
-      if (prev !== null && next.some((value, i) => value !== prev[i])) scheduleOnRN(turn, next[0])
+      if (prev !== null && next.some((value, i) => value !== prev[i])) scheduleOnRN(turn, ...next)
     },
   )
   const seen = useRef(shot)

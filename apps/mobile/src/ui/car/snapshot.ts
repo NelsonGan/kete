@@ -207,7 +207,7 @@ export function tryOn(
           car.draw({ width, height, ...trial.coat, ...look, shadow: true })
           const file = trialFile(version, trial)
           if (!file.exists) await save(file)
-          if (live()) onMade()
+          onMade()
         }
       } finally {
         car.dispose()

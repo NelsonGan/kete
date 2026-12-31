@@ -252,12 +252,15 @@ export function OptionTile({
 export function PictureTile({
   title,
   picture,
+  waiting,
   on,
   onPress,
 }: {
   title: string
   /** Null while it is being drawn. */
   picture: string | null
+  /** Stands in for it until then. */
+  waiting: IconName
   on: boolean
   onPress: () => void
 }) {
@@ -271,20 +274,30 @@ export function PictureTile({
       className="overflow-hidden rounded-[20px] bg-card"
       style={{ borderWidth: 3, borderColor: on ? color.ink : color.card }}
     >
-      <Image
-        source={picture ? { uri: picture } : null}
-        style={{ width: '100%', aspectRatio: 1.6 }}
-        contentFit="cover"
-        transition={120}
-        accessible={false}
-      />
+      {/* Lighter than the tile at night, or black on a vehicle would not show. */}
+      <View
+        className="items-center justify-center"
+        style={{ width: '100%', aspectRatio: 1.6, backgroundColor: color.raised }}
+      >
+        {picture ? (
+          <Image
+            source={{ uri: picture }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            transition={120}
+            accessible={false}
+          />
+        ) : (
+          <Icon name={waiting} size={40} color={color.ink4} />
+        )}
+      </View>
       <Text
         variant="caption"
         color={on ? color.ink : color.ink2}
         center
         numberOfLines={1}
         maxFontSizeMultiplier={1.15}
-        style={{ paddingHorizontal: 4, paddingBottom: 7 }}
+        style={{ paddingHorizontal: 4, paddingTop: 3, paddingBottom: 7 }}
       >
         {title}
       </Text>
